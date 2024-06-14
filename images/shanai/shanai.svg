@@ -27,14 +27,14 @@
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#505050"
      showgrid="false"
-     inkscape:zoom="0.35430712"
-     inkscape:cx="1205.1691"
-     inkscape:cy="1591.8393"
+     inkscape:zoom="0.45938237"
+     inkscape:cx="2877.777"
+     inkscape:cy="2444.5866"
      inkscape:window-width="1440"
      inkscape:window-height="872"
-     inkscape:window-x="-1"
+     inkscape:window-x="0"
      inkscape:window-y="0"
-     inkscape:window-maximized="0"
+     inkscape:window-maximized="1"
      inkscape:current-layer="svg95"
      showguides="false" />
   <defs
@@ -363,6 +363,12 @@
        width="752.9497"
        height="215.50416"
        id="rect1051-8-6-8-3-6-6-9-7-3-3-00" />
+    <rect
+       x="106.23021"
+       y="919.57312"
+       width="440.32352"
+       height="198.43398"
+       id="rect1051-8-6-8-3-6-6-4" />
   </defs>
   <g
      id="g101"
@@ -443,6 +449,26 @@
   <path
      sodipodi:type="star"
      style="display:inline;mix-blend-mode:normal;fill:#b67c00;fill-opacity:1;stroke-width:0.111724;filter:url(#filter2007)"
+     id="path894-9-7-7-2"
+     sodipodi:sides="4"
+     sodipodi:cx="225.19214"
+     sodipodi:cy="714.04395"
+     sodipodi:r1="15.546058"
+     sodipodi:r2="7.7730303"
+     sodipodi:arg1="1.5707963"
+     sodipodi:arg2="2.3561945"
+     inkscape:flatsided="false"
+     inkscape:rounded="0"
+     inkscape:randomized="0"
+     d="m 225.19214,729.59 -5.49636,-10.04969 -10.0497,-5.49636 10.0497,-5.49637 5.49636,-10.04969 5.49636,10.04969 10.0497,5.49636 -10.0497,5.49637 z"
+     inkscape:transform-center-y="-6.8082273e-05"
+     inkscape:transform-center-x="-2.3208979e-05"
+     inkscape:export-xdpi="96"
+     inkscape:export-ydpi="96"
+     transform="matrix(1.1578498,0,0,1.1578498,2906.5575,1387.0864)" />
+  <path
+     sodipodi:type="star"
+     style="display:inline;mix-blend-mode:normal;fill:#b67c00;fill-opacity:1;stroke-width:0.111724;filter:url(#filter2007)"
      id="path894-9-7-7-5"
      sodipodi:sides="4"
      sodipodi:cx="225.19214"
@@ -475,15 +501,15 @@
      y="0"><tspan
        x="326.39258"
        y="944.38765"
-       id="tspan9932"><tspan
+       id="tspan2020"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan9930">
+         id="tspan2018">
 </tspan></tspan><tspan
        x="207.42372"
        y="1002.2576"
-       id="tspan9936"><tspan
+       id="tspan2024"><tspan
          style="font-style:italic;font-size:58.6892px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';fill:#b67c00"
-         id="tspan9934">Umberfhel</tspan></tspan></text>
+         id="tspan2022">Umberfhel</tspan></tspan></text>
   <circle
      style="display:inline;fill:#b67c00;fill-opacity:1;stroke-width:0.125985;filter:url(#filter2007)"
      id="circle1093-8-9"
@@ -511,15 +537,15 @@
      y="0"><tspan
        x="326.39258"
        y="944.38765"
-       id="tspan9940"><tspan
+       id="tspan2028"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan9938">
+         id="tspan2026">
 </tspan></tspan><tspan
        x="253.33197"
        y="1002.2576"
-       id="tspan9944"><tspan
+       id="tspan2032"><tspan
          style="font-style:italic;font-size:58.6892px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';fill:#b67c00"
-         id="tspan9942">Seleria</tspan></tspan></text>
+         id="tspan2030">Seleria</tspan></tspan></text>
   <text
      xml:space="preserve"
      id="text1049-3-2"
@@ -529,15 +555,15 @@
      y="0"><tspan
        x="326.39258"
        y="944.38765"
-       id="tspan9948"><tspan
+       id="tspan2036"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan9946">
+         id="tspan2034">
 </tspan></tspan><tspan
        x="242.88656"
        y="1002.2576"
-       id="tspan9952"><tspan
+       id="tspan2040"><tspan
          style="font-style:italic;font-size:58.6892px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';fill:#b67c00"
-         id="tspan9950">Hadria</tspan></tspan></text>
+         id="tspan2038">Hadria</tspan></tspan></text>
   <text
      xml:space="preserve"
      id="text1049-3-2-6"
@@ -547,15 +573,15 @@
      y="0"><tspan
        x="326.39258"
        y="944.38765"
-       id="tspan9956"><tspan
+       id="tspan2044"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan9954">
+         id="tspan2042">
 </tspan></tspan><tspan
        x="255.52422"
        y="1002.2576"
-       id="tspan9960"><tspan
+       id="tspan2048"><tspan
          style="font-style:italic;font-size:58.6892px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';fill:#b67c00"
-         id="tspan9958">Darun</tspan></tspan></text>
+         id="tspan2046">Darun</tspan></tspan></text>
   <text
      xml:space="preserve"
      id="text1049-3-2-6-0"
@@ -565,15 +591,15 @@
      y="0"><tspan
        x="326.39258"
        y="944.38765"
-       id="tspan9964"><tspan
+       id="tspan2052"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan9962">
+         id="tspan2050">
 </tspan></tspan><tspan
        x="269.9816"
        y="1002.2576"
-       id="tspan9968"><tspan
+       id="tspan2056"><tspan
          style="font-style:italic;font-size:58.6892px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';fill:#b67c00"
-         id="tspan9966">Yoros</tspan></tspan></text>
+         id="tspan2054">Yoros</tspan></tspan></text>
   <circle
      style="display:inline;fill:#b67c00;fill-opacity:1;stroke-width:0.125985;filter:url(#filter2007)"
      id="circle1093-8-9-5-6"
@@ -619,15 +645,15 @@
      y="0"><tspan
        x="326.39258"
        y="944.38765"
-       id="tspan9972"><tspan
+       id="tspan2060"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan9970">
+         id="tspan2058">
 </tspan></tspan><tspan
        x="206.23446"
        y="1002.2576"
-       id="tspan9976"><tspan
+       id="tspan2064"><tspan
          style="font-style:italic;font-size:58.6892px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';fill:#b67c00"
-         id="tspan9974">Port Tivar</tspan></tspan></text>
+         id="tspan2062">Port Tivar</tspan></tspan></text>
   <text
      xml:space="preserve"
      id="text1049-3-2-6-0-6-7"
@@ -637,15 +663,33 @@
      y="0"><tspan
        x="326.39258"
        y="944.38765"
-       id="tspan9980"><tspan
+       id="tspan2068"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan9978">
+         id="tspan2066">
 </tspan></tspan><tspan
        x="258.14632"
        y="1002.2576"
-       id="tspan9984"><tspan
+       id="tspan2072"><tspan
          style="font-style:italic;font-size:58.6892px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';fill:#b67c00"
-         id="tspan9982">Tenzu</tspan></tspan></text>
+         id="tspan2070">Tenzu</tspan></tspan></text>
+  <text
+     xml:space="preserve"
+     id="text1049-3-2-6-0-6-7-8"
+     style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:27.2px;line-height:1.25;font-family:Metamorphous;-inkscape-font-specification:Metamorphous;text-align:center;letter-spacing:0px;white-space:pre;shape-inside:url(#rect1051-8-6-8-3-6-6-4);display:inline;stroke-width:0.611346;filter:url(#filter2007)"
+     transform="matrix(1.09049,0,0,1.09049,2855.3163,1201.2372)"
+     x="67.262894"
+     y="0"><tspan
+       x="326.39258"
+       y="944.38765"
+       id="tspan2076"><tspan
+         style="text-anchor:middle;fill:#b67c00"
+         id="tspan2074">
+</tspan></tspan><tspan
+       x="268.66338"
+       y="1002.2576"
+       id="tspan2080"><tspan
+         style="font-style:italic;font-size:58.6892px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';fill:#b67c00"
+         id="tspan2078">Faros</tspan></tspan></text>
   <text
      xml:space="preserve"
      id="text1049-3-2-6-0-6-7-6"
@@ -655,15 +699,15 @@
      y="0"><tspan
        x="326.39258"
        y="944.38765"
-       id="tspan9988"><tspan
+       id="tspan2084"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan9986">
+         id="tspan2082">
 </tspan></tspan><tspan
        x="275.29744"
        y="1002.2576"
-       id="tspan9992"><tspan
+       id="tspan2088"><tspan
          style="font-style:italic;font-size:58.6892px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';fill:#b67c00"
-         id="tspan9990">Sleet</tspan></tspan></text>
+         id="tspan2086">Sleet</tspan></tspan></text>
   <text
      xml:space="preserve"
      id="text1049-3-2-1"
@@ -673,15 +717,15 @@
      y="0"><tspan
        x="326.39258"
        y="944.38765"
-       id="tspan9996"><tspan
+       id="tspan2092"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan9994">
+         id="tspan2090">
 </tspan></tspan><tspan
        x="233.87398"
        y="1002.2576"
-       id="tspan10000"><tspan
+       id="tspan2096"><tspan
          style="font-style:italic;font-size:58.6892px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';fill:#b67c00"
-         id="tspan9998">Mercaia</tspan></tspan></text>
+         id="tspan2094">Mercaia</tspan></tspan></text>
   <text
      xml:space="preserve"
      id="text1049-3-8"
@@ -691,15 +735,15 @@
      y="0"><tspan
        x="326.39258"
        y="944.38765"
-       id="tspan10004"><tspan
+       id="tspan2100"><tspan
          style="line-height:1.25;text-anchor:middle;fill:#b67c00"
-         id="tspan10002">
+         id="tspan2098">
 </tspan></tspan><tspan
        x="250.56659"
        y="1002.2576"
-       id="tspan10008"><tspan
+       id="tspan2104"><tspan
          style="font-style:italic;font-size:58.6892px;line-height:1.25;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';letter-spacing:0.687763px;fill:#b67c00"
-         id="tspan10006">Sedhar</tspan></tspan></text>
+         id="tspan2102">Sedhar</tspan></tspan></text>
   <text
      xml:space="preserve"
      id="text1031-0"
@@ -707,9 +751,9 @@
      transform="matrix(0,-1.3901325,1.3901325,0,3397.1134,1775.4274)"><tspan
        x="2.0957031"
        y="336.40534"
-       id="tspan10012"><tspan
+       id="tspan2108"><tspan
          style="font-style:italic;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';letter-spacing:9.6px;fill:#b67c00"
-         id="tspan10010">The  Efretes</tspan></tspan></text>
+         id="tspan2106">The  Efretes</tspan></tspan></text>
   <text
      xml:space="preserve"
      id="text1049-3-2-6-0-6-7-6-3"
@@ -719,15 +763,15 @@
      y="0"><tspan
        x="326.39258"
        y="944.38765"
-       id="tspan10016"><tspan
+       id="tspan2112"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan10014">
+         id="tspan2110">
 </tspan></tspan><tspan
        x="275.9852"
        y="1002.2576"
-       id="tspan10020"><tspan
+       id="tspan2116"><tspan
          style="font-style:italic;font-size:58.6892px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';fill:#b67c00"
-         id="tspan10018">Kepe</tspan></tspan></text>
+         id="tspan2114">Kepe</tspan></tspan></text>
   <text
      xml:space="preserve"
      id="text1049-3-2-6-0-6-7-6-3-9"
@@ -737,15 +781,15 @@
      y="0"><tspan
        x="326.39258"
        y="944.38765"
-       id="tspan10024"><tspan
+       id="tspan2120"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan10022">
+         id="tspan2118">
 </tspan></tspan><tspan
        x="234.3898"
        y="1002.2576"
-       id="tspan10028"><tspan
+       id="tspan2124"><tspan
          style="font-style:italic;font-size:58.6892px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';fill:#b67c00"
-         id="tspan10026">Veithaar</tspan></tspan></text>
+         id="tspan2122">Veithaar</tspan></tspan></text>
   <text
      xml:space="preserve"
      id="text1049-3-2-6-0-6-7-6-3-9-7"
@@ -755,15 +799,15 @@
      y="0"><tspan
        x="518.67188"
        y="944.38765"
-       id="tspan10032"><tspan
+       id="tspan2128"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan10030">
+         id="tspan2126">
 </tspan></tspan><tspan
        x="162.71253"
        y="1010.3718"
-       id="tspan10036"><tspan
+       id="tspan2132"><tspan
          style="font-style:italic;font-size:68.4707px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';letter-spacing:12.2422px;fill:#b67c00"
-         id="tspan10034">The Suntouched Sea</tspan></tspan></text>
+         id="tspan2130">The Suntouched Sea</tspan></tspan></text>
   <text
      xml:space="preserve"
      id="text1049-3-2-6-0-6-7-6-3-9-7-9"
@@ -773,15 +817,15 @@
      y="0"><tspan
        x="482.70508"
        y="944.38765"
-       id="tspan10040"><tspan
+       id="tspan2136"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan10038">
+         id="tspan2134">
 </tspan></tspan><tspan
        x="192.14921"
        y="1010.3718"
-       id="tspan10044"><tspan
+       id="tspan2140"><tspan
          style="font-style:italic;font-size:68.4707px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';letter-spacing:12.2422px;fill:#b67c00"
-         id="tspan10042">The Endless Sea</tspan></tspan></text>
+         id="tspan2138">The Endless Sea</tspan></tspan></text>
   <text
      xml:space="preserve"
      id="text1049-3-2-6-0-6-7-6-3-9-0"
@@ -791,15 +835,15 @@
      y="0"><tspan
        x="326.39258"
        y="944.38765"
-       id="tspan10048"><tspan
+       id="tspan2144"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan10046">
+         id="tspan2142">
 </tspan></tspan><tspan
        x="270.6407"
        y="1002.2576"
-       id="tspan10052"><tspan
+       id="tspan2148"><tspan
          style="font-style:italic;font-size:58.6892px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';fill:#b67c00"
-         id="tspan10050">Usol</tspan></tspan></text>
+         id="tspan2146">Usol</tspan></tspan></text>
   <circle
      style="display:inline;fill:#b67c00;fill-opacity:1;stroke-width:0.125985;filter:url(#filter2007)"
      id="circle1093-8-9-5-6-9-6-8-2-2-2"
@@ -815,15 +859,15 @@
      y="0"><tspan
        x="326.39258"
        y="944.38765"
-       id="tspan10056"><tspan
+       id="tspan2152"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan10054">
+         id="tspan2150">
 </tspan></tspan><tspan
        x="270.41145"
        y="1002.2576"
-       id="tspan10060"><tspan
+       id="tspan2156"><tspan
          style="font-style:italic;font-size:58.6892px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';fill:#b67c00"
-         id="tspan10058">Soule</tspan></tspan></text>
+         id="tspan2154">Soule</tspan></tspan></text>
   <text
      xml:space="preserve"
      id="text1049-3-2-6-0-6-7-6-3-9-0-3-6"
@@ -833,15 +877,15 @@
      y="0"><tspan
        x="326.39258"
        y="944.38765"
-       id="tspan10064"><tspan
+       id="tspan2160"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan10062">
+         id="tspan2158">
 </tspan></tspan><tspan
        x="266.858"
        y="1002.2576"
-       id="tspan10068"><tspan
+       id="tspan2164"><tspan
          style="font-style:italic;font-size:58.6892px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';fill:#b67c00"
-         id="tspan10066">Yllan</tspan></tspan></text>
+         id="tspan2162">Yllan</tspan></tspan></text>
   <text
      xml:space="preserve"
      id="text1049-3-2-6-0-6-7-6-3-9-9"
@@ -851,15 +895,15 @@
      y="0"><tspan
        x="326.39258"
        y="944.38765"
-       id="tspan10072"><tspan
+       id="tspan2168"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan10070">
+         id="tspan2166">
 </tspan></tspan><tspan
        x="257.34393"
        y="1002.2576"
-       id="tspan10076"><tspan
+       id="tspan2172"><tspan
          style="font-style:italic;font-size:58.6892px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';fill:#b67c00"
-         id="tspan10074">Ithaar</tspan></tspan></text>
+         id="tspan2170">Ithaar</tspan></tspan></text>
   <path
      sodipodi:type="star"
      style="display:inline;fill:#b67c00;fill-opacity:1;stroke-width:0.0967564;filter:url(#filter2007)"
@@ -923,15 +967,15 @@
      y="0"><tspan
        x="326.39258"
        y="944.38765"
-       id="tspan10080"><tspan
+       id="tspan2176"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan10078">
+         id="tspan2174">
 </tspan></tspan><tspan
        x="261.16962"
        y="1002.2576"
-       id="tspan10084"><tspan
+       id="tspan2180"><tspan
          style="font-style:italic;font-size:58.6892px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';fill:#b67c00"
-         id="tspan10082">Tubul</tspan></tspan></text>
+         id="tspan2178">Tubul</tspan></tspan></text>
   <text
      xml:space="preserve"
      id="text1049-3-2-6-0-6-7-6-3-9-0-3-6-8-3"
@@ -941,15 +985,15 @@
      y="0"><tspan
        x="326.39258"
        y="944.38765"
-       id="tspan10088"><tspan
+       id="tspan2184"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan10086">
+         id="tspan2182">
 </tspan></tspan><tspan
        x="240.59401"
        y="1002.2576"
-       id="tspan10092"><tspan
+       id="tspan2188"><tspan
          style="font-style:italic;font-size:58.6892px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';fill:#b67c00"
-         id="tspan10090">Shai Yn</tspan></tspan></text>
+         id="tspan2186">Shai Yn</tspan></tspan></text>
   <text
      xml:space="preserve"
      id="text1049-3-2-6-0-6-7-6-3-9-0-3-6-8-3-2"
@@ -959,15 +1003,15 @@
      y="0"><tspan
        x="326.39258"
        y="944.38765"
-       id="tspan10096"><tspan
+       id="tspan2192"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan10094">
+         id="tspan2190">
 </tspan></tspan><tspan
        x="246.39702"
        y="1002.2576"
-       id="tspan10100"><tspan
+       id="tspan2196"><tspan
          style="font-style:italic;font-size:58.6892px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';fill:#b67c00"
-         id="tspan10098">Kwaixl</tspan></tspan></text>
+         id="tspan2194">Kwaixl</tspan></tspan></text>
   <text
      xml:space="preserve"
      id="text1049-3-2-6-0-6-7-6-3-9-0-3-6-8-3-2-7"
@@ -977,15 +1021,15 @@
      y="0"><tspan
        x="326.39258"
        y="944.38765"
-       id="tspan10104"><tspan
+       id="tspan2200"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan10102">
+         id="tspan2198">
 </tspan></tspan><tspan
        x="259.06334"
        y="1002.2576"
-       id="tspan10108"><tspan
+       id="tspan2204"><tspan
          style="font-style:italic;font-size:58.6892px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';fill:#b67c00"
-         id="tspan10106">Qyiax</tspan></tspan></text>
+         id="tspan2202">Qyiax</tspan></tspan></text>
   <text
      xml:space="preserve"
      id="text1049-3-2-6-0-6-7-6-3-9-0-3-6-8-3-2-7-4"
@@ -995,15 +1039,15 @@
      y="0"><tspan
        x="326.39258"
        y="944.38765"
-       id="tspan10112"><tspan
+       id="tspan2208"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan10110">
+         id="tspan2206">
 </tspan></tspan><tspan
        x="251.13973"
        y="1002.2576"
-       id="tspan10116"><tspan
+       id="tspan2212"><tspan
          style="font-style:italic;font-size:58.6892px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';fill:#b67c00"
-         id="tspan10114">Zerqan</tspan></tspan></text>
+         id="tspan2210">Zerqan</tspan></tspan></text>
   <text
      xml:space="preserve"
      id="text1049-3-2-6-0-6-7-6-3-9-0-3-6-8-3-2-7-4-0"
@@ -1013,15 +1057,15 @@
      y="0"><tspan
        x="326.39258"
        y="944.38765"
-       id="tspan10120"><tspan
+       id="tspan2216"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan10118">
+         id="tspan2214">
 </tspan></tspan><tspan
        x="255.7678"
        y="1002.2576"
-       id="tspan10124"><tspan
+       id="tspan2220"><tspan
          style="font-style:italic;font-size:58.6892px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';fill:#b67c00"
-         id="tspan10122">Lyreth</tspan></tspan></text>
+         id="tspan2218">Lyreth</tspan></tspan></text>
   <text
      xml:space="preserve"
      id="text1049-3-2-6-0-6-7-6-3-9-0-3-6-8-3-2-7-4-0-5"
@@ -1031,15 +1075,15 @@
      y="0"><tspan
        x="326.39258"
        y="944.38765"
-       id="tspan10128"><tspan
+       id="tspan2224"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan10126">
+         id="tspan2222">
 </tspan></tspan><tspan
        x="259.83708"
        y="1002.2576"
-       id="tspan10132"><tspan
+       id="tspan2228"><tspan
          style="font-style:italic;font-size:58.6892px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';fill:#b67c00"
-         id="tspan10130">Graev</tspan></tspan></text>
+         id="tspan2226">Graev</tspan></tspan></text>
   <text
      xml:space="preserve"
      id="text1049-3-2-6-0-6-7-6-3-9-0-3-6-8-3-2-7-4-6"
@@ -1049,15 +1093,15 @@
      y="0"><tspan
        x="326.39258"
        y="944.38765"
-       id="tspan10136"><tspan
+       id="tspan2232"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan10134">
+         id="tspan2230">
 </tspan></tspan><tspan
        x="231.18024"
        y="1002.2576"
-       id="tspan10140"><tspan
+       id="tspan2236"><tspan
          style="font-style:italic;font-size:58.6892px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';fill:#b67c00"
-         id="tspan10138">Silk Port</tspan></tspan></text>
+         id="tspan2234">Silk Port</tspan></tspan></text>
   <circle
      style="display:inline;fill:#b67c00;fill-opacity:1;stroke-width:0.125985;filter:url(#filter2007)"
      id="circle1093-8-9-5-6-9-6-8-2-2-2-5"
@@ -1097,15 +1141,15 @@
      y="0"><tspan
        x="409.4082"
        y="944.38765"
-       id="tspan10144"><tspan
+       id="tspan2240"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan10142">
+         id="tspan2238">
 </tspan></tspan><tspan
        x="126.44449"
        y="1010.3718"
-       id="tspan10148"><tspan
+       id="tspan2244"><tspan
          style="font-style:italic;font-size:68.4707px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';letter-spacing:12.2422px;fill:#b67c00"
-         id="tspan10146">The Winter Sea</tspan></tspan></text>
+         id="tspan2242">The Winter Sea</tspan></tspan></text>
   <text
      xml:space="preserve"
      id="text1049-3-2-6-0-6-7-6-3-9-7-60-6"
@@ -1115,15 +1159,15 @@
      y="0"><tspan
        x="409.4082"
        y="944.38765"
-       id="tspan10152"><tspan
+       id="tspan2248"><tspan
          style="text-anchor:middle;fill:#b67c00"
-         id="tspan10150">
+         id="tspan2246">
 </tspan></tspan><tspan
        x="144.78247"
        y="1010.3718"
-       id="tspan10156"><tspan
+       id="tspan2252"><tspan
          style="font-style:italic;font-size:68.4707px;font-family:'IM FELL English';-inkscape-font-specification:'IM FELL English Italic';letter-spacing:12.2422px;fill:#b67c00"
-         id="tspan10154">The Silent Sea </tspan></tspan></text>
+         id="tspan2250">The Silent Sea </tspan></tspan></text>
   <g
      inkscape:groupmode="layer"
      id="layer1"
