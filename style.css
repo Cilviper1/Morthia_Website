@@ -8,7 +8,7 @@ body {
 }
 
 main {
-  height: calc(100% - 64px);
+  height: calc(100% - 48px);
 }
 
 /* Landing */
@@ -71,11 +71,10 @@ main {
 }
 
 /* end landing */
-
-.wrapper-home {
+#grid-wrapper{
   height:100%;
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 1fr 0px;
   justify-content: center;
 }
 
@@ -130,15 +129,15 @@ li a {
 }
 
 h3 {
-  font-family: "Metamorphous", cursive;
+  font-family: "IM Fell English", serif;
   color: #b67c00;
   font-size: 1.3em;
   margin-bottom: 5px;
 }
 
 h4 {
-  font-family: "Metamorphous", cursive;
-  color: white;
+  font-family: "IM Fell English", serif;
+  color: #222222;
   font-size: 1.1em;
   margin-top: 12px;
 }
@@ -155,24 +154,31 @@ h4 {
 
 /* Sidebar */
 .sidebar-container {
-  background-color: #222222;
-  padding: 80px 25px 0 25px;
-  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+  background-color: #f2ecda;
+  padding: 48px 0;
+  color: #222222;
+  overflow-y: auto;
+  z-index: 999;
+  font-size: 1.1rem;
 }
 
 .close-btn {
+  position: absolute;
+  transform: translateX(-24px);
   font-family: sans-serif;
-  text-align: right;
-  color: rgb(160, 160, 160);
+  color: #6a6c6a;
   cursor: pointer;
-  margin: 0 0 0 0;
-  font-size: 1.6em;
-}
-
-.close-btn:hover {
-  font-family: sans-serif;
+  margin: 0;
+  width: 12px;
+  padding: 16px 6px;
+  border-radius: 8px 0 0 8px;
+  background-color: #b5b0a1;
+  font-size: 1rem;
   text-align: right;
-  color: white;
+}
+.close-btn:hover {
+  text-align: right;
+  color: black;
   cursor: pointer;
 }
 
@@ -181,44 +187,8 @@ h4 {
   text-align: center;
 }
 
-@media only screen and (min-width: 1520px) {
-  .wrapper-home {
-    flex-direction: column;
-    grid-template-columns: 1fr 500px;
-  }
-}
-
-@media only screen and (max-width: 1280px) {
-  .sidebar-container {
-    padding: 80px 15px 0 15px;
-  }
-
-  p {
-    font-size: 1.1em;
-  }
-
-  h3 {
-    font-size: 1.1em;
-  }
-
-  h4 {
-    font-size: 0.9em;
-  }
-}
-
-@media only screen and (max-width: 1080px) {
-  .sidebar-container {
-    padding: 60px 15px 0 15px;
-  }
-
-  footer {
-    height: 75px;
-    background-size: 125rem;
-  }
-}
-
 @media only screen and (max-width: 900px) {
-  .wrapper-home {
+  #grid-wrapper {
     flex-direction: column;
     grid-template-columns: 1fr;
     grid-template-rows: 2fr;
