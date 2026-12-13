@@ -23,6 +23,10 @@ const els = {
   eras: document.getElementById('eraBar'),
   list: document.getElementById('eventList'),
   text: document.getElementById('historyText'),
+  search: document.getElementById('eventSearch'),
+  eraHeading: document.getElementById('eraHeading'),
+  eraSpan: document.getElementById('eraSpan'),
+  count: document.getElementById('eventCount'),
 };
 
 let data = { title: '', eras: [] };
@@ -88,8 +92,16 @@ function renderList() {
   els.list.innerHTML = '';
   if (!era) return;
 
-  const items = [{ i: -1, year: '', title: `${era.name} — Overview`, cls: 'overview' },
-    ...era.events.map((ev, i) => ({ i, year: ev.year, title: ev.title }))];
+  els.eraHeading.textContent = era.name;
+  els.eraSpan.textContent = era.span || '';
+  const q = els.search.value.trim().toLowerCase();
+  const events = era.events
+    .map((ev, i) => ({ i, year: ev.year, title: ev.title }))
+    .filter(ev => !q || `${ev.year} ${ev.title}`.toLowerCase().includes(q));
+  const n = era.events.length;
+  els.count.textContent = q ? `${events.length} of ${n} events` : `${n} event${n === 1 ? '' : 's'}`;
+
+  const items = [{ i: -1, year: '', title: 'Era overview', cls: 'overview' }, ...events];
 
   for (const item of items) {
     const li = el('li', item.cls || '');
@@ -105,6 +117,8 @@ function renderList() {
   }
   if (!era.events.length) {
     els.list.append(el('li', 'empty', 'No events in this era yet.'));
+  } else if (!events.length) {
+    els.list.append(el('li', 'empty', 'No events match your search.'));
   }
 }
 
@@ -178,7 +192,10 @@ function syncUrl() {
   history.replaceState(null, '', `?${params}`);
 }
 
+els.search.addEventListener('input', renderList);
+
 function select(e, i) {
+  if (e !== eraIndex) els.search.value = '';
   eraIndex = e;
   eventIndex = i;
   renderEras();

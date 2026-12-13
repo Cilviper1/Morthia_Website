@@ -36,6 +36,17 @@
 
     <!-- Left: events in the selected era -->
     <aside class="panel event-panel">
+      <div class="event-head">
+        <div>
+          <div class="event-head-name" id="eraHeading"></div>
+          <div class="event-head-span" id="eraSpan"></div>
+        </div>
+        <label class="field">
+          <span>Search events</span>
+          <input type="search" id="eventSearch" placeholder="Year or title…" autocomplete="off" />
+        </label>
+        <div class="filter-footer"><span id="eventCount"></span></div>
+      </div>
       <ul class="place-list event-list" id="eventList" aria-label="Events"></ul>
     </aside>
 
