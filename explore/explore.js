@@ -289,7 +289,7 @@ function showDetails(p) {
 
   if (p.layer) {
     const actions = el('div', 'detail-actions');
-    const btn = el('button', 'btn', 'Show on map');
+    const btn = el('button', 'btn btn-accent', 'Show on map');
     btn.type = 'button';
     btn.addEventListener('click', () => map.flyToBounds(p.layer.getBounds(), { padding: [60, 60], maxZoom: 0, duration: 0.8 }));
     actions.append(btn);

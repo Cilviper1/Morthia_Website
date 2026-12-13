@@ -4,31 +4,29 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Morthia — Map Editor</title>
+  <link rel="icon" type="image/png" href="../images/favicon.png" />
 
-  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Metamorphous&family=Overlock&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Metamorphous&family=Overlock:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
+  <link rel="stylesheet" href="../style.css" />
   <link rel="stylesheet" href="./editor.css" />
 </head>
-<body>
+<body class="app-page editor-page">
 
-<header>
-  <div style="display:flex; align-items:center; gap:12px;">
-    <a href="index.html" id="regionHomeLink" style="text-decoration:none;">
-      <div class="header-title" style="cursor:pointer;">
-        <span id="regionTitle" style="all:unset;">Morthia</span> <span>/ Map Editor</span>
-      </div>
-    </a>
+<header class="compact">
+  <div class="header-left">
+    <a href="index.html" id="regionHomeLink" class="header-title"><span id="regionTitle">Morthia</span><span class="subtitle">/ Map Editor</span></a>
     <div class="mode-indicator" id="modeIndicator">VIEW MODE</div>
   </div>
   <div class="header-actions">
     <button class="btn btn-secondary" id="loadJsonBtn">Load places.json</button>
     <input type="file" id="fileInput" accept=".json" style="display:none" />
-    <button class="btn btn-success" id="exportBtn">⬇ Export places.json</button>
+    <button class="btn btn-primary" id="exportBtn">⬇ Export places.json</button>
   </div>
 </header>
 
-<div class="workspace">
+<main class="workspace">
   <!-- Sidebar -->
   <div class="sidebar">
     <div class="sidebar-tabs">
@@ -45,33 +43,31 @@
 
       <div class="form-panel">
         <div class="form-section-title">Region Shape
-          <button class="btn btn-secondary" id="redrawBtn" style="flex:1; font-size:0.72rem;">
-            ✏ Redraw Shape
-          </button> 
+          <button class="btn btn-secondary btn-small" id="redrawBtn" style="margin-left:auto;">✏ Redraw Shape</button>
         </div>
 
         <div class="polygon-status no-polygon" id="polygonStatus">
           No polygon drawn yet — use the draw tool on the map.
         </div>
 
-        <div style="display:flex; gap:8px; margin-bottom:8px;">
-          <button class="btn btn-secondary" id="clearPolygonBtn" style="flex:1; font-size:0.72rem;">✕ Clear Shape</button>
+        <div class="button-row">
+          <button class="btn btn-secondary btn-small" id="clearPolygonBtn">✕ Clear Shape</button>
         </div>
 
-        <div class="form-section-title" style="margin-top:4px;">Excluded Areas (holes)</div>
-        <div class="draw-hint" style="margin-bottom:8px;">
+        <div class="form-section-title" style="margin-top:14px;">Excluded Areas (holes)</div>
+        <div class="draw-hint">
           Cut areas out of the shape, e.g. a lake or another location inside it.
         </div>
-        <div style="display:flex; gap:8px; margin-bottom:8px;">
-          <button class="btn btn-secondary" id="drawHoleBtn" style="flex:1; font-size:0.72rem;">◌ Draw Hole</button>
-          <button class="btn btn-secondary" id="pickHoleBtn" style="flex:1; font-size:0.72rem;">⊖ Cut Out a Place</button>
+        <div class="button-row">
+          <button class="btn btn-secondary btn-small" id="drawHoleBtn">◌ Draw Hole</button>
+          <button class="btn btn-secondary btn-small" id="pickHoleBtn">⊖ Cut Out a Place</button>
         </div>
-        <div style="display:flex; gap:8px; margin-bottom:16px;">
-          <button class="btn btn-secondary" id="undoHoleBtn" style="flex:1; font-size:0.72rem;">↶ Remove Last Hole</button>
-          <button class="btn btn-secondary" id="clearHolesBtn" style="flex:1; font-size:0.72rem;">✕ Clear Holes</button>
+        <div class="button-row last">
+          <button class="btn btn-secondary btn-small" id="undoHoleBtn">↶ Remove Last Hole</button>
+          <button class="btn btn-secondary btn-small" id="clearHolesBtn">✕ Clear Holes</button>
         </div>
 
-        <div class="form-section-title">Place Details</div>
+        <div class="form-section-title" style="margin-top:14px;">Place Details</div>
 
         <div class="form-group">
           <label>Name *</label>
@@ -137,7 +133,7 @@
 
   <!-- Map -->
   <div id="map"></div>
-</div>
+</main>
 
 <div class="toast" id="toast"></div>
 
