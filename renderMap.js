@@ -4,9 +4,17 @@ const sidebarContainer = document.querySelector(".sidebar-container");
 const sidebarContent = document.querySelector(".sidebar-content");
 const wrapper = document.querySelector(".wrapper-home");
 
+// Returns {} if the places file is missing or not valid JSON,
+// so the map image still shows even when the places data is broken.
 async function loadPlaceInfo(placesPath) {
-  const res = await fetch(placesPath)
-  return res.json()
+  try {
+    const res = await fetch(placesPath)
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    return await res.json()
+  } catch (err) {
+    console.warn(`Could not load places from ${placesPath}:`, err.message)
+    return {}
+  }
 }
 
 // Opens sidebar and populates it with place info
