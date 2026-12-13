@@ -42,8 +42,8 @@ h2 {
   width: 100%;
   max-width: 1200px;
   opacity: 70%;
-  border: 2px rgb(223, 223, 223) double;
-  transition: all ease-in-out 200ms;
+  border: 2px rgb(50, 50, 50) double;
+  transition: all ease-in-out 222ms;
 }
 
 .map-select-container:hover {
