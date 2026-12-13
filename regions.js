@@ -12,7 +12,7 @@ const REGIONS = {
   },
   Askeris: {
     name: 'Askeris',
-    image: '../images/Askeris-min.jpg',
+    image: '../images/Askeris-main.jpg',
     height: 6144,
     width: 8192,
     places: '../Askeris/places.json',
