@@ -77,7 +77,7 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = '../Morthia/
 
   for (const placeInfo of Object.values(placesInfo)) {
     if (placeInfo.coords) {
-      L.polygon(placeInfo.coords, { color: 'transparent', fillOpacity: 0 })
+      L.polygon(placeRings(placeInfo), { color: 'transparent', fillOpacity: 0 })
         .on('click', () => getInfo(placeInfo))
         .on('mouseover', function () { this.setStyle({ fillColor: '#fff', fillOpacity: 0.15 }) })
         .on('mouseout', function () { this.setStyle({ fillOpacity: 0 }) })

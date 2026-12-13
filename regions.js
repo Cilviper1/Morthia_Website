@@ -21,3 +21,12 @@ const REGIONS = {
 };
 
 const DEFAULT_REGION = 'Morthia';
+
+// A place's shape for L.polygon(): the outline, plus any cut-out holes.
+// Places store holes separately ("holes": [[[lat, lng], ...], ...]) so
+// anything that only reads "coords" keeps working.
+function placeRings(info) {
+  return Array.isArray(info.holes) && info.holes.length
+    ? [info.coords, ...info.holes]
+    : info.coords;
+}

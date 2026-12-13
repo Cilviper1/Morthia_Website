@@ -54,8 +54,21 @@
           No polygon drawn yet — use the draw tool on the map.
         </div>
 
-        <div style="display:flex; gap:8px; margin-bottom:16px;">
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
           <button class="btn btn-secondary" id="clearPolygonBtn" style="flex:1; font-size:0.72rem;">✕ Clear Shape</button>
+        </div>
+
+        <div class="form-section-title" style="margin-top:4px;">Excluded Areas (holes)</div>
+        <div class="draw-hint" style="margin-bottom:8px;">
+          Cut areas out of the shape, e.g. a lake or another location inside it.
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <button class="btn btn-secondary" id="drawHoleBtn" style="flex:1; font-size:0.72rem;">◌ Draw Hole</button>
+          <button class="btn btn-secondary" id="pickHoleBtn" style="flex:1; font-size:0.72rem;">⊖ Cut Out a Place</button>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:16px;">
+          <button class="btn btn-secondary" id="undoHoleBtn" style="flex:1; font-size:0.72rem;">↶ Remove Last Hole</button>
+          <button class="btn btn-secondary" id="clearHolesBtn" style="flex:1; font-size:0.72rem;">✕ Clear Holes</button>
         </div>
 
         <div class="form-section-title">Place Details</div>
@@ -158,6 +171,9 @@
   let placesData   = {};
   let editingKey   = null;
   let drawnPolygon = null;
+  let holeMode = false;   // next drawn shape becomes a hole in drawnPolygon
+  let pickMode = false;   // next clicked place becomes a hole in drawnPolygon
+  let holeDrawer = null;
   let allLayers    = {};
   let redrawMode = false;
   let startPointMarker = null;
@@ -197,12 +213,25 @@
 
   map.on(L.Draw.Event.DRAWSTART, () => {
     setModeIndicator(true);
+    if (holeMode) return; // keep the current shape; we're cutting a hole in it
     if (drawnPolygon) { drawnItems.removeLayer(drawnPolygon); drawnPolygon = null; }
     updatePolygonStatus();
   });
 
+  map.on(L.Draw.Event.DRAWSTOP, () => {
+    setModeIndicator(false);
+    holeMode = false;
+    holeDrawer = null;
+  });
+
 map.on(L.Draw.Event.CREATED, (e) => {
   setModeIndicator(false);
+
+  if (holeMode) {
+    holeMode = false;
+    addHole(e.layer.getLatLngs()[0].map(ll => [ll.lat, ll.lng]));
+    return;
+  }
 
   drawnPolygon = e.layer;
   drawnItems.addLayer(drawnPolygon);
@@ -292,11 +321,11 @@ function updateStartPointMarker(latlng) {
 
     for (const [key, info] of Object.entries(placesData)) {
       if (!info.coords) continue;
-      const layer = L.polygon(info.coords, {
+      const layer = L.polygon(placeRings(info), {
         color: '#b67c00', fillColor: '#b67c00', fillOpacity: 0.08, weight: 1, opacity: 0.5,
       });
       layer.bindTooltip(info.place || key, { sticky: true });
-      layer.on('click', () => loadPlaceForEditing(key));
+      layer.on('click', () => onPlaceLayerClick(key));
       layer.addTo(map);
       allLayers[key] = layer;
     }
@@ -364,9 +393,7 @@ function updateStartPointMarker(latlng) {
 
     if (drawnPolygon) { drawnItems.removeLayer(drawnPolygon); drawnPolygon = null; }
     if (info.coords) {
-      drawnPolygon = L.polygon(info.coords, {
-        color: '#d4a030', fillColor: '#d4a030', fillOpacity: 0.25, weight: 2,
-      });
+      drawnPolygon = L.polygon(placeRings(info), EDIT_STYLE);
       drawnItems.addLayer(drawnPolygon);
     }
     updatePolygonStatus();
@@ -394,7 +421,11 @@ if (redrawMode && editingKey) {
   key = editingKey || name;
 }
     
+    const holes  = drawnPolygon.getLatLngs().slice(1)
+      .map(ring => ring.map(ll => [ll.lat, ll.lng]))
+      .filter(ring => ring.length >= 3);
     const entry  = { place: name, coords };
+    if (holes.length) entry.holes = holes;
 
     const type   = document.getElementById('fieldType').value.trim();
     const region = document.getElementById('fieldRegion').value.trim();
@@ -417,11 +448,11 @@ if (redrawMode && editingKey) {
     editingKey = key;
 
     if (allLayers[key]) { map.removeLayer(allLayers[key]); }
-    const newLayer = L.polygon(coords, {
+    const newLayer = L.polygon(placeRings(entry), {
       color: '#b67c00', fillColor: '#b67c00', fillOpacity: 0.08, weight: 1, opacity: 0.5,
     });
     newLayer.bindTooltip(name, { sticky: true });
-    newLayer.on('click', () => loadPlaceForEditing(key));
+    newLayer.on('click', () => onPlaceLayerClick(key));
     newLayer.addTo(map);
     allLayers[key] = newLayer;
 
@@ -474,8 +505,11 @@ if (redrawMode && editingKey) {
   function updatePolygonStatus() {
     const el = document.getElementById('polygonStatus');
     if (drawnPolygon) {
-      const pts = drawnPolygon.getLatLngs()[0].length;
-      el.textContent = `✓ Shape ready — ${pts} points`;
+      const rings = drawnPolygon.getLatLngs();
+      const pts = rings[0].length;
+      const holes = rings.length - 1;
+      el.textContent = `✓ Shape ready — ${pts} points` +
+        (holes ? ` · ${holes} hole${holes === 1 ? '' : 's'}` : '');
       el.className = 'polygon-status has-polygon';
     } else {
       el.textContent = 'No polygon drawn yet — use the draw tool on the map.';
@@ -488,6 +522,109 @@ if (redrawMode && editingKey) {
     el.textContent = drawing ? 'DRAWING' : 'VIEW MODE';
     el.className = 'mode-indicator' + (drawing ? ' drawing' : '');
   }
+
+  // ---------- Holes / excluded areas ----------
+
+  const EDIT_STYLE = { color: '#d4a030', fillColor: '#d4a030', fillOpacity: 0.25, weight: 2 };
+
+  // Ray-casting point-in-polygon on [lat, lng] pairs
+  function pointInRing(pt, ring) {
+    const [y, x] = pt;
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [yi, xi] = ring[i], [yj, xj] = ring[j];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
+
+  function outerRing() {
+    return drawnPolygon.getLatLngs()[0].map(ll => [ll.lat, ll.lng]);
+  }
+
+  function setRings(rings) {
+    // Rebuild the shape being edited with a new set of rings [outer, ...holes]
+    drawnItems.removeLayer(drawnPolygon);
+    drawnPolygon = L.polygon(rings.length > 1 ? rings : rings[0], EDIT_STYLE);
+    drawnItems.addLayer(drawnPolygon);
+    updatePolygonStatus();
+  }
+
+  function currentRings() {
+    return drawnPolygon.getLatLngs().map(r => r.map(ll => [ll.lat, ll.lng]));
+  }
+
+  function addHole(hole, label = 'Hole') {
+    if (!drawnPolygon) { toast('Draw the main shape first', 'error'); return false; }
+    if (hole.length < 3) { toast('A hole needs at least 3 points', 'error'); return false; }
+    const outer = outerRing();
+    const outside = hole.filter(pt => !pointInRing(pt, outer)).length;
+    if (outside) {
+      toast(`${label} isn't fully inside the shape (${outside} of ${hole.length} points outside)`, 'error');
+      return false;
+    }
+    setRings([...currentRings(), hole]);
+    toast(`${label} cut out — click Save to keep it`, 'success');
+    return true;
+  }
+
+  function setPickMode(on) {
+    pickMode = on;
+    const btn = document.getElementById('pickHoleBtn');
+    btn.textContent = on ? 'Click a place… (Esc to cancel)' : '⊖ Cut Out a Place';
+    btn.classList.toggle('btn-primary', on);
+    btn.classList.toggle('btn-secondary', !on);
+    setModeIndicator(on);
+    if (on) document.getElementById('modeIndicator').textContent = 'PICK A PLACE';
+  }
+
+  function onPlaceLayerClick(key) {
+    if (!pickMode) { loadPlaceForEditing(key); return; }
+    setPickMode(false);
+    if (key === editingKey) { toast("A place can't be cut out of itself", 'error'); return; }
+    const info = placesData[key];
+    if (!info || !info.coords) return;
+    addHole(info.coords.map(([lat, lng]) => [lat, lng]), `"${info.place || key}"`);
+  }
+
+  document.getElementById('drawHoleBtn').addEventListener('click', () => {
+    if (!drawnPolygon) { toast('Draw or select the main shape first', 'error'); return; }
+    setPickMode(false);
+    holeMode = true;
+    holeDrawer = new L.Draw.Polygon(map, {
+      shapeOptions: { color: '#e05050', fillColor: '#e05050', fillOpacity: 0.2, weight: 2 },
+      showArea: false,
+    });
+    holeDrawer.enable();
+    toast('Draw the area to exclude — click the first point to finish');
+  });
+
+  document.getElementById('pickHoleBtn').addEventListener('click', () => {
+    if (!drawnPolygon) { toast('Draw or select the main shape first', 'error'); return; }
+    if (holeDrawer) holeDrawer.disable();
+    setPickMode(!pickMode);
+    if (pickMode) toast('Click the place on the map to cut out of this shape');
+  });
+
+  document.getElementById('undoHoleBtn').addEventListener('click', () => {
+    if (!drawnPolygon) return;
+    const rings = currentRings();
+    if (rings.length < 2) { toast('No holes to remove', 'error'); return; }
+    setRings(rings.slice(0, -1));
+    toast('Last hole removed — click Save to keep the change', 'success');
+  });
+
+  document.getElementById('clearHolesBtn').addEventListener('click', () => {
+    if (!drawnPolygon) return;
+    const rings = currentRings();
+    if (rings.length < 2) { toast('No holes to clear', 'error'); return; }
+    setRings([rings[0]]);
+    toast('Holes cleared — click Save to keep the change', 'success');
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && pickMode) setPickMode(false);
+  });
 
   let toastTimer;
   function toast(msg, type = '') {

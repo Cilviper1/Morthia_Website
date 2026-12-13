@@ -93,7 +93,7 @@ function buildPlaces(data) {
   const withShapes = places.filter(p => Array.isArray(p.info.coords) && p.info.coords.length > 2);
   withShapes.sort((a, b) => area(b.info.coords) - area(a.info.coords));
   for (const p of withShapes) {
-    p.layer = L.polygon(p.info.coords, STYLE_MATCH)
+    p.layer = L.polygon(placeRings(p.info), STYLE_MATCH)
       .on('click', () => selectPlace(p.key, { fly: false }))
       .on('mouseover', () => setHover(p.key))
       .on('mouseout', () => setHover(null))
