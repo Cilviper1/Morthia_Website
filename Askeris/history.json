@@ -1,0 +1,71 @@
+{
+  "title": "History of Askeris",
+  "eras": [
+    {
+      "id": "the-first-era",
+      "name": "The First Era",
+      "span": "0 – 500",
+      "summary": "<p>Write an overview of this era here: what defined it, who held power, and how it began and ended. This text appears when someone opens the era before picking an event.</p>",
+      "events": [
+        {
+          "id": "0-event-of-note",
+          "year": "0",
+          "title": "Event of Note",
+          "body": "<p>Describe what happened. You can use <strong>bold</strong> and <em>italic</em> text, and it will look the same on the site.</p>\n<p>Add as many paragraphs as you need.</p>"
+        },
+        {
+          "id": "120-event-of-note",
+          "year": "120",
+          "title": "Event of Note",
+          "body": "<p>Describe what happened in this year.</p>\n<h4>Consequences</h4>\n<p>Sub-headings like this one help break up longer entries.</p>\n<ul><li>Bullet lists work too</li><li>One point per line</li></ul>"
+        },
+        {
+          "id": "480-event-of-note",
+          "year": "480",
+          "title": "Event of Note",
+          "body": "<p>Describe what happened in this year.</p>"
+        }
+      ]
+    },
+    {
+      "id": "the-second-era",
+      "name": "The Second Era",
+      "span": "500 – 1200",
+      "summary": "<p>Overview of the second era.</p>",
+      "events": [
+        {
+          "id": "512-event-of-note",
+          "year": "512",
+          "title": "Event of Note",
+          "body": "<p>Describe what happened in this year.</p>"
+        },
+        {
+          "id": "870-event-of-note",
+          "year": "870",
+          "title": "Event of Note",
+          "body": "<p>Describe what happened in this year.</p>"
+        }
+      ]
+    },
+    {
+      "id": "the-third-era",
+      "name": "The Third Era",
+      "span": "1200 – Present",
+      "summary": "<p>Overview of the third era.</p>",
+      "events": [
+        {
+          "id": "1204-event-of-note",
+          "year": "1204",
+          "title": "Event of Note",
+          "body": "<p>Describe what happened in this year.</p>"
+        },
+        {
+          "id": "1350-event-of-note",
+          "year": "1350",
+          "title": "Event of Note",
+          "body": "<p>Describe what happened in this year.</p>"
+        }
+      ]
+    }
+  ]
+}

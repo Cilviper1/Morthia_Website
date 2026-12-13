@@ -8,6 +8,7 @@ const REGIONS = {
     height: 6144,
     width: 8192,
     places: '../Morthia/places.json',
+    history: '../Morthia/history.json',
     home: '../Morthia/index.html',
   },
   Askeris: {
@@ -16,6 +17,7 @@ const REGIONS = {
     height: 6144,
     width: 8192,
     places: '../Askeris/places.json',
+    history: '../Askeris/history.json',
     home: '../Askeris/index.html',
   },
 };

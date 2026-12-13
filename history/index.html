@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="../images/favicon.png" />
+  <title>History</title>
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Metamorphous&family=Overlock:wght@400;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="./history.css" />
+</head>
+
+<body class="app-page history-page">
+  <header>
+    <div class="header-content">
+      <ul class="nav-menu">
+        <li class="nav-item"><a href="../index.html">Regions</a></li>
+      </ul>
+      <ul class="nav-menu">
+        <li class="nav-item"><a id="mapLink" href="../index.html">Map</a></li>
+      </ul>
+      <h1 class="title"><a id="titleLink" href="#"><span class="title1">H</span><u>istory</u></a></h1>
+      <ul class="nav-menu">
+        <li class="nav-item"><a id="exploreLink" href="../explore/index.html">Explore</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="history">
+    <!-- Top: eras -->
+    <nav class="era-bar" id="eraBar" aria-label="Eras"></nav>
+
+    <!-- Left: events in the selected era -->
+    <aside class="panel event-panel">
+      <ul class="place-list event-list" id="eventList" aria-label="Events"></ul>
+    </aside>
+
+    <!-- Right: the text -->
+    <article class="panel history-text" id="historyText" aria-live="polite">
+      <p class="history-empty">Loading history…</p>
+    </article>
+  </main>
+
+  <script src="../regions.js"></script>
+  <script src="./history.js"></script>
+</body>
+
+</html>
