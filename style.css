@@ -20,6 +20,7 @@ h2 {
   margin: 64px 32px;
   display: flex;
   flex-direction: column;
+    border: 2px rgb(10, 10, 10) double;
   align-items: center;
 }
 
