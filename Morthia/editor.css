@@ -35,14 +35,15 @@
   font-size: 0.95rem;
   color: var(--text);
   background: var(--navy-700);
-  border: 1px solid var(--line);
-  border-bottom: 3px solid transparent;
+  border: none;
   border-radius: var(--radius);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   cursor: pointer;
+  transition: background 150ms;
 }
 .toolbar-btn:hover { background: var(--navy-600); }
-.toolbar-btn.primary { border-bottom-color: var(--gold); }
+.toolbar-btn.primary { background: var(--sea); }
+.toolbar-btn.primary:hover { background: var(--sea-light); }
 .toolbar-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 .mode-indicator {
@@ -104,6 +105,17 @@
 
 .tab-panel { display: none; flex-direction: column; flex: 1; overflow: hidden; }
 .tab-panel.active { display: flex; }
+
+/* ---------- Buttons ----------
+   Borderless. Told apart from the text boxes (navy-600) by a lighter fill;
+   main actions use the sea blue. Keyboard focus still shows a gold outline. */
+.editor-page .btn {
+  border: none;
+  background: var(--navy-500);
+}
+.editor-page .btn:hover { background: var(--line); }
+.editor-page .btn-primary { background: var(--sea); }
+.editor-page .btn-primary:hover { background: var(--sea-light); }
 
 /* ---------- Edit form ---------- */
 .form-panel {
@@ -236,16 +248,20 @@
 .btn-tiny {
   font-family: var(--font-body);
   font-size: 0.78rem;
-  padding: 3px 9px;
-  color: var(--text-soft);
-  background: transparent;
-  border: 1px solid var(--line);
+  padding: 4px 10px;
+  color: var(--text);
+  background: var(--navy-500);
+  border: none;
   border-radius: var(--radius);
   cursor: pointer;
+  transition: background 150ms;
 }
-.btn-tiny:hover { color: var(--text); border-color: var(--text-dim); background: var(--navy-600); }
-.btn-tiny.danger { border-color: var(--danger); }
-.btn-tiny.danger:hover { background: rgba(208, 96, 92, 0.2); }
+.btn-tiny:hover { background: var(--line); }
+.btn-tiny.danger { background: rgba(208, 96, 92, 0.3); }
+.btn-tiny.danger:hover { background: rgba(208, 96, 92, 0.5); }
+/* On the selected row (navy-500) step the fill up so the buttons stay visible */
+.place-item.selected .btn-tiny:not(.danger) { background: var(--line); }
+.place-item.selected .btn-tiny:not(.danger):hover { background: #44656f; }
 
 /* ---------- Toast ---------- */
 .toast {
