@@ -30,17 +30,18 @@ h2 {
 #select-world {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
 }
 
 .map-select-container {
   position: relative;
+  display: block;
+  flex: 1 1 480px;
+  max-width: 1200px;
   opacity: 70%;
   border: 2px rgb(223, 223, 223) double;
   transition: all ease-in-out 200ms;
-}
-
-.map-select-container:last-child {
-  margin-left: 24px;
 }
 
 .map-select-container:hover {
@@ -49,7 +50,8 @@ h2 {
 }
 
 .map-select-container img {
-  width: 1200px;
+  display: block;
+  width: 100%;
   height: auto;
 }
 

@@ -4,8 +4,8 @@ const sidebarContainer = document.querySelector(".sidebar-container");
 const sidebarContent = document.querySelector(".sidebar-content");
 const wrapper = document.querySelector(".wrapper-home");
 
-async function loadPlaceInfo() {
-  const res = await fetch('../Morthia/places.json')
+async function loadPlaceInfo(placesPath) {
+  const res = await fetch(placesPath)
   return res.json()
 }
 
@@ -46,8 +46,9 @@ closeBtn.addEventListener("click", collapseSidebar);
 collapseSidebar();
 
 // Leaflet
-async function renderMap(imgPath, mapHeight, mapWidth) {
-  const placesInfo = await loadPlaceInfo()
+// placesPath defaults to Morthia's data so existing pages keep working
+async function renderMap(imgPath, mapHeight, mapWidth, placesPath = '../Morthia/places.json') {
+  const placesInfo = await loadPlaceInfo(placesPath)
 
   var map = L.map("map", {
     crs: L.CRS.Simple,
