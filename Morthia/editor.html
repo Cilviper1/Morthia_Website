@@ -14,17 +14,36 @@
 </head>
 <body class="app-page editor-page">
 
-<header class="compact">
-  <div class="header-left">
-    <a href="index.html" id="regionHomeLink" class="header-title"><span id="regionTitle">Morthia</span><span class="subtitle">/ Map Editor</span></a>
-    <div class="mode-indicator" id="modeIndicator">VIEW MODE</div>
-  </div>
-  <div class="header-actions">
-    <button class="btn btn-secondary" id="loadJsonBtn">Load places.json</button>
-    <input type="file" id="fileInput" accept=".json" style="display:none" />
-    <button class="btn btn-primary" id="exportBtn">⬇ Export places.json</button>
+<header>
+  <div class="header-content">
+    <ul class="nav-menu">
+      <li class="nav-item"><a href="../index.html">Regions</a></li>
+    </ul>
+    <ul class="nav-menu">
+      <li class="nav-item"><a href="index.html" id="regionHomeLink">Map</a></li>
+    </ul>
+    <h1 class="title"><a href="#" id="titleLink"><span class="title1">E</span><u>ditor</u></a></h1>
+    <ul class="nav-menu">
+      <li class="nav-item"><a href="../history/index.html" id="historyLink">History</a></li>
+    </ul>
+    <ul class="nav-menu">
+      <li class="nav-item"><a href="../explore/index.html" id="exploreLink">Explore</a></li>
+    </ul>
   </div>
 </header>
+
+<!-- Toolbar strip, styled like the History page's era bar -->
+<div class="editor-toolbar">
+  <div class="toolbar-left">
+    <span class="toolbar-world" id="regionTitle">Morthia</span>
+    <span class="mode-indicator" id="modeIndicator">VIEW MODE</span>
+  </div>
+  <div class="toolbar-actions">
+    <button class="toolbar-btn" id="loadJsonBtn">Load places.json</button>
+    <input type="file" id="fileInput" accept=".json" style="display:none" />
+    <button class="toolbar-btn primary" id="exportBtn">⬇ Export places.json</button>
+  </div>
+</div>
 
 <main class="workspace">
   <!-- Sidebar -->
@@ -163,6 +182,9 @@
   document.title = `${REGION.name} — Map Editor`;
   document.getElementById('regionTitle').textContent = REGION.name;
   document.getElementById('regionHomeLink').href = REGION.home;
+  document.getElementById('titleLink').href = location.pathname + `?region=${encodeURIComponent(REGION_KEY)}`;
+  document.getElementById('historyLink').href = `../history/index.html?region=${encodeURIComponent(REGION_KEY)}`;
+  document.getElementById('exploreLink').href = `../explore/index.html?region=${encodeURIComponent(REGION_KEY)}`;
 
   let placesData   = {};
   let editingKey   = null;

@@ -143,32 +143,6 @@ h1 a, li a { text-decoration: none; color: var(--text); }
 /* A <button class="nav-item"> looks the same as a link */
 button.nav-item { font: inherit; font-family: var(--font-label); font-size: 18px; }
 
-/* Compact header for workspace pages (editor) */
-header.compact {
-  height: 64px;
-  padding: 0 24px;
-  gap: 16px;
-  justify-content: space-between;
-  background-size: 120rem;
-}
-
-.header-title {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 1.6rem;
-  color: var(--text);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.header-title .subtitle {
-  font-family: var(--font-body);
-  font-style: normal;
-  font-size: 0.95rem;
-  color: var(--text-dim);
-  margin-left: 8px;
-}
-
 /* ---------- Full-height app pages (Explore, Editor) ---------- */
 .app-page {
   display: flex;
