@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="../images/favicon.png" />
+  <title>Explore</title>
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Metamorphous&family=Overlock:wght@400;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="./explore.css" />
+</head>
+
+<body class="explore-page">
+  <header>
+    <div class="header-content">
+      <ul class="nav-menu">
+        <li class="nav-item"><a href="../index.html">Regions</a></li>
+      </ul>
+      <ul class="nav-menu">
+        <li class="nav-item"><a id="mapLink" href="../index.html">Map</a></li>
+      </ul>
+      <h1 class="title"><a id="titleLink" href="#"><span id="regionTitle">Explore</span></a></h1>
+      <ul class="nav-menu">
+        <li class="nav-item"><a id="editorLink" href="../Morthia/editor.html">Editor</a></li>
+      </ul>
+      <ul class="nav-menu">
+        <li class="nav-item active">Explore</li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="explore">
+    <!-- Left: filters + list -->
+    <aside class="panel list-panel">
+      <div class="filters">
+        <label class="field">
+          <span>Name</span>
+          <input type="search" id="filterName" placeholder="Search by name…" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>Type</span>
+          <select id="filterType"></select>
+        </label>
+        <label class="field">
+          <span>Kingdom / Region</span>
+          <select id="filterRegion"></select>
+        </label>
+        <div class="filter-footer">
+          <span id="resultCount">Loading…</span>
+          <button type="button" id="clearFilters" class="link-btn">Clear filters</button>
+        </div>
+      </div>
+      <ul id="placeList" class="place-list" aria-label="Locations"></ul>
+    </aside>
+
+    <!-- Middle: map -->
+    <section class="map-panel">
+      <div id="map"></div>
+    </section>
+
+    <!-- Right: details -->
+    <aside class="panel detail-panel" id="details" aria-live="polite">
+      <div class="detail-empty">
+        <p>Select a location from the list or click one on the map.</p>
+      </div>
+    </aside>
+  </main>
+
+  <script src="../regions.js"></script>
+  <script src="./explore.js"></script>
+</body>
+
+</html>
