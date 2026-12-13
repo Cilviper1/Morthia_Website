@@ -14,9 +14,9 @@
 
 <header>
   <div style="display:flex; align-items:center; gap:12px;">
-    <a href="index.html" style="text-decoration:none;">
+    <a href="index.html" id="regionHomeLink" style="text-decoration:none;">
       <div class="header-title" style="cursor:pointer;">
-        Morthia <span>/ Map Editor</span>
+        <span id="regionTitle" style="all:unset;">Morthia</span> <span>/ Map Editor</span>
       </div>
     </a>
     <div class="mode-indicator" id="modeIndicator">VIEW MODE</div>
@@ -130,11 +130,30 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+<script src="../regions.js"></script>
 <script>
-  
-  const MAP_HEIGHT = 6144;
-  const MAP_WIDTH  = 8192;
-  const IMG_PATH   = '../images/Morthia-Web-Official.jpg';
+
+  // Work out which region to edit: ?region=Askeris in the link wins,
+  // then the map page you came from, then the default region.
+  function pickRegionKey() {
+    const fromUrl = new URLSearchParams(location.search).get('region');
+    if (fromUrl && REGIONS[fromUrl]) return fromUrl;
+    try {
+      const folder = new URL(document.referrer).pathname.split('/').slice(-2, -1)[0];
+      if (folder && REGIONS[folder]) return folder;
+    } catch { /* no referrer */ }
+    return DEFAULT_REGION;
+  }
+
+  const REGION_KEY = pickRegionKey();
+  const REGION     = REGIONS[REGION_KEY];
+  const MAP_HEIGHT = REGION.height;
+  const MAP_WIDTH  = REGION.width;
+  const IMG_PATH   = REGION.image;
+
+  document.title = `${REGION.name} — Map Editor`;
+  document.getElementById('regionTitle').textContent = REGION.name;
+  document.getElementById('regionHomeLink').href = REGION.home;
 
   let placesData   = {};
   let editingKey   = null;
@@ -198,15 +217,7 @@ map.on(L.Draw.Event.CREATED, (e) => {
     toast('Shape drawn — fill in details and save.', 'success');
   }
 });
-  
-  map.on(L.Draw.Event.CREATED, (e) => {
-    setModeIndicator(false);
-    drawnPolygon = e.layer;
-    drawnItems.addLayer(drawnPolygon);
-    updatePolygonStatus();
-    activateTab('edit');
-    toast('Shape drawn — fill in details and save.', 'success');
-  });
+
 
   document.querySelectorAll('.tab').forEach(tab => {
     tab.addEventListener('click', () => activateTab(tab.dataset.tab));
@@ -451,7 +462,7 @@ if (redrawMode && editingKey) {
     a.href = url; a.download = 'places.json';
     a.click();
     URL.revokeObjectURL(url);
-    toast('places.json exported!', 'success');
+    toast(`places.json exported — save it in the ${REGION.name} folder`, 'success');
   });
 
   function populateRegionList() {
@@ -490,7 +501,7 @@ if (redrawMode && editingKey) {
 window.addEventListener('DOMContentLoaded', loadDefaultPlaces);
 
 function loadDefaultPlaces() {
-  fetch('../Morthia/places.json')
+  fetch(REGION.places)
     .then(res => {
       if (!res.ok) throw new Error('places.json not found');
       return res.json();
@@ -500,11 +511,11 @@ function loadDefaultPlaces() {
       renderAllLayers();
       renderPlacesList();
       populateRegionList();
-      toast(`Loaded ${Object.keys(placesData).length} places`, 'success');
+      toast(`Loaded ${Object.keys(placesData).length} ${REGION.name} places`, 'success');
     })
     .catch(err => {
       console.warn('Auto-load failed:', err.message);
-      toast('No default places.json found', 'error');
+      toast(`No places.json found for ${REGION.name}`, 'error');
     });
 }
   

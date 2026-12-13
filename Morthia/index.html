@@ -25,7 +25,7 @@
   <header>
     <div class="header-content">
       <ul class="nav-menu">
-        <li class="nav-item"><a href="editor.html">Editor</a></li>
+        <li class="nav-item"><a href="editor.html?region=Morthia">Editor</a></li>
       </ul>
       <ul class="nav-menu">
         <li class="nav-item"><a href="../index.html">Regions</a></li>
@@ -55,11 +55,11 @@
       </div>
     </div>
   </main>
+  <script src="../regions.js"></script>
   <script src="../renderMap.js"></script>
   <script>
-    const MAP_HEIGHT = 6144
-    const MAP_WIDTH = 8192
-    renderMap('../images/Morthia-Web-Official.jpg', MAP_HEIGHT, MAP_WIDTH)
+    const region = REGIONS.Morthia
+    renderMap(region.image, region.height, region.width, region.places)
   </script>
 </body>
 

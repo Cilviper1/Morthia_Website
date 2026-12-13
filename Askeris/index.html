@@ -25,6 +25,9 @@
   <header>
     <div class="header-content">
       <ul class="nav-menu">
+        <li class="nav-item"><a href="../Morthia/editor.html?region=Askeris">Editor</a></li>
+      </ul>
+      <ul class="nav-menu">
         <li class="nav-item"><a href="../index.html">Regions</a></li>
       </ul>
       <h1 class="title"><a href="index.html">A<u>skeris</u></a></h1>
@@ -49,12 +52,11 @@
       </div>
     </div>
   </main>
+  <script src="../regions.js"></script>
   <script src="../renderMap.js"></script>
   <script>
-    // Set these to your map image's pixel height and width
-    const MAP_HEIGHT = 6144
-    const MAP_WIDTH = 8192
-    renderMap('../images/Askeris-min.jpg', MAP_HEIGHT, MAP_WIDTH)
+    const region = REGIONS.Askeris
+    renderMap(region.image, region.height, region.width, region.places)
   </script>
 </body>
 
