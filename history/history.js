@@ -3,6 +3,8 @@
 // { "title": "...", "eras": [ { "id", "name", "span", "summary",
 //     "events": [ { "id", "year", "title", "body" } ] } ] }
 
+// Each world is separate: this page only ever shows the world it was opened for.
+// No world in the link (and none from the page you came from) = ask which world.
 function pickRegionKey() {
   const fromUrl = new URLSearchParams(location.search).get('region');
   if (fromUrl && REGIONS[fromUrl]) return fromUrl;
@@ -10,12 +12,12 @@ function pickRegionKey() {
     const folder = new URL(document.referrer).pathname.split('/').slice(-2, -1)[0];
     if (folder && REGIONS[folder]) return folder;
   } catch { /* no referrer */ }
-  return DEFAULT_REGION;
+  return null;
 }
 
 const REGION_KEY = pickRegionKey();
-const REGION = REGIONS[REGION_KEY];
-const HISTORY_PATH = REGION.history || `../${REGION_KEY}/history.json`;
+const REGION = REGION_KEY ? REGIONS[REGION_KEY] : null;
+const HISTORY_PATH = REGION ? (REGION.history || `../${REGION_KEY}/history.json`) : null;
 
 const els = {
   eras: document.getElementById('eraBar'),
@@ -27,10 +29,12 @@ let data = { title: '', eras: [] };
 let eraIndex = 0;
 let eventIndex = -1;   // -1 = the era's overview
 
-document.title = `History of ${REGION.name}`;
-document.getElementById('titleLink').href = REGION.home;
-document.getElementById('mapLink').href = REGION.home;
-document.getElementById('exploreLink').href = `../explore/index.html?region=${encodeURIComponent(REGION_KEY)}`;
+if (REGION) {
+  document.title = `History of ${REGION.name}`;
+  document.getElementById('titleLink').href = REGION.home;
+  document.getElementById('mapLink').href = REGION.home;
+  document.getElementById('exploreLink').href = `../explore/index.html?region=${encodeURIComponent(REGION_KEY)}`;
+}
 
 // ---------- Safe HTML: only the tags the Word converter produces ----------
 
@@ -187,11 +191,42 @@ function select(e, i) {
 
 // ---------- Start ----------
 
+function showWorldChooser() {
+  document.title = 'History';
+  document.querySelectorAll('#mapLink, #exploreLink').forEach(a => a.closest('ul').remove());
+  els.eras.remove();
+  els.list.closest('aside').remove();
+  els.text.innerHTML = '';
+  const inner = el('div', 'inner');
+  inner.append(el('p', 'history-eyebrow', 'Choose a world'));
+  inner.append(el('h2', 'history-title', 'Whose history?'));
+  const list = el('ul', 'place-list');
+  for (const [key, world] of Object.entries(REGIONS)) {
+    const li = el('li');
+    const a = el('a', 'place-name', `History of ${world.name}`);
+    a.href = `?region=${encodeURIComponent(key)}`;
+    a.style.textDecoration = 'none';
+    li.append(a);
+    li.addEventListener('click', () => { location.href = a.href; });
+    list.append(li);
+  }
+  inner.append(list);
+  els.text.append(inner);
+  els.text.closest('main').style.gridTemplateColumns = '1fr';
+  els.text.closest('main').style.gridTemplateRows = '1fr';
+}
+
 (async function start() {
+  if (!REGION) { showWorldChooser(); return; }
   try {
     const res = await fetch(HISTORY_PATH);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     data = await res.json();
+    // A history file labelled for another world is never shown here
+    if (data.world && data.world !== REGION_KEY) {
+      console.warn(`${HISTORY_PATH} is the history of ${data.world}, not ${REGION_KEY}; not showing it.`);
+      data = { title: '', eras: [] };
+    }
     if (!Array.isArray(data.eras)) data.eras = [];
   } catch (err) {
     console.warn(`Could not load history from ${HISTORY_PATH}:`, err.message);

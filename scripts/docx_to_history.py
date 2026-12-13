@@ -3,7 +3,12 @@
 Convert a Word history document (.docx) into a region's history.json.
 
 Usage:
-    python scripts/docx_to_history.py "History of Morthia.docx" Morthia/history.json
+    python scripts/docx_to_history.py "Documents/Morthia/History of Morthia.docx" Morthia/history.json
+    python scripts/docx_to_history.py "Documents/Askeris/History of Askeris.docx" Askeris/history.json
+
+Each world (Morthia, Askeris, ...) has its own history document and its own
+history.json. The document's Title must name the world, e.g. "History of Askeris";
+the script refuses to write one world's history into another world's folder.
 
 How to write the Word document (see "History Template.docx"):
     Title style      -> page title, e.g. "History of Morthia" (optional)
@@ -23,6 +28,7 @@ Needs only Python 3 — no extra packages.
 
 import html
 import json
+import os
 import re
 import sys
 import zipfile
@@ -212,12 +218,42 @@ def convert(docx_path):
     return {"title": title, "eras": eras}
 
 
+def known_worlds():
+    """World folders: folders in the site root that have a places.json."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    return sorted(d for d in os.listdir(root)
+                  if os.path.isfile(os.path.join(root, d, "places.json")))
+
+
+def check_world(title, dest):
+    """Stop one world's history from being written into another world's folder."""
+    worlds = known_worlds()
+    target = os.path.basename(os.path.dirname(os.path.abspath(dest)))
+    if target not in worlds:
+        sys.exit(f"Stopped: {dest} is not inside a world folder ({', '.join(worlds)}).\n"
+                 f"Write it to e.g. {worlds[0] if worlds else 'Morthia'}/history.json")
+    named = [w for w in worlds if re.search(rf"\b{re.escape(w)}\b", title, re.I)]
+    if not title or not named:
+        sys.exit(f"Stopped: the document's Title doesn't name a world.\n"
+                 f"Give it a Title line like \"History of {target}\" so it can't end up in the wrong world.")
+    if target not in named:
+        sys.exit(f"Stopped: this document is the history of {', '.join(named)}, "
+                 f"but you asked to write it to {target}'s folder ({dest}).\n"
+                 f"Use {named[0]}/history.json instead.")
+    return target
+
+
 def main():
-    if len(sys.argv) != 3:
+    args = [a for a in sys.argv[1:] if a != "--force"]
+    force = "--force" in sys.argv[1:]
+    if len(args) != 2:
         print(__doc__)
         sys.exit(1)
-    src, dest = sys.argv[1], sys.argv[2]
+    src, dest = args
     data = convert(src)
+    if not force:
+        world = check_world(data["title"], dest)
+        data["world"] = world
     with open(dest, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
         f.write("\n")
