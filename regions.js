@@ -32,3 +32,21 @@ function placeRings(info) {
     ? [info.coords, ...info.holes]
     : info.coords;
 }
+
+// Turn a description into paragraphs: a blank line starts a new paragraph,
+// a single line break stays a line break. Text only, never HTML.
+function descriptionParagraphs(text) {
+  const frag = document.createDocumentFragment();
+  String(text || '')
+    .replace(/\r\n?/g, '\n')
+    .split(/\n\s*\n/)
+    .map(p => p.trim())
+    .filter(Boolean)
+    .forEach(p => {
+      const el = document.createElement('p');
+      el.textContent = p;
+      el.style.whiteSpace = 'pre-line';
+      frag.append(el);
+    });
+  return frag;
+}

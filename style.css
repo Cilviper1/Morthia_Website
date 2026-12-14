@@ -335,6 +335,8 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); opacity: 0.8
 }
 
 .detail-description.missing { color: var(--text-dim); font-style: italic; }
+.detail-description p { margin: 0 0 1em; }
+.detail-description p:last-child { margin-bottom: 0; }
 
 /* ---------- Dialogs (History upload, editor publish) ---------- */
 .site-dialog {

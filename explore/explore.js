@@ -282,7 +282,9 @@ function showDetails(p) {
   }
 
   if (p.info.description) {
-    d.append(el('p', 'detail-description', p.info.description));
+    const desc = el('div', 'detail-description');
+    desc.append(descriptionParagraphs(p.info.description));
+    d.append(desc);
   } else {
     d.append(el('p', 'detail-description missing', 'No description has been written for this location yet.'));
   }

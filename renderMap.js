@@ -33,10 +33,8 @@ function getInfo(info) {
   }
 
   if (info.description) {
-    const Content = document.createElement("p");
-    Content.textContent = info.description;
-    Content.style.whiteSpace = "pre-line"; // keep line breaks from the editor
-    sidebarContent.appendChild(Content);
+    // Blank lines in the description become separate paragraphs
+    sidebarContent.appendChild(descriptionParagraphs(info.description));
   }
 
   sidebarContainer.classList.remove("collapsed");
