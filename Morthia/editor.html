@@ -135,7 +135,7 @@
       </div>
 
       <div class="form-actions">
-        <button class="btn btn-primary" id="saveBtn" style="flex:1;">Save Place</button>
+        <button class="btn btn-primary" id="saveBtn" style="flex:1;">Save</button>
         <button class="btn btn-secondary" id="clearFormBtn">Clear</button>
       </div>
     </div>
@@ -477,6 +477,10 @@ if (redrawMode && editingKey) {
     renderPlacesList(document.getElementById('searchInput').value);
     populateRegionList();
     toast(`"${name}" saved!`, 'success');
+
+    // Saved: empty the form and deselect the place, ready for the next one
+    if (pickMode) setPickMode(false);
+    clearForm();
   });
 
   document.getElementById('clearFormBtn').addEventListener('click', clearForm);
