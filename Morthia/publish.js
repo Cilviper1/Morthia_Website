@@ -149,6 +149,7 @@
             : `Publishing failed (${res.status}).`));
         }
         loadedFileName = null;
+        await Freshness.markPublished(REGION.places, mine);
         const done = h('h2', 'dialog-title', out.unchanged ? 'Already up to date' : 'Published');
         const text = h('p', 'dialog-text', out.unchanged
           ? `The live site already has these ${out.places} places.`

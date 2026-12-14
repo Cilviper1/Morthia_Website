@@ -205,6 +205,7 @@
             : `Publishing failed (${res.status}).`));
         }
         publishedData = pending.result.data;
+        await Freshness.markPublished(HISTORY_PATH, pending.result.data);
         pending = null;
         dialog.close();
         const done = h('span', 'banner-text');

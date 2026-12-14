@@ -246,9 +246,7 @@ function showHistoryData(newData) {
 (async function start() {
   if (!REGION) { showWorldChooser(); return; }
   try {
-    const res = await fetch(HISTORY_PATH, { cache: 'no-cache' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    data = await res.json();
+    data = await Freshness.load(HISTORY_PATH);   // waits for a just-published version
     // A history file labelled for another world is never shown here
     if (data.world && data.world !== REGION_KEY) {
       console.warn(`${HISTORY_PATH} is the history of ${data.world}, not ${REGION_KEY}; not showing it.`);

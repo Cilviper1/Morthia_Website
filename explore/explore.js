@@ -62,9 +62,7 @@ function initMap() {
 
 async function loadPlaces() {
   try {
-    const res = await fetch(REGION.places);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.json();
+    return await Freshness.load(REGION.places);   // waits for a just-published version
   } catch (err) {
     console.warn(`Could not load places from ${REGION.places}:`, err.message);
     return null;
@@ -98,7 +96,9 @@ function buildPlaces(data) {
       .on('mouseover', () => setHover(p.key))
       .on('mouseout', () => setHover(null))
       .addTo(map);
-    p.layer.bindTooltip(p.name, { sticky: true, direction: 'top', opacity: 0.9 });
+    const tip = document.createElement('span');
+    tip.textContent = p.name;            // plain text, never HTML
+    p.layer.bindTooltip(tip, { sticky: true, direction: 'top', opacity: 0.9 });
   }
 
   places.sort((a, b) => a.name.localeCompare(b.name));

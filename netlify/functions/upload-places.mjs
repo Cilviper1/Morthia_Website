@@ -15,6 +15,9 @@ const MAX_BYTES = 8 * 1024 * 1024;
 const MAX_PLACES = 10000;
 const MAX_POINTS = 20000;
 const TEXT_FIELDS = { place: 500, type: 200, region: 1000, leader: 10000, alias: 1000, description: 100000 };
+// Same rules as the editor: no < > " ` in names and short fields, no < > in descriptions
+const BLOCKED_IN_NAMES = /[<>"`]/;
+const BLOCKED_IN_TEXT = /[<>]/;
 
 function ring(r, label) {
   if (!Array.isArray(r) || r.length < 3) throw new Error(`${label} needs at least 3 points`);
@@ -37,6 +40,8 @@ function cleanPlaces(places) {
   const out = {};
   for (const key of keys) {
     if (key.length > 500) throw new Error('A place name is too long');
+    const badKey = key.match(BLOCKED_IN_NAMES);
+    if (badKey) throw new Error(`"${key.replace(/[<>"`]/g, '?')}" can't contain ${badKey[0]}`);
     const p = places[key];
     if (!p || typeof p !== 'object') throw new Error(`"${key}" isn't a place`);
     // Keep known fields, in the order they already have; drop anything else
@@ -53,7 +58,8 @@ function cleanPlaces(places) {
         if (v == null || v === '') continue;
         if (typeof v !== 'string') throw new Error(`"${key}": ${field} must be text`);
         if (v.length > TEXT_FIELDS[field]) throw new Error(`"${key}": ${field} is too long`);
-        if (/<\s*\/?\s*[a-zA-Z!]/.test(v)) throw new Error(`"${key}": ${field} can't contain HTML tags`);
+        const bad = v.match(field === 'description' ? BLOCKED_IN_TEXT : BLOCKED_IN_NAMES);
+        if (bad) throw new Error(`"${key}": ${field} can't contain ${bad[0]}`);
         clean[field] = v;
       }
     }

@@ -8,9 +8,8 @@ const wrapper = document.querySelector(".wrapper-home");
 // so the map image still shows even when the places data is broken.
 async function loadPlaceInfo(placesPath) {
   try {
-    const res = await fetch(placesPath)
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    return await res.json()
+    // Freshness waits for a publish made from this browser to go live
+    return await Freshness.load(placesPath)
   } catch (err) {
     console.warn(`Could not load places from ${placesPath}:`, err.message)
     return {}
@@ -152,6 +151,21 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeLocationMap();
 });
 
+// Welcome text on a world page comes from the region's name (regions.js),
+// so every region - including new ones - gets its own title and greeting.
+function applyRegionText(region) {
+  if (!region) return
+  const name = region.name
+  document.title = `Welcome to ${name}`
+  const link = document.querySelector("header h1.title a")
+  if (link) {
+    // first letter large, the rest underlined, as in the original design
+    link.replaceChildren(name.charAt(0), Object.assign(document.createElement("u"), { textContent: name.slice(1) }))
+  }
+  const greeting = document.querySelector(".placeholder em")
+  if (greeting) greeting.textContent = `Click a place on the map to begin exploring ${name}!`
+}
+
 // Opens sidebar and populates it with place info
 
 function getInfo(info) {
@@ -195,10 +209,11 @@ collapseSidebar();
 // Leaflet
 // placesPath defaults to Morthia's data so existing pages keep working
 async function renderMap(imgPath, mapHeight, mapWidth, placesPath = '../Morthia/places.json') {
-  const placesInfo = await loadPlaceInfo(placesPath)
-  // Which world this is, for Location_images/<World>/
+  // Which world this is (for its welcome text and Location_images/<World>/)
   currentWorld = Object.keys(typeof REGIONS === 'object' ? REGIONS : {})
     .find((key) => REGIONS[key].places === placesPath) || null
+  if (currentWorld) applyRegionText(REGIONS[currentWorld])
+  const placesInfo = await loadPlaceInfo(placesPath)
 
   var map = L.map("map", {
     crs: L.CRS.Simple,

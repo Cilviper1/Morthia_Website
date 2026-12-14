@@ -159,6 +159,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
 <script src="../regions.js"></script>
+<script src="../freshness.js"></script>
 <script>
 
   // Work out which region to edit: ?region=Askeris in the link wins,
@@ -285,7 +286,14 @@ map.on(L.Draw.Event.CREATED, (e) => {
     const reader = new FileReader();
     reader.onload = (ev) => {
       try {
-        placesData = JSON.parse(ev.target.result);
+        const loaded = JSON.parse(ev.target.result);
+        if (!loaded || typeof loaded !== 'object' || Array.isArray(loaded)) throw new Error('not places');
+        // nothing from before the load stays selected or half-edited
+        if (pickMode) setPickMode(false);
+        if (holeDrawer) holeDrawer.disable();
+        redrawMode = false;
+        placesData = loaded;
+        clearForm();
         renderAllLayers();
         renderPlacesList();
         populateRegionList();
@@ -333,6 +341,21 @@ function updateStartPointMarker(latlng) {
   }).addTo(map);
 }
   
+  // Text from places.json is always shown as plain text, never as HTML
+  function textNode(text) {
+    const span = document.createElement('span');
+    span.textContent = text;
+    return span;
+  }
+
+  // Characters not allowed in place text (they break pages or could inject code)
+  const BLOCKED_IN_NAMES = /[<>"`]/;     // name, type, region, leader, alias
+  const BLOCKED_IN_TEXT  = /[<>]/;       // description
+  function invalidField(label, value, rule) {
+    const m = value.match(rule);
+    return m ? `${label} can't contain ${m[0]}` : null;
+  }
+
   function renderAllLayers() {
     Object.values(allLayers).forEach(l => map.removeLayer(l));
     allLayers = {};
@@ -342,7 +365,7 @@ function updateStartPointMarker(latlng) {
       const layer = L.polygon(placeRings(info), {
         color: '#b67c00', fillColor: '#b67c00', fillOpacity: 0.08, weight: 1, opacity: 0.5,
       });
-      layer.bindTooltip(info.place || key, { sticky: true });
+      layer.bindTooltip(textNode(info.place || key), { sticky: true });
       layer.on('click', () => onPlaceLayerClick(key));
       layer.addTo(map);
       allLayers[key] = layer;
@@ -362,7 +385,10 @@ function updateStartPointMarker(latlng) {
     count.textContent = `${keys.length} of ${Object.keys(placesData).length} places`;
 
     if (keys.length === 0) {
-      list.innerHTML = '<div style="padding:16px;color:var(--text-dim);font-size:0.8rem;">No places found.</div>';
+      const empty = document.createElement('div');
+      empty.style.cssText = 'padding:16px;color:var(--text-dim);font-size:0.8rem;';
+      empty.textContent = 'No places found.';
+      list.appendChild(empty);
       return;
     }
 
@@ -370,27 +396,31 @@ function updateStartPointMarker(latlng) {
       const info = placesData[key];
       const div  = document.createElement('div');
       div.className = 'place-item' + (key === editingKey ? ' selected' : '');
-      div.innerHTML = `
-        <div class="place-item-name">${info.place || key}</div>
-        <div class="place-item-meta">${[info.type, info.region].filter(Boolean).join(' · ') || '—'}</div>
-        <div class="place-item-actions">
-          <button class="btn-tiny" data-key="${key}" data-action="edit">Edit</button>
-          <button class="btn-tiny" data-key="${key}" data-action="fly">Fly to</button>
-          <button class="btn-tiny danger" data-key="${key}" data-action="delete">Delete</button>
-        </div>
-      `;
-      list.appendChild(div);
-    });
 
-    list.querySelectorAll('[data-action]').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const key    = btn.dataset.key;
-        const action = btn.dataset.action;
-        if (action === 'edit')        { loadPlaceForEditing(key); activateTab('edit'); }
-        else if (action === 'fly')    { flyToPlace(key); }
-        else if (action === 'delete') { deletePlace(key); }
-      });
+      const name = document.createElement('div');
+      name.className = 'place-item-name';
+      name.textContent = info.place || key;
+      const meta = document.createElement('div');
+      meta.className = 'place-item-meta';
+      meta.textContent = [info.type, info.region].filter(Boolean).join(' · ') || '—';
+
+      const actions = document.createElement('div');
+      actions.className = 'place-item-actions';
+      for (const [label, action, extra] of [['Edit', 'edit', ''], ['Fly to', 'fly', ''], ['Delete', 'delete', ' danger']]) {
+        const btn = document.createElement('button');
+        btn.className = 'btn-tiny' + extra;
+        btn.textContent = label;
+        // the key stays a JavaScript value, so quotes or symbols in it can't mix places up
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (action === 'edit')        { loadPlaceForEditing(key); activateTab('edit'); }
+          else if (action === 'fly')    { flyToPlace(key); }
+          else if (action === 'delete') { deletePlace(key); }
+        });
+        actions.appendChild(btn);
+      }
+      div.append(name, meta, actions);
+      list.appendChild(div);
     });
   }
 
@@ -429,6 +459,27 @@ function updateStartPointMarker(latlng) {
     const name = document.getElementById('fieldName').value.trim();
     if (!name)        { toast('Name is required', 'error'); return; }
     if (!drawnPolygon){ toast('Please draw a shape on the map first', 'error'); return; }
+
+    const problem =
+      invalidField('Name', name, BLOCKED_IN_NAMES) ||
+      invalidField('Type', document.getElementById('fieldType').value, BLOCKED_IN_NAMES) ||
+      invalidField('Kingdom / Region', document.getElementById('fieldRegion').value, BLOCKED_IN_NAMES) ||
+      invalidField('Leader', document.getElementById('fieldLeader').value, BLOCKED_IN_NAMES) ||
+      invalidField('Alias', document.getElementById('fieldAlias').value, BLOCKED_IN_NAMES) ||
+      invalidField('Description', document.getElementById('fieldDescription').value, BLOCKED_IN_TEXT);
+    if (problem) { toast(problem, 'error'); return; }
+
+    // Another place already uses this name (as its key or its displayed name)?
+    const clashes = Object.keys(placesData).filter(k =>
+      k !== editingKey && (k === name || (placesData[k].place || k) === name));
+    if (clashes.length) {
+      const ok = confirm(`A place called "${name}" already exists. Saving will overwrite it.\n\nOverwrite "${name}"?`);
+      if (!ok) { toast('Not saved — nothing was overwritten', 'error'); return; }
+      for (const k of clashes) {
+        delete placesData[k];
+        if (allLayers[k]) { map.removeLayer(allLayers[k]); delete allLayers[k]; }
+      }
+    }
 
     const coords = drawnPolygon.getLatLngs()[0].map(ll => [ll.lat, ll.lng]);
 let key;
@@ -469,7 +520,7 @@ if (redrawMode && editingKey) {
     const newLayer = L.polygon(placeRings(entry), {
       color: '#b67c00', fillColor: '#b67c00', fillOpacity: 0.08, weight: 1, opacity: 0.5,
     });
-    newLayer.bindTooltip(name, { sticky: true });
+    newLayer.bindTooltip(textNode(name), { sticky: true });
     newLayer.on('click', () => onPlaceLayerClick(key));
     newLayer.addTo(map);
     allLayers[key] = newLayer;
@@ -521,7 +572,7 @@ if (redrawMode && editingKey) {
   function populateRegionList() {
     const regions = [...new Set(Object.values(placesData).map(p => p.region).filter(Boolean))].sort();
     const dl = document.getElementById('regionList');
-    dl.innerHTML = regions.map(r => `<option value="${r}">`).join('');
+    dl.replaceChildren(...regions.map(r => { const o = document.createElement('option'); o.value = r; return o; }));
   }
 
   function updatePolygonStatus() {
@@ -660,11 +711,8 @@ if (redrawMode && editingKey) {
 window.addEventListener('DOMContentLoaded', loadDefaultPlaces);
 
 function loadDefaultPlaces() {
-  fetch(REGION.places)
-    .then(res => {
-      if (!res.ok) throw new Error('places.json not found');
-      return res.json();
-    })
+  // Always a fresh copy; if you just published from this browser, wait until it's live
+  Freshness.load(REGION.places)
     .then(data => {
       placesData = data;
       renderAllLayers();
