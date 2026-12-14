@@ -41,7 +41,8 @@
   <div class="toolbar-actions">
     <button class="toolbar-btn" id="loadJsonBtn">Load places.json</button>
     <input type="file" id="fileInput" accept=".json" style="display:none" />
-    <button class="toolbar-btn primary" id="exportBtn">⬇ Export places.json</button>
+    <button class="toolbar-btn" id="exportBtn">⬇ Export places.json</button>
+    <button class="toolbar-btn primary" id="publishBtn">⬆ Publish to site</button>
   </div>
 </div>
 
@@ -674,5 +675,8 @@ function loadDefaultPlaces() {
 }
   
 </script>
+
+<dialog class="site-dialog" id="publishDialog"></dialog>
+<script src="./publish.js"></script>
 </body>
 </html>

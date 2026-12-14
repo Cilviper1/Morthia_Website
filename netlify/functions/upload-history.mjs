@@ -6,31 +6,15 @@
 // Checks the password, checks the history data again on the server, then commits
 // <World>/history.json (and the original Word file) to GitHub in one commit.
 // Netlify redeploys from that commit, so everyone sees the new history.
-//
-// Netlify environment variables (Site configuration › Environment variables):
-//   UPLOAD_PASSWORD  password asked for when publishing
-//   GITHUB_TOKEN     fine-grained token with "Contents: Read and write" on the repo
-//   GITHUB_REPO      e.g. Cilviper1/Morthia_Website
-//   GITHUB_BRANCH    the branch Netlify deploys (default: main)
+// Setup: see netlify/lib/publish.mjs for the environment variables.
 
-import { createHash, timingSafeEqual } from 'node:crypto';
+import {
+  json, missingSetup, checkPassword, readBody, validWorldName, checkWorldExists, commitFiles, branch,
+} from '../lib/publish.mjs';
 
 const ALLOWED_TAGS = new Set(['p', 'strong', 'em', 'b', 'i', 'br', 'ul', 'ol', 'li', 'h4']);
 const MAX_JSON_BYTES = 2 * 1024 * 1024;
 const MAX_DOCX_BYTES = 4 * 1024 * 1024;
-
-const json = (status, body) => new Response(JSON.stringify(body), {
-  status,
-  headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
-});
-
-const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-
-function passwordOk(given, expected) {
-  const a = createHash('sha256').update(String(given ?? '')).digest();
-  const b = createHash('sha256').update(String(expected)).digest();
-  return timingSafeEqual(a, b);
-}
 
 function str(v, max, field) {
   if (v == null) return '';
@@ -82,43 +66,19 @@ function cleanHistory(h, world) {
   return { title, world, eras };
 }
 
-async function github(path, { method = 'GET', body } = {}) {
-  const res = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPO}${path}`, {
-    method,
-    headers: {
-      authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
-      accept: 'application/vnd.github+json',
-      'x-github-api-version': '2022-11-28',
-      'user-agent': 'morthia-history-upload',
-      ...(body ? { 'content-type': 'application/json' } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const data = res.status === 204 ? null : await res.json().catch(() => null);
-  return { ok: res.ok, status: res.status, data };
-}
-
 export default async (req) => {
   if (req.method !== 'POST') return json(405, { error: 'Use POST' });
+  const setup = missingSetup();
+  if (setup) return setup;
 
-  const { UPLOAD_PASSWORD, GITHUB_TOKEN, GITHUB_REPO } = process.env;
-  const branch = process.env.GITHUB_BRANCH || 'main';
-  if (!UPLOAD_PASSWORD || !GITHUB_TOKEN || !GITHUB_REPO) {
-    return json(500, { error: 'Uploads are not set up yet: UPLOAD_PASSWORD, GITHUB_TOKEN and GITHUB_REPO must be set in Netlify.' });
-  }
+  const { input, error } = await readBody(req, MAX_JSON_BYTES + MAX_DOCX_BYTES * 1.4);
+  if (error) return error;
 
-  const raw = await req.text();
-  if (raw.length > MAX_JSON_BYTES + MAX_DOCX_BYTES * 1.4) return json(413, { error: 'The upload is too large' });
-  let input;
-  try { input = JSON.parse(raw); } catch { return json(400, { error: 'Bad request' }); }
-
-  if (!passwordOk(input.password, UPLOAD_PASSWORD)) {
-    await sleep(1000); // slow down guessing
-    return json(401, { error: 'Wrong upload password' });
-  }
+  const wrong = await checkPassword(input.password);
+  if (wrong) return wrong;
 
   const world = String(input.world || '');
-  if (!/^[A-Za-z0-9_-]{1,60}$/.test(world)) return json(400, { error: 'Unknown world' });
+  if (!validWorldName(world)) return json(400, { error: 'Unknown world' });
 
   let history;
   try {
@@ -136,64 +96,16 @@ export default async (req) => {
     if (docx.length * 0.75 > MAX_DOCX_BYTES) return json(413, { error: 'The Word file is too large' });
   }
 
-  // The world must already exist in the repo (its folder has a places.json)
-  const exists = await github(`/contents/${encodeURIComponent(world)}/places.json?ref=${encodeURIComponent(branch)}`);
-  if (!exists.ok) {
-    return json(exists.status === 404 ? 400 : 502, {
-      error: exists.status === 404 ? `There's no world called ${world} on the ${branch} branch` : 'Could not reach GitHub',
-    });
-  }
+  const missing = await checkWorldExists(world);
+  if (missing) return missing;
 
-  // One commit with history.json (+ the original .docx)
-  const ref = await github(`/git/ref/heads/${encodeURIComponent(branch)}`);
-  if (!ref.ok) return json(502, { error: `Could not read the ${branch} branch on GitHub` });
-  const parentSha = ref.data.object.sha;
-  const parent = await github(`/git/commits/${parentSha}`);
-  if (!parent.ok) return json(502, { error: 'Could not read the latest commit on GitHub' });
-
-  const tree = [];
-  const blob = await github('/git/blobs', { method: 'POST', body: { content: historyText, encoding: 'utf-8' } });
-  if (!blob.ok) return json(502, { error: 'Could not save history.json to GitHub' });
-  tree.push({ path: `${world}/history.json`, mode: '100644', type: 'blob', sha: blob.data.sha });
-
-  if (docx) {
-    const docBlob = await github('/git/blobs', { method: 'POST', body: { content: docx, encoding: 'base64' } });
-    if (!docBlob.ok) return json(502, { error: 'Could not save the Word file to GitHub' });
-    tree.push({ path: `Documents/${world}/History of ${world}.docx`, mode: '100644', type: 'blob', sha: docBlob.data.sha });
-  }
-
-  const newTree = await github('/git/trees', { method: 'POST', body: { base_tree: parent.data.tree.sha, tree } });
-  if (!newTree.ok) return json(502, { error: 'Could not prepare the GitHub commit' });
+  const files = [{ path: `${world}/history.json`, content: historyText }];
+  if (docx) files.push({ path: `Documents/${world}/History of ${world}.docx`, content: docx, encoding: 'base64' });
 
   const nEvents = history.eras.reduce((n, e) => n + e.events.length, 0);
-  const commit = await github('/git/commits', {
-    method: 'POST',
-    body: {
-      message: `Update ${world} history (${history.eras.length} eras, ${nEvents} events)\n\nUploaded from the ${world} History page.`,
-      tree: newTree.data.sha,
-      parents: [parentSha],
-    },
-  });
-  if (!commit.ok) return json(502, { error: 'Could not create the GitHub commit' });
+  const result = await commitFiles(files,
+    `Update ${world} history (${history.eras.length} eras, ${nEvents} events)\n\nUploaded from the ${world} History page.`);
+  if (result instanceof Response) return result;
 
-  const update = await github(`/git/refs/heads/${encodeURIComponent(branch)}`, {
-    method: 'PATCH',
-    body: { sha: commit.data.sha, force: false },
-  });
-  if (!update.ok) {
-    return json(update.status === 422 ? 409 : 502, {
-      error: update.status === 422
-        ? 'Someone else changed the site at the same moment. Please publish again.'
-        : 'Could not update the branch on GitHub',
-    });
-  }
-
-  return json(200, {
-    ok: true,
-    commit: commit.data.sha,
-    url: `https://github.com/${GITHUB_REPO}/commit/${commit.data.sha}`,
-    branch,
-    eras: history.eras.length,
-    events: nEvents,
-  });
+  return json(200, { ok: true, commit: result.sha, url: result.url, branch: branch(), eras: history.eras.length, events: nEvents });
 };

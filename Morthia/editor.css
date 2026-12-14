@@ -293,3 +293,21 @@
   color: var(--text);
 }
 .leaflet-draw-actions a:hover { background-color: var(--navy-600); }
+
+/* Publish dialog: confirm before removing places from the live map */
+.editor-page .confirm-remove {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+  background: rgba(208, 96, 92, 0.15);
+  border-left: 3px solid var(--danger);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.editor-page .confirm-remove input { margin-top: 3px; accent-color: var(--danger); }

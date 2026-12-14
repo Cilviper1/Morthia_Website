@@ -23,18 +23,19 @@ function getInfo(info) {
   sidebarContent.innerHTML = "";
 
   const Header = document.createElement("h3");
-  Header.innerHTML = info.place;
+  Header.textContent = info.place;
   sidebarContent.appendChild(Header);
 
   if (info.leader) {
     const Leader = document.createElement("h4");
-    Leader.innerHTML = info.leader;
+    Leader.textContent = info.leader;
     sidebarContent.appendChild(Leader);
   }
 
   if (info.description) {
     const Content = document.createElement("p");
-    Content.innerHTML = info.description;
+    Content.textContent = info.description;
+    Content.style.whiteSpace = "pre-line"; // keep line breaks from the editor
     sidebarContent.appendChild(Content);
   }
 
