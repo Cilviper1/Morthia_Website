@@ -113,24 +113,31 @@ function openLocationMap(placeName, url) {
   close.focus();
 }
 
+// The button checks for the place's map as soon as the panel opens,
+// so it already says "Show Map" or "Map not available" before it's clicked.
 function locationMapButton(placeName) {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "btn btn-secondary location-map-btn";
-  btn.textContent = "Show Map";
-  btn.addEventListener("click", async () => {
-    if (locationPopup) { closeLocationMap(); return; }
-    btn.disabled = true;
-    btn.textContent = "Checking…";
-    const url = await findLocationImage(placeName);
+  btn.textContent = "Checking…";
+  btn.disabled = true;
+
+  let url = null;
+  findLocationImage(placeName).then((found) => {
+    url = found;
     if (url) {
-      btn.disabled = false;
       btn.textContent = "Show Map";
-      openLocationMap(placeName, url);
+      btn.disabled = false;
     } else {
       btn.textContent = "Map not available";
       btn.classList.add("unavailable");
     }
+  });
+
+  btn.addEventListener("click", () => {
+    if (!url) return;
+    if (locationPopup) closeLocationMap();
+    else openLocationMap(placeName, url);
   });
   return btn;
 }
