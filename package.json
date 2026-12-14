@@ -1,0 +1,8 @@
+{
+  "name": "morthia-website",
+  "private": true,
+  "description": "Dependencies for the Netlify Functions in netlify/functions",
+  "dependencies": {
+    "@netlify/blobs": "^10.0.0"
+  }
+}

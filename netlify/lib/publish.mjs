@@ -8,6 +8,7 @@
 //   GITHUB_BRANCH    the branch Netlify deploys (default: main)
 
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { getStore } from '@netlify/blobs';
 
 export const json = (status, body) => new Response(JSON.stringify(body), {
   status,
@@ -26,13 +27,53 @@ export function missingSetup() {
   return null;
 }
 
-// Returns a 401 Response for a wrong password (after a pause), or null if it's right
+// After a wrong password, no password is accepted for 5 minutes (from anyone).
+// The time of the last wrong guess is kept in Netlify Blobs, so it holds across
+// every function instance. If Blobs can't be reached, the check still works,
+// just without the 5-minute wait.
+const LOCK_MS = 5 * 60 * 1000;
+const LOCK_KEY = 'last-wrong-password';
+
+function lockStore() {
+  try { return getStore({ name: 'upload-password-lock', consistency: 'strong' }); }
+  catch (e) { console.warn('Password lock unavailable:', e.message); return null; }
+}
+
+function minutes(ms) {
+  const m = Math.ceil(ms / 60000);
+  return `${m} minute${m === 1 ? '' : 's'}`;
+}
+
+// Returns an error Response (wrong password, or still locked), or null if the password is right
 export async function checkPassword(given) {
+  const store = lockStore();
+  if (store) {
+    let last = null;
+    try { last = await store.get(LOCK_KEY, { type: 'json' }); }
+    catch (e) { console.warn('Password lock unavailable:', e.message); }
+    const wait = last && Number.isFinite(last.at) ? last.at + LOCK_MS - Date.now() : 0;
+    if (wait > 0) {
+      // Locked: the password isn't even checked, so guessing gains nothing
+      return new Response(JSON.stringify({
+        error: `A wrong upload password was entered recently. Please try again in ${minutes(wait)}.`,
+      }), {
+        status: 429,
+        headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'retry-after': String(Math.ceil(wait / 1000)) },
+      });
+    }
+  }
+
   const a = createHash('sha256').update(String(given ?? '')).digest();
   const b = createHash('sha256').update(String(process.env.UPLOAD_PASSWORD)).digest();
   if (timingSafeEqual(a, b)) return null;
-  await sleep(1000); // slow down guessing
-  return json(401, { error: 'Wrong upload password' });
+
+  let locked = false;
+  if (store) {
+    try { await store.setJSON(LOCK_KEY, { at: Date.now() }); locked = true; }
+    catch (e) { console.warn('Password lock unavailable:', e.message); }
+  }
+  await sleep(1000);
+  return json(401, { error: locked ? `Wrong upload password. You can try again in ${minutes(LOCK_MS)}.` : 'Wrong upload password' });
 }
 
 export async function readBody(req, maxBytes) {
