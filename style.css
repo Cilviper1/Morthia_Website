@@ -542,6 +542,87 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); opacity: 0.8
   color: var(--text-dim);
 }
 
+/* ---------- Location maps (map pages) ---------- */
+/* Place name with the "Show Map" button on the right */
+.sidebar-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+.sidebar-title-row h3 { min-width: 0; overflow-wrap: anywhere; }
+
+.location-map-btn { flex: 0 0 auto; margin-top: 4px; white-space: nowrap; }
+.location-map-btn.unavailable { opacity: 0.75; cursor: default; }
+
+/* Pop-up sits over the map, flush against the side panel, centred top to bottom */
+.wrapper-home > .container { position: relative; min-width: 0; }
+
+.location-map-overlay {
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  left: 16px;
+  right: 0;
+  z-index: 1100; /* above Leaflet's map and controls */
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  pointer-events: none;
+}
+
+.location-map-card {
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+  background: var(--navy-800);
+  border: 1px solid var(--line);
+  border-right: none;
+  border-radius: 6px 0 0 6px;
+  box-shadow: -10px 10px 40px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  pointer-events: auto;
+  animation: location-map-in 160ms ease-out;
+}
+
+.location-map-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 10px 8px 16px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.3rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.location-map-close {
+  font-size: 1.2rem;
+  line-height: 1;
+  padding: 4px 8px;
+  color: var(--text-dim);
+  background: none;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.location-map-close:hover { color: var(--text); background: var(--navy-600); }
+
+.location-map-card img {
+  display: block;
+  max-width: 100%;
+  background: var(--navy-900);
+  /* width and height are set by fitLocationMap() in renderMap.js */
+}
+
+@keyframes location-map-in {
+  from { opacity: 0; transform: translateX(12px); }
+  to   { opacity: 1; transform: none; }
+}
+
 /* ---------- Leaflet ---------- */
 #map {
   height: 100%;

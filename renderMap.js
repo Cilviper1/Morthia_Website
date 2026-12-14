@@ -17,14 +17,146 @@ async function loadPlaceInfo(placesPath) {
   }
 }
 
+// ---------- Location maps ----------
+// A place can have its own map image in Location_images/, named exactly like the place:
+//   Location_images/<World>/<Place name>.png   (checked first, for names used in both worlds)
+//   Location_images/<Place name>.png
+// .png, .jpg, .jpeg, .webp and .gif all work.
+
+const LOCATION_IMAGE_TYPES = ["png", "jpg", "jpeg", "webp", "gif", "PNG", "JPG", "JPEG", "WEBP"];
+const locationImageCache = new Map(); // "World/Place" -> url or null
+let currentWorld = null;              // set by renderMap()
+let locationPopup = null;
+
+function loadsAsImage(url) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(true);
+    img.onerror = () => resolve(false);
+    img.src = url;
+  });
+}
+
+// Finds the place's map image, or null if there isn't one
+async function findLocationImage(placeName) {
+  const cacheKey = `${currentWorld}/${placeName}`;
+  if (locationImageCache.has(cacheKey)) return locationImageCache.get(cacheKey);
+
+  const file = encodeURIComponent(placeName);
+  const folders = currentWorld
+    ? [`../Location_images/${encodeURIComponent(currentWorld)}/`, "../Location_images/"]
+    : ["../Location_images/"];
+  const candidates = folders.flatMap((dir) => LOCATION_IMAGE_TYPES.map((ext) => `${dir}${file}.${ext}`));
+
+  // Try them all at once, then take the first that loaded (world folder wins)
+  const results = await Promise.all(candidates.map(loadsAsImage));
+  const url = candidates[results.indexOf(true)] || null;
+  locationImageCache.set(cacheKey, url);
+  return url;
+}
+
+function closeLocationMap() {
+  if (locationPopup) {
+    locationPopup.remove();
+    locationPopup = null;
+  }
+}
+
+// Scale the image so the whole pop-up fits inside the map area, keeping its shape
+function fitLocationMap() {
+  if (!locationPopup) return;
+  const img = locationPopup.querySelector("img");
+  const bar = locationPopup.querySelector(".location-map-bar");
+  if (!img.naturalWidth) return;
+  const maxW = locationPopup.clientWidth - 2;
+  const maxH = locationPopup.clientHeight - bar.offsetHeight - 2;
+  const scale = Math.min(1, maxW / img.naturalWidth, maxH / img.naturalHeight);
+  img.style.width = `${Math.floor(img.naturalWidth * scale)}px`;
+  img.style.height = `${Math.floor(img.naturalHeight * scale)}px`;
+}
+window.addEventListener("resize", fitLocationMap);
+
+function openLocationMap(placeName, url) {
+  closeLocationMap();
+  const mapColumn = document.getElementById("map").parentElement;
+
+  const overlay = document.createElement("div");
+  overlay.className = "location-map-overlay";
+
+  const card = document.createElement("figure");
+  card.className = "location-map-card";
+  card.setAttribute("role", "dialog");
+  card.setAttribute("aria-label", `Map of ${placeName}`);
+
+  const bar = document.createElement("figcaption");
+  bar.className = "location-map-bar";
+  const title = document.createElement("span");
+  title.textContent = placeName;
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "location-map-close";
+  close.setAttribute("aria-label", "Close map");
+  close.textContent = "✕";
+  close.addEventListener("click", closeLocationMap);
+  bar.append(title, close);
+
+  const img = document.createElement("img");
+  img.addEventListener("load", fitLocationMap);
+  img.src = url;
+  img.alt = `Map of ${placeName}`;
+
+  card.append(bar, img);
+  overlay.append(card);
+  mapColumn.append(overlay);
+  locationPopup = overlay;
+  fitLocationMap();
+  close.focus();
+}
+
+function locationMapButton(placeName) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn btn-secondary location-map-btn";
+  btn.textContent = "Show Map";
+  btn.addEventListener("click", async () => {
+    if (locationPopup) { closeLocationMap(); return; }
+    btn.disabled = true;
+    btn.textContent = "Checking…";
+    const url = await findLocationImage(placeName);
+    if (url) {
+      btn.disabled = false;
+      btn.textContent = "Show Map";
+      openLocationMap(placeName, url);
+    } else {
+      btn.textContent = "Map not available";
+      btn.classList.add("unavailable");
+    }
+  });
+  return btn;
+}
+
+// Close the location map on a click anywhere except the map card itself, or on Escape
+document.addEventListener("click", (e) => {
+  if (!locationPopup) return;
+  if (e.target.closest(".location-map-card") || e.target.closest(".location-map-btn")) return;
+  closeLocationMap();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeLocationMap();
+});
+
 // Opens sidebar and populates it with place info
 
 function getInfo(info) {
+  closeLocationMap();
   sidebarContent.innerHTML = "";
 
+  const titleRow = document.createElement("div");
+  titleRow.className = "sidebar-title-row";
   const Header = document.createElement("h3");
   Header.textContent = info.place;
-  sidebarContent.appendChild(Header);
+  titleRow.append(Header, locationMapButton(info.place));
+  sidebarContent.appendChild(titleRow);
 
   if (info.leader) {
     const Leader = document.createElement("h4");
@@ -42,6 +174,7 @@ function getInfo(info) {
 }
 
 function collapseSidebar() {
+  closeLocationMap();
   sidebarContainer.classList.add("collapsed");
   wrapper.classList.remove("sidebar-open");
 }
@@ -56,6 +189,9 @@ collapseSidebar();
 // placesPath defaults to Morthia's data so existing pages keep working
 async function renderMap(imgPath, mapHeight, mapWidth, placesPath = '../Morthia/places.json') {
   const placesInfo = await loadPlaceInfo(placesPath)
+  // Which world this is, for Location_images/<World>/
+  currentWorld = Object.keys(typeof REGIONS === 'object' ? REGIONS : {})
+    .find((key) => REGIONS[key].places === placesPath) || null
 
   var map = L.map("map", {
     crs: L.CRS.Simple,
