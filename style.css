@@ -1,21 +1,342 @@
-body {
-  margin: 0px;
-  background-color: rgb(79, 115, 119);
-  color: rgb(255, 255, 255);
-  height: 100vh;
+/* ==========================================================================
+   Morthia site styles — shared by every page.
+   Page files (explore/explore.css, Morthia/editor.css) only add layout.
+   ========================================================================== */
+
+/* ---------- Design tokens ---------- */
+:root {
+  /* Blues, from the landing page header and background */
+  --navy-900: #0f2027;
+  --navy-800: #162d35;   /* header */
+  --navy-700: #1b3039;   /* panels, lists */
+  --navy-600: #233d47;   /* inputs, hover */
+  --navy-500: #2c4b56;   /* selected */
+  --line:     #36555f;   /* borders */
+  --sea:      #4f7377;   /* page background */
+  --sea-light:#6a9196;
+  --map-bg:   rgb(76, 113, 118);
+
+  /* Text */
+  --text:      #ffffff;
+  --text-soft: #dfe8ea;
+  --text-dim:  #9fb6bb;
+
+  /* Accent: used for underlines, focus and selection, not for text */
+  --gold:       #b67c00;
+  --gold-light: #d4a030;
+
+  /* Status */
+  --success: #5fae7f;
+  --danger:  #d0605c;
+
+  /* Type */
+  --font-body:    "Overlock", sans-serif;
+  --font-label:   "Metamorphous", cursive;
+  --font-display: "IM Fell English", serif;
+
+  --radius: 4px;
 }
 
-main {
-  height: 100%;
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background-color: var(--sea);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
 }
+
+main { height: 100%; }
+
+a { color: inherit; }
+
+h1, h2, h3, h4 { font-weight: normal; }
 
 h2 {
-  font-family: "IM Fell English", serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-size: 2rem;
 }
 
-/* Landing */
+::selection { background: var(--gold); color: #111; }
+
+/* Scrollbars */
+* { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+/* ---------- Header + navigation ---------- */
+header {
+  display: flex;
+  align-items: center;
+  height: 125px;
+  background-color: var(--navy-800);
+  background-image: url("./images/WorldMapDark_Empty_opacity10.png");
+  background-repeat: no-repeat;
+  background-size: 175rem;
+  background-position: center;
+  border-bottom: 2px solid var(--line);
+  flex: 0 0 auto;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1180px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 80px;
+  font-style: italic;
+  font-weight: lighter;
+  line-height: 1.1;
+}
+
+.title1 {
+  vertical-align: -10px;
+  font-family: var(--font-display);
+  font-size: 100px;
+  font-style: italic;
+  font-weight: lighter;
+}
+
+h1 a, li a { text-decoration: none; color: var(--text); }
+
+.nav-menu {
+  display: flex;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-menu li { list-style: none; }
+
+.nav-item {
+  list-style: none;
+  margin: 0 70px;
+  padding: 10px 0 0;
+  font-family: var(--font-label);
+  font-size: 18px;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  border-bottom: 4px solid transparent;
+  cursor: pointer;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  border-bottom-color: var(--gold);
+}
+
+/* A <button class="nav-item"> looks the same as a link */
+button.nav-item { font: inherit; font-family: var(--font-label); font-size: 18px; }
+
+/* ---------- Full-height app pages (Explore, Editor) ---------- */
+.app-page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.app-page > main {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+
+/* ---------- Panels ---------- */
+.panel {
+  background: var(--navy-700);
+  color: var(--text);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* ---------- Form fields ---------- */
+.field { display: grid; gap: 5px; }
+
+.field > span,
+.label {
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.input,
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: var(--navy-600);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+}
+
+.field textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+
+.input:focus,
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+.field select option { background: var(--navy-700); color: var(--text); }
+
+input::placeholder, textarea::placeholder { color: var(--text-dim); opacity: 0.8; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  line-height: 1.2;
+  color: var(--text);
+  background: var(--navy-600);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: background 150ms, border-color 150ms;
+}
+
+.btn:hover { background: var(--navy-500); border-color: var(--text-dim); }
+.btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Main action: the landing page's sea blue */
+.btn-primary { background: var(--sea); border-color: var(--sea-light); }
+.btn-primary:hover { background: var(--sea-light); border-color: var(--sea-light); }
+
+/* Quiet action */
+.btn-secondary { background: transparent; }
+
+/* Accent outline, e.g. "Show on map" */
+.btn-accent { background: transparent; border-color: var(--gold); }
+.btn-accent:hover { background: rgba(182, 124, 0, 0.18); border-color: var(--gold-light); }
+
+.btn-danger { background: transparent; border-color: var(--danger); }
+.btn-danger:hover { background: rgba(208, 96, 92, 0.2); border-color: var(--danger); }
+
+.btn-small { font-size: 0.78rem; padding: 4px 9px; }
+
+.link-btn {
+  font: inherit;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 3px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* ---------- Lists of places ---------- */
+.place-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+}
+
+.place-list li {
+  padding: 9px 18px;
+  border-left: 3px solid transparent;
+  cursor: pointer;
+}
+
+.place-list li:hover,
+.place-list li:focus-visible { background: var(--navy-600); outline: none; }
+
+.place-list li.selected {
+  background: var(--navy-500);
+  border-left-color: var(--gold);
+}
+
+.place-name { font-size: 1rem; color: var(--text); }
+.place-meta { font-size: 0.8rem; color: var(--text-dim); margin-top: 2px; }
+
+.place-list .empty { cursor: default; color: var(--text-dim); font-style: italic; }
+
+/* ---------- Tags ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.chip {
+  font: inherit;
+  font-size: 0.78rem;
+  color: var(--text);
+  background: var(--navy-600);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.chip:hover { border-color: var(--text-dim); }
+.chip.type { border-color: var(--gold); }
+
+/* ---------- Place details (map sidebar + Explore) ---------- */
+.detail-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 2.2rem;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.detail-alias { margin: 6px 0 0; font-size: 0.9rem; color: var(--text-dim); }
+
+.detail-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  margin: 0 0 22px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.detail-facts dt {
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  padding-top: 2px;
+}
+
+.detail-facts dd { margin: 0; }
+
+.detail-description {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-soft);
+  white-space: pre-line;
+}
+
+.detail-description.missing { color: var(--text-dim); font-style: italic; }
+
+/* ---------- Landing page ---------- */
 #select-world-container {
   margin: 64px 32px;
   display: flex;
@@ -23,54 +344,46 @@ h2 {
   align-items: center;
 }
 
-#select-world-container h2 {
-  margin-bottom: 48px;
-}
+#select-world-container h2 { margin: 0 0 48px; }
 
 #select-world {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  width: 100%;
 }
 
 .map-select-container {
   position: relative;
+  display: block;
+  width: 100%;
+  max-width: 1200px;
   opacity: 70%;
-  border: 2px rgb(223, 223, 223) double;
-  transition: all ease-in-out 200ms;
+  border: 2px rgb(50, 50, 50) double;
+  transition: all ease-in-out 222ms;
 }
 
-.map-select-container:last-child {
-  margin-left: 24px;
-}
+.map-select-container:hover { opacity: 100%; cursor: pointer; }
 
-.map-select-container:hover {
-  opacity: 100%;
-  cursor: pointer;
-}
-
-.map-select-container img {
-  width: 1200px;
-  height: auto;
-}
+.map-select-container img { display: block; width: 100%; height: auto; }
 
 .select-nameplate {
-  color: white;
-  transition: all ease-in-out 200ms;
   position: absolute;
   display: flex;
   justify-content: center;
   align-items: center;
-  font-family: "IM Fell English", serif;
-  font-size: 3rem;
-  font-style: italic;
   width: 100%;
   height: 100%;
-  background: #0000004d;
-  /* 30% opacity */
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-style: italic;
+  color: var(--text);
+  background: rgba(0, 0, 0, 0.3);
+  transition: all ease-in-out 200ms;
 }
 
-/* end landing */
-
+/* ---------- Region map pages ---------- */
 .wrapper-home {
   height: 100%;
   display: grid;
@@ -79,132 +392,16 @@ h2 {
   transition: grid-template-columns 300ms ease;
 }
 
-.wrapper-home.sidebar-open {
-  grid-template-columns: 2fr 1fr;
-}
+.wrapper-home.sidebar-open { grid-template-columns: 2fr 1fr; }
 
-header {
-  display: flex;
-  background-color: #162d35;
-  background-image: url("./images/WorldMapDark_Empty_opacity10.png");
-  background-repeat: no-repeat;
-  background-size: 175rem;
-  background-position: center;
-  height: 125px;
-  border-bottom: 2px solid #6a706a;
-  align-items: center;
-}
-
-.header-content {
-  display: flex;
-  margin-right: auto;
-  margin-left: auto;
-  width: 1180px;
-  align-items: center;
-  justify-content: center;
-}
-
-.title {
-  margin: 0;
-  font-family: "IM Fell English", serif;
-  font-size: 80px;
-  font-style: italic;
-  font-weight: lighter;
-}
-
-.title1 {
-  vertical-align: -10px;
-  font-family: "IM Fell English", serif;
-  font-size: 100px;
-  font-style: italic;
-  font-weight: lighter;
-}
-
-
-.nav-menu {
-  display: flex;
-  padding: 0;
-}
-
-.nav-item {
-  list-style: none;
-  font-family: "Metamorphous", cursive;
-  border: transparent;
-  color: white;
-  background-color: transparent;
-  margin: 0 70px;
-  padding: 10px 0 0 0;
-  font-size: 18px;
-  border-bottom: 4px solid transparent;
-}
-
-.nav-item:hover {
-  list-style: none;
-  font-family: "Metamorphous", cursive;
-  margin: 0 70px;
-  font-size: 18px;
-  cursor: pointer;
-  border-bottom: 4px solid #b67c00;
-}
-
-h1 a {
-  text-decoration: none;
-  color: white;
-}
-
-li a {
-  text-decoration: none;
-  color: white;
-}
-
-h3 {
-  font-family: "Metamorphous", cursive;
-  color: #b67c00;
-  font-size: 1.3em;
-  margin-bottom: 5px;
-}
-
-h4 {
-  font-family: "Metamorphous", cursive;
-  color: white;
-  font-size: 1.1em;
-  margin-top: 12px;
-}
-
-p {
-  font-family: "Overlock", sans-serif;
-  font-size: 1.2em;
-}
-
-footer {
-  display: flex;
-  background-color: #161b16;
-  background-image: url("./images/WorldMapDark_Empty_opacity10.png");
-  background-repeat: no-repeat;
-  background-size: 150rem;
-  background-position: right;
-  height: 100px;
-  border-top: 2px solid #6a706a;
-  align-items: center;
-}
-
-.map-container {
-  height: 100%;
-  display: flex;
-  justify-content: left;
-}
-
-.img-container {
-  height: 100%;
-}
-
-/* Sidebar */
 .sidebar-container {
-  background-color: #222222;
-  padding: 80px 25px 0 25px;
-  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+  background: var(--navy-700);
+  border-left: 1px solid var(--line);
+  padding: 28px 28px 32px;
   min-width: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  box-shadow: -6px 0 20px rgba(0, 0, 0, 0.2);
   transition: padding 300ms ease, opacity 300ms ease;
 }
 
@@ -215,149 +412,120 @@ footer {
 }
 
 .close-btn {
-  font-family: sans-serif;
+  margin: 0 0 8px;
   text-align: right;
-  color: rgb(160, 160, 160);
+  font-family: sans-serif;
+  font-size: 1.5em;
+  color: var(--text-dim);
   cursor: pointer;
-  margin: 0 0 0 0;
-  font-size: 1.6em;
+}
+.close-btn:hover { color: var(--text); }
+
+/* Content written by renderMap.js: h3 name, h4 leader, p description */
+.sidebar-content h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 2.2rem;
+  line-height: 1.1;
+  color: var(--text);
 }
 
-.close-btn:hover {
-  font-family: sans-serif;
-  text-align: right;
-  color: white;
-  cursor: pointer;
+.sidebar-content h4 {
+  margin: 0 0 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--text-dim);
+}
+
+.sidebar-content p {
+  margin: 0 0 1em;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-soft);
 }
 
 .placeholder {
   padding-top: 60%;
   text-align: center;
+  color: var(--text-dim);
 }
 
-@media only screen and (min-width: 1520px) {
-  .wrapper-home.sidebar-open {
-    grid-template-columns: 1fr 500px;
-  }
-}
-
-@media only screen and (max-width: 1280px) {
-  .sidebar-container {
-    padding: 80px 15px 0 15px;
-  }
-
-  p {
-    font-size: 1.1em;
-  }
-
-  h3 {
-    font-size: 1.1em;
-  }
-
-  h4 {
-    font-size: 0.9em;
-  }
-}
-
-@media only screen and (max-width: 1080px) {
-  .sidebar-container {
-    padding: 60px 15px 0 15px;
-  }
-
-  header {
-    height: 120px;
-    background-size: 125rem;
-  }
-
-  footer {
-    height: 75px;
-    background-size: 125rem;
-  }
-}
-
-@media only screen and (max-width: 900px) {
-  .wrapper-home {
-    flex-direction: column;
-    grid-template-columns: 1fr;
-    grid-template-rows: 2fr;
-  }
-
-  header {
-    height: 100px;
-    background-size: 115rem;
-  }
-
-  .title {
-    font-size: 65px;
-  }
-
-  footer {
-    height: 75px;
-    background-size: 115rem;
-  }
-
-  .sidebar-container {
-    padding: 20px 50px 45px 50px;
-  }
-
-  .placeholder {
-    padding-top: 0px;
-  }
-}
-
-@media only screen and (max-width: 720px) {
-  .sidebar-container {
-    padding: 15px 30px 45px 30px;
-  }
-}
-
-@media only screen and (max-width: 550px) {
-  .sidebar-container {
-    padding: 15px 15px 45px 15px;
-  }
-
-  header {
-    height: 80px;
-    background-size: 70rem;
-  }
-
-  .title {
-    font-size: 45px;
-  }
-
-  .nav-item {
-    font-size: 15px;
-    margin: 0 40px;
-  }
-
-  .nav-item:hover {
-    font-size: 16px;
-    margin: 0 40px;
-  }
-
-  footer {
-    height: 75px;
-    background-size: 70rem;
-  }
-}
-
-@media only screen and (max-width: 375px) {
-  .nav-item {
-    font-size: 15px;
-    margin: 0 25px;
-  }
-
-  .nav-item:hover {
-    font-size: 15px;
-    margin: 0 25px;
-  }
-}
-
-/* Leaflet */
+/* ---------- Leaflet ---------- */
 #map {
   height: 100%;
   width: 100%;
-  background-color: rgb(76, 113, 118);
-  height: 100%;
-  width: 100%;
+  background-color: var(--map-bg);
+}
+
+.leaflet-container { font-family: var(--font-body); }
+
+.leaflet-tooltip {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--text);
+  background: var(--navy-800);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.leaflet-tooltip-top::before { border-top-color: var(--navy-800); }
+.leaflet-tooltip-bottom::before { border-bottom-color: var(--navy-800); }
+.leaflet-tooltip-left::before { border-left-color: var(--navy-800); }
+.leaflet-tooltip-right::before { border-right-color: var(--navy-800); }
+
+.leaflet-bar a,
+.leaflet-bar a:hover {
+  background-color: var(--navy-700);
+  color: var(--text);
+  border-bottom-color: var(--line);
+}
+.leaflet-bar a:hover { background-color: var(--navy-600); }
+.leaflet-bar { border: 1px solid var(--line) !important; box-shadow: none !important; }
+
+/* ---------- Footer ---------- */
+footer {
+  display: flex;
+  align-items: center;
+  height: 100px;
+  background-color: var(--navy-900);
+  background-image: url("./images/WorldMapDark_Empty_opacity10.png");
+  background-repeat: no-repeat;
+  background-size: 150rem;
+  background-position: right;
+  border-top: 2px solid var(--line);
+}
+
+/* ---------- Responsive ---------- */
+@media only screen and (min-width: 1520px) {
+  .wrapper-home.sidebar-open { grid-template-columns: 1fr 500px; }
+}
+
+@media only screen and (max-width: 1280px) {
+  .sidebar-container { padding: 24px 18px 28px; }
+}
+
+@media only screen and (max-width: 1080px) {
+  header { height: 120px; background-size: 125rem; }
+  footer { height: 75px; background-size: 125rem; }
+  .nav-item { margin: 0 40px; }
+}
+
+@media only screen and (max-width: 900px) {
+  .wrapper-home { grid-template-columns: 1fr; grid-template-rows: 2fr; }
+  .wrapper-home.sidebar-open { grid-template-columns: 1fr; grid-template-rows: 60vh auto; }
+  header { height: 100px; background-size: 115rem; }
+  .title { font-size: 65px; }
+  .nav-item { margin: 0 24px; font-size: 16px; }
+  .sidebar-container { padding: 20px 32px 40px; }
+  .placeholder { padding-top: 0; }
+}
+
+@media only screen and (max-width: 550px) {
+  header { height: 80px; background-size: 70rem; }
+  .title { font-size: 45px; }
+  .nav-item { margin: 0 14px; font-size: 14px; }
+  .sidebar-container { padding: 15px 15px 40px; }
 }

@@ -1,0 +1,76 @@
+/* Explore page layout: filters + list | map | details.
+   Colours, fonts, fields, buttons, lists and tags come from ../style.css. */
+
+.explore {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr) 360px;
+}
+
+/* Left: filters + list */
+.list-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-right: 1px solid var(--line);
+}
+
+.filters {
+  display: grid;
+  gap: 12px;
+  padding: 18px 18px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.filter-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.list-panel .place-list { flex: 1 1 auto; overflow-y: auto; }
+
+/* Middle: map */
+.map-panel { position: relative; min-width: 0; min-height: 0; }
+
+.map-panel #map {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+}
+
+/* Right: details */
+.detail-panel {
+  border-left: 1px solid var(--line);
+  padding: 28px 26px;
+}
+
+.detail-empty {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.detail-panel .chips { margin: 16px 0 22px; }
+.detail-actions { margin-top: 24px; }
+
+/* Narrow screens: stack list, map, details */
+@media only screen and (max-width: 1100px) {
+  .explore { grid-template-columns: 280px minmax(0, 1fr) 300px; }
+}
+
+@media only screen and (max-width: 860px) {
+  .app-page.explore-page { height: auto; overflow: visible; }
+  .explore {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 60vh auto;
+  }
+  .list-panel { max-height: 45vh; border-right: none; }
+  .detail-panel { border-left: none; border-top: 1px solid var(--line); }
+}

@@ -1,0 +1,292 @@
+/* History page layout, styled like Explore:
+   navy panels for the era bar and event list, lighter sea blue for the text.
+   Colours, fonts, fields and lists come from ../style.css. */
+
+.history {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+/* ---------- Era bar (top) ----------
+   Navy tabs on a lighter strip, between the navy panels and the sea-blue text. */
+.era-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 10px;
+  padding: 12px 18px;
+  overflow-x: auto;
+  background: #3a5d65;
+  border-bottom: 1px solid var(--line);
+}
+
+.era-tab {
+  flex: 1 1 0;
+  min-width: 170px;
+  max-width: 420px;
+  padding: 10px 16px 8px;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--text);
+  background: var(--navy-700);
+  border: 1px solid var(--line);
+  border-bottom: 3px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+.era-tab:hover { background: var(--navy-600); }
+.era-tab.active { background: var(--navy-500); border-bottom-color: var(--gold); }
+.era-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.era-tab .era-name { display: block; }
+.era-tab .era-span {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+/* ---------- Event list (left) — same as Explore's list panel ---------- */
+.event-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-right: 1px solid var(--line);
+}
+
+.event-head {
+  display: grid;
+  gap: 12px;
+  padding: 18px 18px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.event-head-name {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+
+.event-head-span { font-size: 0.85rem; color: var(--text-dim); margin-top: 2px; }
+.event-head-span:empty { display: none; }
+
+.event-head .filter-footer {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.event-list { flex: 1 1 auto; overflow-y: auto; }
+
+.event-list li { display: flex; gap: 12px; align-items: baseline; }
+
+.event-year {
+  flex: 0 0 auto;
+  min-width: 3.2em;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.event-list li.overview .place-name { font-style: italic; }
+
+/* ---------- Text (right) — lighter, like the map area on Explore ---------- */
+.history-text {
+  --on-sea-dim: #d3e1e3;
+  --on-sea-line: rgba(255, 255, 255, 0.22);
+  background: var(--sea);
+  padding: 36px clamp(24px, 5vw, 72px) 48px;
+}
+
+.history-text > .inner { max-width: 760px; }
+
+.history-eyebrow {
+  margin: 0 0 6px;
+  font-family: var(--font-label);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--on-sea-dim);
+}
+
+.history-title {
+  margin: 0 0 20px;
+  padding-bottom: 16px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 2.6rem;
+  line-height: 1.1;
+  color: var(--text);
+  border-bottom: 1px solid var(--on-sea-line);
+}
+
+.history-body {
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.history-body p { margin: 0 0 1em; }
+.history-body h4 {
+  margin: 1.6em 0 0.4em;
+  font-family: var(--font-label);
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.history-body ul, .history-body ol { margin: 0 0 1em; padding-left: 1.4em; }
+.history-body li { margin-bottom: 0.3em; }
+
+.history-text .history-empty { color: var(--on-sea-dim); font-style: italic; }
+
+.history-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px solid var(--on-sea-line);
+}
+
+.history-nav .btn {
+  max-width: 48%;
+  text-align: left;
+  background: var(--navy-700);
+  border-color: var(--line);
+}
+.history-nav .btn:hover { background: var(--navy-600); border-color: var(--text-dim); }
+.history-nav .btn.next { margin-left: auto; text-align: right; }
+
+/* World chooser (when no world is in the link) */
+.history-text .place-list li { border-radius: var(--radius); }
+.history-text .place-list li:hover { background: rgba(255, 255, 255, 0.12); }
+
+/* ---------- Narrow screens ---------- */
+@media only screen and (max-width: 860px) {
+  .app-page.history-page { height: auto; overflow: visible; }
+  .history { grid-template-columns: 1fr; grid-template-rows: auto auto auto; }
+  .event-panel { max-height: 45vh; border-right: none; border-bottom: 1px solid var(--line); }
+  .era-tab { min-width: 140px; }
+}
+
+/* ---------- Upload ---------- */
+.upload-bar {
+  flex: 0 0 auto;
+  padding: 12px 18px;
+  border-top: 1px solid var(--line);
+}
+.upload-bar .btn { width: 100%; }
+
+/* Banner between the era bar and the content while previewing / after publishing */
+.history.has-banner { grid-template-rows: auto auto minmax(0, 1fr); }
+
+.preview-banner {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  padding: 10px 18px;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: var(--navy-800);
+  border-bottom: 1px solid var(--line);
+  border-left: 4px solid var(--gold);
+}
+.preview-banner.published { border-left-color: var(--success); }
+.preview-banner[hidden], .dialog-error[hidden] { display: none; }
+.preview-banner a { color: var(--text); text-decoration-color: var(--gold); text-underline-offset: 3px; }
+.banner-actions { display: flex; gap: 8px; }
+
+/* Dialog */
+.upload-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  padding: 28px 28px 24px;
+  color: var(--text);
+  background: var(--navy-700);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+  font-family: var(--font-body);
+}
+.upload-dialog::backdrop { background: rgba(10, 20, 25, 0.6); }
+
+.dialog-close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--text-dim);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.dialog-close:hover { color: var(--text); }
+
+.dialog-title {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.9rem;
+  line-height: 1.15;
+}
+
+.dialog-text, .dialog-note { margin: 0 0 14px; color: var(--text-soft); line-height: 1.55; }
+.dialog-note { font-size: 0.9rem; color: var(--text-dim); }
+.dialog-text a { color: var(--text); text-decoration-color: var(--gold); text-underline-offset: 3px; }
+.dialog-file { margin: -4px 0 14px; font-size: 0.9rem; color: var(--text-dim); word-break: break-all; }
+
+.format-list {
+  margin: 0 0 18px;
+  padding: 12px 14px 12px 32px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text-soft);
+  background: var(--navy-800);
+  border-radius: var(--radius);
+}
+
+.drop-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 22px;
+  border: 2px dashed var(--line);
+  border-radius: 6px;
+}
+.drop-zone.over { border-color: var(--gold); background: rgba(182, 124, 0, 0.08); }
+.drop-hint { font-size: 0.85rem; color: var(--text-dim); }
+.file-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.file-pick { display: inline-block; }
+
+.check-list { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 6px; }
+.check-list li { position: relative; padding-left: 26px; line-height: 1.45; }
+.check-list li::before { position: absolute; left: 4px; top: 0; font-weight: bold; }
+.check-list li.pass::before { content: '✓'; color: var(--success); }
+.check-list li.fail { color: var(--text); }
+.check-list li.fail::before { content: '✕'; color: var(--danger); }
+.check-list li.warn { color: var(--text-soft); font-size: 0.92rem; }
+.check-list li.warn::before { content: '!'; color: var(--gold-light); left: 8px; }
+.check-list li.detail { padding-left: 42px; font-size: 0.9rem; color: var(--text-dim); }
+.check-list li.detail::before { content: '·'; left: 28px; }
+
+.dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.publish-form { display: grid; gap: 14px; }
+.dialog-error {
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 0.92rem;
+  background: rgba(208, 96, 92, 0.18);
+  border-left: 3px solid var(--danger);
+  border-radius: var(--radius);
+}

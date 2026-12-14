@@ -4,31 +4,48 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Morthia — Map Editor</title>
+  <link rel="icon" type="image/png" href="../images/favicon.png" />
 
-  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Metamorphous&family=Overlock&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Metamorphous&family=Overlock:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
+  <link rel="stylesheet" href="../style.css" />
   <link rel="stylesheet" href="./editor.css" />
 </head>
-<body>
+<body class="app-page editor-page">
 
 <header>
-  <div style="display:flex; align-items:center; gap:12px;">
-    <a href="index.html" style="text-decoration:none;">
-      <div class="header-title" style="cursor:pointer;">
-        Morthia <span>/ Map Editor</span>
-      </div>
-    </a>
-    <div class="mode-indicator" id="modeIndicator">VIEW MODE</div>
-  </div>
-  <div class="header-actions">
-    <button class="btn btn-secondary" id="loadJsonBtn">Load places.json</button>
-    <input type="file" id="fileInput" accept=".json" style="display:none" />
-    <button class="btn btn-success" id="exportBtn">⬇ Export places.json</button>
+  <div class="header-content">
+    <ul class="nav-menu">
+      <li class="nav-item"><a href="../index.html">Regions</a></li>
+    </ul>
+    <ul class="nav-menu">
+      <li class="nav-item"><a href="index.html" id="regionHomeLink">Map</a></li>
+    </ul>
+    <h1 class="title"><a href="#" id="titleLink"><span class="title1">E</span><u>ditor</u></a></h1>
+    <ul class="nav-menu">
+      <li class="nav-item"><a href="../history/index.html" id="historyLink">History</a></li>
+    </ul>
+    <ul class="nav-menu">
+      <li class="nav-item"><a href="../explore/index.html" id="exploreLink">Explore</a></li>
+    </ul>
   </div>
 </header>
 
-<div class="workspace">
+<!-- Toolbar strip, styled like the History page's era bar -->
+<div class="editor-toolbar">
+  <div class="toolbar-left">
+    <span class="toolbar-world" id="regionTitle">Morthia</span>
+    <span class="mode-indicator" id="modeIndicator">VIEW MODE</span>
+  </div>
+  <div class="toolbar-actions">
+    <button class="toolbar-btn" id="loadJsonBtn">Load places.json</button>
+    <input type="file" id="fileInput" accept=".json" style="display:none" />
+    <button class="toolbar-btn primary" id="exportBtn">⬇ Export places.json</button>
+  </div>
+</div>
+
+<main class="workspace">
   <!-- Sidebar -->
   <div class="sidebar">
     <div class="sidebar-tabs">
@@ -39,26 +56,36 @@
     <!-- Edit Tab -->
     <div class="tab-panel active" id="tab-edit">
       <div class="draw-hint">
-        <strong>1.</strong> Draw a polygon on the map using the toolbar (top-left).<br>
+        <strong>1.</strong> Draw a polygon on the map using the toolbar.<br>
         <strong>2.</strong> Fill in the details below and click Save.
       </div>
 
       <div class="form-panel">
         <div class="form-section-title">Region Shape
-          <button class="btn btn-secondary" id="redrawBtn" style="flex:1; font-size:0.72rem;">
-            ✏ Redraw Shape
-          </button> 
+          <button class="btn btn-secondary btn-small" id="redrawBtn" style="margin-left:auto;">✏ Redraw Shape</button>
         </div>
 
         <div class="polygon-status no-polygon" id="polygonStatus">
           No polygon drawn yet — use the draw tool on the map.
         </div>
 
-        <div style="display:flex; gap:8px; margin-bottom:16px;">
-          <button class="btn btn-secondary" id="clearPolygonBtn" style="flex:1; font-size:0.72rem;">✕ Clear Shape</button>
+        <div class="button-row">
+          <button class="btn btn-secondary btn-small" id="clearPolygonBtn">✕ Clear Shape</button>
         </div>
 
-        <div class="form-section-title">Place Details</div>
+        <div class="form-section-title" style="margin-top:14px;">Excluded Areas (holes)</div>
+        <div class="draw-hint">
+        </div>
+        <div class="button-row">
+          <button class="btn btn-secondary btn-small" id="drawHoleBtn">◌ Draw Hole</button>
+          <button class="btn btn-secondary btn-small" id="pickHoleBtn">⊖ Cut Out a Place</button>
+        </div>
+        <div class="button-row last">
+          <button class="btn btn-secondary btn-small" id="undoHoleBtn">↶ Remove Last Hole</button>
+          <button class="btn btn-secondary btn-small" id="clearHolesBtn">✕ Clear Holes</button>
+        </div>
+
+        <div class="form-section-title" style="margin-top:14px;">Place Details</div>
 
         <div class="form-group">
           <label>Name *</label>
@@ -124,21 +151,46 @@
 
   <!-- Map -->
   <div id="map"></div>
-</div>
+</main>
 
 <div class="toast" id="toast"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+<script src="../regions.js"></script>
 <script>
-  
-  const MAP_HEIGHT = 6144;
-  const MAP_WIDTH  = 8192;
-  const IMG_PATH   = '../images/Morthia-Web-Official.jpg';
+
+  // Work out which region to edit: ?region=Askeris in the link wins,
+  // then the map page you came from, then the default region.
+  function pickRegionKey() {
+    const fromUrl = new URLSearchParams(location.search).get('region');
+    if (fromUrl && REGIONS[fromUrl]) return fromUrl;
+    try {
+      const folder = new URL(document.referrer).pathname.split('/').slice(-2, -1)[0];
+      if (folder && REGIONS[folder]) return folder;
+    } catch { /* no referrer */ }
+    return DEFAULT_REGION;
+  }
+
+  const REGION_KEY = pickRegionKey();
+  const REGION     = REGIONS[REGION_KEY];
+  const MAP_HEIGHT = REGION.height;
+  const MAP_WIDTH  = REGION.width;
+  const IMG_PATH   = REGION.image;
+
+  document.title = `${REGION.name} — Map Editor`;
+  document.getElementById('regionTitle').textContent = REGION.name;
+  document.getElementById('regionHomeLink').href = REGION.home;
+  document.getElementById('titleLink').href = location.pathname + `?region=${encodeURIComponent(REGION_KEY)}`;
+  document.getElementById('historyLink').href = `../history/index.html?region=${encodeURIComponent(REGION_KEY)}`;
+  document.getElementById('exploreLink').href = `../explore/index.html?region=${encodeURIComponent(REGION_KEY)}`;
 
   let placesData   = {};
   let editingKey   = null;
   let drawnPolygon = null;
+  let holeMode = false;   // next drawn shape becomes a hole in drawnPolygon
+  let pickMode = false;   // next clicked place becomes a hole in drawnPolygon
+  let holeDrawer = null;
   let allLayers    = {};
   let redrawMode = false;
   let startPointMarker = null;
@@ -178,12 +230,25 @@
 
   map.on(L.Draw.Event.DRAWSTART, () => {
     setModeIndicator(true);
+    if (holeMode) return; // keep the current shape; we're cutting a hole in it
     if (drawnPolygon) { drawnItems.removeLayer(drawnPolygon); drawnPolygon = null; }
     updatePolygonStatus();
   });
 
+  map.on(L.Draw.Event.DRAWSTOP, () => {
+    setModeIndicator(false);
+    holeMode = false;
+    holeDrawer = null;
+  });
+
 map.on(L.Draw.Event.CREATED, (e) => {
   setModeIndicator(false);
+
+  if (holeMode) {
+    holeMode = false;
+    addHole(e.layer.getLatLngs()[0].map(ll => [ll.lat, ll.lng]));
+    return;
+  }
 
   drawnPolygon = e.layer;
   drawnItems.addLayer(drawnPolygon);
@@ -198,15 +263,7 @@ map.on(L.Draw.Event.CREATED, (e) => {
     toast('Shape drawn — fill in details and save.', 'success');
   }
 });
-  
-  map.on(L.Draw.Event.CREATED, (e) => {
-    setModeIndicator(false);
-    drawnPolygon = e.layer;
-    drawnItems.addLayer(drawnPolygon);
-    updatePolygonStatus();
-    activateTab('edit');
-    toast('Shape drawn — fill in details and save.', 'success');
-  });
+
 
   document.querySelectorAll('.tab').forEach(tab => {
     tab.addEventListener('click', () => activateTab(tab.dataset.tab));
@@ -281,11 +338,11 @@ function updateStartPointMarker(latlng) {
 
     for (const [key, info] of Object.entries(placesData)) {
       if (!info.coords) continue;
-      const layer = L.polygon(info.coords, {
+      const layer = L.polygon(placeRings(info), {
         color: '#b67c00', fillColor: '#b67c00', fillOpacity: 0.08, weight: 1, opacity: 0.5,
       });
       layer.bindTooltip(info.place || key, { sticky: true });
-      layer.on('click', () => loadPlaceForEditing(key));
+      layer.on('click', () => onPlaceLayerClick(key));
       layer.addTo(map);
       allLayers[key] = layer;
     }
@@ -353,9 +410,7 @@ function updateStartPointMarker(latlng) {
 
     if (drawnPolygon) { drawnItems.removeLayer(drawnPolygon); drawnPolygon = null; }
     if (info.coords) {
-      drawnPolygon = L.polygon(info.coords, {
-        color: '#d4a030', fillColor: '#d4a030', fillOpacity: 0.25, weight: 2,
-      });
+      drawnPolygon = L.polygon(placeRings(info), EDIT_STYLE);
       drawnItems.addLayer(drawnPolygon);
     }
     updatePolygonStatus();
@@ -383,7 +438,11 @@ if (redrawMode && editingKey) {
   key = editingKey || name;
 }
     
+    const holes  = drawnPolygon.getLatLngs().slice(1)
+      .map(ring => ring.map(ll => [ll.lat, ll.lng]))
+      .filter(ring => ring.length >= 3);
     const entry  = { place: name, coords };
+    if (holes.length) entry.holes = holes;
 
     const type   = document.getElementById('fieldType').value.trim();
     const region = document.getElementById('fieldRegion').value.trim();
@@ -406,11 +465,11 @@ if (redrawMode && editingKey) {
     editingKey = key;
 
     if (allLayers[key]) { map.removeLayer(allLayers[key]); }
-    const newLayer = L.polygon(coords, {
+    const newLayer = L.polygon(placeRings(entry), {
       color: '#b67c00', fillColor: '#b67c00', fillOpacity: 0.08, weight: 1, opacity: 0.5,
     });
     newLayer.bindTooltip(name, { sticky: true });
-    newLayer.on('click', () => loadPlaceForEditing(key));
+    newLayer.on('click', () => onPlaceLayerClick(key));
     newLayer.addTo(map);
     allLayers[key] = newLayer;
 
@@ -451,7 +510,7 @@ if (redrawMode && editingKey) {
     a.href = url; a.download = 'places.json';
     a.click();
     URL.revokeObjectURL(url);
-    toast('places.json exported!', 'success');
+    toast(`places.json exported — save it in the ${REGION.name} folder`, 'success');
   });
 
   function populateRegionList() {
@@ -463,8 +522,11 @@ if (redrawMode && editingKey) {
   function updatePolygonStatus() {
     const el = document.getElementById('polygonStatus');
     if (drawnPolygon) {
-      const pts = drawnPolygon.getLatLngs()[0].length;
-      el.textContent = `✓ Shape ready — ${pts} points`;
+      const rings = drawnPolygon.getLatLngs();
+      const pts = rings[0].length;
+      const holes = rings.length - 1;
+      el.textContent = `✓ Shape ready — ${pts} points` +
+        (holes ? ` · ${holes} hole${holes === 1 ? '' : 's'}` : '');
       el.className = 'polygon-status has-polygon';
     } else {
       el.textContent = 'No polygon drawn yet — use the draw tool on the map.';
@@ -478,6 +540,109 @@ if (redrawMode && editingKey) {
     el.className = 'mode-indicator' + (drawing ? ' drawing' : '');
   }
 
+  // ---------- Holes / excluded areas ----------
+
+  const EDIT_STYLE = { color: '#d4a030', fillColor: '#d4a030', fillOpacity: 0.25, weight: 2 };
+
+  // Ray-casting point-in-polygon on [lat, lng] pairs
+  function pointInRing(pt, ring) {
+    const [y, x] = pt;
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [yi, xi] = ring[i], [yj, xj] = ring[j];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
+
+  function outerRing() {
+    return drawnPolygon.getLatLngs()[0].map(ll => [ll.lat, ll.lng]);
+  }
+
+  function setRings(rings) {
+    // Rebuild the shape being edited with a new set of rings [outer, ...holes]
+    drawnItems.removeLayer(drawnPolygon);
+    drawnPolygon = L.polygon(rings.length > 1 ? rings : rings[0], EDIT_STYLE);
+    drawnItems.addLayer(drawnPolygon);
+    updatePolygonStatus();
+  }
+
+  function currentRings() {
+    return drawnPolygon.getLatLngs().map(r => r.map(ll => [ll.lat, ll.lng]));
+  }
+
+  function addHole(hole, label = 'Hole') {
+    if (!drawnPolygon) { toast('Draw the main shape first', 'error'); return false; }
+    if (hole.length < 3) { toast('A hole needs at least 3 points', 'error'); return false; }
+    const outer = outerRing();
+    const outside = hole.filter(pt => !pointInRing(pt, outer)).length;
+    if (outside) {
+      toast(`${label} isn't fully inside the shape (${outside} of ${hole.length} points outside)`, 'error');
+      return false;
+    }
+    setRings([...currentRings(), hole]);
+    toast(`${label} cut out — click Save to keep it`, 'success');
+    return true;
+  }
+
+  function setPickMode(on) {
+    pickMode = on;
+    const btn = document.getElementById('pickHoleBtn');
+    btn.textContent = on ? 'Click a place… (Esc to cancel)' : '⊖ Cut Out a Place';
+    btn.classList.toggle('btn-primary', on);
+    btn.classList.toggle('btn-secondary', !on);
+    setModeIndicator(on);
+    if (on) document.getElementById('modeIndicator').textContent = 'PICK A PLACE';
+  }
+
+  function onPlaceLayerClick(key) {
+    if (!pickMode) { loadPlaceForEditing(key); return; }
+    setPickMode(false);
+    if (key === editingKey) { toast("A place can't be cut out of itself", 'error'); return; }
+    const info = placesData[key];
+    if (!info || !info.coords) return;
+    addHole(info.coords.map(([lat, lng]) => [lat, lng]), `"${info.place || key}"`);
+  }
+
+  document.getElementById('drawHoleBtn').addEventListener('click', () => {
+    if (!drawnPolygon) { toast('Draw or select the main shape first', 'error'); return; }
+    setPickMode(false);
+    holeMode = true;
+    holeDrawer = new L.Draw.Polygon(map, {
+      shapeOptions: { color: '#e05050', fillColor: '#e05050', fillOpacity: 0.2, weight: 2 },
+      showArea: false,
+    });
+    holeDrawer.enable();
+    toast('Draw the area to exclude — click the first point to finish');
+  });
+
+  document.getElementById('pickHoleBtn').addEventListener('click', () => {
+    if (!drawnPolygon) { toast('Draw or select the main shape first', 'error'); return; }
+    if (holeDrawer) holeDrawer.disable();
+    setPickMode(!pickMode);
+    if (pickMode) toast('Click the place on the map to cut out of this shape');
+  });
+
+  document.getElementById('undoHoleBtn').addEventListener('click', () => {
+    if (!drawnPolygon) return;
+    const rings = currentRings();
+    if (rings.length < 2) { toast('No holes to remove', 'error'); return; }
+    setRings(rings.slice(0, -1));
+    toast('Last hole removed — click Save to keep the change', 'success');
+  });
+
+  document.getElementById('clearHolesBtn').addEventListener('click', () => {
+    if (!drawnPolygon) return;
+    const rings = currentRings();
+    if (rings.length < 2) { toast('No holes to clear', 'error'); return; }
+    setRings([rings[0]]);
+    toast('Holes cleared — click Save to keep the change', 'success');
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && pickMode) setPickMode(false);
+  });
+
   let toastTimer;
   function toast(msg, type = '') {
     const el = document.getElementById('toast');
@@ -490,7 +655,7 @@ if (redrawMode && editingKey) {
 window.addEventListener('DOMContentLoaded', loadDefaultPlaces);
 
 function loadDefaultPlaces() {
-  fetch('../Morthia/places.json')
+  fetch(REGION.places)
     .then(res => {
       if (!res.ok) throw new Error('places.json not found');
       return res.json();
@@ -500,11 +665,11 @@ function loadDefaultPlaces() {
       renderAllLayers();
       renderPlacesList();
       populateRegionList();
-      toast(`Loaded ${Object.keys(placesData).length} places`, 'success');
+      toast(`Loaded ${Object.keys(placesData).length} ${REGION.name} places`, 'success');
     })
     .catch(err => {
       console.warn('Auto-load failed:', err.message);
-      toast('No default places.json found', 'error');
+      toast(`No places.json found for ${REGION.name}`, 'error');
     });
 }
   
