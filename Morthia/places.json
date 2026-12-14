@@ -16641,7 +16641,7 @@
     ],
     "type": "Forest",
     "region": "Morheim",
-    "description": "One would be easily lost in the Kotharel Forest. And while the kingdom claims ownership over the land, any governance is severely lacking. The forest stretches for hundreds of kilometers and has few, hard to find trails that wind through parts of it. Rumors of the forest include portals to the Fey, ancient creatures and temples of old worship."
+    "description": "One would be easily lost in the Korthal Forest. And while the kingdom claims dominion over the land, governance is severely lacking. \n\nThe forest stretches for hundreds of kilometers and has few hard-to-find trails that wind through it. Rumors of the forest include portals to the Fey, ancient creatures and temples of old worship."
   },
   "Rage Hollow": {
     "place": "Rage Hollow",
@@ -16701,7 +16701,7 @@
     ],
     "type": "Forest",
     "region": "Morheim",
-    "description": "Split and broken by mountains, hills, rivers, and lakes, RageHollow forest is known for its dense and dark atmosphere. \n\nIt's located south of the Dehum-Smit pathway. One river cut right through the forest from mountains in the north to the Continental River. An eerie fog penetrates the dark of the forest and masks the horrors inside. Howls and growls can be heard at night from nearby towns, spreading fear far and wide. Few would dare brave the brush, and only the insane would dare go in at night. The roof of the forest allows the occasional speck of light into the grounds but never much. The forest is always visible from the clear-cut path heading across the land, and is always on the south. Many locals call it the haunted forest, but there are no spirits here, only monsters. Who can really argue on the distinction though. Any local nearby would urge PC's not to venture off of the path, even to make camp. If anything, stay north."
+    "description": "Split and broken by mountains, hills, rivers, and lakes, RageHollow forest is known for its dense and dark atmosphere. \n\nIt's located south of the Great Stone Road. One river cuts right through the forest from mountains in the north to the Continental River. An eerie fog penetrates the dark of the forest and masks the horrors inside. Howls and growls can be heard at night from nearby towns, spreading fear far and wide. \n\nFew would dare brave the brush, and only the insane would dare go in at night. The roof of the forest allows the occasional speck of light into the grounds but never much. The forest is always visible from the clear-cut path heading across the land, and is always on the south. \n\nMany locals call it the haunted forest, but there are no spirits here, only monsters. Who can really argue on the distinction though. Any local nearby would urge PC's not to venture off of the path, even to make camp. If anything, stay north."
   },
   "The Endless Forest": {
     "place": "The Endless Forest",
@@ -17249,7 +17249,7 @@
     ],
     "type": "Forest",
     "region": "Morheim",
-    "description": "A large forest in the central part of Morheim. The kingdom controls portions of the forest. Though not a common destination in itself, the forest's central location means that many must pass through it. Combined with its isolation, this makes the forest a nearly perfect environment for bandits."
+    "description": "A large forest in the central part of Morheim. The kingdom controls portions of the forest. Though not a common destination in itself, the forest's central location means that many must pass through it. \n\nCombined with its isolation, this makes the forest a nearly perfect environment for bandits."
   },
   "Velvin Thicket": {
     "place": "Velvin Thicket",
