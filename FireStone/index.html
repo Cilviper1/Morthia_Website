@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Opening the map…</title>
+  <link rel="icon" type="image/png" href="../images/favicon.png" />
+  <script>
+    // This page has moved to world/index.html, which is shared by every region.
+    // The region is this folder's name, so the link still works if the region is renamed.
+    (function () {
+      var parts = location.pathname.split('/');
+      var region = decodeURIComponent(parts[parts.length - 2] || '');
+      var query = '?region=' + encodeURIComponent(region);
+      location.replace('../world/index.html' + query + location.hash);
+    })();
+  </script>
+</head>
+<body>
+  <p><a href="../index.html">Choose a region</a></p>
+</body>
+</html>

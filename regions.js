@@ -23,6 +23,12 @@ const REGION_DATA = {
       "thumb": "Askeris-main.jpg",
       "height": 6144,
       "width": 8192
+    },
+    "FireStone": {
+      "image": "FireStone-map-mxnrjwi0.jpg",
+      "thumb": "FireStone-thumb-mxnrjwi0.webp",
+      "height": 1536,
+      "width": 2040
     }
   }
 };
