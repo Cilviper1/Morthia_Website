@@ -1,0 +1,4 @@
+# Netlify settings. The site itself is plain files, so there's no build step.
+# This only tells Netlify where the upload function lives.
+[functions]
+  directory = "netlify/functions"

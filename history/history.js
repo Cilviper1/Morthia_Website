@@ -30,6 +30,7 @@ const els = {
 };
 
 let data = { title: '', eras: [] };
+let publishedData = data;   // what the site currently serves (used to undo a preview)
 let eraIndex = 0;
 let eventIndex = -1;   // -1 = the era's overview
 
@@ -233,10 +234,19 @@ function showWorldChooser() {
   els.text.closest('main').style.gridTemplateRows = '1fr';
 }
 
+// Show a different history on the page (an uploaded preview, or the published one)
+function showHistoryData(newData) {
+  data = newData;
+  if (!Array.isArray(data.eras)) data.eras = [];
+  document.title = data.title || (REGION ? `History of ${REGION.name}` : 'History');
+  eraIndex = -1; // so select() clears the event search
+  select(0, -1);
+}
+
 (async function start() {
   if (!REGION) { showWorldChooser(); return; }
   try {
-    const res = await fetch(HISTORY_PATH);
+    const res = await fetch(HISTORY_PATH, { cache: 'no-cache' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     data = await res.json();
     // A history file labelled for another world is never shown here
@@ -248,6 +258,7 @@ function showWorldChooser() {
   } catch (err) {
     console.warn(`Could not load history from ${HISTORY_PATH}:`, err.message);
   }
+  publishedData = data;
   if (data.title) document.title = data.title;
 
   // Open the era/event named in the link, if any

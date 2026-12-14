@@ -34,6 +34,9 @@
     <!-- Top: eras -->
     <nav class="era-bar" id="eraBar" aria-label="Eras"></nav>
 
+    <!-- Shown while previewing or after publishing an uploaded document -->
+    <div class="preview-banner" id="previewBanner" hidden></div>
+
     <!-- Left: events in the selected era -->
     <aside class="panel event-panel">
       <div class="event-head">
@@ -48,6 +51,9 @@
         <div class="filter-footer"><span id="eventCount"></span></div>
       </div>
       <ul class="place-list event-list" id="eventList" aria-label="Events"></ul>
+      <div class="upload-bar">
+        <button type="button" class="btn btn-secondary" id="uploadBtn">⬆ Upload history document</button>
+      </div>
     </aside>
 
     <!-- Right: the text -->
@@ -56,8 +62,12 @@
     </article>
   </main>
 
+  <dialog class="upload-dialog" id="uploadDialog" aria-labelledby="uploadTitle"></dialog>
+
   <script src="../regions.js"></script>
   <script src="./history.js"></script>
+  <script src="./docx-reader.js"></script>
+  <script src="./upload.js"></script>
 </body>
 
 </html>
