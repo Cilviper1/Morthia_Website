@@ -1,67 +1,21 @@
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-  <link rel="icon" type="image/png" href="../images/favicon.png" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta charset="utf-8" />
-
-  <link rel="preconnect" href="https://fonts.gstatic.com" />
-  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=Metamorphous&family=Overlock&display=swap"
-    rel="stylesheet" />
-
-  <title>Welcome to Askeris</title>
-  <link rel="stylesheet" href="../style.css" />
-  <!-- Leaflet -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-  <!-- Make sure you put this AFTER Leaflet's CSS -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-</head>
-
-<body>
-  <header>
-    <div class="header-content">
-      <ul class="nav-menu">
-        <li class="nav-item"><a href="../Morthia/editor.html?region=Askeris">Editor</a></li>
-      </ul>
-      <ul class="nav-menu">
-        <li class="nav-item"><a href="../index.html">Regions</a></li>
-      </ul>
-      <h1 class="title"><a href="index.html">A<u>skeris</u></a></h1>
-      <ul class="nav-menu">
-        <li class="nav-item"><a href="../history/index.html?region=Askeris">History</a></li>
-      </ul>
-      <ul class="nav-menu">
-        <li class="nav-item"><a href="../explore/index.html?region=Askeris">Explore</a></li>
-      </ul>
-    </div>
-  </header>
-
-  <main class="wrapper-home">
-    <!-- Map element -->
-    <div class="container">
-      <div id="map"></div>
-    </div>
-    <!-- Side Panel -->
-    <div class="sidebar-container collapsed">
-      <h4 class="close-btn">✕</h4>
-      <div class="sidebar-content">
-        <p class="placeholder">
-          <em>Click a place on the map to begin exploring!</em>
-        </p>
-      </div>
-    </div>
-  </main>
-  <script src="../regions.js"></script>
-  <script src="../freshness.js"></script>
-  <script src="../renderMap.js"></script>
+  <title>Opening the map…</title>
+  <link rel="icon" type="image/png" href="../images/favicon.png" />
   <script>
-    const region = REGIONS.Askeris
-    renderMap(region.image, region.height, region.width, region.places)
+    // This page has moved to world/index.html, which is shared by every region.
+    // The region is this folder's name, so the link still works if the region is renamed.
+    (function () {
+      var parts = location.pathname.split('/');
+      var region = decodeURIComponent(parts[parts.length - 2] || '');
+      var query = '?region=' + encodeURIComponent(region);
+      location.replace('../world/index.html' + query + location.hash);
+    })();
   </script>
+</head>
+<body>
+  <p><a href="../index.html">Choose a region</a></p>
 </body>
-
 </html>

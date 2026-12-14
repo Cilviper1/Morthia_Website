@@ -78,8 +78,26 @@ export async function readFile(path) {
   return res.ok ? res.text : null;
 }
 
-// Commit several files in one commit.
-// files: [{ path, content, encoding: 'utf-8' | 'base64' }]
+// Every file on the branch: { files: [{ path, sha, mode }], top: Set of top-level names },
+// or { error: Response }.
+export async function listFiles() {
+  const b = branch();
+  const ref = await github(`/git/ref/heads/${encodeURIComponent(b)}`);
+  if (!ref.ok) return { error: json(502, { error: `Could not read the ${b} branch on GitHub` }) };
+  const commit = await github(`/git/commits/${ref.data.object.sha}`);
+  if (!commit.ok) return { error: json(502, { error: 'Could not read the latest commit on GitHub' }) };
+  const tree = await github(`/git/trees/${commit.data.tree.sha}?recursive=1`);
+  if (!tree.ok || tree.data.truncated) return { error: json(502, { error: 'Could not list the files on GitHub' }) };
+  return {
+    files: tree.data.tree.filter(e => e.type === 'blob').map(({ path, sha, mode }) => ({ path, sha, mode })),
+    top: new Set(tree.data.tree.filter(e => !e.path.includes('/')).map(e => e.path)),
+  };
+}
+
+// Commit several changes in one commit. Each entry is one of:
+//   { path, content, encoding: 'utf-8' | 'base64' }   write a file
+//   { path, sha, mode }                                put an existing file here (a move)
+//   { path, delete: true, mode }                       remove a file
 // Returns a Response (error) or { sha, url }.
 export async function commitFiles(files, message) {
   const b = branch();
@@ -91,6 +109,8 @@ export async function commitFiles(files, message) {
 
   const tree = [];
   for (const f of files) {
+    if (f.delete) { tree.push({ path: f.path, mode: f.mode || '100644', type: 'blob', sha: null }); continue; }
+    if (f.sha) { tree.push({ path: f.path, mode: f.mode || '100644', type: 'blob', sha: f.sha }); continue; }
     const blob = await github('/git/blobs', { method: 'POST', body: { content: f.content, encoding: f.encoding || 'utf-8' } });
     if (!blob.ok) return json(502, { error: `Could not save ${f.path} to GitHub` });
     tree.push({ path: f.path, mode: '100644', type: 'blob', sha: blob.data.sha });

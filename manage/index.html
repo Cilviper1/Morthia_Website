@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="../images/favicon.png" />
+  <title>Manage regions</title>
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Metamorphous&family=Overlock:wght@400;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="./manage.css" />
+</head>
+
+<body class="app-page manage-page">
+  <header>
+    <div class="header-content">
+      <ul class="nav-menu">
+        <li class="nav-item"><a href="../index.html">Regions</a></li>
+      </ul>
+      <h1 class="title"><a href="index.html"><span class="title1">M</span><u>anage</u></a></h1>
+    </div>
+  </header>
+
+  <main class="manage">
+    <div class="manage-column">
+
+      <section class="panel manage-section">
+        <label class="field">
+          <span>Upload password</span>
+          <input type="password" id="password" autocomplete="current-password" />
+        </label>
+        <p class="manage-note">The same password used to publish places and history. Every change below is published to the site straight away.</p>
+      </section>
+
+      <div class="manage-status" id="status" role="status" aria-live="polite" hidden></div>
+
+      <section class="manage-section-list">
+        <h2 class="manage-heading">Regions</h2>
+        <ul class="region-list" id="regionList"></ul>
+      </section>
+
+      <section class="panel manage-section">
+        <h2 class="manage-heading">Add a region</h2>
+        <label class="field">
+          <span>Name</span>
+          <input type="text" id="newName" maxlength="60" autocomplete="off" placeholder="Letters, numbers, - and _" />
+        </label>
+        <label class="field">
+          <span>Map picture</span>
+          <input type="file" id="newMap" accept="image/jpeg,image/png,image/webp" />
+        </label>
+        <p class="manage-note">Large pictures are made smaller in your browser before uploading (WebP, up to about 4 MB). A new region starts with no places; draw them in its Editor.</p>
+        <div class="dialog-actions">
+          <button type="button" class="btn btn-primary" id="createBtn">Add region</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <template id="regionTemplate">
+    <li class="region-card">
+      <div class="region-row">
+        <img class="region-thumb" alt="" />
+        <div class="region-info">
+          <a class="region-name"></a>
+          <div class="region-size"></div>
+        </div>
+        <div class="region-buttons">
+          <button type="button" class="btn btn-small btn-secondary" data-open="rename">Rename</button>
+          <button type="button" class="btn btn-small btn-secondary" data-open="map">New map</button>
+          <button type="button" class="btn btn-small btn-secondary" data-open="delete">Delete</button>
+        </div>
+      </div>
+
+      <form class="region-form" data-form="rename" hidden>
+        <label class="field">
+          <span>New name</span>
+          <input type="text" name="to" maxlength="60" autocomplete="off" />
+        </label>
+        <p class="manage-note">Moves the region's places, history, location maps and documents to the new name. Old links to the map keep working. Before uploading its Word history document again, change the document's title to the new name.</p>
+        <div class="dialog-actions"><button type="submit" class="btn btn-primary">Rename</button></div>
+      </form>
+
+      <form class="region-form" data-form="map" hidden>
+        <label class="field">
+          <span>New map picture</span>
+          <input type="file" name="file" accept="image/jpeg,image/png,image/webp" />
+        </label>
+        <p class="manage-note region-shape-note" hidden></p>
+        <fieldset class="region-choice">
+          <label><input type="radio" name="rescale" value="keep" checked /> Keep place shapes where they are (the same map, a better picture)</label>
+          <label><input type="radio" name="rescale" value="stretch" /> Stretch place shapes to fit the new picture's size</label>
+        </fieldset>
+        <div class="dialog-actions"><button type="submit" class="btn btn-primary">Upload new map</button></div>
+      </form>
+
+      <form class="region-form" data-form="delete" hidden>
+        <p class="manage-note region-delete-note"></p>
+        <label class="field">
+          <span class="region-confirm-label"></span>
+          <input type="text" name="confirm" autocomplete="off" />
+        </label>
+        <div class="dialog-actions"><button type="submit" class="btn btn-accent" disabled>Delete region</button></div>
+      </form>
+    </li>
+  </template>
+
+  <script src="../regions.js"></script>
+  <script src="./manage.js"></script>
+</body>
+
+</html>

@@ -1,16 +1,6 @@
 // Explore page shared by every region.
 // Which region: ?region=Askeris in the link, then the page you came from, then the default.
 
-function pickRegionKey() {
-  const fromUrl = new URLSearchParams(location.search).get('region');
-  if (fromUrl && REGIONS[fromUrl]) return fromUrl;
-  try {
-    const folder = new URL(document.referrer).pathname.split('/').slice(-2, -1)[0];
-    if (folder && REGIONS[folder]) return folder;
-  } catch { /* no referrer */ }
-  return DEFAULT_REGION;
-}
-
 const REGION_KEY = pickRegionKey();
 const REGION = REGIONS[REGION_KEY];
 
@@ -43,7 +33,7 @@ document.title = `${REGION.name} — Explore`;
 document.getElementById('regionTitle').textContent = REGION.name;
 document.getElementById('titleLink').href = REGION.home;
 document.getElementById('mapLink').href = REGION.home;
-document.getElementById('editorLink').href = `../Morthia/editor.html?region=${encodeURIComponent(REGION_KEY)}`;
+document.getElementById('editorLink').href = `../editor/index.html?region=${encodeURIComponent(REGION_KEY)}`;
 
 function initMap() {
   map = L.map('map', {

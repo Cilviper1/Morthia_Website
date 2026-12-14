@@ -470,6 +470,15 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); opacity: 0.8
   transition: all ease-in-out 200ms;
 }
 
+.landing-manage {
+  margin-top: 40px;
+  font-family: var(--font-label);
+  color: var(--text-dim);
+  text-decoration-color: var(--gold);
+  text-underline-offset: 3px;
+}
+.landing-manage:hover { color: var(--text); }
+
 /* ---------- Region map pages ---------- */
 .wrapper-home {
   height: 100%;

@@ -5,17 +5,7 @@
 
 // Each world is separate: this page only ever shows the world it was opened for.
 // No world in the link (and none from the page you came from) = ask which world.
-function pickRegionKey() {
-  const fromUrl = new URLSearchParams(location.search).get('region');
-  if (fromUrl && REGIONS[fromUrl]) return fromUrl;
-  try {
-    const folder = new URL(document.referrer).pathname.split('/').slice(-2, -1)[0];
-    if (folder && REGIONS[folder]) return folder;
-  } catch { /* no referrer */ }
-  return null;
-}
-
-const REGION_KEY = pickRegionKey();
+const REGION_KEY = pickRegionKey(null);
 const REGION = REGION_KEY ? REGIONS[REGION_KEY] : null;
 const HISTORY_PATH = REGION ? (REGION.history || `../${REGION_KEY}/history.json`) : null;
 

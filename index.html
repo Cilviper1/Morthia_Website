@@ -24,19 +24,27 @@
   </header>
 
   <main id="select-world-container">
-    <div id="select-world">
-      <a class="map-select-container" href="./Morthia/index.html">
-        <div class="select-nameplate">Morthia</div>
-        <img src="./images/Morthia-min.jpg" alt="Morthia" />
-      </a>
-
-      <!-- New region: rename the folder, nameplate, image and alt text -->
-      <a class="map-select-container" href="./Askeris/index.html">
-        <div class="select-nameplate">Askeris</div>
-        <img src="./images/Askeris-main.jpg" alt="Askeris" />
-      </a>
-    </div>
+    <!-- One card per region in regions.js -->
+    <div id="select-world"></div>
+    <a class="landing-manage" href="./manage/index.html">Manage regions</a>
   </main>
+  <script src="./regions.js"></script>
+  <script>
+    const list = document.getElementById('select-world');
+    for (const [key, region] of Object.entries(REGION_DATA.regions)) {
+      const card = document.createElement('a');
+      card.className = 'map-select-container';
+      card.href = `./world/index.html?region=${encodeURIComponent(key)}`;
+      const plate = document.createElement('div');
+      plate.className = 'select-nameplate';
+      plate.textContent = key;
+      const img = document.createElement('img');
+      img.src = `./images/${encodeURIComponent(region.thumb)}`;
+      img.alt = key;
+      card.append(plate, img);
+      list.append(card);
+    }
+  </script>
 </body>
 
 </html>
