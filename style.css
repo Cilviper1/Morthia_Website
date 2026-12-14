@@ -234,8 +234,6 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); opacity: 0.8
 .btn-accent { background: transparent; border-color: var(--gold); }
 .btn-accent:hover { background: rgba(182, 124, 0, 0.18); border-color: var(--gold-light); }
 
-.btn-danger { background: transparent; border-color: var(--danger); }
-.btn-danger:hover { background: rgba(208, 96, 92, 0.2); border-color: var(--danger); }
 
 .btn-small { font-size: 0.78rem; padding: 4px 9px; }
 
@@ -674,19 +672,6 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); opacity: 0.8
 .leaflet-bar a:hover { background-color: var(--navy-600); }
 .leaflet-bar { border: 1px solid var(--line) !important; box-shadow: none !important; }
 
-/* ---------- Footer ---------- */
-footer {
-  display: flex;
-  align-items: center;
-  height: 100px;
-  background-color: var(--navy-900);
-  background-image: url("./images/WorldMapDark_Empty_opacity10.png");
-  background-repeat: no-repeat;
-  background-size: 150rem;
-  background-position: right;
-  border-top: 2px solid var(--line);
-}
-
 /* ---------- Responsive ---------- */
 @media only screen and (min-width: 1520px) {
   .wrapper-home.sidebar-open { grid-template-columns: 1fr 500px; }
@@ -698,7 +683,6 @@ footer {
 
 @media only screen and (max-width: 1080px) {
   header { height: 120px; background-size: 125rem; }
-  footer { height: 75px; background-size: 125rem; }
   .nav-item { margin: 0 40px; }
 }
 

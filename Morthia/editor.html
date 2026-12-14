@@ -195,7 +195,6 @@
   let holeDrawer = null;
   let allLayers    = {};
   let redrawMode = false;
-  let startPointMarker = null;
 
   const map = L.map('map', {
     crs: L.CRS.Simple,
@@ -324,22 +323,6 @@ map.on(L.Draw.Event.CREATED, (e) => {
   setModeIndicator(true);
   toast('Draw a new shape on the map', 'success');
 });
-function updateStartPointMarker(latlng) {
-  if (startPointMarker) {
-    map.removeLayer(startPointMarker);
-    startPointMarker = null;
-  }
-
-  if (!latlng) return;
-
-  startPointMarker = L.circleMarker(latlng, {
-    radius: 6,
-    color: '#00e5ff',
-    fillColor: '#00e5ff',
-    fillOpacity: 1,
-    weight: 2,
-  }).addTo(map);
-}
   
   // Text from places.json is always shown as plain text, never as HTML
   function textNode(text) {
