@@ -157,6 +157,10 @@ button.nav-item { font: inherit; font-family: var(--font-label); font-size: 18px
   height: auto;
 }
 
+/* Map pages fit the screen exactly: the map fills what the header leaves.
+   dvh follows phone browsers' toolbars; 100vh is the fallback. */
+.map-page { height: 100vh; height: 100dvh; }
+
 /* ---------- Panels ---------- */
 .panel {
   background: var(--navy-700);
@@ -698,6 +702,9 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); opacity: 0.8
 @media only screen and (max-width: 900px) {
   .wrapper-home { grid-template-columns: 1fr; grid-template-rows: 2fr; }
   .wrapper-home.sidebar-open { grid-template-columns: 1fr; grid-template-rows: 60vh auto; }
+  /* On the map page the screen doesn't scroll: map on top, details below scroll on their own */
+  .map-page .wrapper-home { grid-template-rows: minmax(0, 1fr) 0; }
+  .map-page .wrapper-home.sidebar-open { grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); }
   header { height: 100px; background-size: 115rem; }
   .title { font-size: 65px; }
   .nav-item { margin: 0 24px; font-size: 16px; }
