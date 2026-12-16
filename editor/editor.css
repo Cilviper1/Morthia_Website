@@ -311,3 +311,33 @@
   cursor: pointer;
 }
 .editor-page .confirm-remove input { margin-top: 3px; accent-color: var(--danger); }
+
+/* ---------- Location map picture ---------- */
+.loc-img { display: grid; gap: 10px; }
+.loc-img-hint, .loc-img-status { margin: 0; font-size: 0.85rem; line-height: 1.5; color: var(--text-dim); }
+.loc-img-body { display: grid; gap: 10px; }
+.loc-img-body[hidden], .loc-img-preview[hidden] { display: none; }
+.loc-img-for { font-size: 0.9rem; color: var(--text); overflow-wrap: anywhere; }
+.loc-img-preview {
+  display: block;
+  justify-self: start;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--navy-800);
+  line-height: 0;
+}
+.loc-img-preview img { display: block; max-width: 100%; max-height: 220px; object-fit: contain; }
+.loc-img-preview:hover { border-color: var(--gold); }
+.loc-img-status.is-pending { color: var(--text); }
+.loc-img-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.loc-img-actions .btn[hidden] { display: none; }
+
+.loc-img-new { display: grid; gap: 6px; justify-items: start; }
+.loc-img-new img {
+  max-width: 100%;
+  max-height: 200px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}

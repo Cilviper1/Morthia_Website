@@ -133,6 +133,25 @@
           <label>Alias (optional)</label>
           <input type="text" id="fieldAlias" placeholder="Alternative name" />
         </div>
+
+        <!-- Location map picture (editor/location-images.js). Changes publish straight away. -->
+        <div class="form-section-title" style="margin-top:22px;">Location Map</div>
+        <div class="loc-img" id="locImg">
+          <p class="loc-img-hint" id="locImgHint">Pick a saved place to see, add or change its map picture.</p>
+          <div class="loc-img-body" id="locImgBody" hidden>
+            <div class="loc-img-for" id="locImgFor"></div>
+            <a class="loc-img-preview" id="locImgPreview" target="_blank" rel="noopener" title="Open full size" hidden>
+              <img id="locImgPic" alt="" />
+            </a>
+            <p class="loc-img-status" id="locImgStatus"></p>
+            <div class="loc-img-actions">
+              <button type="button" class="btn btn-secondary btn-small" id="locImgAddBtn" hidden>＋ Add Map</button>
+              <button type="button" class="btn btn-secondary btn-small" id="locImgReplaceBtn" hidden>⇄ Replace Map</button>
+              <button type="button" class="btn btn-secondary btn-small" id="locImgRemoveBtn" hidden>✕ Remove Map</button>
+            </div>
+            <input type="file" id="locImgFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+          </div>
+        </div>
       </div>
 
       <div class="form-actions">
@@ -417,6 +436,7 @@ map.on(L.Draw.Event.CREATED, (e) => {
       drawnItems.addLayer(drawnPolygon);
     }
     updatePolygonStatus();
+    if (window.LocationImages) LocationImages.show(key);
     flyToPlace(key);
     activateTab('edit');
     renderPlacesList(document.getElementById('searchInput').value);
@@ -513,6 +533,7 @@ if (redrawMode && editingKey) {
       .forEach(id => { document.getElementById(id).value = ''; });
     if (drawnPolygon) { drawnItems.removeLayer(drawnPolygon); drawnPolygon = null; }
     updatePolygonStatus();
+    if (window.LocationImages) LocationImages.show(null);
     renderPlacesList(document.getElementById('searchInput').value);
   }
 
@@ -701,6 +722,8 @@ function loadDefaultPlaces() {
 </script>
 
 <dialog class="site-dialog" id="publishDialog"></dialog>
+<dialog class="site-dialog" id="locImgDialog"></dialog>
 <script src="./publish.js"></script>
+<script src="./location-images.js"></script>
 </body>
 </html>
