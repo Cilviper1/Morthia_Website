@@ -8,7 +8,8 @@ const NO_TYPE = 'Unspecified';
 const NO_REGION = 'Unassigned';
 
 const STYLE_HIDDEN   = { color: '#d4a030', weight: 0, fillOpacity: 0, opacity: 0 };
-const STYLE_MATCH    = { color: '#d4a030', weight: 1, opacity: 0.6, fillColor: '#d4a030', fillOpacity: 0.12 };
+// Places that match the filters are invisible until hovered or selected, but can still be hovered and clicked
+const STYLE_MATCH    = { color: '#d4a030', weight: 1, opacity: 0, fillColor: '#d4a030', fillOpacity: 0 };
 const STYLE_HOVER    = { color: '#ffffff', weight: 2, opacity: 0.9, fillColor: '#ffffff', fillOpacity: 0.2 };
 const STYLE_SELECTED = { color: '#ffd166', weight: 3, opacity: 1, fillColor: '#ffd166', fillOpacity: 0.3 };
 
