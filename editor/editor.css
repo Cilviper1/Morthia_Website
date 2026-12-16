@@ -46,24 +46,6 @@
 .toolbar-btn.primary:hover { background: var(--sea-light); }
 .toolbar-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
-.mode-indicator {
-  font-family: var(--font-label);
-  white-space: nowrap;
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  padding: 4px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  color: var(--text-dim);
-  background: var(--navy-700);
-}
-
-.mode-indicator.drawing {
-  color: var(--text);
-  border-color: var(--gold);
-  background: rgba(182, 124, 0, 0.18);
-}
-
 /* ---------- Layout ---------- */
 .workspace {
   display: grid;

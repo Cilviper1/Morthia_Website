@@ -58,20 +58,17 @@ const drawControl = new L.Control.Draw({
 map.addControl(drawControl);
 
 map.on(L.Draw.Event.DRAWSTART, () => {
-  setModeIndicator(true);
   if (holeMode) return; // keep the current shape; we're cutting a hole in it
   if (drawnPolygon) { drawnItems.removeLayer(drawnPolygon); drawnPolygon = null; }
   updatePolygonStatus();
 });
 
 map.on(L.Draw.Event.DRAWSTOP, () => {
-  setModeIndicator(false);
   holeMode = false;
   holeDrawer = null;
 });
 
 map.on(L.Draw.Event.CREATED, (e) => {
-setModeIndicator(false);
 
 if (holeMode) {
   holeMode = false;
@@ -148,7 +145,6 @@ if (drawnPolygon) {
 }
 
 updatePolygonStatus();
-setModeIndicator(true);
 toast('Draw a new shape on the map', 'success');
 });
 
@@ -418,12 +414,6 @@ function updatePolygonStatus() {
   }
 }
 
-function setModeIndicator(drawing) {
-  const el = document.getElementById('modeIndicator');
-  el.textContent = drawing ? 'DRAWING' : 'VIEW MODE';
-  el.className = 'mode-indicator' + (drawing ? ' drawing' : '');
-}
-
 // ---------- Holes / excluded areas ----------
 
 const EDIT_STYLE = { color: '#d4a030', fillColor: '#d4a030', fillOpacity: 0.25, weight: 2 };
@@ -475,8 +465,6 @@ function setPickMode(on) {
   btn.textContent = on ? 'Click a place… (Esc to cancel)' : '⊖ Cut Out a Place';
   btn.classList.toggle('btn-primary', on);
   btn.classList.toggle('btn-secondary', !on);
-  setModeIndicator(on);
-  if (on) document.getElementById('modeIndicator').textContent = 'PICK A PLACE';
 }
 
 function onPlaceLayerClick(key) {
