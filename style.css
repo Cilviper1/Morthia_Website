@@ -587,6 +587,44 @@ a.dm-corner-link { color: var(--text-soft); opacity: 1; }
 .copy-link-btn { white-space: nowrap; }
 .location-map-btn.unavailable { opacity: 0.75; cursor: default; }
 
+/* Search box on the world map (world/search.js) */
+.map-search { position: relative; width: min(280px, 60vw); }
+.map-search input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 11px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--text);
+  background: var(--navy-800);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+.map-search input::placeholder { color: var(--text-dim); }
+.map-search input:focus { outline: none; border-color: var(--gold); }
+.map-search-results {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  max-height: 60vh;
+  overflow-y: auto;
+  background: var(--navy-800);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.map-search-results[hidden] { display: none; }
+.map-search-results li { padding: 6px 11px; cursor: pointer; line-height: 1.3; }
+.map-search-results li.is-current { background: var(--navy-600); }
+.map-search-name { display: block; color: var(--text); font-size: 0.9rem; }
+.map-search-meta { display: block; color: var(--text-dim); font-size: 0.75rem; }
+.map-search-results li.map-search-none { color: var(--text-dim); font-size: 0.85rem; cursor: default; }
+
 /* Linked lore: place names in descriptions and history (regions.js linkPlaceNames) */
 a.lore-link {
   color: inherit;

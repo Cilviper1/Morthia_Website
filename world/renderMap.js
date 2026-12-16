@@ -452,6 +452,9 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
     }, 400);
   };
 
+  // Search box: find a place by name and open it (search.js)
+  if (typeof MapSearch !== 'undefined') MapSearch.add(map, placesInfo, openPlaceOnMap);
+
   // A link to one place (?place=Carran): open it
   const wanted = linkedPlace;
   if (wanted) {
