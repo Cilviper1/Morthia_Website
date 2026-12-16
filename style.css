@@ -647,6 +647,8 @@ a.dm-corner-link { color: var(--text-soft); opacity: 1; }
   transition: opacity 300ms ease;
 }
 .map-search.open input { opacity: 1; }
+/* closed: the text box takes no room, so the 🔍 sits in the middle of the square */
+.map-search:not(.open) input { flex: 0 0 0; width: 0; padding: 0; }
 .map-search input::placeholder { color: var(--text-dim); }
 .map-search-toggle {
   flex: 0 0 34px;
