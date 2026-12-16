@@ -54,6 +54,7 @@
     <div class="sidebar-tabs">
       <button class="tab active" data-tab="edit">✏ Edit / Add</button>
       <button class="tab" data-tab="list">☰ All Places</button>
+      <button class="tab" data-tab="party">⚑ Party</button>
     </div>
 
     <!-- Edit Tab -->
@@ -180,6 +181,31 @@
       </div>
     </div>
 
+    <!-- Party Tab (party.js): the party's position and trail, shown on the world map -->
+    <div class="tab-panel" id="tab-party">
+      <div class="draw-hint">
+        Turn on <strong>Move the party</strong>, then click the map where the party goes.
+        Each click moves them and extends their trail. Players see it on the map once published.
+      </div>
+      <div class="form-panel">
+        <div class="form-section-title">Party</div>
+        <p class="party-status" id="partyStatus">Loading…</p>
+        <div class="form-group">
+          <label>Name shown on the map</label>
+          <input type="text" id="partyLabel" maxlength="60" placeholder="The party" />
+        </div>
+        <div class="party-actions">
+          <button type="button" class="btn btn-secondary btn-small" id="partyMoveBtn" aria-pressed="false">⚑ Move the party</button>
+          <button type="button" class="btn btn-secondary btn-small" id="partyUndoBtn">↶ Undo last move</button>
+          <button type="button" class="btn btn-secondary btn-small" id="partyClearTrailBtn">Clear trail</button>
+          <button type="button" class="btn btn-secondary btn-small" id="partyRemoveBtn">Take off the map</button>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" id="partyPublishBtn" style="flex:1;">Publish party</button>
+      </div>
+    </div>
+
     <!-- List Tab -->
     <div class="tab-panel" id="tab-list">
       <div class="search-box">
@@ -208,6 +234,7 @@
 <dialog class="site-dialog" id="dmNotesDialog"></dialog>
 <script src="./dm-notes.js"></script>
 <script src="./scale.js"></script>
+<script src="./party.js"></script>
 <script src="./publish.js"></script>
 <script src="./location-images.js"></script>
 </body>

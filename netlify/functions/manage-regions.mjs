@@ -223,6 +223,16 @@ export default async (req, context) => {
         if (place && place.holes) place.holes = scalePoints(place.holes, sy, sx);
       }
       changes.push({ path: `${worldFolder(name)}places.json`, content: JSON.stringify(places, null, 2) + '\n' });
+      // the party's position and trail move with the places
+      const partyText = await readFile(`${worldFolder(name)}party.json`);
+      if (partyText) {
+        try {
+          const party = JSON.parse(partyText);
+          if (party.location) party.location = scalePoints(party.location, sy, sx);
+          if (Array.isArray(party.route)) party.route = scalePoints(party.route, sy, sx);
+          changes.push({ path: `${worldFolder(name)}party.json`, content: JSON.stringify(party, null, 2) + '\n' });
+        } catch { /* leave it */ }
+      }
       region.height = image.height;
       region.width = image.width;
       // the scale is in map units, which just changed size

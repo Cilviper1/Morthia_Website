@@ -587,6 +587,35 @@ a.dm-corner-link { color: var(--text-soft); opacity: 1; }
 .copy-link-btn { white-space: nowrap; }
 .location-map-btn.unavailable { opacity: 0.75; cursor: default; }
 
+/* The party on the world map (world/party.js) */
+.party-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  font-size: 17px;
+  line-height: 1;
+  color: #1d2b30;
+  background: #ffd166;
+  border: 2px solid #1d2b30;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+.leaflet-tooltip.party-label {
+  padding: 2px 8px;
+  font-family: var(--font-label);
+  font-size: 0.8rem;
+  color: var(--text);
+  background: var(--navy-800);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+.leaflet-tooltip.party-label::before { border-top-color: var(--gold); }
+.party-btn { margin-top: 6px; }
+
 /* Search box on the world map (world/search.js) */
 .map-search { position: relative; width: min(280px, 60vw); }
 .map-search input {

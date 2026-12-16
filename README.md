@@ -42,6 +42,7 @@ worlds/<World>/           Everything one world has (see worlds/README.md):
   history.json              the history timeline
   map and landing pictures  file names in regions.js
   locations/                location maps, named exactly like the place
+  party.json                the party's position and trail (editor's Party tab)
   History of <World>.docx   the Word history
 
 images/favicon.png        The site icon
@@ -57,6 +58,7 @@ netlify/functions/        Publishing (each change is one commit to this repo)
   manage-regions.mjs        Manage regions page
   dm-notes.mjs              Editor: show the private data - DM notes and hidden places (password)
   dm-login.mjs              DM login: check the password
+  party.mjs                 Editor: publish the party's position and trail
 netlify/lib/publish.mjs   Shared by the functions: password check, input checks, GitHub commits
 netlify.toml              Netlify settings (functions folder; keeps Documents/ off the site)
 package.json              The one package the functions need (@netlify/blobs)
@@ -127,6 +129,15 @@ distance in miles or km. The world map then has a "📏 Measure" button: click
 points along a route to see its length and the travel time at D&D 5e paces
 (slow 18, normal 24, fast 30 miles a day; sailing ship 48). Replacing a map with
 "stretch shapes" adjusts the scale to match.
+
+## On the world map
+
+- **Links to one place:** `world/index.html?region=Morthia&place=Carran` opens Carran.
+  "🔗 Copy link" (map details panel and Explore) copies one.
+- **Search:** "Find a place" (top right; press /).
+- **Linked lore:** other places a description or history mentions link to them.
+- **The party:** set in the editor's ⚑ Party tab ("Move the party", then click the
+  map; "Publish party"). The map shows a ⚑ marker, the trail, and a "⚑ Party" button.
 
 ## Link previews
 

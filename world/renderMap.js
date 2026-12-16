@@ -436,6 +436,8 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
 
   // Distance measuring, if this map has a scale
   if (typeof MeasureTool !== 'undefined' && currentWorld) MeasureTool.add(map, REGIONS[currentWorld]);
+  // The party's position and trail, if the DM has published them (party.js)
+  if (typeof PartyLayer !== 'undefined' && currentWorld) PartyLayer.add(map, REGIONS[currentWorld]);
 
   // Open a place: its details, zoomed to and briefly outlined
   loreIndex = placeNameIndex(placesInfo);

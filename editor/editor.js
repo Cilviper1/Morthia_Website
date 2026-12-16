@@ -481,6 +481,7 @@ function setPickMode(on) {
 
 function onPlaceLayerClick(key) {
   if (typeof ScaleTool !== 'undefined' && ScaleTool.active) return;   // picking points for the map scale (scale.js)
+  if (typeof PartyTool !== 'undefined' && PartyTool.active) return;   // moving the party (party.js)
   if (!pickMode) { loadPlaceForEditing(key); return; }
   setPickMode(false);
   if (key === editingKey) { toast("A place can't be cut out of itself", 'error'); return; }
@@ -548,6 +549,7 @@ Freshness.load(REGION.places)
     renderPlacesList();
     populateRegionList();
     if (window.DMNotes) DMNotes.mergeHidden();   // hidden places, if already unlocked
+    if (typeof PartyTool !== 'undefined') PartyTool.redraw();   // which place the party is in
     toast(`Loaded ${Object.keys(placesData).length} ${REGION.name} places`, 'success');
   })
   .catch(err => {
