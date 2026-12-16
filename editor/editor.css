@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 10px 18px;
+  padding: 7px 18px;
   background: #3a5d65;
   border-bottom: 1px solid var(--line);
 }
@@ -20,20 +20,33 @@
   min-width: 0;
 }
 
-/* "Editing [Morthia ▾]" world switcher (".editor-page" so it wins over the form fields' select style) */
+/* "Editing [Morthia ▾]" world switcher: label above the dropdown, in a sea-blue box
+   (the same blue as "Publish to site"). ".editor-page" so it wins over the form fields' select style. */
+.region-picker {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 4px 7px 5px;
+  background: var(--sea);
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
 .region-switch-label {
+  padding-left: 2px;
   font-family: var(--font-label);
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
+  font-size: 0.66rem;
+  line-height: 1;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--text-dim);
+  color: var(--text);
   cursor: pointer;
 }
 .region-switch { position: relative; display: inline-block; }
 .region-switch::after {
   content: "▾";
   position: absolute;
-  right: 12px;
+  right: 10px;
   top: 50%;
   transform: translateY(-50%);
   font-size: 1rem;
@@ -44,10 +57,10 @@
   appearance: none;
   -webkit-appearance: none;
   box-sizing: border-box;
-  padding: 5px 34px 6px 12px;
+  padding: 2px 30px 3px 10px;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 1.3rem;
+  font-size: 1.2rem;
   line-height: 1.2;
   color: var(--text);
   background: var(--navy-700);
