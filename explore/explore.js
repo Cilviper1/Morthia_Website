@@ -23,7 +23,8 @@ const els = {
   details: document.getElementById('details'),
 };
 
-let places = [];          // [{ key, info, layer, type, region }]
+let places = [];
+let loreIndex = null;       // place names that descriptions link to (built on first use)          // [{ key, info, layer, type, region }]
 let selectedKey = null;
 let hoverKey = null;
 let map;
@@ -274,6 +275,9 @@ function showDetails(p) {
   if (p.info.description) {
     const desc = el('div', 'detail-description');
     desc.append(descriptionParagraphs(p.info.description));
+    // other places it mentions become links that open them here (linked lore, regions.js)
+    if (!loreIndex) loreIndex = placeNameIndex(Object.fromEntries(places.map(x => [x.key, x.info])));
+    linkPlaceNames(desc, loreIndex, { regionKey: REGION_KEY, skipKey: p.key, onOpen: (key) => selectPlace(key, { fly: true }) });
     d.append(desc);
   } else {
     d.append(el('p', 'detail-description missing', 'No description has been written for this location yet.'));

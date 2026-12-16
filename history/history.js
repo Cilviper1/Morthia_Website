@@ -153,6 +153,8 @@ function renderText() {
   const html = ev ? ev.body : era.summary;
   if (html && html.trim()) body.append(safeFragment(html));
   else body.append(el('p', 'history-empty', 'Nothing has been written here yet.'));
+  // places it mentions link to them on the world map (linked lore, regions.js)
+  linkPlaceNames(body, loreIndex, { regionKey: REGION_KEY });
   inner.append(body);
 
   const { prev, next } = neighbours();
@@ -233,8 +235,18 @@ function showHistoryData(newData) {
   select(0, -1);
 }
 
+// Place names in the history link to the world map (loaded alongside the history)
+let loreIndex = null;
+async function loadLoreIndex() {
+  try {
+    const res = await fetch(REGION.places, { cache: 'no-cache' });
+    if (res.ok) loreIndex = placeNameIndex(await res.json());
+  } catch { /* no links, then */ }
+}
+
 (async function start() {
   if (!REGION) { showWorldChooser(); return; }
+  const lore = loadLoreIndex();
   try {
     data = await Freshness.load(HISTORY_PATH);   // waits for a just-published version
     // A history file labelled for another world is never shown here
@@ -248,6 +260,7 @@ function showHistoryData(newData) {
   }
   publishedData = data;
   if (data.title) document.title = data.title;
+  await lore;
 
   // Open the era/event named in the link, if any
   const params = new URLSearchParams(location.search);

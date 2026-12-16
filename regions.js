@@ -134,3 +134,66 @@ function copyLinkButton(regionKey, placeKey, className = 'btn btn-secondary btn-
   });
   return btn;
 }
+
+// ---------- Linked lore ----------
+// Place names (and aliases) mentioned in a description or history text become links
+// to that place on the map. Only the first mention of each place in a passage is
+// linked, and a place never links to itself. Only public places are ever known here.
+
+// places: { key: place } -> an index for linkPlaceNames, or null if there's nothing to link
+function placeNameIndex(places) {
+  const byName = new Map();
+  for (const [key, p] of Object.entries(places || {})) {
+    for (const name of [p && p.place || key, p && p.alias]) {
+      const n = typeof name === 'string' ? name.trim() : '';
+      if (n.length >= 3 && !byName.has(n)) byName.set(n, key);
+    }
+  }
+  if (!byName.size) return null;
+  const escape = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const names = [...byName.keys()].sort((a, b) => b.length - a.length).map(escape);   // longest first
+  return { byName, regex: new RegExp(`(?<![\\p{L}\\p{N}])(?:${names.join('|')})(?![\\p{L}\\p{N}])`, 'gu') };
+}
+
+// Turn mentions inside root into links. onOpen(key), if given, opens the place on this page
+// (a normal click); otherwise, or with Ctrl/Cmd, the link opens the world map.
+function linkPlaceNames(root, index, { regionKey, skipKey = null, onOpen = null } = {}) {
+  if (!root || !index) return;
+  const linked = new Set(skipKey != null ? [skipKey] : []);
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => (n.parentElement && n.parentElement.closest('a, button') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+  });
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) {
+    const text = node.nodeValue;
+    const frag = document.createDocumentFragment();
+    let last = 0, changed = false, m;
+    index.regex.lastIndex = 0;
+    while ((m = index.regex.exec(text))) {
+      const key = index.byName.get(m[0]);
+      if (linked.has(key)) continue;
+      linked.add(key);
+      frag.append(text.slice(last, m.index));
+      const a = document.createElement('a');
+      a.className = 'lore-link';
+      a.textContent = m[0];
+      a.href = placeLink(regionKey, key);
+      a.title = `Show ${m[0]} on the map`;
+      if (onOpen) {
+        a.addEventListener('click', (e) => {
+          if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;   // new tab: follow the link
+          e.preventDefault();
+          onOpen(key);
+        });
+      }
+      frag.append(a);
+      last = m.index + m[0].length;
+      changed = true;
+    }
+    if (changed) {
+      frag.append(text.slice(last));
+      node.replaceWith(frag);
+    }
+  }
+}

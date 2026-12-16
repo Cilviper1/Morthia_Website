@@ -352,12 +352,22 @@ function getInfo(info, key) {
 
   if (info.description) {
     // Blank lines in the description become separate paragraphs
-    sidebarContent.appendChild(descriptionParagraphs(info.description));
+    const desc = document.createElement("div");
+    desc.className = "sidebar-description";
+    desc.appendChild(descriptionParagraphs(info.description));
+    // other places it mentions become links that open them here
+    linkPlaceNames(desc, loreIndex, { regionKey: currentWorld, skipKey: key, onOpen: openPlaceOnMap });
+    sidebarContent.appendChild(desc);
   }
 
   sidebarContainer.classList.remove("collapsed");
   wrapper.classList.add("sidebar-open");
 }
+
+// Set by renderMap(): open a place on this map (details, zoom, outline), and the
+// index of place names that descriptions link to (linked lore, regions.js)
+let openPlaceOnMap = null;
+let loreIndex = null;
 
 // The place a link asks for (?place=Carran), read before anything changes the address
 const linkedPlace = new URLSearchParams(location.search).get("place");
@@ -427,7 +437,22 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
   // Distance measuring, if this map has a scale
   if (typeof MeasureTool !== 'undefined' && currentWorld) MeasureTool.add(map, REGIONS[currentWorld]);
 
-  // A link to one place (?place=Carran): open it, zoom to it and briefly outline it
+  // Open a place: its details, zoomed to and briefly outlined
+  loreIndex = placeNameIndex(placesInfo);
+  openPlaceOnMap = (key) => {
+    if (!placesInfo[key]) return;
+    getInfo(placesInfo[key], key);
+    const layer = layers[key];
+    if (!layer) return;
+    // wait for the side panel to open, so the map knows its new size
+    setTimeout(() => {
+      map.invalidateSize();
+      map.fitBounds(layer.getBounds(), { padding: [60, 60], maxZoom: 0 });
+      flashPlace(layer);
+    }, 400);
+  };
+
+  // A link to one place (?place=Carran): open it
   const wanted = linkedPlace;
   if (wanted) {
     const lower = wanted.toLowerCase();
@@ -447,16 +472,7 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
       wrapper.classList.add("sidebar-open");
       setPlaceInAddress(null);
     } else {
-      getInfo(placesInfo[key], key);
-      const layer = layers[key];
-      if (layer) {
-        // wait for the side panel to open, so the map knows its new size
-        setTimeout(() => {
-          map.invalidateSize();
-          map.fitBounds(layer.getBounds(), { padding: [60, 60], maxZoom: 0 });
-          flashPlace(layer);
-        }, 400);
-      }
+      openPlaceOnMap(key);
     }
   }
 }
