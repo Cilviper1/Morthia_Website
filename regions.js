@@ -19,7 +19,12 @@ const REGION_DATA = {
       "image": "Morthia-Web-Official.jpg",
       "thumb": "Morthia-thumb.webp",
       "height": 6144,
-      "width": 8192
+      "width": 8192,
+      "scale": {
+        "distance": 300,
+        "unit": "miles",
+        "mapUnits": 359.001
+      }
     },
     "Askeris": {
       "image": "Askeris-main.jpg",
