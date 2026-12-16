@@ -114,7 +114,7 @@ repo on GitHub can read every file, so keep the repo private.
 
 The public pages have preview tags (title, description and `images/share-preview.jpg`)
 so a shared link shows a card in Discord and other apps. The picture's address
-includes the site's domain (`https://morthia.netlify.app/...`); if the site's
+includes the site's domain (`https://cilviper-worldviewer.netlify.app/...`); if the site's
 address changes, update `og:image` in `index.html`, `world/`, `explore/` and `history/`.
 
 ## Working on the site
