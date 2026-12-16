@@ -8,7 +8,7 @@
 // Setup: see netlify/lib/publish.mjs for the environment variables.
 
 import {
-  json, missingSetup, checkPassword, readBody, validWorldName, checkWorldExists, commitFiles, readFile, branch, worldFolder, notesPath,
+  json, missingSetup, checkPassword, readBody, validWorldName, checkWorldExists, commitFiles, readFile, branch, worldFolder, notesPath, hiddenPath,
 } from '../lib/publish.mjs';
 
 const MAX_BYTES = 8 * 1024 * 1024;
@@ -34,7 +34,6 @@ function ring(r, label) {
 function cleanPlaces(places) {
   if (!places || typeof places !== 'object' || Array.isArray(places)) throw new Error('Places data must be an object of places');
   const keys = Object.keys(places);
-  if (!keys.length) throw new Error('There are no places to publish');
   if (keys.length > MAX_PLACES) throw new Error('Too many places');
 
   const out = {};
@@ -47,7 +46,9 @@ function cleanPlaces(places) {
     // Keep known fields, in the order they already have; drop anything else
     const clean = {};
     for (const [field, v] of Object.entries(p)) {
-      if (field === 'coords') {
+      if (field === 'hidden') {
+        if (v === true) clean.hidden = true;   // undiscovered: kept private (see the handler)
+      } else if (field === 'coords') {
         clean.coords = ring(v, `"${key}" shape`);
       } else if (field === 'holes') {
         if (v == null) continue;
@@ -90,6 +91,21 @@ function countNoteChanges(before, after) {
   return [...keys].filter(k => before[k] !== after[k]).length;
 }
 
+// Split places into the public ones and the hidden (undiscovered) ones; the hidden flag is dropped
+function splitHidden(places) {
+  const pub = {}, hid = {};
+  for (const [k, p] of Object.entries(places)) {
+    if (p.hidden) { const { hidden, ...rest } = p; hid[k] = rest; }
+    else pub[k] = p;
+  }
+  return { pub, hid };
+}
+
+function countChanges(before, after) {
+  const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
+  return [...keys].filter(k => JSON.stringify(before[k]) !== JSON.stringify(after[k])).length;
+}
+
 function summarise(oldPlaces, newPlaces) {
   const before = new Set(Object.keys(oldPlaces || {}));
   const after = Object.keys(newPlaces);
@@ -113,12 +129,20 @@ export default async (req, context) => {
   const world = String(input.world || '');
   if (!validWorldName(world)) return json(400, { error: 'Unknown world' });
 
-  let places, notes = null;
+  let all, notes = null;
   try {
-    places = cleanPlaces(input.places);
+    all = cleanPlaces(input.places);
+    if (!Object.keys(all).length) throw new Error('There are no places to publish');
     if (input.dmNotes != null) notes = cleanNotes(input.dmNotes);
   } catch (err) {
     return json(400, { error: err.message });
+  }
+  // privateIncluded: the editor had the private data (hidden places, notes) unlocked,
+  // so the hidden places it sends are the whole set
+  const privateIncluded = input.privateIncluded === true;
+  const { pub: places, hid } = splitHidden(all);
+  if (Object.keys(hid).length && !privateIncluded) {
+    return json(400, { error: 'Unlock the private data in the editor before publishing hidden places' });
   }
 
   const missing = await checkWorldExists(world);
@@ -137,20 +161,34 @@ export default async (req, context) => {
     try { currentNotes = JSON.parse(await readFile(notesPath(world)) || '{}'); } catch { currentNotes = {}; }
     notesChanged = countNoteChanges(currentNotes, notes);
   }
+  // Hidden places go to their private file. Without the private data, the editor didn't
+  // know about them: keep them, except any that are now being published as visible.
+  let currentHidden = {};
+  try { currentHidden = JSON.parse(await readFile(hiddenPath(world)) || '{}'); } catch { currentHidden = {}; }
+  let hidden = hid;
+  if (!privateIncluded) {
+    hidden = { ...currentHidden };
+    for (const k of Object.keys(places)) delete hidden[k];
+  }
+  const hiddenChanged = countChanges(currentHidden, hidden);
+
   const n = Object.keys(places).length;
-  if (!placesChanged && !notesChanged) {
-    return json(200, { ok: true, unchanged: true, places: n, notesChanged, ...diff });
+  const h = Object.keys(hidden).length;
+  if (!placesChanged && !notesChanged && !hiddenChanged) {
+    return json(200, { ok: true, unchanged: true, places: n, hidden: h, notesChanged, hiddenChanged, ...diff });
   }
 
   const files = [];
   if (placesChanged) files.push({ path: `${worldFolder(world)}places.json`, content: JSON.stringify(places, null, 2) + '\n' });
   if (notesChanged) files.push({ path: notesPath(world), content: JSON.stringify(notes, null, 2) + '\n' });
+  if (hiddenChanged) files.push({ path: hiddenPath(world), content: JSON.stringify(hidden, null, 2) + '\n' });
   const title = placesChanged
     ? `Update ${world} places (${n} places: +${diff.added} added, ${diff.changed} changed, -${diff.removed} removed)`
-    : `Update ${world} DM notes`;
+    : `Update ${world} private DM data`;
+  const extra = [notesChanged && 'DM notes', hiddenChanged && 'hidden places'].filter(Boolean);
   const result = await commitFiles(files,
-    `${title}\n\nPublished from the ${world} map editor.${placesChanged && notesChanged ? ' DM notes updated too.' : ''}`);
+    `${title}\n\nPublished from the ${world} map editor.${placesChanged && extra.length ? ` Private ${extra.join(' and ')} updated too.` : ''}`);
   if (result instanceof Response) return result;
 
-  return json(200, { ok: true, commit: result.sha, url: result.url, branch: branch(), places: n, notesChanged, ...diff });
+  return json(200, { ok: true, commit: result.sha, url: result.url, branch: branch(), places: n, hidden: h, notesChanged, hiddenChanged, ...diff });
 };

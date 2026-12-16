@@ -356,3 +356,27 @@
   vertical-align: 1px;
 }
 #fieldDmNotes { min-height: 110px; border-left: 3px solid var(--gold); }
+
+/* ---------- Hidden (undiscovered) places ---------- */
+.hidden-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 2px 0 12px;
+  font-size: 0.9rem;
+  color: var(--text);
+  cursor: pointer;
+}
+.hidden-toggle input { margin-top: 3px; accent-color: #9b7fd1; }
+.hidden-toggle input:disabled + span { color: var(--text-dim); cursor: default; }
+.hidden-toggle-hint { font-size: 0.8rem; color: var(--text-dim); }
+.place-hidden-tag {
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px dashed #9b7fd1;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  color: #c4b2ec;
+  vertical-align: 1px;
+}
+#unlockPrivateBtn.unlocked { opacity: 0.7; cursor: default; }

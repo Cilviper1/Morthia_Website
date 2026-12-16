@@ -167,16 +167,24 @@ function invalidField(label, value, rule) {
   return m ? `${label} can't contain ${m[0]}` : null;
 }
 
+// Hidden (undiscovered) places get a dashed purple outline, so they stand out from the rest
+function placeStyle(info) {
+  return info.hidden
+    ? { color: '#9b7fd1', fillColor: '#9b7fd1', fillOpacity: 0.06, weight: 1.5, opacity: 0.85, dashArray: '6 4' }
+    : { color: '#b67c00', fillColor: '#b67c00', fillOpacity: 0.08, weight: 1, opacity: 0.5 };
+}
+function placeLabel(info, key) {
+  return (info.place || key) + (info.hidden ? ' (hidden)' : '');
+}
+
 function renderAllLayers() {
   Object.values(allLayers).forEach(l => map.removeLayer(l));
   allLayers = {};
 
   for (const [key, info] of Object.entries(placesData)) {
     if (!info.coords) continue;
-    const layer = L.polygon(placeRings(info), {
-      color: '#b67c00', fillColor: '#b67c00', fillOpacity: 0.08, weight: 1, opacity: 0.5,
-    });
-    layer.bindTooltip(textNode(info.place || key), { sticky: true });
+    const layer = L.polygon(placeRings(info), placeStyle(info));
+    layer.bindTooltip(textNode(placeLabel(info, key)), { sticky: true });
     layer.on('click', () => onPlaceLayerClick(key));
     layer.addTo(map);
     allLayers[key] = layer;
@@ -211,6 +219,7 @@ function renderPlacesList(filter = '') {
     const name = document.createElement('div');
     name.className = 'place-item-name';
     name.textContent = info.place || key;
+    if (info.hidden) name.append(Object.assign(document.createElement('span'), { className: 'place-hidden-tag', textContent: 'hidden' }));
     const meta = document.createElement('div');
     meta.className = 'place-item-meta';
     meta.textContent = [info.type, info.region].filter(Boolean).join(' · ') || '—';
@@ -249,6 +258,7 @@ function loadPlaceForEditing(key) {
   document.getElementById('fieldLeader').value      = info.leader || '';
   document.getElementById('fieldDescription').value = info.description || '';
   document.getElementById('fieldAlias').value       = info.alias || '';
+  document.getElementById('fieldHidden').checked     = !!info.hidden;
 
   if (drawnPolygon) { drawnItems.removeLayer(drawnPolygon); drawnPolygon = null; }
   if (info.coords) {
@@ -321,6 +331,7 @@ key = editingKey || name;
   if (leader) entry.leader      = leader;
   if (desc)   entry.description = desc;
   if (alias)  entry.alias       = alias;
+  if (document.getElementById('fieldHidden').checked) entry.hidden = true;   // kept private when published
 
   if (editingKey && editingKey !== name) {
     delete placesData[editingKey];
@@ -332,10 +343,8 @@ key = editingKey || name;
   editingKey = key;
 
   if (allLayers[key]) { map.removeLayer(allLayers[key]); }
-  const newLayer = L.polygon(placeRings(entry), {
-    color: '#b67c00', fillColor: '#b67c00', fillOpacity: 0.08, weight: 1, opacity: 0.5,
-  });
-  newLayer.bindTooltip(textNode(name), { sticky: true });
+  const newLayer = L.polygon(placeRings(entry), placeStyle(entry));
+  newLayer.bindTooltip(textNode(placeLabel(entry, key)), { sticky: true });
   newLayer.on('click', () => onPlaceLayerClick(key));
   newLayer.addTo(map);
   allLayers[key] = newLayer;
@@ -354,6 +363,7 @@ function clearForm() {
   editingKey = null;
   ['fieldName','fieldType','fieldRegion','fieldLeader','fieldDescription','fieldAlias']
     .forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('fieldHidden').checked = false;
   if (drawnPolygon) { drawnItems.removeLayer(drawnPolygon); drawnPolygon = null; }
   updatePolygonStatus();
   if (window.LocationImages) LocationImages.show(null);
@@ -536,6 +546,7 @@ Freshness.load(REGION.places)
     renderAllLayers();
     renderPlacesList();
     populateRegionList();
+    if (window.DMNotes) DMNotes.mergeHidden();   // hidden places, if already unlocked
     toast(`Loaded ${Object.keys(placesData).length} ${REGION.name} places`, 'success');
   })
   .catch(err => {

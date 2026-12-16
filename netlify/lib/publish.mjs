@@ -116,6 +116,8 @@ export const worldFolder = (world) => `worlds/${world}/`;
 
 // A world's private DM notes, keyed like places.json. Documents/ is never served by the site.
 export const notesPath = (world) => `Documents/${world}/dm-notes.json`;
+// A world's hidden (undiscovered) places, kept out of the public places.json
+export const hiddenPath = (world) => `Documents/${world}/hidden-places.json`;
 
 // The world must already exist in the repo: its folder has a places.json.
 // Returns an error Response, or null if it exists.

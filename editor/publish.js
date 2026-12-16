@@ -78,17 +78,41 @@
       if (res.ok) live = await res.json();
     } catch { /* compare against nothing */ }
 
-    const mine = placesData;
-    const total = Object.keys(mine).length;
+    // Hidden (undiscovered) places are published privately, not on the public map
+    const unlocked = !!(window.DMNotes && DMNotes.unlocked());
+    const mine = {}, myHidden = {};
+    for (const [k, p] of Object.entries(placesData)) {
+      if (p.hidden) { const { hidden, ...rest } = p; myHidden[k] = rest; }
+      else mine[k] = p;
+    }
+    const total = Object.keys(placesData).length;
     const d = live ? diff(live, mine) : { added: Object.keys(mine), removed: [], changed: [] };
+    let nowHidden = [], revealed = [], hd = { added: [], changed: [], removed: [] };
+    if (unlocked) {
+      const wasHidden = DMNotes.hiddenPublished();
+      hd = diff(wasHidden, myHidden);
+      nowHidden = d.removed.filter(k => k in myHidden);       // on the map before, hidden now
+      revealed = d.added.filter(k => k in wasHidden);         // hidden before, on the map now
+      d.removed = d.removed.filter(k => !nowHidden.includes(k));
+      d.added = d.added.filter(k => !revealed.includes(k));
+      hd.added = hd.added.filter(k => !nowHidden.includes(k));
+      hd.removed = hd.removed.filter(k => !revealed.includes(k));
+    }
+    const hiddenCount = Object.keys(myHidden).length;
 
     const list = h('ul', 'check-list');
     const add = (cls, text) => list.append(h('li', cls, text));
-    add('pass', `${total} place${total === 1 ? '' : 's'} in this version`);
+    add('pass', `${total} place${total === 1 ? '' : 's'} in this version${hiddenCount ? ` (${hiddenCount} hidden from players)` : ''}`);
     if (!live) add('warn', 'Couldn\'t read the live places to compare, so everything is listed as added.');
     if (d.added.length) add('detail', `Added (${d.added.length}): ${nameList(d.added)}`);
     if (d.changed.length) add('detail', `Changed (${d.changed.length}): ${nameList(d.changed)}`);
+    if (revealed.length) add('detail', `Revealed to players (${revealed.length}): ${nameList(revealed)}`);
+    if (nowHidden.length) add('detail', `Hidden from players (${nowHidden.length}): ${nameList(nowHidden)}`);
+    if (hd.added.length) add('detail', `New hidden places (${hd.added.length}): ${nameList(hd.added)}`);
+    if (hd.changed.length) add('detail', `Hidden places changed (${hd.changed.length}): ${nameList(hd.changed)}`);
     if (d.removed.length) add('fail', `Removed (${d.removed.length}): ${nameList(d.removed)}`);
+    if (hd.removed.length) add('fail', `Hidden places removed (${hd.removed.length}): ${nameList(hd.removed)}`);
+    const removing = d.removed.length + hd.removed.length;
     if (loadedFileName) add('warn', `These places were loaded from "${loadedFileName}". Make sure that file is ${REGION.name}'s.`);
     if (drawnPolygon) add('warn', 'You have a shape open in the form. Only saved places are published — click Save first if you meant to keep it.');
     const notesChanged = window.DMNotes ? DMNotes.changed() : 0;
@@ -97,7 +121,8 @@
       add('warn', 'You renamed places with DM Notes hidden. Click "Show DM Notes" before publishing so their notes follow the new names.');
     }
 
-    const nothing = !d.added.length && !d.changed.length && !d.removed.length && !notesChanged;
+    const nothing = !d.added.length && !d.changed.length && !d.removed.length && !notesChanged
+      && !nowHidden.length && !revealed.length && !hd.added.length && !hd.changed.length && !hd.removed.length;
     if (!total || (nothing && live)) {
       const actions = h('div', 'dialog-actions');
       actions.append(button('Close', 'btn-secondary', () => dialog.close()));
@@ -109,11 +134,11 @@
     // Password + (if removing) a confirmation tick box
     const form = h('form', 'publish-form');
     let confirm = null;
-    if (d.removed.length) {
+    if (removing) {
       const lab = h('label', 'confirm-remove');
       confirm = h('input');
       confirm.type = 'checkbox';
-      lab.append(confirm, ` Yes, remove ${d.removed.length} place${d.removed.length === 1 ? '' : 's'} from the live map`);
+      lab.append(confirm, ` Yes, remove ${removing} place${removing === 1 ? '' : 's'} for good`);
       form.append(lab);
     }
     const field = h('label', 'field');
@@ -145,7 +170,10 @@
         const res = await fetch(PUBLISH_URL, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ world: REGION_KEY, password: pw.value, places: mine, dmNotes: window.DMNotes ? DMNotes.forPublish() : null }),
+          body: JSON.stringify({
+            world: REGION_KEY, password: pw.value, places: placesData,
+            dmNotes: window.DMNotes ? DMNotes.forPublish() : null, privateIncluded: unlocked,
+          }),
         });
         const out = await res.json().catch(() => ({}));
         if (!res.ok) {
@@ -159,7 +187,7 @@
         const done = h('h2', 'dialog-title', out.unchanged ? 'Already up to date' : 'Published');
         const text = h('p', 'dialog-text', out.unchanged
           ? `The live site already has these ${out.places} places.`
-          : `${REGION.name}'s map is saved: ${out.added} added, ${out.changed} changed, ${out.removed} removed${out.notesChanged ? `, and DM notes for ${out.notesChanged} place${out.notesChanged === 1 ? '' : 's'}` : ''}. Netlify is updating the site — everyone will see it in a minute or two. `);
+          : `${REGION.name}'s map is saved: ${out.added} added, ${out.changed} changed, ${out.removed} removed on the public map${out.hiddenChanged ? `, ${out.hiddenChanged} hidden place change${out.hiddenChanged === 1 ? '' : 's'}` : ''}${out.notesChanged ? `, DM notes for ${out.notesChanged} place${out.notesChanged === 1 ? '' : 's'}` : ''}. Netlify is updating the site — everyone will see it in a minute or two. `);
         if (out.url) {
           const a = h('a', null, 'View the change on GitHub');
           a.href = out.url;

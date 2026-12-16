@@ -188,11 +188,10 @@ export default async (req, context) => {
       }
       changes.push({ path, sha: f.sha, mode: f.mode });
     }
-    // Its private DM notes (Documents/<Region>/dm-notes.json) move with it
-    const notes = allFiles.find(f => f.path === `Documents/${from}/dm-notes.json`);
-    if (notes) {
-      changes.push({ path: notes.path, delete: true, mode: notes.mode });
-      changes.push({ path: `Documents/${to}/dm-notes.json`, sha: notes.sha, mode: notes.mode });
+    // Its private files (Documents/<Region>/: DM notes, hidden places) move with it
+    for (const f of filesUnder(`Documents/${from}/`)) {
+      changes.push({ path: f.path, delete: true, mode: f.mode });
+      changes.push({ path: `Documents/${to}/` + f.path.slice(`Documents/${from}/`.length), sha: f.sha, mode: f.mode });
     }
     next.regions = remap(regions, from, to);
     if (data.default === from) next.default = to;

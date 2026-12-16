@@ -16,7 +16,7 @@ publish changes back to this repo.
 | `/world/?region=Morthia` | The world map. Click a place for its details and location map | `world/` |
 | `/explore/?region=Morthia` | Search and filter every place | `explore/` |
 | `/history/?region=Morthia` | History timeline (eras and events); upload a new Word history | `history/` |
-| `/editor/?region=Morthia` | DM: draw and edit places, private DM notes, location maps, and publish | `editor/` |
+| `/editor/?region=Morthia` | DM: draw and edit places, hidden places, private DM notes, location maps, and publish | `editor/` |
 | `/manage/` | DM: add, rename, re-map or delete regions | `manage/` |
 
 Visitors don't see links to the DM pages. **DM login** (top right of every page)
@@ -45,8 +45,9 @@ worlds/<World>/           Everything one world has (see worlds/README.md):
   History of <World>.docx   the Word history
 
 images/favicon.png        The site icon
-Documents/                Private: campaign notes, DM notes (Documents/<World>/dm-notes.json)
-                          and deleted regions' Word histories; never served by the site
+Documents/                Private: campaign notes, each world's DM notes and hidden places
+                          (Documents/<World>/dm-notes.json, hidden-places.json) and deleted
+                          regions' Word histories; never served by the site
 Morthia/, Askeris/        Old addresses only: they forward to the pages above
 
 netlify/functions/        Publishing (each change is one commit to this repo)
@@ -54,7 +55,7 @@ netlify/functions/        Publishing (each change is one commit to this repo)
   upload-history.mjs        History: upload a Word history
   location-image.mjs        Editor: add / replace / remove a location map
   manage-regions.mjs        Manage regions page
-  dm-notes.mjs              Editor: show the private DM notes (password)
+  dm-notes.mjs              Editor: show the private data - DM notes and hidden places (password)
   dm-login.mjs              DM login: check the password
 netlify/lib/publish.mjs   Shared by the functions: password check, input checks, GitHub commits
 netlify.toml              Netlify settings (functions folder; keeps Documents/ off the site)
@@ -105,7 +106,15 @@ the browser (to about 4 MB) before they're uploaded.
 
 `Documents/` holds private files: the campaign notes (`1. Notes.docx`,
 `1. Data.xlsx`), each world's DM notes (`Documents/<World>/dm-notes.json`, written
-by the editor's private DM Notes box) and the Word histories of deleted regions. `netlify.toml` stops
+by the editor's private DM Notes box), its hidden places
+(`Documents/<World>/hidden-places.json`) and the Word histories of deleted regions.
+
+**Hidden places.** In the editor, "Unlock private data" (password) shows the hidden
+places, and "Hidden from players" hides or reveals a place. On "Publish to site",
+hidden places go to the private file and every other place to the public
+`places.json`, so visitors' pages never receive hidden ones. A hidden place's
+location map picture is still a public file, so give it one only when revealed if
+the picture itself is a spoiler. `netlify.toml` stops
 the live site from serving anything in it. Everything under `worlds/` is public
 (players can open it), so keep private notes out of there. Anyone who can see this
 repo on GitHub can read every file, so keep the repo private.

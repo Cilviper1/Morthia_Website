@@ -51,6 +51,7 @@
     const out = {};
     for (const k of Object.keys(places || {}).sort()) {
       const p = places[k] || {};
+      if (p.hidden) continue;   // hidden places aren't on the public map
       const c = {};
       for (const f of ['place', 'coords', 'holes', 'type', 'region', 'leader', 'alias', 'description']) {
         const v = p[f];
@@ -66,6 +67,11 @@
   async function editorHasUnpublished() {
     if (!onEditor || typeof placesData !== 'object' || typeof REGION !== 'object') return false;
     if (window.DMNotes && DMNotes.changed()) return true;
+    if (window.DMNotes && DMNotes.unlocked()) {
+      const now = {};
+      for (const [k, p] of Object.entries(placesData)) if (p.hidden) { const { hidden, ...rest } = p; now[k] = rest; }
+      if (normalised(now) !== normalised(DMNotes.hiddenPublished())) return true;
+    }
     try {
       const live = await (await fetch(REGION.places, { cache: 'no-cache' })).json();
       return normalised(live) !== normalised(placesData);
