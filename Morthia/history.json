@@ -300,7 +300,13 @@
           "id": "c-850-years-ago-the-reign-of-the-mad-king-arteron",
           "year": "c. 850 years ago",
           "title": "The Reign of the Mad King Arteron",
-          "body": "<p>Over generations, greed and corruption rotted the house of Morheim, and the rot was complete in <strong>King Arteron</strong>. Greed, sloth and envy turned him into a cruel old man, and he set the Guild of the Hammer against towns that spoke of rebellion.</p>\n<p>During his reign the province of <strong>Xecuria</strong> broke away from the kingdom. Morheim's attempt to bring it back failed embarrassingly, and the kingdom drew back. Seeing this, a group of trade cities to the south left as well; they are known today as <strong>the Collective</strong>. Neither suffered for it. The kingdom that had once stretched from sea to sea was left at a third of its former size or less.</p>"
+          "body": "<p>Over generations, greed and corruption rotted the house of Morheim, and the rot was complete in <strong>King Arteron</strong>. Greed, sloth and envy turned him into a cruel old man, and he set the Guild of the Hammer against towns that spoke of rebellion.</p>\n<p>During his reign the province of <strong>Xecuria</strong> broke away as the New Dynasty. Morheim's attempt to bring it back failed embarrassingly, and the kingdom drew back. Watching this, the cities along the Tarsal Desert, the Thicket and farther south began to waver. Already famous for their fine craftsmanship and rich resources, every city from <strong>Vermillis</strong> to <strong>Ardesia</strong> left the kingdom together under the name <strong>the Collective</strong>. The kingdom that had once stretched from sea to sea was left at a third of its former size or less.</p>"
+        },
+        {
+          "id": "c-830-years-ago-come-and-get-us",
+          "year": "c. 830 years ago",
+          "title": "\"Come and Get Us\"",
+          "body": "<p>The Mad King was furious. He sent letters to the leaders of both new nations claiming he had obtained a godly weapon that could destroy them all, and that he would use it unless they surrendered their lands within a month. The leaders of Xecuria and the Collective met in haste and quickly agreed on one reply:</p>\n<p><em>\"Come and get us. The Collective and the New Dynasty will oppose the Mad King, until the last man standing.\"</em></p>\n<p>No weapon came, and no army. Within the year, the Mad King was dead.</p>"
         }
       ]
     },
@@ -327,6 +333,12 @@
           "year": "6",
           "title": "The Divinitus Morheilium Line Takes the Throne",
           "body": "<p>After four years, the artifact spoke to a common old man from <strong>KingsPort</strong>, and he and his family were brought to Korthal. He was crowned <strong>Alterial Divinitus Morheilium</strong>, the first king of the Haps. He ruled harshly but fairly, as a man had to in order to take hold of a broken kingdom. His line has held the throne ever since.</p>\n<p>Not everyone welcomed him. Loyalists of the old king kept their secrets and traditions, and their descendants still meddle in small ways: ruining festivals, setting fires and teaching children how rich the old days made people, without mentioning who was made poor.</p>"
+        },
+        {
+          "id": "7-the-treaty-of-korthal",
+          "year": "7",
+          "title": "The Treaty of Korthal",
+          "body": "<p>The new king tried to bring Xecuria and the Collective back into the kingdom, but by then their people were content with the new arrangement, and their leaders refused even to discuss it. Wanting to be seen as a fair ruler, <strong>King Alterial Divinitus</strong> recognised both nations on two conditions: that all trade and travel between them and Morheim pay the proper taxes, and that all three sign a peace treaty to prevent future war.</p>\n<p>He invited the guild leaders of the Collective and the ruler of the Dynasty to a peace summit in <strong>Korthal</strong>, where the treaty was signed. Those present later said the king showed them the Mad King's \"weapon\" there. It was truly an ancient and godly thing, but it was not a weapon at all. The king swore it would never be used for war and promised to send it somewhere safe. History does not record where it went.</p>"
         },
         {
           "id": "30-the-relic-hunters",
@@ -419,16 +431,16 @@
           "body": "<p><strong>Ferguson Divinitus Morheilium</strong> was crowned in Korthal. His rule has been kind and fair, and his kingdom prosperous. The University, which the crown credits with keeping the peace in Morheim, enjoys full autonomy under him.</p>"
         },
         {
-          "id": "c-805-queen-andale-of-xecuria",
+          "id": "c-805-queen-andale-zirca-of-xecuria",
           "year": "c. 805",
-          "title": "Queen Andale of Xecuria",
-          "body": "<p>The lords of the <strong>Free Dynasty of Xecuria</strong> elected <strong>Andale</strong>, a powerful mage, as their queen, ruling from <strong>Mistvalley Keep</strong>. Her election marked a new chapter for a people still defining what their old separation from Morheim means. Xecuria has never forgiven the University for standing by while the Mad King ruled.</p>"
+          "title": "Queen Andale Zirca of Xecuria",
+          "body": "<p>The lords of the <strong>Free Dynasty of Xecuria</strong> elected <strong>Andale Zirca</strong>, a powerful mage, as their queen, ruling from <strong>Mistvalley Keep</strong>. Her election marked a new chapter for a people still defining what their old separation from Morheim means. Xecuria has never forgiven the University for standing by while the Mad King ruled.</p>"
         },
         {
           "id": "822-the-darkening-of-stormhall",
           "year": "822",
           "title": "The Darkening of Stormhall",
-          "body": "<p>Cloaked night-travellers known as <strong>the Nightcloaks</strong> tried to snuff out the light of <strong>Stormhall</strong> in the Republic. They were driven off, but no one has found out who hired them. The Iron Temple and the Sentinels have hunted them ever since.</p>"
+          "body": "<p>Cloaked night-travellers known as <strong>the Nightcloaks</strong> tried to snuff out the light of <strong>Stormhall</strong>, on its island south of Pikecliff, west-south-west of Meera. They were driven off, but no one has found out who hired them. The Iron Temple and the Sentinels have hunted them ever since.</p>"
         },
         {
           "id": "826-gaarin-ranjfold",
@@ -440,7 +452,7 @@
           "id": "829-the-present-day",
           "year": "829",
           "title": "The Present Day",
-          "body": "<p>The world stands at peace, though an uneasy one.</p>\n<ul><li><strong>Morheim</strong>, under King Ferguson in Korthal, is troubled by bandits and beasts on its trade routes, especially the Great Stone Road through the Endless Forest and the Hellcrawl.</li><li><strong>Xecuria</strong>, under Queen Andale, is still finding its own path, with the Crossroads Militia guarding its outer towns alongside the Collective.</li><li><strong>The Collective</strong> is governed by a council of nine guild leaders and values order and development above everything else.</li><li><strong>The Ocean's Alliance Republic</strong> trades along its coasts while the Meera Trading Company fights pirates and sea beasts on the open water.</li><li><strong>Creatus</strong> remains split by its endless war between orcs and elves.</li><li><strong>Yuntas-Mire</strong>, ruled jointly from Yuntas and Mire'Seil, keeps a wary eye on the University's power.</li><li><strong>The Fey Realms of Xandor</strong> keep to themselves, as they always have.</li></ul>\n<p>Taverns trade the usual rumours: lights moving at night in the Korthal Forest, wolves acting less like wolves, and fey folk who have not been seen at their usual haunts since spring. Most people pay them little mind.</p>"
+          "body": "<p>The world stands at peace, though an uneasy one.</p>\n<ul><li><strong>Morheim</strong>, under King Ferguson in Korthal, is troubled by bandits and beasts on its trade routes, especially the Great Stone Road through the Endless Forest and the Hellcrawl.</li><li><strong>Xecuria</strong>, under Queen Andale Zirca, is still finding its own path, with the Crossroads Militia guarding its outer towns alongside the Collective.</li><li><strong>The Collective</strong> is governed by a council of nine guild leaders and values order and development above everything else.</li><li><strong>The Ocean's Alliance Republic</strong> trades along its coasts while the Meera Trading Company fights pirates and sea beasts on the open water.</li><li><strong>Creatus</strong> remains split by its endless war between orcs and elves.</li><li><strong>Yuntas-Mire</strong>, ruled jointly from Yuntas and Mire'Seil, keeps a wary eye on the University's power.</li><li><strong>The Fey Realms of Xandor</strong> keep to themselves, as they always have.</li></ul>\n<p>Taverns trade the usual rumours: lights moving at night in the Korthal Forest, wolves acting less like wolves, and fey folk who have not been seen at their usual haunts since spring. Most people pay them little mind.</p>"
         }
       ]
     }
