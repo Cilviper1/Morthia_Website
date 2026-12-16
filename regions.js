@@ -122,18 +122,21 @@ async function copyText(text) {
   } catch { return false; }
 }
 
-// A "Copy link" button for one place
-function copyLinkButton(regionKey, placeKey, className = 'btn btn-secondary btn-small') {
+// A "Copy link" button for one place. iconOnly: just 🔗 (a square button; the words are its tooltip)
+function copyLinkButton(regionKey, placeKey, className = 'btn btn-secondary btn-small', { iconOnly = false } = {}) {
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.className = `${className} copy-link-btn`;
-  btn.textContent = '🔗 Copy link';
+  btn.className = `${className} copy-link-btn${iconOnly ? ' icon-only' : ''}`;
+  const label = (copied) => (iconOnly ? (copied ? '✓' : '🔗') : (copied ? '✓ Link copied' : '🔗 Copy link'));
+  btn.textContent = label(false);
   btn.title = 'Copy a link that opens this place on the map';
+  btn.setAttribute('aria-label', 'Copy link to this place');
   btn.addEventListener('click', async () => {
     const url = placeLink(regionKey, placeKey);
     if (await copyText(url)) {
-      btn.textContent = '✓ Link copied';
-      setTimeout(() => { btn.textContent = '🔗 Copy link'; }, 2000);
+      btn.textContent = label(true);
+      btn.title = 'Link copied';
+      setTimeout(() => { btn.textContent = label(false); btn.title = 'Copy a link that opens this place on the map'; }, 2000);
     } else {
       window.prompt('Copy this link:', url);
     }

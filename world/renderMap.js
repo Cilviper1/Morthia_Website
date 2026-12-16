@@ -328,21 +328,23 @@ function getInfo(info, key) {
   closeLocationMap();
   sidebarContent.innerHTML = "";
 
+  // The name gets the panel's full width; the place's buttons go on the row below it
   const titleRow = document.createElement("div");
   titleRow.className = "sidebar-title-row";
   const Header = document.createElement("h3");
   Header.textContent = info.place;
-  titleRow.append(Header, locationMapButton(info.place));
+  titleRow.append(Header);
   sidebarContent.appendChild(titleRow);
 
-  // A link to this place; the address bar follows too, so it can be copied from there
+  // 🔗 (copy a link to this place) and the location map button
+  const actions = document.createElement("div");
+  actions.className = "place-share";
   if (currentWorld && key != null) {
-    const share = document.createElement("div");
-    share.className = "place-share";
-    share.append(copyLinkButton(currentWorld, key));
-    sidebarContent.appendChild(share);
-    setPlaceInAddress(key);
+    actions.append(copyLinkButton(currentWorld, key, "btn btn-secondary btn-small", { iconOnly: true }));
+    setPlaceInAddress(key);   // the address bar follows too, so it can be copied from there
   }
+  actions.append(locationMapButton(info.place));
+  sidebarContent.appendChild(actions);
 
   if (info.leader) {
     const Leader = document.createElement("h4");

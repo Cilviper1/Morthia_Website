@@ -574,17 +574,22 @@ a.dm-corner-link { color: var(--text-soft); opacity: 1; }
 
 /* ---------- Location maps (map pages) ---------- */
 /* Place name with the "Show Map" button on the right */
-.sidebar-title-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
+/* The place's name takes the panel's full width. It breaks only between words (a single
+   word too long for a line is the only exception), and shrinks a little as the panel narrows. */
+.sidebar-content { container-type: inline-size; }
+.sidebar-title-row h3 {
+  min-width: 0;
+  overflow-wrap: break-word;
+  font-size: clamp(1.6rem, 1rem + 1.1vw, 2.2rem);   /* browsers without container units */
+  font-size: clamp(1.6rem, 10cqi, 2.2rem);           /* sized to the panel's width */
 }
-.sidebar-title-row h3 { min-width: 0; overflow-wrap: anywhere; }
 
-.location-map-btn { flex: 0 0 auto; margin-top: 4px; white-space: nowrap; }
-.place-share { margin: -4px 0 12px; }
+/* Under the name: a square 🔗 (copy link) and the location map button, same height */
+.place-share { display: flex; align-items: center; gap: 6px; margin: 2px 0 14px; }
+.place-share .btn { height: 32px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; }
+.location-map-btn { flex: 0 0 auto; white-space: nowrap; }
 .copy-link-btn { white-space: nowrap; }
+.copy-link-btn.icon-only { width: 32px; padding: 0; font-size: 0.95rem; flex: 0 0 32px; }
 .location-map-btn.unavailable { opacity: 0.75; cursor: default; }
 
 /* The party on the world map (world/party.js) */
