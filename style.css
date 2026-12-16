@@ -616,22 +616,51 @@ a.dm-corner-link { color: var(--text-soft); opacity: 1; }
 .leaflet-tooltip.party-label::before { border-top-color: var(--gold); }
 .party-btn { margin-top: 6px; }
 
-/* Search box on the world map (world/search.js) */
-.map-search { position: relative; width: min(280px, 60vw); }
-.map-search input {
-  width: 100%;
+/* Search box on the world map (world/search.js): a square 🔍 button that slides open
+   to the left into a text box, like the description pane (same 300ms ease) */
+.map-search { position: relative; width: 36px; transition: width 300ms ease; }
+.map-search.open { width: min(280px, 60vw); }
+.map-search-field {
+  display: flex;
+  align-items: center;
+  height: 36px;
   box-sizing: border-box;
-  padding: 7px 11px;
-  font: inherit;
-  font-size: 0.9rem;
-  color: var(--text);
+  overflow: hidden;
   background: var(--navy-800);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
 }
+.map-search.open .map-search-field { border-color: var(--gold); }
+.map-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0 0 0 11px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  outline: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+.map-search.open input { opacity: 1; }
 .map-search input::placeholder { color: var(--text-dim); }
-.map-search input:focus { outline: none; border-color: var(--gold); }
+.map-search-toggle {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 34px;
+  text-align: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.map-search-toggle:hover { background: var(--navy-600); }
 .map-search-results {
   position: absolute;
   top: calc(100% + 4px);

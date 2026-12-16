@@ -1,5 +1,5 @@
 // Measure distances on a world map, with D&D travel times.
-// A "📏 Measure" button appears under the zoom buttons when the region has a scale
+// A "📏 Measure" button appears above the zoom buttons when the region has a scale
 // (regions.js "scale", set from the editor's Map scale button). Click points on
 // the map to draw a route; the panel shows its length and how long it takes to travel.
 // Used by renderMap.js: MeasureTool.add(map, region). While measuring,
@@ -148,7 +148,7 @@ const MeasureTool = (() => {
       }
     });
 
-    // ---------- Button, under the zoom buttons ----------
+    // ---------- Button, above the zoom buttons ----------
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'measure-btn';
@@ -157,16 +157,14 @@ const MeasureTool = (() => {
     button.setAttribute('aria-pressed', 'false');
     button.addEventListener('click', (e) => { e.stopPropagation(); setActive(!active); });
     ['dblclick', 'mousedown', 'pointerdown'].forEach((t) => button.addEventListener(t, (e) => e.stopPropagation()));
-    const Control = L.Control.extend({
-      options: { position: 'topleft' },
-      onAdd: () => {
-        const box = document.createElement('div');
-        box.className = 'leaflet-bar measure-control';
-        box.append(button);
-        return box;
-      },
-    });
+    const box = document.createElement('div');
+    box.className = 'leaflet-bar measure-control';
+    box.append(button);
+    const Control = L.Control.extend({ options: { position: 'topleft' }, onAdd: () => box });
     map.addControl(new Control());
+    // Controls stack in the order they're added, and the zoom buttons came first:
+    // move this one to the top of the corner. Each control keeps the same margin.
+    if (box.parentNode) box.parentNode.prepend(box);
   }
 
   return {

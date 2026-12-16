@@ -1,5 +1,7 @@
 // Search box on a world map: type part of a place's name (or alias), pick it,
-// and the map opens it (details, zoom, outline). Press / to jump to the box.
+// and the map opens it (details, zoom, outline). It starts as a square 🔍 button that
+// slides open into a text box when clicked (or when / is pressed), and closes again
+// after a place is picked, on Esc, or when left empty.
 // Used by renderMap.js: MapSearch.add(map, placesInfo, openPlace).
 
 const MapSearch = (() => {
@@ -35,9 +37,19 @@ const MapSearch = (() => {
     // ---------- Box ----------
     const box = document.createElement('div');
     box.className = 'map-search';
+    const field = document.createElement('div');
+    field.className = 'map-search-field';
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'map-search-toggle';
+    toggle.textContent = '🔍';
+    toggle.title = 'Find a place (press /)';
+    toggle.setAttribute('aria-label', 'Find a place');
+    toggle.setAttribute('aria-expanded', 'false');
     const input = document.createElement('input');
     input.type = 'search';
-    input.placeholder = '🔍 Find a place…';
+    input.placeholder = 'Start typing a place name…';
+    input.tabIndex = -1;
     input.setAttribute('aria-label', 'Find a place on the map');
     input.setAttribute('role', 'combobox');
     input.setAttribute('aria-expanded', 'false');
@@ -48,7 +60,8 @@ const MapSearch = (() => {
     list.id = 'mapSearchResults';
     list.setAttribute('role', 'listbox');
     list.hidden = true;
-    box.append(input, list);
+    field.append(input, toggle);
+    box.append(field, list);
     // keep clicks, scrolling and dragging in the box away from the map
     ['click', 'dblclick', 'mousedown', 'pointerdown', 'wheel', 'touchstart'].forEach((t) =>
       box.addEventListener(t, (e) => e.stopPropagation(), { passive: true }));
@@ -105,31 +118,53 @@ const MapSearch = (() => {
       input.removeAttribute('aria-activedescendant');
     }
 
+    // Open: slide out into a text box, ready to type. Shut: back to the square button.
+    function expand() {
+      box.classList.add('open');
+      toggle.setAttribute('aria-expanded', 'true');
+      input.tabIndex = 0;
+      input.focus({ preventScroll: true });
+    }
+    function shut() {
+      input.value = '';
+      close();
+      box.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+      input.tabIndex = -1;
+      if (document.activeElement === input) input.blur();
+    }
+
     function choose(i) {
       const e = results[i];
       if (!e) return;
-      input.value = e.name;
-      close();
-      input.blur();
+      shut();
       openPlace(e.key);
     }
 
+    toggle.addEventListener('mousedown', (e) => e.preventDefault());   // keep the text box's focus
+    toggle.addEventListener('click', () => {
+      if (!box.classList.contains('open')) expand();
+      else if (input.value.trim()) choose(current);   // the 🔍 acts like Enter
+      else shut();
+    });
     input.addEventListener('input', show);
     input.addEventListener('focus', () => { if (input.value.trim()) show(); });
-    input.addEventListener('blur', () => setTimeout(close, 120));
+    input.addEventListener('blur', () => setTimeout(() => {
+      if (document.activeElement === input) return;
+      if (!input.value.trim()) shut(); else close();
+    }, 150));
     input.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowDown' && results.length) { e.preventDefault(); highlight((current + 1) % results.length); }
       else if (e.key === 'ArrowUp' && results.length) { e.preventDefault(); highlight((current - 1 + results.length) % results.length); }
       else if (e.key === 'Enter') { e.preventDefault(); choose(current); }
-      else if (e.key === 'Escape') { input.value = ''; close(); input.blur(); }
+      else if (e.key === 'Escape') shut();
     });
     // "/" anywhere on the page jumps to the box
     document.addEventListener('keydown', (e) => {
       if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
       e.preventDefault();
-      input.focus();
-      input.select();
+      expand();
     });
 
     const Control = L.Control.extend({ options: { position: 'topright' }, onAdd: () => box });
