@@ -1,4 +1,25 @@
 # Netlify settings. The site itself is plain files, so there's no build step.
-# This only tells Netlify where the upload function lives.
+
+# Where the publish functions live (see README.md)
 [functions]
   directory = "netlify/functions"
+
+# Private campaign notes sit directly in Documents/ (e.g. "1. Notes.docx",
+# "1. Data.xlsx"). They stay in the repo, but the live site never serves them:
+# those addresses get "Page not found".
+#   - ":file" matches one part of the address only, so the world folders
+#     (Documents/<World>/History of <World>.docx) can still be downloaded from
+#     the History page. Keep only player-facing files in those folders.
+#   - force = true makes this apply even though the files exist.
+#   - Paths are case-sensitive on Netlify, so both spellings are blocked.
+[[redirects]]
+  from = "/Documents/:file"
+  to = "/not-found"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/documents/:file"
+  to = "/not-found"
+  status = 404
+  force = true

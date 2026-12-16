@@ -1,6 +1,6 @@
 // Map editor: view, add, replace or remove a place's location map picture.
 // The picture is the one the world map shows with "Show Map" (see renderMap.js):
-// Location_images/<World>/<Place name>.<type>, else Location_images/<Place name>.<type>.
+// Location_images/<World>/<Place name>.<type>. Each world only reads its own folder.
 // Changes publish straight away through netlify/functions/location-image.mjs.
 // Uses the editor's REGION_KEY, REGION, placesData and toast().
 
@@ -24,7 +24,7 @@
   // place name -> { url (or null when removed) }
   const published = new Map();
   let place = null;      // the place shown
-  let found = null;      // { url, shared } or null
+  let found = null;      // { url } or null
   let showing = 0;       // ignores late answers for a place no longer shown
 
   // ---------- Finding the picture ----------
@@ -40,12 +40,9 @@
 
   async function findPicture(name) {
     const file = encodeURIComponent(name);
-    const candidates = [
-      ...TYPES.map((ext) => ({ url: `../Location_images/${encodeURIComponent(REGION_KEY)}/${file}.${ext}`, shared: false })),
-      ...TYPES.map((ext) => ({ url: `../Location_images/${file}.${ext}`, shared: true })),
-    ];
+    const candidates = TYPES.map((ext) => ({ url: `../Location_images/${encodeURIComponent(REGION_KEY)}/${file}.${ext}` }));
     const ok = await Promise.all(candidates.map((c) => loadsAsImage(c.url)));
-    return candidates[ok.indexOf(true)] || null;   // the world folder wins, as on the map
+    return candidates[ok.indexOf(true)] || null;
   }
 
   // Mirrors the server: the name has to work as a file name
@@ -78,9 +75,7 @@
         ? 'Published. It will show on the map in a minute or two, once the site updates.'
         : 'Removed. The map will stop showing it in a minute or two, once the site updates.';
     } else if (found) {
-      ui.status.textContent = found.shared
-        ? 'Shown with "Show Map" on the world map. This picture is in the shared Location_images folder.'
-        : 'Shown with "Show Map" on the world map.';
+      ui.status.textContent = 'Shown with "Show Map" on the world map.';
     } else {
       ui.status.textContent = 'No map picture yet.';
     }
@@ -112,7 +107,7 @@
     }
     if (published.has(place)) {
       const p = published.get(place);
-      found = p.url ? { url: p.url, shared: false } : null;
+      found = p.url ? { url: p.url } : null;
       render();
       return;
     }
@@ -254,7 +249,6 @@
     if (!file || !place) return;
     const name = place;
     const replacing = !!found;
-    const shared = found && found.shared;
     const title = h('h2', 'dialog-title', `${replacing ? 'Replace' : 'Add'} the map for ${name}`);
     openDialog(title, h('p', 'dialog-text', 'Preparing the picture…'));
 
@@ -273,8 +267,7 @@
     const mb = (pic.blob.size / 1e6).toFixed(1);
     preview.append(img, h('span', 'dialog-text', `${pic.width} × ${pic.height}, ${mb} MB${pic.blob === file ? '' : ' (made smaller for upload)'}`));
 
-    let text = `This publishes the picture to the live site straight away, as ${name}'s map in ${REGION.name}.`;
-    if (shared) text += ` The current picture is in the shared Location_images folder; it will be removed, and any place called ${name} in another world will lose it too.`;
+    const text = `This publishes the picture to the live site straight away, as ${name}'s map in ${REGION.name}.`;
 
     openDialog(title, preview, h('p', 'dialog-text', text),
       passwordForm(replacing ? 'Replace' : 'Add', async () => ({
@@ -282,15 +275,14 @@
       }), () => {
         published.set(name, { url });
         toast(`Map for "${name}" published`, 'success');
-        if (place === name) { found = { url, shared: false }; render(); }
+        if (place === name) { found = { url }; render(); }
       }));
   });
 
   ui.remove.addEventListener('click', () => {
     if (!place || !found) return;
     const name = place;
-    let text = `This removes ${name}'s map picture from the live site straight away. It stays in the GitHub history.`;
-    if (found.shared) text += ` The picture is in the shared Location_images folder, so any place called ${name} in another world will lose it too.`;
+    const text = `This removes ${name}'s map picture from the live site straight away. It stays in the GitHub history.`;
     openDialog(h('h2', 'dialog-title', `Remove the map for ${name}?`), h('p', 'dialog-text', text),
       passwordForm('Remove', async () => ({ place: name, action: 'remove' }), () => {
         published.set(name, { url: null });

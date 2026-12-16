@@ -17,10 +17,9 @@ async function loadPlaceInfo(placesPath) {
 }
 
 // ---------- Location maps ----------
-// A place can have its own map image in Location_images/, named exactly like the place:
-//   Location_images/<World>/<Place name>.png   (checked first, for names used in both worlds)
-//   Location_images/<Place name>.png
-// .png, .jpg, .jpeg, .webp and .gif all work.
+// A place can have its own map image, named exactly like the place, in its world's folder:
+//   Location_images/<World>/<Place name>.png
+// Each world only reads its own folder. .png, .jpg, .jpeg, .webp and .gif all work.
 
 const LOCATION_IMAGE_TYPES = ["png", "jpg", "jpeg", "webp", "gif", "PNG", "JPG", "JPEG", "WEBP"];
 const locationImageCache = new Map(); // "World/Place" -> url or null
@@ -42,12 +41,11 @@ async function findLocationImage(placeName) {
   if (locationImageCache.has(cacheKey)) return locationImageCache.get(cacheKey);
 
   const file = encodeURIComponent(placeName);
-  const folders = currentWorld
-    ? [`../Location_images/${encodeURIComponent(currentWorld)}/`, "../Location_images/"]
-    : ["../Location_images/"];
-  const candidates = folders.flatMap((dir) => LOCATION_IMAGE_TYPES.map((ext) => `${dir}${file}.${ext}`));
+  if (!currentWorld) return null;
+  const dir = `../Location_images/${encodeURIComponent(currentWorld)}/`;
+  const candidates = LOCATION_IMAGE_TYPES.map((ext) => `${dir}${file}.${ext}`);
 
-  // Try them all at once, then take the first that loaded (world folder wins)
+  // Try them all at once, then take the first that loaded
   const results = await Promise.all(candidates.map(loadsAsImage));
   const url = candidates[results.indexOf(true)] || null;
   locationImageCache.set(cacheKey, url);

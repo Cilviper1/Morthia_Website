@@ -5,10 +5,10 @@
 //   action "upload": image = { ext: "webp" | "jpg" | "png" | "gif", data (base64) }
 //   action "remove"
 //
-// Pictures are named exactly like the place (see Location_images/README.md).
-// New pictures go in Location_images/<World>/, which only that world reads.
-// Any other picture this world was showing for the place is removed at the same
-// time: other types in the world folder, and a copy in the shared Location_images/ folder.
+// Pictures are named exactly like the place (see Location_images/README.md) and kept in
+// Location_images/<World>/, which only that world reads. Any other picture of the place
+// is removed at the same time (another type in the world folder, or an old copy left
+// directly in Location_images/ from before pictures were kept per world).
 
 import {
   json, missingSetup, checkPassword, readBody, validWorldName, checkWorldExists, listFiles, commitFiles,

@@ -14,13 +14,13 @@ const REGION_DATA = {
   "regions": {
     "Morthia": {
       "image": "Morthia-Web-Official.jpg",
-      "thumb": "Morthia-min.jpg",
+      "thumb": "Morthia-thumb.webp",
       "height": 6144,
       "width": 8192
     },
     "Askeris": {
       "image": "Askeris-main.jpg",
-      "thumb": "Askeris-main.jpg",
+      "thumb": "Askeris-thumb.webp",
       "height": 6144,
       "width": 8192
     }
