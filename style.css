@@ -622,12 +622,52 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); opacity: 0.8
 }
 .location-map-close:hover { color: var(--text); background: var(--navy-600); }
 
-.location-map-card img {
-  display: block;
-  max-width: 100%;
+/* The picture's frame: fitLocationMap() in renderMap.js sets its size, and the
+   picture's size and position inside it (zoom) */
+.location-map-view {
+  position: relative;
+  align-self: center;
+  overflow: hidden;
   background: var(--navy-900);
-  /* width and height are set by fitLocationMap() in renderMap.js */
 }
+.location-map-view img {
+  display: block;
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.location-map-card.zoomable .location-map-view { cursor: zoom-in; touch-action: none; }
+.location-map-card.zoomed .location-map-view { cursor: grab; }
+.location-map-card.zoomed .location-map-view.dragging { cursor: grabbing; }
+
+.location-map-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.location-map-bar .location-map-title { flex: 1 1 auto; }
+
+.location-map-zoom {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font-body, inherit);
+  font-style: normal;
+  font-size: 0.9rem;
+}
+.location-map-zoom[hidden] { display: none; }
+.location-map-level { min-width: 3.2em; text-align: center; color: var(--text-dim); }
+.location-map-tool {
+  min-width: 30px;
+  padding: 3px 8px;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.2;
+  color: var(--text-dim);
+  background: none;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.location-map-tool[data-zoom="fit"] { font-size: 0.85rem; }
+.location-map-tool:hover:not(:disabled) { color: var(--text); background: var(--navy-600); }
+.location-map-tool:disabled { opacity: 0.35; cursor: default; }
 
 @keyframes location-map-in {
   from { opacity: 0; transform: translateX(12px); }

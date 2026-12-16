@@ -58,22 +58,160 @@ function closeLocationMap() {
   if (locationPopup) {
     locationPopup.remove();
     locationPopup = null;
+    locZoom = null;
   }
 }
+
+// ---------- Zooming a location map ----------
+// A picture bigger than the pop-up is first shown whole ("fit"). It can then be zoomed
+// from fit (1x) up to 4x, or further if that's what it takes to see the picture's full detail.
+// Scroll wheel / pinch / double-click / the - + Fit buttons zoom; dragging moves it.
+const LOCATION_ZOOM_AT_LEAST = 4;
+let locZoom = null;          // { zoomable, max, z, x, y, w, h } while a pop-up is open
+let locationDragged = false; // a drag just ended, so the click it makes doesn't close the pop-up
 
 // Scale the image so the whole pop-up fits inside the map area, keeping its shape
 function fitLocationMap() {
   if (!locationPopup) return;
   const img = locationPopup.querySelector("img");
+  const view = locationPopup.querySelector(".location-map-view");
   const bar = locationPopup.querySelector(".location-map-bar");
   if (!img.naturalWidth) return;
   const maxW = locationPopup.clientWidth - 2;
   const maxH = locationPopup.clientHeight - bar.offsetHeight - 2;
   const scale = Math.min(1, maxW / img.naturalWidth, maxH / img.naturalHeight);
-  img.style.width = `${Math.floor(img.naturalWidth * scale)}px`;
-  img.style.height = `${Math.floor(img.naturalHeight * scale)}px`;
+  const w = Math.floor(img.naturalWidth * scale);
+  const h = Math.floor(img.naturalHeight * scale);
+  view.style.width = `${w}px`;
+  view.style.height = `${h}px`;
+  // Only pictures shown smaller than they really are can be zoomed
+  const zoomable = scale < 0.98;
+  locZoom = { zoomable, max: zoomable ? Math.max(LOCATION_ZOOM_AT_LEAST, 1 / scale) : 1, z: 1, x: 0, y: 0, w, h };
+  locationPopup.querySelector(".location-map-card").classList.toggle("zoomable", zoomable);
+  locationPopup.querySelector(".location-map-zoom").hidden = !zoomable;
+  applyLocationZoom();
 }
 window.addEventListener("resize", fitLocationMap);
+
+function applyLocationZoom() {
+  if (!locationPopup || !locZoom) return;
+  const z = locZoom;
+  // keep the picture covering the whole frame
+  z.x = Math.min(0, Math.max(z.w - z.w * z.z, z.x));
+  z.y = Math.min(0, Math.max(z.h - z.h * z.z, z.y));
+  const img = locationPopup.querySelector("img");
+  // drawn at the zoomed size (not stretched), so it stays sharp
+  img.style.width = `${z.w * z.z}px`;
+  img.style.height = `${z.h * z.z}px`;
+  img.style.transform = `translate(${z.x}px, ${z.y}px)`;
+  const card = locationPopup.querySelector(".location-map-card");
+  card.classList.toggle("zoomed", z.z > 1.001);
+  locationPopup.querySelector(".location-map-level").textContent = `${z.z < 9.95 ? z.z.toFixed(1) : Math.round(z.z)}×`;
+  locationPopup.querySelector("[data-zoom='out']").disabled = z.z <= 1.001;
+  locationPopup.querySelector("[data-zoom='fit']").disabled = z.z <= 1.001;
+  locationPopup.querySelector("[data-zoom='in']").disabled = z.z >= z.max - 0.001;
+}
+
+// Zoom to a level, keeping the point (px, py) of the frame still. No point = the middle.
+function zoomLocationMap(level, px, py) {
+  const z = locZoom;
+  if (!z || !z.zoomable) return;
+  const next = Math.min(z.max, Math.max(1, level));
+  if (px === undefined) { px = z.w / 2; py = z.h / 2; }
+  z.x = px - ((px - z.x) * next) / z.z;
+  z.y = py - ((py - z.y) * next) / z.z;
+  z.z = next;
+  applyLocationZoom();
+}
+
+function zoomButton(kind, label, text) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "location-map-tool";
+  b.dataset.zoom = kind;
+  b.setAttribute("aria-label", label);
+  b.title = label;
+  b.textContent = text;
+  b.addEventListener("click", () => {
+    if (!locZoom) return;
+    if (kind === "fit") zoomLocationMap(1);
+    else zoomLocationMap(locZoom.z * (kind === "in" ? 1.5 : 1 / 1.5));
+  });
+  return b;
+}
+
+// Wheel, drag, pinch and double-click on the picture's frame
+function wireLocationZoom(view) {
+  const pointers = new Map();
+  let drag = null;
+  let pinch = null;
+  const at = (e) => {
+    const r = view.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  };
+
+  view.addEventListener("wheel", (e) => {
+    if (!locZoom || !locZoom.zoomable) return;
+    e.preventDefault();
+    const step = Math.exp(-Math.max(-100, Math.min(100, e.deltaY * (e.deltaMode === 1 ? 33 : 1))) / 300);
+    zoomLocationMap(locZoom.z * step, ...at(e));
+  }, { passive: false });
+
+  view.addEventListener("dblclick", (e) => {
+    if (!locZoom || !locZoom.zoomable) return;
+    e.preventDefault();
+    const [px, py] = at(e);
+    zoomLocationMap(locZoom.z >= locZoom.max - 0.001 ? 1 : locZoom.z * 2, px, py);
+  });
+
+  view.addEventListener("pointerdown", (e) => {
+    if (!locZoom || !locZoom.zoomable || (e.pointerType === "mouse" && e.button !== 0)) return;
+    try { view.setPointerCapture(e.pointerId); } catch { /* keep going without capture */ }
+    pointers.set(e.pointerId, at(e));
+    if (pointers.size === 1) {
+      drag = { start: at(e), x: locZoom.x, y: locZoom.y, moved: false };
+    } else if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      pinch = { dist: Math.hypot(a[0] - b[0], a[1] - b[1]), z: locZoom.z };
+      drag = null;
+    }
+  });
+
+  view.addEventListener("pointermove", (e) => {
+    if (!pointers.has(e.pointerId) || !locZoom) return;
+    pointers.set(e.pointerId, at(e));
+    if (pinch && pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      const dist = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      zoomLocationMap(pinch.z * (dist / pinch.dist), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+      locationDragged = true;
+    } else if (drag) {
+      const [px, py] = at(e);
+      if (Math.abs(px - drag.start[0]) + Math.abs(py - drag.start[1]) > 3) drag.moved = true;
+      locZoom.x = drag.x + px - drag.start[0];
+      locZoom.y = drag.y + py - drag.start[1];
+      applyLocationZoom();
+      view.classList.add("dragging");
+    }
+  });
+
+  const end = (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    if (drag && drag.moved) locationDragged = true;
+    if (pointers.size < 2) pinch = null;
+    if (pointers.size === 1 && locZoom) {   // one finger left after a pinch: carry on dragging
+      const p = [...pointers.values()][0];
+      drag = { start: p, x: locZoom.x, y: locZoom.y, moved: true };
+    } else if (!pointers.size) {
+      drag = null;
+      view.classList.remove("dragging");
+    }
+    setTimeout(() => { locationDragged = false; }, 0);
+  };
+  view.addEventListener("pointerup", end);
+  view.addEventListener("pointercancel", end);
+}
 
 function openLocationMap(placeName, url) {
   closeLocationMap();
@@ -90,6 +228,7 @@ function openLocationMap(placeName, url) {
   const bar = document.createElement("figcaption");
   bar.className = "location-map-bar";
   const title = document.createElement("span");
+  title.className = "location-map-title";
   title.textContent = placeName;
   const close = document.createElement("button");
   close.type = "button";
@@ -97,14 +236,28 @@ function openLocationMap(placeName, url) {
   close.setAttribute("aria-label", "Close map");
   close.textContent = "✕";
   close.addEventListener("click", closeLocationMap);
-  bar.append(title, close);
 
+  const zoom = document.createElement("div");
+  zoom.className = "location-map-zoom";
+  zoom.hidden = true;
+  const level = document.createElement("span");
+  level.className = "location-map-level";
+  level.title = "Zoom (1× = whole picture)";
+  zoom.append(zoomButton("out", "Zoom out", "−"), level, zoomButton("in", "Zoom in", "+"), zoomButton("fit", "Show the whole picture", "Fit"));
+  bar.append(title, zoom, close);
+
+  const view = document.createElement("div");
+  view.className = "location-map-view";
+  view.title = "Scroll, pinch or double-click to zoom. Drag to move.";
   const img = document.createElement("img");
+  img.draggable = false;
   img.addEventListener("load", fitLocationMap);
   img.src = url;
   img.alt = `Map of ${placeName}`;
+  view.append(img);
+  wireLocationZoom(view);
 
-  card.append(bar, img);
+  card.append(bar, view);
   overlay.append(card);
   mapColumn.append(overlay);
   locationPopup = overlay;
@@ -143,13 +296,18 @@ function locationMapButton(placeName) {
 
 // Close the location map on a click anywhere except the map card itself, or on Escape
 document.addEventListener("click", (e) => {
-  if (!locationPopup) return;
+  if (!locationPopup || locationDragged) return;
   if (e.target.closest(".location-map-card") || e.target.closest(".location-map-btn")) return;
   closeLocationMap();
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeLocationMap();
-});
+  // + - 0 zoom an open location map
+  if (!locZoom || !locZoom.zoomable || e.target.closest("input, textarea, select")) return;
+  if (e.key === "+" || e.key === "=") zoomLocationMap(locZoom.z * 1.5);
+  else if (e.key === "-" || e.key === "_") zoomLocationMap(locZoom.z / 1.5);
+  else if (e.key === "0") zoomLocationMap(1);
+}, true);
 
 // Welcome text on a world page comes from the region's name (regions.js),
 // so every region - including new ones - gets its own title and greeting.
