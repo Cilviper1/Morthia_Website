@@ -341,3 +341,18 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
+
+/* ---------- DM notes ---------- */
+.dm-notes { display: grid; gap: 8px; }
+.dm-notes [hidden] { display: none; }
+.dm-private {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  vertical-align: 1px;
+}
+#fieldDmNotes { min-height: 110px; border-left: 3px solid var(--gold); }

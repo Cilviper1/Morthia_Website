@@ -11,6 +11,15 @@
   <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=Metamorphous&family=Overlock&display=swap"
     rel="stylesheet" />
 
+  <!-- Link previews (Discord, chats, social). The picture needs the site's full address. -->
+  <meta name="description" content="Interactive fantasy world maps from a D&D campaign: click any place for its story, browse every location, and read each world's history." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Explore a Region" />
+  <meta property="og:description" content="Interactive fantasy world maps from a D&D campaign: click any place for its story, browse every location, and read each world's history." />
+  <meta property="og:image" content="https://morthia.netlify.app/images/share-preview.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <title>Explore a Region</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
@@ -26,9 +35,9 @@
   <main id="select-world-container">
     <!-- One card per region in regions.js -->
     <div id="select-world"></div>
-    <a class="landing-manage" href="./manage/index.html">Manage regions</a>
   </main>
   <script src="./regions.js"></script>
+  <script src="./dm-login.js"></script>
   <script>
     const list = document.getElementById('select-world');
     for (const [key, region] of Object.entries(REGION_DATA.regions)) {

@@ -33,7 +33,6 @@ document.title = `${REGION.name} — Explore`;
 document.getElementById('regionTitle').textContent = REGION.name;
 document.getElementById('titleLink').href = REGION.home;
 document.getElementById('mapLink').href = REGION.home;
-document.getElementById('editorLink').href = `../editor/index.html?region=${encodeURIComponent(REGION_KEY)}`;
 
 function initMap() {
   map = L.map('map', {

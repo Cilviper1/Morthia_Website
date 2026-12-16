@@ -8,7 +8,7 @@
 // Setup: see netlify/lib/publish.mjs for the environment variables.
 
 import {
-  json, missingSetup, checkPassword, readBody, validWorldName, checkWorldExists, commitFiles, readFile, branch, worldFolder,
+  json, missingSetup, checkPassword, readBody, validWorldName, checkWorldExists, commitFiles, readFile, branch, worldFolder, notesPath,
 } from '../lib/publish.mjs';
 
 const MAX_BYTES = 8 * 1024 * 1024;
@@ -69,6 +69,27 @@ function cleanPlaces(places) {
   return out;
 }
 
+// Private DM notes sent along with the places (only when the DM has unlocked them in
+// the editor). The editor sends the whole set; empty notes are dropped.
+const NOTE_MAX = 20000;
+function cleanNotes(notes) {
+  if (!notes || typeof notes !== 'object' || Array.isArray(notes)) throw new Error('The DM notes could not be read');
+  const out = {};
+  for (const [key, v] of Object.entries(notes)) {
+    if (key.length > 500) throw new Error('A DM note belongs to a place name that is too long');
+    if (v == null) continue;
+    if (typeof v !== 'string') throw new Error(`"${key}": DM notes must be text`);
+    if (v.length > NOTE_MAX) throw new Error(`"${key}": DM notes are too long`);
+    if (v.trim()) out[key] = v.replace(/\s+$/, '');
+  }
+  return out;
+}
+
+function countNoteChanges(before, after) {
+  const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
+  return [...keys].filter(k => before[k] !== after[k]).length;
+}
+
 function summarise(oldPlaces, newPlaces) {
   const before = new Set(Object.keys(oldPlaces || {}));
   const after = Object.keys(newPlaces);
@@ -78,7 +99,7 @@ function summarise(oldPlaces, newPlaces) {
   return { added, changed, removed };
 }
 
-export default async (req) => {
+export default async (req, context) => {
   if (req.method !== 'POST') return json(405, { error: 'Use POST' });
   const setup = missingSetup();
   if (setup) return setup;
@@ -86,15 +107,16 @@ export default async (req) => {
   const { input, error } = await readBody(req, MAX_BYTES);
   if (error) return error;
 
-  const wrong = await checkPassword(input.password);
+  const wrong = await checkPassword(input.password, req, context);
   if (wrong) return wrong;
 
   const world = String(input.world || '');
   if (!validWorldName(world)) return json(400, { error: 'Unknown world' });
 
-  let places;
+  let places, notes = null;
   try {
     places = cleanPlaces(input.places);
+    if (input.dmNotes != null) notes = cleanNotes(input.dmNotes);
   } catch (err) {
     return json(400, { error: err.message });
   }
@@ -106,15 +128,29 @@ export default async (req) => {
   let current = {};
   try { current = cleanPlaces(JSON.parse(await readFile(`${worldFolder(world)}places.json`) || '{}')); } catch { current = {}; }
   const diff = summarise(current, places);
-  if (!diff.added && !diff.changed && !diff.removed) {
-    return json(200, { ok: true, unchanged: true, places: Object.keys(places).length, ...diff });
+  const placesChanged = diff.added || diff.changed || diff.removed;
+
+  // DM notes go to their private file, only if they were sent and something changed
+  let notesChanged = 0;
+  if (notes) {
+    let currentNotes = {};
+    try { currentNotes = JSON.parse(await readFile(notesPath(world)) || '{}'); } catch { currentNotes = {}; }
+    notesChanged = countNoteChanges(currentNotes, notes);
+  }
+  const n = Object.keys(places).length;
+  if (!placesChanged && !notesChanged) {
+    return json(200, { ok: true, unchanged: true, places: n, notesChanged, ...diff });
   }
 
-  const text = JSON.stringify(places, null, 2) + '\n';
-  const n = Object.keys(places).length;
-  const result = await commitFiles([{ path: `${worldFolder(world)}places.json`, content: text }],
-    `Update ${world} places (${n} places: +${diff.added} added, ${diff.changed} changed, -${diff.removed} removed)\n\nPublished from the ${world} map editor.`);
+  const files = [];
+  if (placesChanged) files.push({ path: `${worldFolder(world)}places.json`, content: JSON.stringify(places, null, 2) + '\n' });
+  if (notesChanged) files.push({ path: notesPath(world), content: JSON.stringify(notes, null, 2) + '\n' });
+  const title = placesChanged
+    ? `Update ${world} places (${n} places: +${diff.added} added, ${diff.changed} changed, -${diff.removed} removed)`
+    : `Update ${world} DM notes`;
+  const result = await commitFiles(files,
+    `${title}\n\nPublished from the ${world} map editor.${placesChanged && notesChanged ? ' DM notes updated too.' : ''}`);
   if (result instanceof Response) return result;
 
-  return json(200, { ok: true, commit: result.sha, url: result.url, branch: branch(), places: n, ...diff });
+  return json(200, { ok: true, commit: result.sha, url: result.url, branch: branch(), places: n, notesChanged, ...diff });
 };

@@ -66,7 +66,7 @@ function cleanHistory(h, world) {
   return { title, world, eras };
 }
 
-export default async (req) => {
+export default async (req, context) => {
   if (req.method !== 'POST') return json(405, { error: 'Use POST' });
   const setup = missingSetup();
   if (setup) return setup;
@@ -74,7 +74,7 @@ export default async (req) => {
   const { input, error } = await readBody(req, MAX_JSON_BYTES + MAX_DOCX_BYTES * 1.4);
   if (error) return error;
 
-  const wrong = await checkPassword(input.password);
+  const wrong = await checkPassword(input.password, req, context);
   if (wrong) return wrong;
 
   const world = String(input.world || '');

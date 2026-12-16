@@ -116,14 +116,14 @@ function nameProblem(name, regions, folders, except) {
 
 // ---------- Handler ----------
 
-export default async (req) => {
+export default async (req, context) => {
   if (req.method !== 'POST') return json(405, { error: 'Use POST' });
   const setup = missingSetup();
   if (setup) return setup;
 
   const { input, error } = await readBody(req, MAX_BODY);
   if (error) return error;
-  const denied = await checkPassword(input.password);
+  const denied = await checkPassword(input.password, req, context);
   if (denied) return denied;
 
   const regionsText = await readFile(REGIONS_FILE);
@@ -187,6 +187,12 @@ export default async (req) => {
         }
       }
       changes.push({ path, sha: f.sha, mode: f.mode });
+    }
+    // Its private DM notes (Documents/<Region>/dm-notes.json) move with it
+    const notes = allFiles.find(f => f.path === `Documents/${from}/dm-notes.json`);
+    if (notes) {
+      changes.push({ path: notes.path, delete: true, mode: notes.mode });
+      changes.push({ path: `Documents/${to}/dm-notes.json`, sha: notes.sha, mode: notes.mode });
     }
     next.regions = remap(regions, from, to);
     if (data.default === from) next.default = to;

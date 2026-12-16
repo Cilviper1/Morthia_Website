@@ -16,8 +16,13 @@ publish changes back to this repo.
 | `/world/?region=Morthia` | The world map. Click a place for its details and location map | `world/` |
 | `/explore/?region=Morthia` | Search and filter every place | `explore/` |
 | `/history/?region=Morthia` | History timeline (eras and events); upload a new Word history | `history/` |
-| `/editor/?region=Morthia` | Draw and edit places, their location maps, and publish | `editor/` |
-| `/manage/` | Add, rename, re-map or delete regions | `manage/` |
+| `/editor/?region=Morthia` | DM: draw and edit places, private DM notes, location maps, and publish | `editor/` |
+| `/manage/` | DM: add, rename, re-map or delete regions | `manage/` |
+
+Visitors don't see links to the DM pages. **DM login** (top right of every page)
+checks the password and then shows Editor / Manage regions links on that device
+until "Log out". Only "logged in" is remembered, never the password, and every DM
+page still asks for the password before changing anything.
 
 Old addresses (`/Morthia/`, `/Askeris/`, `/Morthia/editor.html`, `/Morthia/history.html`)
 still work: they forward to the pages above.
@@ -28,6 +33,7 @@ still work: they forward to the pages above.
 index.html, style.css     Landing page and the look shared by every page
 regions.js                The list of regions (see "Regions" below)
 freshness.js              Waits for a just-published change to go live before showing data
+dm-login.js               The "DM login" corner: shows the DM page links after the password
 
 world/ explore/ history/ editor/ manage/     One folder per page: its HTML, JS and CSS
 
@@ -39,7 +45,8 @@ worlds/<World>/           Everything one world has (see worlds/README.md):
   History of <World>.docx   the Word history
 
 images/favicon.png        The site icon
-Documents/                Private campaign notes; never served by the site
+Documents/                Private: campaign notes, DM notes (Documents/<World>/dm-notes.json)
+                          and deleted regions' Word histories; never served by the site
 Morthia/, Askeris/        Old addresses only: they forward to the pages above
 
 netlify/functions/        Publishing (each change is one commit to this repo)
@@ -47,6 +54,8 @@ netlify/functions/        Publishing (each change is one commit to this repo)
   upload-history.mjs        History: upload a Word history
   location-image.mjs        Editor: add / replace / remove a location map
   manage-regions.mjs        Manage regions page
+  dm-notes.mjs              Editor: show the private DM notes (password)
+  dm-login.mjs              DM login: check the password
 netlify/lib/publish.mjs   Shared by the functions: password check, input checks, GitHub commits
 netlify.toml              Netlify settings (functions folder; keeps Documents/ off the site)
 package.json              The one package the functions need (@netlify/blobs)
@@ -84,9 +93,10 @@ The functions need these environment variables in Netlify
 | `GITHUB_REPO` | `Cilviper1/Morthia_Website` |
 | `GITHUB_BRANCH` | `main` (optional; `main` is the default) |
 
-After a wrong password, all publishing is refused for 5 minutes
-(`checkPassword` in `netlify/lib/publish.mjs`). The time of the last wrong guess
-is kept in Netlify Blobs, which needs no setup on Netlify.
+After a wrong password, that visitor (their IP address) can't try again for
+5 minutes; other visitors, including the DM, aren't affected
+(`checkPassword` in `netlify/lib/publish.mjs`). The time of each wrong guess is
+kept in Netlify Blobs, which needs no setup on Netlify.
 
 Netlify Functions accept requests up to 6 MB, so pictures are made smaller in
 the browser (to about 4 MB) before they're uploaded.
@@ -94,10 +104,18 @@ the browser (to about 4 MB) before they're uploaded.
 ## Private files
 
 `Documents/` holds private files: the campaign notes (`1. Notes.docx`,
-`1. Data.xlsx`) and the Word histories of deleted regions. `netlify.toml` stops
+`1. Data.xlsx`), each world's DM notes (`Documents/<World>/dm-notes.json`, written
+by the editor's private DM Notes box) and the Word histories of deleted regions. `netlify.toml` stops
 the live site from serving anything in it. Everything under `worlds/` is public
 (players can open it), so keep private notes out of there. Anyone who can see this
 repo on GitHub can read every file, so keep the repo private.
+
+## Link previews
+
+The public pages have preview tags (title, description and `images/share-preview.jpg`)
+so a shared link shows a card in Discord and other apps. The picture's address
+includes the site's domain (`https://morthia.netlify.app/...`); if the site's
+address changes, update `og:image` in `index.html`, `world/`, `explore/` and `history/`.
 
 ## Working on the site
 

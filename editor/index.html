@@ -134,6 +134,19 @@
           <input type="text" id="fieldAlias" placeholder="Alternative name" />
         </div>
 
+        <!-- Private DM notes (editor/dm-notes.js). Kept in Documents/<World>/dm-notes.json, never on the site. -->
+        <div class="form-section-title" style="margin-top:22px;">DM Notes <span class="dm-private">private</span></div>
+        <div class="dm-notes">
+          <div id="dmNotesLocked">
+            <p class="loc-img-hint">Only you can see these: they're never shown on the site or included in places.json.</p>
+            <button type="button" class="btn btn-secondary btn-small" id="dmNotesUnlockBtn">🔒 Show DM Notes</button>
+          </div>
+          <div class="form-group" id="dmNotesOpen" hidden>
+            <textarea id="fieldDmNotes" placeholder="Secrets, plot hooks, what the players don't know yet..."></textarea>
+            <p class="loc-img-hint">Saved with Save and published with Publish to site, like the other fields.</p>
+          </div>
+        </div>
+
         <!-- Location map picture (editor/location-images.js). Changes publish straight away. -->
         <div class="form-section-title" style="margin-top:22px;">Location Map</div>
         <div class="loc-img" id="locImg">
@@ -179,11 +192,14 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
 <script src="../regions.js"></script>
+<script src="../dm-login.js"></script>
 <script src="../freshness.js"></script>
 <script src="./editor.js"></script>
 
 <dialog class="site-dialog" id="publishDialog"></dialog>
 <dialog class="site-dialog" id="locImgDialog"></dialog>
+<dialog class="site-dialog" id="dmNotesDialog"></dialog>
+<script src="./dm-notes.js"></script>
 <script src="./publish.js"></script>
 <script src="./location-images.js"></script>
 </body>

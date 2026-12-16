@@ -74,6 +74,7 @@ h2 {
 
 /* ---------- Header + navigation ---------- */
 header {
+  position: relative;
   display: flex;
   align-items: center;
   height: 125px;
@@ -474,14 +475,32 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); opacity: 0.8
   transition: all ease-in-out 200ms;
 }
 
-.landing-manage {
-  margin-top: 40px;
-  font-family: var(--font-label);
-  color: var(--text-dim);
-  text-decoration-color: var(--gold);
-  text-underline-offset: 3px;
+/* DM login corner (dm-login.js), top right of every page's header */
+.dm-corner {
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
-.landing-manage:hover { color: var(--text); }
+.dm-corner-link {
+  padding: 4px 8px;
+  font: inherit;
+  font-family: var(--font-label);
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  text-decoration: none;
+  background: none;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  opacity: 0.75;
+}
+.dm-corner-link:hover { color: var(--text); background: var(--navy-600); opacity: 1; }
+a.dm-corner-link { color: var(--text-soft); opacity: 1; }
+.dm-corner-out { font-size: 0.75rem; }
 
 /* ---------- Region map pages ---------- */
 .wrapper-home {

@@ -257,6 +257,7 @@ function loadPlaceForEditing(key) {
   }
   updatePolygonStatus();
   if (window.LocationImages) LocationImages.show(key);
+  if (window.DMNotes) DMNotes.show(key);
   flyToPlace(key);
   activateTab('edit');
   renderPlacesList(document.getElementById('searchInput').value);
@@ -289,6 +290,7 @@ document.getElementById('saveBtn').addEventListener('click', () => {
     if (!ok) { toast('Not saved — nothing was overwritten', 'error'); return; }
     for (const k of clashes) {
       delete placesData[k];
+      if (window.DMNotes) DMNotes.remove(k);
       if (allLayers[k]) { map.removeLayer(allLayers[k]); delete allLayers[k]; }
     }
   }
@@ -325,6 +327,7 @@ key = editingKey || name;
     if (allLayers[editingKey]) { map.removeLayer(allLayers[editingKey]); delete allLayers[editingKey]; }
   }
 
+  if (window.DMNotes) DMNotes.save(editingKey, key);   // the private note goes with the place
   placesData[key] = entry;
   editingKey = key;
 
@@ -354,6 +357,7 @@ function clearForm() {
   if (drawnPolygon) { drawnItems.removeLayer(drawnPolygon); drawnPolygon = null; }
   updatePolygonStatus();
   if (window.LocationImages) LocationImages.show(null);
+  if (window.DMNotes) DMNotes.show(null);
   renderPlacesList(document.getElementById('searchInput').value);
 }
 
@@ -365,6 +369,7 @@ document.getElementById('clearPolygonBtn').addEventListener('click', () => {
 function deletePlace(key) {
   if (!confirm(`Delete "${placesData[key]?.place || key}"? This cannot be undone.`)) return;
   delete placesData[key];
+  if (window.DMNotes) DMNotes.remove(key);
   if (allLayers[key]) { map.removeLayer(allLayers[key]); delete allLayers[key]; }
   if (editingKey === key) clearForm();
   renderPlacesList(document.getElementById('searchInput').value);

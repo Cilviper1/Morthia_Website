@@ -27,12 +27,18 @@ export function missingSetup() {
   return null;
 }
 
-// After a wrong password, no password is accepted for 5 minutes (from anyone).
-// The time of the last wrong guess is kept in Netlify Blobs, so it holds across
-// every function instance. If Blobs can't be reached, the check still works,
-// just without the 5-minute wait.
+// After a wrong password, that visitor (their IP address) can't try any password
+// for 5 minutes. Other visitors aren't affected, so nobody can lock the DM out by
+// guessing. The time of each address's last wrong guess is kept in Netlify Blobs,
+// so it holds across every function instance; addresses are stored only as a hash.
+// If Blobs can't be reached, the check still works, just without the 5-minute wait.
 const LOCK_MS = 5 * 60 * 1000;
-const LOCK_KEY = 'last-wrong-password';
+
+// The Blobs key for the visitor making this request
+function lockKey(req, context) {
+  const ip = context?.ip || req?.headers?.get('x-nf-client-connection-ip') || 'unknown';
+  return 'wrong-' + createHash('sha256').update(String(ip)).digest('hex').slice(0, 32);
+}
 
 function lockStore() {
   try { return getStore({ name: 'upload-password-lock', consistency: 'strong' }); }
@@ -44,18 +50,20 @@ function minutes(ms) {
   return `${m} minute${m === 1 ? '' : 's'}`;
 }
 
-// Returns an error Response (wrong password, or still locked), or null if the password is right
-export async function checkPassword(given) {
+// Returns an error Response (wrong password, or still locked), or null if the password is right.
+// Pass the function's request and context, so the lock applies to this visitor only.
+export async function checkPassword(given, req, context) {
   const store = lockStore();
+  const key = lockKey(req, context);
   if (store) {
     let last = null;
-    try { last = await store.get(LOCK_KEY, { type: 'json' }); }
+    try { last = await store.get(key, { type: 'json' }); }
     catch (e) { console.warn('Password lock unavailable:', e.message); }
     const wait = last && Number.isFinite(last.at) ? last.at + LOCK_MS - Date.now() : 0;
     if (wait > 0) {
       // Locked: the password isn't even checked, so guessing gains nothing
       return new Response(JSON.stringify({
-        error: `A wrong upload password was entered recently. Please try again in ${minutes(wait)}.`,
+        error: `A wrong upload password was entered from here recently. Please try again in ${minutes(wait)}.`,
       }), {
         status: 429,
         headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'retry-after': String(Math.ceil(wait / 1000)) },
@@ -69,7 +77,7 @@ export async function checkPassword(given) {
 
   let locked = false;
   if (store) {
-    try { await store.setJSON(LOCK_KEY, { at: Date.now() }); locked = true; }
+    try { await store.setJSON(key, { at: Date.now() }); locked = true; }
     catch (e) { console.warn('Password lock unavailable:', e.message); }
   }
   await sleep(1000);
@@ -105,6 +113,9 @@ export function validWorldName(world) {
 
 // Everything a world has lives in worlds/<World>/ (see README.md)
 export const worldFolder = (world) => `worlds/${world}/`;
+
+// A world's private DM notes, keyed like places.json. Documents/ is never served by the site.
+export const notesPath = (world) => `Documents/${world}/dm-notes.json`;
 
 // The world must already exist in the repo: its folder has a places.json.
 // Returns an error Response, or null if it exists.

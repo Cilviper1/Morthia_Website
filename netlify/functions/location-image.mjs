@@ -34,14 +34,14 @@ function nameProblem(place) {
   return null;
 }
 
-export default async (req) => {
+export default async (req, context) => {
   if (req.method !== 'POST') return json(405, { error: 'Use POST' });
   const setup = missingSetup();
   if (setup) return setup;
 
   const { input, error } = await readBody(req, MAX_BODY);
   if (error) return error;
-  const denied = await checkPassword(input.password);
+  const denied = await checkPassword(input.password, req, context);
   if (denied) return denied;
 
   const { world, place, action } = input;

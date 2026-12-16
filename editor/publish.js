@@ -91,8 +91,13 @@
     if (d.removed.length) add('fail', `Removed (${d.removed.length}): ${nameList(d.removed)}`);
     if (loadedFileName) add('warn', `These places were loaded from "${loadedFileName}". Make sure that file is ${REGION.name}'s.`);
     if (drawnPolygon) add('warn', 'You have a shape open in the form. Only saved places are published — click Save first if you meant to keep it.');
+    const notesChanged = window.DMNotes ? DMNotes.changed() : 0;
+    if (notesChanged) add('detail', `Private DM notes changed for ${notesChanged} place${notesChanged === 1 ? '' : 's'} (kept off the site)`);
+    if (window.DMNotes && !DMNotes.unlocked() && DMNotes.pendingRenames()) {
+      add('warn', 'You renamed places with DM Notes hidden. Click "Show DM Notes" before publishing so their notes follow the new names.');
+    }
 
-    const nothing = !d.added.length && !d.changed.length && !d.removed.length;
+    const nothing = !d.added.length && !d.changed.length && !d.removed.length && !notesChanged;
     if (!total || (nothing && live)) {
       const actions = h('div', 'dialog-actions');
       actions.append(button('Close', 'btn-secondary', () => dialog.close()));
@@ -140,7 +145,7 @@
         const res = await fetch(PUBLISH_URL, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ world: REGION_KEY, password: pw.value, places: mine }),
+          body: JSON.stringify({ world: REGION_KEY, password: pw.value, places: mine, dmNotes: window.DMNotes ? DMNotes.forPublish() : null }),
         });
         const out = await res.json().catch(() => ({}));
         if (!res.ok) {
@@ -149,11 +154,12 @@
             : `Publishing failed (${res.status}).`));
         }
         loadedFileName = null;
+        if (window.DMNotes) DMNotes.markPublished();
         await Freshness.markPublished(REGION.places, mine);
         const done = h('h2', 'dialog-title', out.unchanged ? 'Already up to date' : 'Published');
         const text = h('p', 'dialog-text', out.unchanged
           ? `The live site already has these ${out.places} places.`
-          : `${REGION.name}'s map is saved: ${out.added} added, ${out.changed} changed, ${out.removed} removed. Netlify is updating the site — everyone will see it in a minute or two. `);
+          : `${REGION.name}'s map is saved: ${out.added} added, ${out.changed} changed, ${out.removed} removed${out.notesChanged ? `, and DM notes for ${out.notesChanged} place${out.notesChanged === 1 ? '' : 's'}` : ''}. Netlify is updating the site — everyone will see it in a minute or two. `);
         if (out.url) {
           const a = h('a', null, 'View the change on GitHub');
           a.href = out.url;
