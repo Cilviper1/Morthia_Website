@@ -227,7 +227,8 @@
     ],
     "type": "City/Settlement",
     "region": "Collective",
-    "leader": "Brenden Stott, 29"
+    "leader": "Brenden Stott, 29",
+    "description": "Known across the Collective as an exotic retreat of magic, Claw Harbour sits on the southern coast about 76 leagues south of The Hold. Its sheltered waters and warm, damp air draw wealthy visitors, hedge-wizards and spell-merchants who would rather work far from the University's watchful eye.\n\nThe town is ruled by Lord Brenden Stott, young and famously proud of it. The Sycamore hunting grounds lie just 25 leagues to the north, and the long sweep of the Guarded Coast runs away to the east."
   },
   "Cochrane River": {
     "place": "Cochrane River",
@@ -380,7 +381,8 @@
     ],
     "type": "City/Settlement",
     "region": "Collective",
-    "leader": "Loren Yu, 103"
+    "leader": "Loren Yu, 103",
+    "description": "A quiet town on the shore of Lake Mithril, Mithril Lake calls itself home of the Guardians of Purity. It is barely on most maps, reached by a single beaten path out of the Collective, and it alone among the Collective's towns sends no representative to the Council of Nine. Its people keep to themselves and like it that way.\n\nLord Loren Yu, more than a century old, has ruled for longer than most residents have been alive. The edge of the Tarsal Desert lies about 53 leagues to the east, and the dwarven hold of Lordakihr only 39 leagues to the north-west, making Mithril Lake one of the Collective's closest neighbours to the dwarves. The Hold is some 123 leagues to the south."
   },
   "Montistum": {
     "place": "Montistum",
@@ -509,7 +511,8 @@
     ],
     "type": "City/Settlement",
     "region": "Collective",
-    "leader": "Mitch Stein, 70"
+    "leader": "Mitch Stein, 70",
+    "description": "Rasa is the largest settlement of the Tarsal Desert, a city of reclaimed ruins built on and into the stones of something far older. It stands only 23 leagues from the desert's edge, and travellers who cross the sands count themselves lucky to reach its walls.\n\nThe Silver Priests of Lunas, nomadic guides and healers of the desert, are instrumental in Rasa's defence and are honoured in its streets. The weary orc Lord Mitch Stein governs the city. Vermillis lies about 61 leagues north and Sabul Pass 64 leagues south, while The Hold is some 126 leagues away."
   },
   "Sabul Pass": {
     "place": "Sabul Pass",
@@ -581,7 +584,8 @@
     ],
     "type": "City/Settlement",
     "region": "Collective",
-    "leader": "Keith Stanton, 34"
+    "leader": "Keith Stanton, 34",
+    "description": "Established long ago and tucked into a cove of rocky hills, Sabul Pass is a safe haven for travellers desperate to avoid the Tarsal Desert. Its pass bridge carries the road through the hills, and the Sabul Mines feed its trade, alongside the grounds of an old palace that still dominates the town.\n\nLord Keith Stanton, young and known for his honesty, rules from those palace grounds. The port of Anchorage Vista lies about 47 leagues to the east, Rasa some 64 leagues north, and The Hold about 79 leagues away. The standing stones known as the Sabul Stones rise in the hills to the north-east."
   },
   "The Hold": {
     "place": "The Hold",
@@ -681,7 +685,8 @@
     ],
     "type": "City/Settlement",
     "region": "Collective",
-    "leader": "Vern Gates, 27"
+    "leader": "Vern Gates, 27",
+    "description": "The capital of the Collective began as a war-time outpost, a place for soldiers and refugees to rest on the roads that crossed these lands. A few sharp-eyed traders saw a fortune in all that traffic and opened shops and inns to serve it. Old maps show a scatter of single-storey buildings; today the town centre has grown into one of the largest single structures in the Collective, ringed by markets, stables and guild houses.\n\nWhen urgent matters demand it, the Hold becomes home to every lord of the Collective at once, and the council chambers fill with argument. The young Lord Vern Gates presides, though many locals say the town is truly kept running by those who served the lords before him. The Dreamseap Forests lie about 23 leagues to the east, and the Sycamore hunting grounds some 50 leagues south."
   },
   "Vermillis": {
     "place": "Vermillis",
@@ -721,7 +726,8 @@
     ],
     "type": "City/Settlement",
     "region": "Collective",
-    "leader": "Sammy Floyd, 116"
+    "leader": "Sammy Floyd, 116",
+    "description": "Vermillis sits in the open plains at the northern tip of the Collective, about 184 leagues north of The Hold. Its distance from the rest of the Collective has given it closer ties with the dwarves of Vel-Gendar, 56 leagues to the north-west, and the humans of Morheim, whose fortress at Fort Arteron lies just 61 leagues north.\n\nIt is a large but widespread farming city, and most Vermillians are self-sufficient. Minerals come from Vel-Gendar and Rasa, and weapons from Fort Arteron. The College of Gond, an order of craftsmen who arm the Silver Priests of the Tarsal, operates out of Vermillis. The city is ruled by Lord Sammy Floyd, who at 116 has strong opinions about almost everything."
   },
   "WillowGlade": {
     "place": "WillowGlade",
@@ -1009,7 +1015,8 @@
     ],
     "type": "City/Settlement",
     "region": "Collective",
-    "leader": "Merryl Drake, 65"
+    "leader": "Merryl Drake, 65",
+    "description": "WillowGlade is a landmark trade-route town about 68 leagues south-west of The Hold, offering rest and protection to travellers on the long roads of the southern Collective. Lord Merryl Drake, shrewd and well-connected, governs it.\n\nThe jagged ridges of the Claw of the World and Mt. Teribrand rise about 50 leagues to the south, with the Forbidden Lands of Nightgrove beyond them. Rage Mountain lies about 64 leagues to the west."
   },
   "Aztarok": {
     "place": "Aztarok",
@@ -1125,7 +1132,8 @@
     ],
     "type": "City/Settlement",
     "region": "Creatus",
-    "leader": "Abraror, 65"
+    "leader": "Abraror, 65",
+    "description": "A city said to be built on the back of Azta, Titan of the Earth, who lies buried deep in the ground beneath it. The people of Aztarok worship Azta devoutly, and a shrine to him stands in the hills east of the city at the foot of a massive waterfall. Aztarok lies about 122 leagues north-west of Gedad.\n\nLord Abraror, a cautious orc, rules the city. Casrath Lagoon lies 34 leagues to the west, the Carato Mountains 35 leagues to the south-east, and the Domain of the Gods 44 leagues to the north."
   },
   "Gaj Gedad": {
     "place": "Gaj Gedad",
@@ -1189,7 +1197,8 @@
     ],
     "type": "City/Settlement",
     "region": "Creatus",
-    "leader": "Gallavant Stallam, 72"
+    "leader": "Estelar, 43",
+    "description": "The larger of Creatus's two sister cities, about 78 leagues south-west of Gedad, and home to more of the orcish population. With Gedad, it keeps the history and secrets of the orcish people.\n\nThe Damned Forest, just 10 leagues to the west, is deliberately kept rough and dangerous so that only those who know it can cross it safely. Lord Estelar, an intelligent orc, rules it. Mt. Hellion rises 47 leagues to the east."
   },
   "Gedad": {
     "place": "Gedad",
@@ -1285,7 +1294,8 @@
     ],
     "type": "City/Settlement",
     "region": "Creatus",
-    "leader": "Kophe, 23"
+    "leader": "Kophe, 23",
+    "description": "One of the two sister capitals of the United Clans of Creatus. Gedad shows no signs of military might and its population is small, yet it is respected as home to many of the orcs' great thinkers. The history and secrets of the orcish people are kept here and in Gaj Gedad, where more of the clans live.\n\nGedad is ruled by Kophe the Wise, who allocates resources exceptionally strictly to save for the future. The town has little contact with the outside world and relies on its own farms and mines. The Border Stones rise 20 leagues to the north-east, and the towering Lonely Peak 29 leagues to the south."
   },
   "Jusomaas": {
     "place": "Jusomaas",
@@ -1353,7 +1363,8 @@
     ],
     "type": "City/Settlement",
     "region": "Creatus",
-    "leader": "Ulumpha, 93"
+    "leader": "Ulumpha, 93",
+    "description": "A clan town in the east of Creatus, about 151 leagues from Gedad, sheltered by the Jusomaas Border Hills 27 leagues to the south-east. It is ruled by Lord Ulumpha, a friendly human.\n\nA waystone stands outside the town. The Covert lies 54 leagues to the east, and the Deep Woodlands 57 leagues to the west."
   },
   "Od-Nenga": {
     "place": "Od-Nenga",
@@ -1425,7 +1436,8 @@
     ],
     "type": "City/Settlement",
     "region": "Creatus",
-    "leader": "Marroc, 82"
+    "leader": "Marroc, 82",
+    "description": "An orc clan town about 129 leagues east of Gedad, below Mt. Mer'Ehl. Lord Marroc, an old and helpful orc, rules it. The Tiny Wood lies 36 leagues to the north-east, the Firbolg Shallows 55 leagues to the north-west, and Jusomaas 57 leagues to the south."
   },
   "Zut'Kitot": {
     "place": "Zut'Kitot",
@@ -1449,7 +1461,8 @@
     ],
     "type": "City/Settlement",
     "region": "Creatus",
-    "leader": "Goddaebelle, 38"
+    "leader": "Goddaebelle, 38",
+    "description": "A remote orc town in the far west of Creatus, about 263 leagues from Gedad, close to the dead plains of the Fejur Badlands, 58 leagues to the north-west. Lord Goddaebelle, a wise orc, rules it. A waystone stands to the west of the town."
   },
   "Aerduluk": {
     "place": "Aerduluk",
@@ -1509,7 +1522,8 @@
     ],
     "type": "City/Settlement",
     "region": "Dwarven Kingdom",
-    "leader": "Solomon Aerduluk, 38"
+    "leader": "Solomon Aerduluk, 38",
+    "description": "The ancestral hold of Clan Aerduluk, the Counters of Coin, about 107 leagues south-west of Vel-Gendar, deep in the woods beyond a mountain bridge crossing. The other clans often took the Aerduluk for granted. Lord Solomon Aerduluk is the clan's heir. The Smoulder Mountains rise 34 leagues to the north."
   },
   "Anduril": {
     "place": "Anduril",
@@ -1653,7 +1667,8 @@
     ],
     "type": "City/Settlement",
     "region": "Dwarven Kingdom",
-    "leader": "Himo Anduril, 26"
+    "leader": "Himo Anduril, 26",
+    "description": "The ancestral hold of Clan Anduril, the field dwarves and masters of agriculture, hidden at the base of Omega Peak about 90 leagues north-west of Vel-Gendar. Lake Ene lies 35 leagues to the east. Lord Himo Anduril is its heir."
   },
   "Barlenghir": {
     "place": "Barlenghir",
@@ -1785,7 +1800,8 @@
     ],
     "type": "City/Settlement",
     "region": "Dwarven Kingdom",
-    "leader": "Travon Barlenghir, 25"
+    "leader": "Travon Barlenghir, 25",
+    "description": "The ancestral hold of Clan Barlenghir, the Levellers of Mountains, about 115 leagues north-west of Vel-Gendar. The clan is famous for levelling the towering Sky-Spear Mountain over 750 years and building their city in the wreckage, among the peaks now called the Four Daggers. The hold has since fallen. Lord Travon Barlenghir is its heir."
   },
   "Kadrehl": {
     "place": "Kadrehl",
@@ -1897,7 +1913,8 @@
     ],
     "type": "City/Settlement",
     "region": "Dwarven Kingdom",
-    "leader": "Aldwulf Kadrehl, 247"
+    "leader": "Aldwulf Kadrehl, 247",
+    "description": "The ancestral hold of Clan Kadrehl, the Masters of the Forge, about 168 leagues north-west of Vel-Gendar near Omega Peak. Kadrehl once kept close ties with the elves, and that partnership helped them master smithing; their blades are still renowned for both finesse and destruction. Like most of the old dwarven holds, Kadrehl fell, and its heir, Aldwulf Kadrehl, sits on Vel-Gendar's council. Omega Peak lies 39 leagues to the south."
   },
   "Korhelihr": {
     "place": "Korhelihr",
@@ -2005,7 +2022,8 @@
     ],
     "type": "City/Settlement",
     "region": "Dwarven Kingdom",
-    "leader": "Marl Korhelihr, 33"
+    "leader": "Marl Korhelihr, 33",
+    "description": "The ancestral hold of Clan Korhelihr, the greedy wanderers, about 177 leagues south-west of Vel-Gendar, deep in the forest at the foot of a mountain. The Korhelihr were the first clan to fall and lose contact with the others. Dwarven lore remembers a mighty earthquake felt by every dwarf, the tunnels to their lands sealed by unbreakable stone, and a last report that they were digging further south.\n\nMany dwarves blame the Korhelihr for the ruin of their entire kingdom. Lord Marl Korhelihr is the clan's heir. The Collective hold of Montistum lies just 27 leagues to the south-west."
   },
   "Lordakihr": {
     "place": "Lordakihr",
@@ -2117,7 +2135,8 @@
     ],
     "type": "City/Settlement",
     "region": "Dwarven Kingdom",
-    "leader": "Kia Lordakihr, 20"
+    "leader": "Kia Lordakihr, 20",
+    "description": "The ancestral hold of Clan Lordakihr, the Mithril-Born, about 86 leagues south-west of Vel-Gendar. Its entrance faces a deep canyon near the edge of the desert, and the clan was famous for its wealth of mithril: the keep was decorated to the nines in mithril, gold and silver, and babies were said to be born on mithril beds. The Mithril-Born had expensive tastes and a reputation for elitism. Lord Kia Lordakihr, just 20, is the clan's heir. Lake Mithril lies 30 leagues to the south-east."
   },
   "Torruhn": {
     "place": "Torruhn",
@@ -2201,7 +2220,8 @@
     ],
     "type": "City/Settlement",
     "region": "Dwarven Kingdom",
-    "leader": "Jonelle Torruhn, 39"
+    "leader": "Jonelle Torruhn, 39",
+    "description": "The ancestral hold of Clan Torruhn, the Masters of History and Knowledge, about 215 leagues west of Vel-Gendar, north-west of Omega Peak. Its ruins lie just 50 leagues east of the Xecurian town of Sledge. Lord Jonelle Torruhn is its heir. Mt. Harmony rises 16 leagues to the south-east."
   },
   "Varkuhldir": {
     "place": "Varkuhldir",
@@ -2333,7 +2353,8 @@
     ],
     "type": "City/Settlement",
     "region": "Dwarven Kingdom",
-    "leader": "Rosay Varkuhldir, 41"
+    "leader": "Rosay Varkuhldir, 41",
+    "description": "The ancestral hold of Clan Varkuhldir, the Grand Architects, about 63 leagues south-west of Vel-Gendar along a mountain pass. Masterful architects and tireless tinkerers, the Varkuhldir created the original dwarven forges and pioneered forging with mithril. The hold has fallen; Lord Rosay Varkuhldir is its heir. The Smoulder Mountains rise 36 leagues to the west."
   },
   "Vel-Gendar": {
     "place": "Vel-Gendar",
@@ -2389,7 +2410,8 @@
     ],
     "type": "City/Settlement",
     "region": "Dwarven Kingdom",
-    "leader": "John Vel-Gendar, 30"
+    "leader": "John Vel-Gendar, 30",
+    "description": "The last fully standing city of the dwarven kingdoms, about 56 leagues north-west of Vermillis. It began as a secret mithril mine and grew into an underground town, a haven for dwarf families and even some people of other races. For centuries its location was hidden, and its dwarves sold ore and weapons through Vermillis and Fort Arteron. After the fall of the other dwarven holds, its leaders chose to reveal it and face the world's troubles openly.\n\nVel-Gendar is a web of tunnels, caves and chambers that takes a guide or years of experience to navigate, with taverns, forges, workshops, homes and shrines to Craghand and Gond. A council drawn from the old clans governs it, and its Artificer's College admits about 30 students a year. The Vel-Gendars brokered a treaty with Morheim for protection, trade and free travel. The city also keeps a church, the Elysian Protectorate, a Guild of the Hammer hall, Lyres for Hire and a University branch. Lord John Vel-Gendar leads the city."
   },
   "Ironscar Hill": {
     "place": "Ironscar Hill",
@@ -2432,7 +2454,8 @@
       ]
     ],
     "type": "City/Settlement",
-    "region": "Far Lands"
+    "region": "Far Lands",
+    "description": "A metal-rich hillside town in the Far Lands, focused mainly on making weapons and defending itself, about 81 leagues north of Neverport. Its wealth comes from the Arcarath Mountains, 39 leagues to the north-west, and its people are known locally as the keepers of the riches of Arcarath. The Repository of Records lies 55 leagues to the north."
   },
   "Neverport": {
     "place": "Neverport",
@@ -2516,7 +2539,8 @@
     ],
     "type": "City/Settlement",
     "region": "Far Lands",
-    "leader": "Delvin Frazier, 22"
+    "leader": "Delvin Frazier, 22",
+    "description": "A new city in the Far Lands, founded by the Ocean's Alliance Republic among stone mountains. There is no kingdom in the Far Lands, but as the largest and best-connected settlement, Neverport has become their unofficial seat. Its archmage, port master, mountain guides and hunters are often the first people newcomers meet.\n\nLord Delvin Frazier governs the city. Ships come and go through its harbour, and guides lead travellers inland along the old stone paths. The Wildland Cliffs rise 62 leagues to the south."
   },
   "Repository of Records": {
     "place": "Repository of Records",
@@ -2592,7 +2616,8 @@
     ],
     "type": "City/Settlement",
     "leader": "Illyana Thourman, 300",
-    "region": "Far Lands"
+    "region": "Far Lands",
+    "description": "A great house of records in the north of the Far Lands, close to the borders of the Ocean's Alliance Republic; MesaPort lies 48 leagues to the north and Drymoor 50 leagues to the north-west. Scholars from across the world come here to study, and the Grand Secretariat, Illyana Thourman, has kept its collections for three centuries.\n\nThe Arcarath Mountains rise just 21 leagues to the south."
   },
   "Rockfort Ridge": {
     "place": "Rockfort Ridge",
@@ -2615,7 +2640,8 @@
         2479,
         5859
       ]
-    ]
+    ],
+    "description": "A fortified ridge on the northern edge of the Far Lands, just 22 leagues south-east of Port Passer in the Ocean's Alliance Republic. It is one of the first outposts travellers reach when they cross into the Far Lands, and like most outposts here it does not take kindly to unexpected visitors. Soratin lies 21 leagues to the south."
   },
   "Slag's Reach": {
     "place": "Slag's Reach",
@@ -2667,7 +2693,7 @@
     ],
     "type": "City/Settlement",
     "region": "Far Lands",
-    "leader": "Stacie  Wegner, 69"
+    "description": "Known as the Wizards' Warden, Slag's Reach is an outpost in the west of the Far Lands, about 121 leagues north-west of Neverport. The Dead Coast lies 62 leagues to the west, and Tabrise 46 leagues to the south-east."
   },
   "Soratin": {
     "place": "Soratin",
@@ -2718,7 +2744,8 @@
       ]
     ],
     "type": "City/Settlement",
-    "region": "Far Lands"
+    "region": "Far Lands",
+    "description": "Hardstone Cove Castle, a fortified outpost in the north of the Far Lands, about 40 leagues south of Port Passer. Rockfort Ridge lies 21 leagues to the north, and Trigg's Landing 32 leagues to the south."
   },
   "Tabrise": {
     "place": "Tabrise",
@@ -2805,7 +2832,8 @@
       ]
     ],
     "type": "City/Settlement",
-    "region": "Far Lands"
+    "region": "Far Lands",
+    "description": "Called the Slave Town of Secrets by those who know of it, Tabrise is an outpost about 78 leagues north-west of Neverport. Few honest travellers go there willingly. Slag's Reach lies 46 leagues to the north-west."
   },
   "Trigg's Landing": {
     "place": "Trigg's Landing",
@@ -2853,7 +2881,7 @@
     ],
     "type": "City/Settlement",
     "region": "Far Lands",
-    "leader": "Barbara A Riese, 23"
+    "description": "A riverside town built among ruins in the west of the Far Lands. Its people are brutal and cruel and live by a rule of kill first, ask questions later. It is known as one of the most isolated colonies in the world. The Dead Coast lies 41 leagues to the south, and Soratin 32 leagues to the north."
   },
   "Borderton": {
     "place": "Borderton",
@@ -2909,7 +2937,8 @@
     ],
     "type": "City/Settlement",
     "region": "Morheim",
-    "leader": "Ernard, 98"
+    "leader": "Ernard, 98",
+    "description": "A small city on the Great Stone Road, close to Morheim's eastern border and about 385 leagues east of Korthal. Borderton is the nearest Morheim city to the Ocean's Alliance Republic by land, and the constant trade and travel through its gates have made its name. A welcome sign at the road warns travellers that the kingdom's laws differ from the Republic's.\n\nThe city keeps an arcane messaging system that speaks directly to Korthal, along with a waystone, a church, an Iron Temple barracks and halls for the Guild of the Hammer, Lyres for Hire and the Grove Striders. Lord Ernard, an aged and gloomy merman, rules it. The Borderton Woodlands lie 33 leagues north, and the Hellcrawl Forest about 49 leagues south."
   },
   "Boscus Pass": {
     "place": "Boscus Pass",
@@ -2949,7 +2978,8 @@
     ],
     "type": "City/Settlement",
     "region": "Morheim",
-    "leader": "Springer Kingsly, 62"
+    "leader": "Springer Kingsly, 62",
+    "description": "A large river and inlet city about 238 leagues south-east of Korthal, where the Endless Forest meets the water. Boscus Pass is a city of sharp divides. Nobles live in a rich estate on the hill, while the lively but oppressed slums are kept outside the wall. Between them sprawl a crowded traders' quarter, busy guarded docks (the Stone Docks of Dumont), a prosperous riverside, a secluded and political hillside district, and a row of temples open to all faiths.\n\nLord Springer Kingsly, a sorcerer, rules from the guardhold beneath the great estate, which opens onto the market square. Borchardt Hall, the windmill farms of a small side-village, a waystone, a church, the Iron Temple and the Relic Alliance all call the city home. The Endless Forest rises 42 leagues to the north, and the Great Stone Road passes 49 leagues east."
   },
   "Bright Stone": {
     "place": "Bright Stone",
@@ -2997,7 +3027,8 @@
     ],
     "type": "City/Settlement",
     "region": "Morheim",
-    "leader": "Ali Lak, 56"
+    "leader": "Ali Lak, 56",
+    "description": "A mountain-pass town about 92 leagues west of Korthal, set among the East Capital Mountains. Bright Stone guards the road through the pass and is known for its waterfall shrine and the ruins of its old town, which still stand above the new.\n\nIt is a surprisingly learned place for its size, with a branch of the University, a small branch of the Artificer's College, a church, an Iron Temple barracks and a Grove Striders lodge. Lord Ali Lak, a friendly half-elf, governs it. Elvene lies 49 leagues to the south-east."
   },
   "Coval": {
     "place": "Coval",
@@ -3049,7 +3080,8 @@
     ],
     "type": "City/Settlement",
     "region": "Morheim",
-    "leader": "Tope Gnek, 46"
+    "leader": "Tope Gnek, 46",
+    "description": "Tucked down its own trail off the Great Stone Road, about 314 leagues east of Korthal, Coval is a village of refuge for weary travellers. Its small population gathers the forest's resources, using ancient pathways to reach prime fishing and hunting grounds on the river that runs through the woods. The village is also known for a long line of medically trained healers with a tragic family history.\n\nThe heart of Coval is the walled castle estate of Parker Windchester, whose family founded the village. Parker has opened his walls so the market can trade in safety within them, and some citizens live in small homes along the inner perimeter. Lord Tope Gnek, a quiet man, rules the village."
   },
   "Elder Point": {
     "place": "Elder Point",
@@ -3117,7 +3149,8 @@
     ],
     "type": "City/Settlement",
     "region": "Morheim",
-    "leader": "John Frai, 63"
+    "leader": "John Frai, 63",
+    "description": "A prestigious town about 31 leagues west of Korthal, where the most notable and influential people of the world come to retire in peace. The capital guards it closely, and its streets are quiet, clean and expensive.\n\nA castle stands over the market square, and the town keeps a church, a hall of the Lyres for Hire and a branch of the University. Lord John Frai, a shrewd dwarf, keeps order. The Capital Mountain Range rises 34 leagues to the north."
   },
   "Elvene": {
     "place": "Elvene",
@@ -3173,7 +3206,8 @@
     ],
     "type": "City/Settlement",
     "region": "Morheim",
-    "leader": "Fonda Martz, 64"
+    "leader": "Fonda Martz, 64",
+    "description": "An inlet city about 82 leagues south-west of Korthal, below the East Capital Mountains. Elvene is divided into districts: the mines, with deep and shallow shafts near the water; a busy merchant district at its centre, which is also a hub of crime; the older, poorer lower city; a small but fine upper city; a halfling district with the best inn in town; a riverside old town; and a walled city centre of sturdy noble estates.\n\nThe Maze Gardens and Golden Gardens are carefully cultivated meeting places for the nobility. The city keeps a church, the Iron Temple, the Elysian Protectorate, a Guild of the Hammer hall and the Artificer's College. Rumour says the Ghost Cloaks keep a house in the lower city. Lord Fonda Martz governs Elvene."
   },
   "Fernn": {
     "place": "Fernn",
@@ -3253,7 +3287,8 @@
     ],
     "type": "City/Settlement",
     "region": "Morheim",
-    "leader": "Marchello Ashwood, 71"
+    "leader": "Marchello Ashwood, 71",
+    "description": "A small fishing and farming port on the northern shore of the divided continent, about 321 leagues south of Korthal. Humans and halflings live spread out across a large hill, so the town can look nearly deserted outside its busy centre, where trade and fishing work go on. Its farms grow wheat, carrots and herbs, and its port sees occasional trade.\n\nFernn has a long and controversial history of tyrannical rulers, secret societies and master artisans. Built into the hill is a great stone keep that scholars argue was once a dungeon, a jail or part of an old castle; catacombs are said to lie beneath it. Waterfalls, a waystone, a church, the Iron Temple and a Guild of the Hammer hall round out the town. Lord Marchello Ashwood rules it."
   },
   "Fort Arteron": {
     "place": "Fort Arteron",
@@ -3297,7 +3332,8 @@
     ],
     "type": "City/Settlement",
     "region": "Morheim",
-    "leader": "Regan Westchesterforth, 73"
+    "leader": "Regan Westchesterforth, 73",
+    "description": "The old castle of a forgotten king, about 166 leagues south-west of Korthal and now home to a community of dwarves and gnomes. The fortress is a prominent landmark, rising above rolling hills of wheat, orchards and private homes. One can travel miles without seeing more than one or two farms, each marking its own trail to the main road with a sign.\n\nThe fort houses a church, a Sentinels post, a Relic Alliance chapter and a University branch with a library and records room. Locals speak of a Vault of the Mad King somewhere within its walls. Lord Regan Westchesterforth rules it. The dwarven hold of Vel-Gendar lies 59 leagues to the west, and Vermillis in the Collective 61 leagues south."
   },
   "Groggwood": {
     "place": "Groggwood",
@@ -3369,7 +3405,8 @@
     ],
     "type": "City/Settlement",
     "region": "Morheim",
-    "leader": "Marry Carelton, 40"
+    "leader": "Marry Carelton, 40",
+    "description": "One of the northernmost towns of Morheim, Groggwood is small and secluded, about 331 leagues east of Korthal, on the edge of the Endless Forest and the Grogwood Wilds. It sits on a great river that feeds into the Flurham inlet, close to the massive waterfall known as the Everfalls. Few travel here; the roads are poorly kept compared to the Great Stone Road and are known to be treacherous.\n\nMany locals believe a dragon lives in the woods to the north or the mountains to the south, and say it ravaged the town a hundred years ago. Grogwood keeps a church, the Elysian Protectorate and a Guild of the Hammer hall. Its people are wary of outsiders, and a wall at the gate declares orcs, gnomes and fey unwelcome. Marry Carelton, the lord's wife, is the town's best-known face."
   },
   "Korthal": {
     "place": "Korthal",
@@ -3429,7 +3466,7 @@
     ],
     "type": "City/Settlement",
     "region": "Morheim",
-    "leader": "King Ferguson Morhellium, 59",
+    "leader": "King Ferguson Divinitus Morheilium, 59",
     "description": "A bustling metropolis, the Capital city is a center of trade, commerce, and adventure. After a long and rich history, the city’s architecture is ever-changing, unique and timeless."
   },
   "Lunalem": {
@@ -3478,7 +3515,8 @@
     ],
     "type": "City/Settlement",
     "region": "Morheim",
-    "leader": "Aero Olathana, 37"
+    "leader": "Aero Olathana, 37",
+    "description": "A farming village about 118 leagues south-east of Korthal, past the Royal Mines, with close ties to the capital. Its land produces much of the food Korthal eats, so the capital relies on it heavily. The main town is built along the road that runs from the Great Stone Road to Korthal, and the village's borders reach into the farmland to the north.\n\nA large stone wall separates Lunalem from the Korthal Forest to the east. Homes have been built on both sides of it, so the wall is more symbolic than effective. The village has a waystone, a church, the Iron Temple, a Guild of the Hammer hall and the Grove Striders. Lord Aero Olathana, a monk, rules it."
   },
   "Lyric": {
     "place": "Lyric",
@@ -3530,7 +3568,8 @@
     ],
     "type": "City/Settlement",
     "region": "Morheim",
-    "leader": "Cecile Smither, 62"
+    "leader": "Cecile Smither, 62",
+    "description": "An established town about 179 leagues south-west of Korthal and some 54 leagues north of the University, home to accomplished and aspiring performers alike. Lyric is the last town of Morheim before the border with the Collective. Neutral and peaceful, it keeps careful friendships with its neighbours.\n\nRolling fields and farmland surround the town, and beyond its performers it lives on lumber, agriculture and travel. The Song House promises fame and fortune to those with talent. The Y-Road leaves town toward the University and toward the Ruins of Ul'Tumeir in the desert. Lyric is home to the Bard's College, Lyres for Hire, a church, the Elysian Protectorate and waystones. Lord Cecile Smither, a tiefling and a veteran fighter, rules it."
   },
   "Mattermont": {
     "place": "Mattermont",
@@ -3602,7 +3641,8 @@
     ],
     "type": "City/Settlement",
     "region": "Morheim",
-    "leader": "Norman Windchester, 106"
+    "leader": "Norman Windchester, 106",
+    "description": "A wealthy, trade-rich town about 131 leagues south of Korthal, named after the family that led the first expedition onto Lake Arcane. It is a popular stop for adventurers and warriors, and home to many nobles. Because it is a common meeting place for them, plenty of unsavoury business happens behind closed doors.\n\nA small, dedicated group guards the mouth of Lake Arcane. The town has a church, the Iron Temple, the Elysian Protectorate, a Relic Alliance chapter, a Lyres for Hire hall and a University branch. Lord Norman Windchester, more than a century old and known for his honesty, rules it."
   },
   "Riverhold": {
     "place": "Riverhold",
@@ -3642,7 +3682,8 @@
     ],
     "type": "City/Settlement",
     "region": "Morheim",
-    "leader": "Kole Blackwood, 88"
+    "leader": "Kole Blackwood, 88",
+    "description": "A dark, often fog-bound city at the end of a peninsula reaching toward the Capital Channel, about 247 leagues south of Korthal. Its people are wary of the University to the west and the forests to the east, and they keep their own counsel.\n\nRiverhold houses one of the kingdom's vaults, along with a church, the Iron Temple, a Guild of the Hammer hall, a University branch and a Grove Striders lodge. Lord Kole Blackwood rules it. Fernn Waters lies about 52 leagues to the south."
   },
   "Starguard": {
     "place": "Starguard",
@@ -3682,7 +3723,8 @@
     ],
     "type": "City/Settlement",
     "region": "Morheim",
-    "leader": "Brennan Iedeman, 26"
+    "leader": "Brennan Iedeman, 26",
+    "description": "The City of Miner's Wealth, about 75 leagues east of Korthal, grown rich on the ore of the nearby hills. The Royal Mines of Morheim lie 62 leagues to the east, and Lunalem 56 leagues south-east.\n\nIts great town square sits above basement vaults and a jail. The Temple of Pure Old Iron is its proudest building. Starguard also keeps a church, the Iron Temple, a Relic Alliance chapter, Lyres for Hire and a hall of the Artificer's College. Lord Brennan Iedeman, young and quiet, governs it."
   },
   "University": {
     "place": "University",
@@ -3745,7 +3787,8 @@
       ]
     ],
     "type": "City/Settlement",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "The greatest centre of learning in Morheim stands about 224 leagues south of Korthal, beside Lake Arcane. Its massive stone halls are impossibly smooth, its doors are solid oak, and its grounds are kept perfectly clean, with the lake sparkling beyond. Founded some four thousand years ago by eight men from very different walks of life, it is said to have been finished in a year and a day.\n\nThe University governs itself, and the crown credits it with keeping the peace. A year of study costs 300 gold, so most scholars come from noble or wealthy families. Its academy teaches the eight schools of magic, and its vaults hold a great collection of dangerous and rare items. Rumours of cruel experiments and relics sold on the black market cling to it all the same. Lyric lies 54 leagues to the north."
   },
   "WakeField": {
     "place": "WakeField",
@@ -3833,7 +3876,8 @@
     ],
     "type": "City/Settlement",
     "region": "Morheim",
-    "leader": "Elrer Berkeley, 79"
+    "leader": "Elrer Berkeley, 79",
+    "description": "A relatively large town set in a vast valley ringed by rolling hills and flat farmland, about 170 leagues south-west of Korthal. WakeField's crops are famous across the kingdom, and it sends more food to the capital than anywhere else, which has made the town comfortably wealthy.\n\nIts city hall and farmers' market are the centre of town life, alongside a waystone, a church, the Iron Temple and a Guild of the Hammer hall. Lord Elrer Berkeley rules it. Fort Arteron lies 35 leagues to the south-east, and the dwarven hold of Vel-Gendar 56 leagues south-west."
   },
   "Yellow Ridge": {
     "place": "Yellow Ridge",
@@ -3856,7 +3900,8 @@
         3207,
         4294
       ]
-    ]
+    ],
+    "description": "A new mining settlement founded after iron and silver were found in a range of hills deep in the Hellcrawl Forest, about 272 leagues south-east of Korthal. The town was built by the water for easy transport and safety. Only heroes and miners willing to take big risks walk the path to the hills.\n\nSouth of the mines, on the side of a large mountain, a crypt or temple was recently discovered and has not yet been explored. A large reward is on offer to whoever makes it safe. Yellow Ridge keeps a church, a Sentinels post and a Guild of the Hammer hall. Tortle Lake lies 51 leagues to the west."
   },
   "Angelfer Island": {
     "place": "Angelfer Island",
@@ -3932,7 +3977,8 @@
     ],
     "type": "City/Settlement",
     "region": "OAR",
-    "leader": "Ecin Aveyry, 46"
+    "leader": "Ecin Aveyry, 46",
+    "description": "A fishing and trading town about 227 leagues east of Meera that covers nearly the whole of its island, the largest in a small chain. Cliffside orchards climb above the harbour. The town keeps a church, a Meera Trading Company building, a hall of the Musician's Guild and a berth for the Chasers of the Great Storm.\n\nNearby lies the Sirens' Trail, an archipelago of small islands littered with centuries of shipwrecks that no one can explain. Very old rumours say sirens haunt its waters at night and draw in unwary sailors. Lord Ecin Aveyry governs the island. Angel's Route lies 43 leagues to the west."
   },
   "Ardenport": {
     "place": "Ardenport",
@@ -4036,7 +4082,8 @@
     ],
     "type": "City/Settlement",
     "region": "OAR",
-    "leader": "Gunthur Eshlemen, 200"
+    "leader": "Gunthur Eshlemen, 200",
+    "description": "Ardenport sits among three stone bluffs about 144 leagues north of Meera, with comfortable space between each. Every square foot of land counts here, so farms are spread throughout the town itself. Behind it, a large, light forest climbs into the foothills.\n\nIts lord, Gunthur, is a dwarf, an unusual choice for any city outside the dwarven kingdoms. The townsfolk gave him a chance, and his firm hand has helped Ardenport thrive. The Twin Hills on the Morheim border lie 46 leagues to the west, and Smit 54 leagues to the south."
   },
   "Carran": {
     "place": "Carran",
@@ -4080,7 +4127,8 @@
     ],
     "type": "City/Settlement",
     "region": "OAR",
-    "leader": "Vyncent Tamrei, 28"
+    "leader": "Vyncent Tamrei, 28",
+    "description": "A village about 108 leagues south-east of Meera, nestled between mountain and forest, with access to two large industries. Carran has grown comfortable on its surplus of resources. Its houses are finely built, but its port is less developed, a clear sign that the village remains largely independent while still taking advantage of its place in the Republic.\n\nCarran was once the capital of Morheim, until the crown moved to Korthal long ago. Lord Vyncent, a nobleman by birth, rules it. Port Passer lies 54 leagues to the west, and Rockfort Ridge in the Far Lands just 43 leagues to the south-west."
   },
   "Cindergulch": {
     "place": "Cindergulch",
@@ -4208,7 +4256,8 @@
     ],
     "type": "City/Settlement",
     "region": "OAR",
-    "leader": "Ethew Ahren, 74"
+    "leader": "Ethew Ahren, 74",
+    "description": "A town on the jungle's border about 288 leagues south-east of Meera. Cindergulch is ringed by protected forest it is not permitted to harvest, but it sits on a large bay full of fish and visited now and then by wandering traders, and the town lives well enough on both.\n\nLord Ethew Ahren came from a modest upbringing. The townsfolk elected him for his ideas on reviving the town's economy and kept him for delivering on them. Cindergulch has a church, a Meera Trading Company office and a berth for the Chasers of the Great Storm. Angel's Growth lies 39 leagues to the north-east."
   },
   "Drymoor": {
     "place": "Drymoor",
@@ -4256,7 +4305,8 @@
     ],
     "type": "City/Settlement",
     "region": "OAR",
-    "leader": "Beth Amberdown, 95"
+    "leader": "Beth Amberdown, 95",
+    "description": "A stronghold city with no port or water access, set in a great ring of cliffs that rise above it on every side, about 191 leagues south-east of Meera. Its people are miners, soldiers and smiths, deeply invested in what the earth provides, and Drymoor is a well-known stop on the southern road through the Republic.\n\nLord Beth Amberdown is a military woman who commands respect and tolerates no nonsense; to her, the hold is a full operation and she expects the best from everyone. MesaPort lies 39 leagues to the north-east, and the Repository of Records in the Far Lands 50 leagues to the south-east."
   },
   "Far Water": {
     "place": "Far Water",
@@ -4348,7 +4398,8 @@
     ],
     "type": "City/Settlement",
     "region": "OAR",
-    "leader": "Urnath Greek, 100"
+    "leader": "Urnath Greek, 100",
+    "description": "The only town on Sea Island, built on the island's northern centre about 159 leagues south-east of Meera. It sits not far from the regular trade routes, yet its people enjoy their seclusion and peace of mind, and they welcome travellers with open arms.\n\nLord Urnath Greek, the only tiefling lord in the Republic, seems a wise and fair ruler, though many believe something haunts him: he shuts himself in his chambers for days at a time, then works without stopping for weeks. Far Water keeps a waystone, a church and an Elysian Protectorate chapter. Drymoor lies 41 leagues to the south."
   },
   "Flurham": {
     "place": "Flurham",
@@ -4400,7 +4451,8 @@
     ],
     "type": "City/Settlement",
     "region": "OAR",
-    "leader": "Kimim Clayton, 26"
+    "leader": "Kimim Clayton, 26",
+    "description": "Known across the Republic as the Cove of Crime, Flurham is a large port about 221 leagues north of Meera, below the Guardian Mountains. Nearly every citizen knows of the Shade-Bringers, and many rely on their rackets, loans and smugglers, even if no one will say so openly.\n\nFlurham was one of the peaceful borders King Cállam of Morheim granted to the elves long ago. Today it has a church, a Meera Trading Company office, the Musician's Guild, a University branch and a curious circle of fake waystones. The monks of the Guiding Wind are highly regarded here. Lord Kimim Clayton, a young lizardfolk, rules the city, and Port Master Barren Clayton runs its harbour. Smuggler's Cove lies 51 leagues to the west."
   },
   "MesaPort": {
     "place": "MesaPort",
@@ -4444,7 +4496,8 @@
     ],
     "type": "City/Settlement",
     "region": "OAR",
-    "leader": "Durwin Bram, 87"
+    "leader": "Durwin Bram, 87",
+    "description": "A clean, small and wealthy town about 205 leagues south-east of Meera, entirely walled and sitting atop a large hill. At its centre stands a temple dedicated to Nereus and Torrent, and the town also keeps a church and an Iron Temple barracks.\n\nTo the north-east, Lord Durwin Bram's estate stands on its own island, joined to the town by a bridge. Durwin is a nobleman and expects to be treated as one; casual visitors may wait up to a week to see him. Drymoor lies 39 leagues to the south-west, and the Repository of Records 48 leagues to the south."
   },
   "Nightshale": {
     "place": "Nightshale",
@@ -4524,7 +4577,8 @@
     ],
     "type": "City/Settlement",
     "region": "OAR",
-    "leader": "Lytton Bonsaw, 58"
+    "leader": "Lytton Bonsaw, 58",
+    "description": "An orc port about 227 leagues north of Meera, as close as one can get to Smuggler's Cove without leaving the Republic's law and order. By day the town looks desolate, even squalid. At night it comes alive: pubs open, trade comes and goes, and the people head to work. Lord Lytton Bonsaw has convinced the town that working by night is far more efficient.\n\nNightshale is where the monk Ganzo once talked a dragon into leaving the town in peace after three days of debate, and the Guiding Wind he founded is still highly regarded here. The town keeps a waystone, a church and a Meera Trading Company office. The Firelight Forest lies 52 leagues to the east."
   },
   "Pikecliff": {
     "place": "Pikecliff",
@@ -4576,7 +4630,8 @@
     ],
     "type": "City/Settlement",
     "region": "OAR",
-    "leader": "Dursley Grendal, 65"
+    "leader": "Dursley Grendal, 65",
+    "description": "The Republic's primary military base, closed to the public, on the end of a small peninsula about 64 leagues west of Meera. Pikecliff trains both naval and land soldiers in combat and tactics. Its huge mine, known as the Hole in the Hill, is one of its best-known features.\n\nThe base keeps a church, an Iron Temple barracks, a Guild of the Hammer hall and a Grove Striders lodge. Lord Dursley Grendal rules it. The island of Stormhall lies to the south, and Pikeville 24 leagues to the south-west."
   },
   "Pikeville": {
     "place": "Pikeville",
@@ -4616,7 +4671,8 @@
     ],
     "type": "City/Settlement",
     "region": "OAR",
-    "leader": "Wetherby Flatwater, 97"
+    "leader": "Wetherby Flatwater, 97",
+    "description": "A town at the foot of a rocky grove, right beneath the spray of a majestic waterfall, about 83 leagues west of Meera. Because it is so close to the military compound at Pikecliff, the Republic invested heavily to keep its people content, and Pikeville enjoys a rich and comfortable way of life.\n\nThe town keeps a waystone, a church, an Iron Temple barracks, a Meera Trading Company office, a Relic Alliance chapter, the Musician's Guild and a University branch. Lord Wetherby Flatwater, a kindly orc, governs it. Pikecliff lies 24 leagues to the north-east."
   },
   "Pirates Sanctum": {
     "place": "Pirates Sanctum",
@@ -4684,7 +4740,8 @@
     ],
     "type": "City/Settlement",
     "region": "OAR",
-    "leader": "Kott Sonsenz, 22"
+    "leader": "Jalen Ashley, 101",
+    "description": "Feared and largely unknown, Pirates Sanctum lies far out to sea, about 291 leagues east of Meera, near uncharted islands. The Chasers of the Great Storm are respected here for their seamanship, and work from its harbour from time to time.\n\nLord Jalen Ashley, an annoyed elf of more than a century, holds its seat. Few honest sailors visit by choice. Those who do speak of a church, a Musician's Guild hall, and dealings with people who would rather not be named. The Meerilian Islands lie 60 leagues to the east."
   },
   "Port Mid": {
     "place": "Port Mid",
@@ -4736,7 +4793,8 @@
     ],
     "type": "City/Settlement",
     "region": "OAR",
-    "leader": "Jalen Ashley, 101"
+    "leader": "Carroll Aefina, 80",
+    "description": "A historic monument refitted to house part of the Republic's navy, Port Mid is the northern navy outpost, about 228 leagues north-east of Meera. A mountain vault belonging to the Republic lies within its holdings.\n\nIt keeps a church, an Iron Temple barracks, a Meera Trading Company office, a Guild of the Hammer hall and the Musician's Guild. General Carroll Aefina of the Republic commands it. Retria lies just 30 leagues to the south, and the Firelight Forest 35 leagues to the north-west."
   },
   "Port Passer": {
     "place": "Port Passer",
@@ -4760,7 +4818,8 @@
         2567,
         5817
       ]
-    ]
+    ],
+    "description": "A wealthy port about 82 leagues south of Meera, with plenty of trade coming and going daily, and peaceful for now. It is famous for its impressive buildings and richly decorated homes: castles, temples, brownstone tallhouses, markets, emporia and mansions, all surrounded by parks, topiaries, statues, pools and elaborate fountains.\n\nThe bright, clean Dock District is built for leisure and festivals and holds the largest inn in the city. The Foreign District is full of warehouses and taverns for merchants and adventurers, and the Warehouse District lies to the south-east. The Sentinels and the Iron Temple patrol its roads. Port Passer lives on travel, recreation, adventure and mining, and keeps a waystone, a church, a Meera Trading Company office and a University branch. Lord Treyari Adlam rules it. Rockfort Ridge in the Far Lands lies just 22 leagues to the south-east."
   },
   "Port Sheerstone": {
     "place": "Port Sheerstone",
@@ -4836,7 +4895,8 @@
     ],
     "type": "City/Settlement",
     "region": "OAR",
-    "leader": "Jules Deighton, 27"
+    "leader": "Jules Deighton, 27",
+    "description": "Known as the City of Skilled Hands and the Jewel of the North, Port Sheerstone is a bustling, cultured and cosmopolitan port about 272 leagues north-east of Meera. Trade comes and goes daily, and the town is peaceful for now.\n\nIt is one of the two bases of the Chasers of the Great Storm, whose flagship is berthed on Sheerstone Island, 20 leagues to the south-east. The wharf home of Pierre, a legendary fisherman, is a local landmark. The town keeps a waystone, a church and an Iron Temple barracks. Lord Jules Deighton, one of the Chasers' critics, rules it."
   },
   "Retria": {
     "place": "Retria",
@@ -4920,7 +4980,8 @@
     ],
     "type": "City/Settlement",
     "region": "OAR",
-    "leader": "Osval Poive, 31"
+    "leader": "Osval Poive, 31",
+    "description": "The largest city in the north of the Republic, Retria is a bustling city of retirees, military families and old heroes, about 199 leagues north-east of Meera. Its people enjoy great renown and act like it; if you don't fit in, you will be told so. Retria is formally a city-state. The countryside for around 50 miles is heavily patrolled by its guards and militia, and it hires mercenaries and adventurers to secure its borders three times as far.\n\nVast farmlands feed the city, and those farms need protection from hostile tribes further north. Retria's influence runs about 100 miles south and north-west. The city keeps a church, an Iron Temple barracks, a Meera Trading Company office, a berth for the Chasers of the Great Storm, a University branch and its own hunting grounds. The representative Celanis Legolin, an elf of more than 300 years, is its best-known voice. Port Mid lies 30 leagues to the north."
   },
   "Ruslet": {
     "place": "Ruslet",
@@ -5036,7 +5097,8 @@
     ],
     "type": "City/Settlement",
     "region": "OAR",
-    "leader": "Roland Burkeley, 108"
+    "leader": "Roland Burkeley, 108",
+    "description": "A large city about 180 leagues north-east of Meera, smaller only than Retria among its neighbours. Ruslet sits on an open peninsula cove that has been closed off by a man-made causeway topped with a huge brick wall. The city is built around four large hills, each holding a different part of city life.\n\nRuslet lies near the main sea routes between the capital and the navy ports, so the Republic supports it well. The surrounding sea is rich in fish and stays shallow far from shore, which makes locals feel safer from sea monsters. The waters end at the Cemetery of the Forgotten, a rough stone reef known for sinking ships, and tales of treasure there are well known. The aged Lord Roland Burkeley raised Ruslet from a village nearly 90 years ago and now lies on his deathbed; his son Tirus is eager to succeed him at the coming election."
   },
   "Sheerstone Island": {
     "place": "Sheerstone Island",
@@ -5116,7 +5178,8 @@
     ],
     "type": "City/Settlement",
     "region": "OAR",
-    "leader": "Shermon Slootmaekers, 28"
+    "leader": "Shermon Slootmaekers, 28",
+    "description": "A hidden spiral cove ringed by sharp mountain walls, about 278 leagues north-east of Meera and just 20 leagues from Port Sheerstone. Nobles and influential people come here to rest, so the surrounding bay is patrolled often. The island is quiet and serene, apart from a strange waterfall of no clear source that falls into a cave.\n\nThe Chasers of the Great Storm berth their flagship, the Storm Breaker, here. The island keeps a church and a Meera Trading Company office. Lord Shermon Slootmaekers governs it."
   },
   "Smit": {
     "place": "Smit",
@@ -5164,7 +5227,8 @@
     ],
     "type": "City/Settlement",
     "region": "OAR",
-    "leader": "Cyso Pauwels, 28"
+    "leader": "Cyso Pauwels, 28",
+    "description": "The City of Splendour, about 90 leagues north of Meera on the Shimmerian Coast. Smit is wealthy and lively, home to the Iron Temple, the Meera Trading Company, a Guild of the Hammer hall, the Musician's Guild and a hall of the Artificer's College. Lake nymphs are said to live in the waters nearby.\n\nLord Cyso Pauwels governs the city. Ardenport lies 54 leagues to the north, and the end of the Great Stone Road 61 leagues to the west."
   },
   "Smuggler's Cove": {
     "place": "Smuggler's Cove",
@@ -5269,7 +5333,8 @@
     ],
     "type": "City/Settlement",
     "region": "OAR",
-    "leader": "Florine Dennel, 24"
+    "leader": "Devin Kramer, 40 | Domenic Keith, 34",
+    "description": "A far-flung, large city about 296 leagues east of Meera. Tebiton is one of the two bases of the Chasers of the Great Storm, closest to the open ocean and the Everstorm beyond.\n\nThe city keeps a church, an Iron Temple barracks, a Meera Trading Company office, a Guild of the Hammer hall, a Relic Alliance chapter, a University branch, a hall of the Artificer's College and a Grove Striders lodge. Lord Devin Kramer and Lordess Domenic Keith share its seat. Its Port Master, Derdoug Majewski, and Sea Lord Huron of the Guarded Gates are among the Chasers' patrons. Angel's Growth lies 34 leagues to the south."
   },
   "Usterduum": {
     "place": "Usterduum",
@@ -5365,7 +5430,8 @@
     ],
     "type": "City/Settlement",
     "region": "OAR",
-    "leader": "Ulysses Deney, 36"
+    "leader": "Ulysses Deney, 36",
+    "description": "A small but consequential town on the Stormcrest subcontinent of the Republic, about 94 leagues north-east of Meera. It has been growing and prospering, but its people have felt a growing unease in the forest. Attacks on travellers along the Ol' Dirt Road are increasing, and even docile wildlife sometimes turns feral.\n\nLord Ulysses Deney is a jovial, well-presented elf who loves talking with townsfolk. He was thrust into the role, and his confidence is mostly a façade. Usterduum is also home to a low judge of the Republic's council. The Cemetery of the Forgotten lies 56 leagues to the east."
   },
   "Aphachaigia Isl.": {
     "place": "Aphachaigia Isl.",
@@ -5560,7 +5626,8 @@
       ]
     ],
     "type": "City/Settlement",
-    "region": "Shattered Isles"
+    "region": "Shattered Isles",
+    "description": "Known as the Island of Champions, Aphachaigia is one of the independent island cities of the Shattered Isle Archipelago. Like each of the isles, it governs itself and sends a representative to the archipelago's council, where every island has an equal vote on the big decisions."
   },
   "Azureinn Isl.": {
     "place": "Azureinn Isl.",
@@ -5819,7 +5886,8 @@
       ]
     ],
     "type": "City/Settlement",
-    "region": "Shattered Isles"
+    "region": "Shattered Isles",
+    "description": "A mountain city of the Shattered Isle Archipelago, built up the slopes of its island's peaks. It governs itself and sends a representative to the archipelago's council, where every island has an equal vote."
   },
   "Broken Earth Isl.": {
     "place": "Broken Earth Isl.",
@@ -5946,7 +6014,8 @@
       ]
     ],
     "type": "City/Settlement",
-    "region": "Shattered Isles"
+    "region": "Shattered Isles",
+    "description": "A seaside city of the Shattered Isle Archipelago. Like each of the isles it governs itself and sends a representative to the archipelago's council, where every island has an equal vote."
   },
   "Ichor Landing": {
     "place": "Ichor Landing",
@@ -6069,7 +6138,8 @@
       ]
     ],
     "type": "City/Settlement",
-    "region": "Shattered Isles"
+    "region": "Shattered Isles",
+    "description": "A town in the Shattered Isle Archipelago, known as the Wizards' Rest. It is where the wizards of the south meet to discuss world events, plan their actions and correspond with the University. Uadir lies 56 leagues to the north-east."
   },
   "Laogai": {
     "place": "Laogai",
@@ -6220,7 +6290,8 @@
       ]
     ],
     "type": "City/Settlement",
-    "region": "Shattered Isles"
+    "region": "Shattered Isles",
+    "description": "Magic Lumber Island, an island of the Shattered Isle Archipelago whose forests yield timber prized by spellcasters. It governs itself and sends a representative to the archipelago's council."
   },
   "Mytra": {
     "place": "Mytra",
@@ -6299,7 +6370,8 @@
       ]
     ],
     "type": "City/Settlement",
-    "region": "Shattered Isles"
+    "region": "Shattered Isles",
+    "description": "Known as the Fields of Misery and Mystery, Mytra is an island of the Shattered Isle Archipelago, 41 leagues south of Oman. Its people keep its stories to themselves."
   },
   "Oman": {
     "place": "Oman",
@@ -6370,7 +6442,8 @@
       ]
     ],
     "type": "City/Settlement",
-    "region": "Shattered Isles"
+    "region": "Shattered Isles",
+    "description": "An island of the Shattered Isle Archipelago known as the Prison of the Kyuss Spawn. What is kept there, and why, is spoken of only in whispers. Mytra lies 41 leagues to the south."
   },
   "Uadir": {
     "place": "Uadir",
@@ -6433,7 +6506,8 @@
       ]
     ],
     "type": "City/Settlement",
-    "region": "Shattered Isles"
+    "region": "Shattered Isles",
+    "description": "The Land of the Drakes, an island of the Shattered Isle Archipelago where drakes are said to nest on the cliffs. Ichor Landing lies 56 leagues to the south-west."
   },
   "Elantis": {
     "place": "Elantis",
@@ -6505,7 +6579,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xandor",
-    "leader": "Priestess Jamer Lorenzen, 200"
+    "leader": "Priestess Jamer Lorenzen, 200",
+    "description": "An elven town about 73 leagues north-west of Rea Xandor, just north of the Elantis Faehills. Auril Peak, named for the Cold Goddess, rises 47 leagues to the east. A priestess, Jamer Lorenzen, two centuries old, holds the town's seat. A waystone stands to the south-west."
   },
   "Frostling Stronghold": {
     "place": "Frostling Stronghold",
@@ -6617,7 +6692,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xandor",
-    "leader": "Estelar, 43"
+    "leader": "Sige Mcgowan, 59",
+    "description": "A border fortress in the cold north-west, about 324 leagues from Rea Xandor. It was raised long ago when King Cállam of Morheim granted peaceful borders to the elves, and later wars turned it into a guarded post meant to keep conflict from breaking out. Today it stands apart from any single kingdom, under Prince Sige Mcgowan, a merman.\n\nMt. Sledge rises 30 leagues to the east, and the Azure Fields lie 37 leagues to the north-west. The Xecurian town of Sledge is 69 leagues away."
   },
   "Rea Xandor": {
     "place": "Rea Xandor",
@@ -6701,7 +6777,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xandor",
-    "leader": "Lenon, 43"
+    "leader": "Lenon, 43",
+    "description": "The capital of the Fey Realms of Xandor lies hidden deep in ancient woodland, known to few and seen by fewer. Its lands are sparse but full of life, and the elves who live here are sworn to guard that natural balance with their lives.\n\nThe house of Thourmon stands at the heart of the forest and is strikingly humble. There are no grand temples, only small homes and larger communal halls. The Ancient Woodlands of Xandor stretch away 42 leagues to the south-east, and the Xandor Faehills rise 61 leagues to the east."
   },
   "Rhun": {
     "place": "Rhun",
@@ -6801,7 +6878,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xandor",
-    "leader": "Krikle Shazorwyn, 79"
+    "leader": "Krikle Shazorwyn, 79",
+    "description": "On the maps, Rhûn is a town lost to the wars between elves and orcs, marked as desolate and worthless. In truth it lost touch with the rest of the world, and over the centuries grew into a closed town with tight borders and seemingly endless resources. It lies far to the east of Rea Xandor, near the orc lands; the Tawere Forest is 45 leagues to the west.\n\nRhûn is known for its monks. It was among them that the founder of the Guiding Wind found the peace that shaped his order. Lord Krikle Shazorwyn, an elf, rules the town, and a waystone stands to its south-east."
   },
   "The Watch House": {
     "place": "The Watch House",
@@ -6888,7 +6966,8 @@
       ]
     ],
     "type": "City/Settlement",
-    "region": "Xandor"
+    "region": "Xandor",
+    "description": "A remote watch post in the far north-west, about 366 leagues from Rea Xandor, keeping an eye on the cold lands and seas beyond. The Azure Fields lie 43 leagues to the south-east."
   },
   "Ty Rythel": {
     "place": "Ty Rythel",
@@ -6968,7 +7047,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xandor",
-    "leader": "Oggugat Galakir, 66"
+    "leader": "Oggugat Galakir, 66",
+    "description": "The hidden capital of the Ice Elves, about 309 leagues west of Rea Xandor near the Mourning Walls. From the surface it looks like nothing more than a low, barely visible cluster of igloos and ice buildings. Inside each is a ladder, stairway or magical lift leading down into a massive ice cavern, home to the Ice Elves.\n\nFew know their origin: a clan of elves fled north to escape growing orc raids and has lived in the ice so long that it has become part of them. Like the ice, they are cold, unemotional, slow to act and hard to talk to. Lord Oggugat Galakir rules them. A waystone stands to the west."
   },
   "Val'Alora": {
     "place": "Val'Alora",
@@ -7044,7 +7124,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xandor",
-    "leader": "Gerardo O Lanse, 30"
+    "leader": "Gerardo O Lanse, 30",
+    "description": "An elven town known to most people only as a name on the map, about 136 leagues east of Rea Xandor. Its citizens live quiet, happy lives, and many elves choose to spend their later years here in retirement. The resin-sealed letter of the hero Gwendolyn is kept in a keep in Val'Alora.\n\nA deep sickness has risen in the lands to the east and gravely threatens the town. The Hollow Peninsula lies 39 leagues to the north-east, and the Domain of the Lurker 61 leagues to the north. Lord Gerardo O Lanse governs the town, and a waystone stands to the east."
   },
   "Andale Port": {
     "place": "Andale Port",
@@ -7088,7 +7169,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xecuria",
-    "leader": "Dean Richards, 74"
+    "leader": "Dean Richards, 74",
+    "description": "The northernmost port of Xecuria, about 142 leagues from Mistvalley Keep. Andale Port is a large city, entirely walled because raiding bands are common in the lands around it. A small river runs through town out of the forest and sometimes turns strange colours for no reason anyone can explain.\n\nIts main exports are Blueleaf and Suth, two rare woods found only in the Winter Woods, which begin 47 leagues to the north-east. Lord Dean Richards rules the city. Elafi Field lies 64 leagues to the south."
   },
   "Cindere": {
     "place": "Cindere",
@@ -7136,7 +7218,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xecuria",
-    "leader": "Christiana Amundsen, 48"
+    "leader": "Christiana Amundsen, 48",
+    "description": "A medium-sized trading town just 38 leagues north-east of Mistvalley Keep. Its place on a major road to the capital brings it great wealth and trade. Cindere sits at a crossroads: one road runs to Druin, 37 leagues west, and another takes a much longer route through the countryside and lowland hills to Red Rock.\n\nLord Christiana Amundsen is strict and sure of herself. She hopes to win a place at the Queen's court and is happy to play the game until she does."
   },
   "Druin": {
     "place": "Druin",
@@ -7184,7 +7267,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xecuria",
-    "leader": "Burocco Babineaux, 48"
+    "leader": "Burocco Babineaux, 48",
+    "description": "A village of walls and farms about 47 leagues north-west of Mistvalley Keep. Druin was founded as a safe haven when Xecuria broke away from Morheim, sheltering travellers while the Dynasty fought to secure its claim. Because it stands where two major trade routes cross, its people worked hard to build it up.\n\nFarmland and scattered forests surround it, with rolling hills to the east. Lord Burocco Babineaux governs the village. Cindere lies 37 leagues to the east."
   },
   "Elafi Field": {
     "place": "Elafi Field",
@@ -7228,7 +7312,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xecuria",
-    "leader": "Adol Forey, 102"
+    "leader": "Adol Forey, 102",
+    "description": "A small farming village in northern Xecuria, about 80 leagues from Mistvalley Keep. The people of Elafi Field are not kind to strangers and like to keep to themselves.\n\nTo the west, a forest said to be haunted stretches all the way to the coast. Lord Adol Forey, well past a hundred years old, rules the village. Druin lies 35 leagues to the south-east and Andale Port 64 leagues to the north."
   },
   "Esperia": {
     "place": "Esperia",
@@ -7268,7 +7353,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xecuria",
-    "leader": "Clad Arnuanna, 54"
+    "leader": "Clad Arnuanna, 54",
+    "description": "Commonly called Spyre for the tower at its centre, Esperia holds the tallest structure ever built by mortal hands. The tower is home to the cursed Princess Ley, who stays there until a cure can be found. The city lies about 54 leagues east of Mistvalley Keep.\n\nEsperia climbs a gentle hill along three or four main streets. At the top are guard training posts and a large mining project, though civilians are not allowed up there and little more is known. Lord Clad Arnuanna governs the city. The Crystal Mines lie 27 leagues to the west."
   },
   "Far Point": {
     "place": "Far Point",
@@ -7348,7 +7434,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xecuria",
-    "leader": "Cher Tron, 133"
+    "leader": "Cher Tron, 133",
+    "description": "Once known as the ancient city of adventurers, Far Point is now closer to a dying town that few visit. It lies about 261 leagues south of Mistvalley Keep, close to the strictly watched border of the Forbidden Lands of Nightgrove. Ships may sail out of the inlet, but anyone caught crossing the border wall into the Forbidden Lands faces death, unless they carry permission from the Queen's court.\n\nThe town is still beautiful and grand, built for a life on the water and ringed by farms. Most people here know their way around a boat and have stories to tell. Lord Cher Tron, at 133, has seen more of those stories than most. Zirconia lies 69 leagues to the north-west."
   },
   "Freeton": {
     "place": "Freeton",
@@ -7420,7 +7507,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xecuria",
-    "leader": "Dino Berg, 21"
+    "leader": "Dino Berg, 21",
+    "description": "A large and fiercely independent city in southern Xecuria, about 178 leagues from Mistvalley Keep. Freeton asks little of the Dynasty but still supports it, and relies on its armies for security and law.\n\nThe city straddles the tail end of a great river, with mountains to the east, forest to the west and forested plains to the south. Its people are prosperous and happy, with mining, lumber and rich farmland offering plenty of opportunity. Lord Dino Berg, just 21, rules it. The Dagger Peaks rise 61 leagues to the north."
   },
   "Hearth": {
     "place": "Hearth",
@@ -7480,7 +7568,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xecuria",
-    "leader": "Coleman Cote Boyle, 49"
+    "leader": "Coleman Cote Boyle, 49",
+    "description": "Set on the crest of a waterfall, Hearth is a resort town of peace and tranquillity about 102 leagues south-east of Mistvalley Keep. A calm settles over everyone who visits or passes through.\n\nEsper Falls tumbles just 9 leagues away, Mt. Esper rises 19 leagues north, and the Dagger Peaks lie 25 leagues to the south-west. Lord Coleman Cote Boyle governs the town."
   },
   "KingsPort": {
     "place": "KingsPort",
@@ -7528,7 +7617,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xecuria",
-    "leader": "Sam, 56"
+    "leader": "Sam, 56",
+    "description": "A bustling city of ocean and land trade on the Andalin Coast, about 76 leagues west of Mistvalley Keep. Its docks stretch for kilometres, and sailors are always loading and unloading cargo. A line of houses outside the enormous stone walls offers temporary lodging for captains and importers. Ships enter through the main port gates, a 70-foot stone and brick arch flanked by two round towers, where guards check every cargo.\n\nThe port has slowed in recent years; it is lucky if more than half its berths are busy. KingsPort was founded long ago by Sarym Grandjoy, and it was here that a common old man was found worthy to become the first king of the Haps. The town lives on trade, fishing and farming."
   },
   "Mistvalley Keep": {
     "place": "Mistvalley Keep",
@@ -7608,7 +7698,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xecuria",
-    "leader": "Ashly Bonsaw, 83 | Greggelosh Cortex, 65"
+    "leader": "Ashly Bonsaw, 83 | Greggelosh Cortex, 65",
+    "description": "Rising high above the fog-covered land at the end of a line of forested hills, Mistvalley Keep is a massive castle built centuries ago and now the capital of the Free Dynasty of Xecuria. Known as the Keep of Freedom and Order, it is heavily patrolled, and from its throne Queen Andale Zirca rules the Dynasty.\n\nThe town around the keep holds a church, a Relic Alliance chapter and a branch of the University. Lord Ashly Bonsaw governs it on the Queen's behalf, and Prince Greggelosh Cortex also holds influence here. Cindere lies 38 leagues to the north-east and the walled stronghold of Somarden 43 leagues to the south."
   },
   "Oberon Ports": {
     "place": "Oberon Ports",
@@ -7644,7 +7735,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xecuria",
-    "leader": "Ellyn Blunt, 71"
+    "leader": "Ellyn Blunt, 71",
+    "description": "The largest city in Xecuria and its greatest trading hub abroad, about 173 leagues south-west of Mistvalley Keep. Sea trade from here is expensive because of the distances involved, but it is vital to the Dynasty all the same.\n\nOberon is home to learned and wealthy people, and with seven distinct districts, status is everything. Lord Ellyn Blunt governs the city. Oberon Reef lies 48 leagues to the south-west, and the Old Growth of Elmonn 69 leagues north."
   },
   "Red Rock": {
     "place": "Red Rock",
@@ -7704,7 +7796,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xecuria",
-    "leader": "Elix Cabaniss, 37"
+    "leader": "Elix Cabaniss, 37",
+    "description": "A wealthy, prosperous city about 87 leagues north-east of Mistvalley Keep, on the shore of Loch Redwater at the foot of the mountains. Red Rock grew rich on mining, above all the red mineral found along the lakebed and close to the surface. Mixed into stone and brick, it makes them extraordinarily strong.\n\nBecause its buildings never seem to erode or crack, no one can say how old the city is. Some say it predates the Dynasty, or even the Mad King. Its people enjoy their distance from the rest of Xecuria but still rely on its defences. Lord Elix Cabaniss rules it."
   },
   "Revari": {
     "place": "Revari",
@@ -7772,7 +7865,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xecuria",
-    "leader": "Di Dorrance, 93"
+    "leader": "Di Dorrance, 93",
+    "description": "A town beside the basin of a great river, about 108 leagues east of Mistvalley Keep, famous for its mythical lore. It is called the Shangri-La of Xecuria. The town was first settled by a cult that worshipped a god of the lake; Morheim later took it over and fortified it as a safe resting place on the deadly road west. The town square, the falls, the basin lake and the Dorrance family home on the hilltop are its best-known sights, along with what locals call the last home of the monks.\n\nLord Di Dorrance, 93, rules from that hilltop. Lake Vari lies just 11 leagues away, and the old Collective hold of Montistum 30 leagues to the south-east, across the border."
   },
   "Sledge": {
     "place": "Sledge",
@@ -7860,7 +7954,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xecuria",
-    "leader": "Abethra Joubert, 69"
+    "leader": "Abethra Joubert, 69",
+    "description": "The northernmost town of Xecuria, and only just. Sledge sits about 215 leagues north of Mistvalley Keep in a cove of mountains, holding the Dynasty's claim on the region's northern tip. The ruins of the dwarven hold of Torruhn lie 50 leagues to the east.\n\nLife in Sledge is hard. The land is cold and often barren, with brief breaks in summer, and food arrives by regular freight from nearby towns. Many people come here to map the Mourning Mountains and the riches they hold. Lord Abethra Joubert, a dwarf, rules the town."
   },
   "Somarden": {
     "place": "Somarden",
@@ -7940,7 +8035,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xecuria",
-    "leader": "Janna Asmon, 23"
+    "leader": "Janna Asmon, 23",
+    "description": "The southern military stronghold of Xecuria, about 43 leagues south of Mistvalley Keep. Somarden is a multi-walled city guarding the only main road into the Dynasty's southern lands, and its officers are rigid and strict.\n\nAt its centre stand the castle and jail of the town's lord and the general of the south. Anyone passing through or living here must follow the law to the letter or risk exile or prison. Lord Janna Asmon, young for her post, governs it."
   },
   "Stillcreek": {
     "place": "Stillcreek",
@@ -7984,7 +8080,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xecuria",
-    "leader": "Mete Fizzlebottom, 48"
+    "leader": "Mete Fizzlebottom, 48",
+    "description": "A quiet, peaceful town about 106 leagues east of Mistvalley Keep, on a large forest river. Around the town the river pools and slows, making for gentle boat rides.\n\nBeing so far from other cities, the people of Still Creek chose their own way of life, built on spiritual balance, beauty in simplicity and thoughtfulness. It is home to some of the world's most famous philosophers and martial masters. Lord Mete Fizzlebottom governs it. The Trail of Bridges lies 29 leagues north, and Cochrane River in the Collective 54 leagues east."
   },
   "Usuall": {
     "place": "Usuall",
@@ -8024,7 +8121,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xecuria",
-    "leader": "Kenny, 72"
+    "leader": "Kenny, 72",
+    "description": "A walled town in a separate valley in north-eastern Xecuria, about 99 leagues from Mistvalley Keep. Great structures are packed together inside its wall, and the tallest of them, the House Grimes, towers over everything.\n\nThe Blunder Hills to the west, a line of small mountains running north to south, are rumoured to shelter dragons and other dangers. Loch Redwater lies just 16 leagues to the south-east and Red Rock 28 leagues away. Lord Kenny rules the town."
   },
   "West Warden": {
     "place": "West Warden",
@@ -8092,7 +8190,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xecuria",
-    "leader": "Emorder Matinle, 28"
+    "leader": "Emorder Matinle, 28",
+    "description": "One of the oldest cities in Xecuria, about 164 leagues south-west of Mistvalley Keep on Elmonn Island. West Warden keeps itself largely self-sufficient through mining, fishing and lumber.\n\nIts people are devoted to Maat, the Face in the Tree and the Huntress, and their temple stands at the centre of town, which rivers divide into six sectors. Lord Emorder Matinle rules the city."
   },
   "Zirconia": {
     "place": "Zirconia",
@@ -8200,7 +8299,8 @@
     ],
     "type": "City/Settlement",
     "region": "Xecuria",
-    "leader": "Chase Devaul, 73"
+    "leader": "Chase Devaul, 73",
+    "description": "A grand, prosperous port in southern Xecuria, about 227 leagues from Mistvalley Keep. Its cove, Zircon-Sol, holds the gates of Lumas and a magnificent harbour, and ships built here are said to last for centuries.\n\nZirconians are known for hard work and a strong sense of community. Zirconia stands on its own island across a narrow channel from Far Point, and the land around the city offers rich cropland, plentiful forest and strange ruins to the north. Lord Chase Devaul governs it. Far Point lies 69 leagues to the south-east."
   },
   "Barsellaq": {
     "place": "Barsellaq",
@@ -8292,7 +8392,8 @@
     ],
     "type": "City/Settlement",
     "region": "Yuntas-Mire",
-    "leader": "Suzanna Sweet, 47"
+    "leader": "Suzanna Sweet, 47",
+    "description": "Known as the Brickhold of Secrets, Barsellaq is a city on the Yuntas coast about 43 leagues north-east of Yuntas, whose great towers can be seen from its shores. Lord Suzanna Sweet, a friendly naga, governs it. The Yuntas Coast lies 30 leagues to the south-east, and Ousoul-Droth 51 leagues to the north-east. A waystone stands to the east."
   },
   "Fallmoer": {
     "place": "Fallmoer",
@@ -8392,7 +8493,8 @@
     ],
     "type": "City/Settlement",
     "region": "Yuntas-Mire",
-    "leader": "Mendy Krause, 64"
+    "leader": "Mendy Krause, 64",
+    "description": "A coastal oasis on the best-known river of the Dead Continent, the Geyser Stream, about 117 leagues south-west of Mire'Seil. The river appears out of nowhere some 10 kilometres inland and runs back down into the sea.\n\nThe city stretches along all 10 kilometres of it, with no building taller than three storeys. A large palace-stronghold sits right on top of the geyser to protect it and to study where it comes from. Ragged hills and desert surround the city, but its people are unconcerned and consider it a paradise. Lord Mendy Krause governs it."
   },
   "Hold of Civilization": {
     "place": "Hold of Civilization",
@@ -8487,7 +8589,8 @@
       ]
     ],
     "type": "City/Settlement",
-    "region": "Yuntas-Mire"
+    "region": "Yuntas-Mire",
+    "description": "The city that rose where the hero Hammer Ranjfold made his last stand against the demon armies, and where he was laid to rest. His hammer is kept here, sealed in a golden chest, and the sights of that battle are carved into stone in crypts beneath the city. Long ago, the land bearing the Hold was split from the mainland, and its people grew apart from the kingdoms that still claim them on paper.\n\nThe Hold lies about 100 leagues north-west of Yuntas. The Sickle Mountains rise 39 leagues to the south-east, the Shard Mountains 46 leagues to the south, and the Hammerstone Wastes 51 leagues to the west."
   },
   "Katsu-Tal": {
     "place": "Katsu-Tal",
@@ -8559,7 +8662,8 @@
     ],
     "type": "City/Settlement",
     "region": "Yuntas-Mire",
-    "leader": "Panicar Poin, 40"
+    "leader": "Panicar Poin, 40",
+    "description": "Known as the Secret Haven, Katsu-Tal is a city about 106 leagues north of Yuntas, below the Hammerstone Mountains. It looks far less impressive from outside than it is within. Lord Panicar Poin, a naga, governs it. The Dead Lake lies 34 leagues to the south-west."
   },
   "Mire'Seil": {
     "place": "Mire'Seil",
@@ -8683,7 +8787,8 @@
     ],
     "type": "City/Settlement",
     "region": "Yuntas-Mire",
-    "leader": "Devin Stamp, 61"
+    "leader": "Devin Stamp, 61",
+    "description": "The northern seat of Yuntas-Mire, a city on a cliff said to have been an ancient stronghold of humankind since the Age of Creation. Legend says the gods built it themselves, with a waterfall running through the stone whose power the city harnesses.\n\nFrom outside, Mire'Seil looks like a single tall building on a cliff. In fact it reaches deep into the cliff face, a vast warren of tunnels and undiscovered secrets. It is home to the Relic Alliance, and the Guild of the Hammer and the Iron Temple are prominent here. King Ancelmus, a master artificer and devout follower of Gond, leads the northern city-states, and Lord Devin Stamp governs the city. The Free Coast lies 53 leagues to the south."
   },
   "Ousoul-Droth": {
     "place": "Ousoul-Droth",
@@ -8771,7 +8876,8 @@
     ],
     "type": "City/Settlement",
     "region": "Yuntas-Mire",
-    "leader": "Noma Steadman, 55"
+    "leader": "Noma Steadman, 55",
+    "description": "A self-contained city tucked away from the coast at the northern foot of the mountains above the Dead Lake, about 93 leagues from Yuntas. It stands in an open field, and like its neighbours most of its buildings rise no higher than four storeys. Its people live in happy, quiet isolation.\n\nLord Noma Steadman, an argumentative naga, governs the city. Barsellaq lies 51 leagues to the south-west, and a waystone stands to the south-west."
   },
   "Sutherland Keep": {
     "place": "Sutherland Keep",
@@ -8863,7 +8969,8 @@
     ],
     "type": "City/Settlement",
     "region": "Yuntas-Mire",
-    "leader": "Devin Kramer, 40"
+    "leader": "Elsa Raymond, 750",
+    "description": "A keep about 110 leagues west of Yuntas, below the Shard Mountains, 38 leagues to the north-east. It is a place of history and record, home to a historian and a grand secretariat, and to Princess Elsa Raymond, who is said to be 750 years old. Its keepers are on close terms with the scholars of the University."
   },
   "Tineihm": {
     "place": "Tineihm",
@@ -8967,7 +9074,8 @@
     ],
     "type": "City/Settlement",
     "region": "Yuntas-Mire",
-    "leader": "Karol Keeling, 26"
+    "leader": "Karol Keeling, 26",
+    "description": "The Coastal City of Gold, about 65 leagues south-west of Mire'Seil on the Free Coast. Lord Karol Keeling governs it. The Faven of Fire lies 45 leagues to the east, and Fallmoer 53 leagues to the south-west."
   },
   "Underdark Guard Post": {
     "place": "Underdark Guard Post",
@@ -9074,7 +9182,8 @@
       ]
     ],
     "type": "City/Settlement",
-    "region": "Yuntas-Mire"
+    "region": "Yuntas-Mire",
+    "description": "An outpost built to watch the great pit that Hammer's final battle tore into the earth, which leads down into the Underdark. The University and the Kingdom of Morheim have long shared responsibility for it. It lies about 163 leagues north of Yuntas, below the Hammerstone Mountains, 33 leagues to the south.\n\nTremmor Falls lies 46 leagues to the north-east, and Morheim's Atrium Nooklands 36 leagues to the north-west."
   },
   "Vassalqar": {
     "place": "Vassalqar",
@@ -9158,7 +9267,8 @@
     ],
     "type": "City/Settlement",
     "region": "Yuntas-Mire",
-    "leader": "Desiree Chester, 71"
+    "leader": "Desiree Chester, 71",
+    "description": "A bustling ravine town away from the coast, about 134 leagues south-west of Mire'Seil. It stretches for miles through canyon-like cracks in the earth, out of the harsh sun. To its north stands a lone mountain separated from the Hammerstone Hills.\n\nLord Desiree Chester governs the town. Fallmoer lies 47 leagues to the east, and a waystone stands to the south-east."
   },
   "Yuntas": {
     "place": "Yuntas",
@@ -9250,7 +9360,8 @@
     ],
     "type": "City/Settlement",
     "region": "Yuntas-Mire",
-    "leader": "Rosamaria Sweeney, 47"
+    "leader": "Rosamaria Sweeney, 47",
+    "description": "One of the two seats of the City-States of Yuntas-Mire. The outline of Yuntas can be seen from the shores of Barsellaq and beyond: unbelievably massive round towers that dwarf anything else in the region, together the most ancient stronghold known on the continent. The city spans many kilometres in every direction, and visitors are rarely welcome. It remains one of the world's great unanswered questions.\n\nYuntas is home to the Arcane Celestia, led by the archmage G'Tariel Oathbreaker. The naga King Heymon rules the southern city-states from here, and Lord Rosamaria Sweeney governs the city. Barsellaq lies 43 leagues to the north-east."
   },
   "Tarsal Desert": {
     "place": "Tarsal Desert",
@@ -9545,7 +9656,8 @@
       ]
     ],
     "type": "Desert",
-    "region": "Collective"
+    "region": "Collective",
+    "description": "The Tarsal Desert is a magical, illusory stretch of sand that takes people and rarely lets them go. Travellers are turned around and lost with no markers to guide them, and many say there is no hope once your way is lost. Its edges fall away in sheer drops of 50 to 100 feet, and a recent astrological event has made the crossing more treacherous than ever.\n\nNomadic humans, half-elves and half-orcs drive their herds across it with little formal structure among them, and the Silver Priests of Lunas guide those who ask between its bright settlements. Strange plants grow here: Wolf's Milk, a cactus drug that stains the lips blue; brineweed, nutritious and disgusting; and the rare golden desert tree, whose sap is prized for perfume. Rasa lies on its south-eastern edge, Vermillis 54 leagues to the north, and Mithril Lake 53 leagues to the west."
   },
   "The Sabul Stones": {
     "place": "The Sabul Stones",
@@ -9731,7 +9843,8 @@
         2718.5
       ]
     ],
-    "region": "Collective"
+    "region": "Collective",
+    "description": "A ring of ancient standing stones in the hills about 44 leagues north-east of Sabul Pass. Their faces are carved with elven script that scholars read as little more than names of distant places. Farmers say the stones hum at night and that animals will not graze near them.\n\nThe University lies about 49 leagues beyond them to the north-east, across the Morheim border, and its scholars visit from time to time to take measurements and argue."
   },
   "The Fejur Badlands": {
     "place": "The Fejur Badlands",
@@ -9969,7 +10082,8 @@
         3613
       ]
     ],
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "A great dead plain in the west of Creatus, about 300 leagues from Gedad, laid waste by some unseen force that swept through the valley. Only the inhabitants of the Feywild know it well. Zut'Kitot lies 58 leagues to the south-east."
   },
   "Nehr-Fehlen Er-Losar": {
     "place": "Nehr-Fehlen Er-Losar",
@@ -10163,7 +10277,8 @@
         6139.5
       ]
     ],
-    "region": "Far Lands"
+    "region": "Far Lands",
+    "description": "A wild stretch of land in the south of the Far Lands, about 99 leagues south-west of Neverport, claimed by its indigenous peoples. The Wildland Cliffs rise 61 leagues to the east. Its name comes from a language few outsiders speak."
   },
   "Nir-Uhlin Sol": {
     "place": "Nir-Uhlin Sol",
@@ -10361,7 +10476,8 @@
         6750
       ]
     ],
-    "region": "Far Lands"
+    "region": "Far Lands",
+    "description": "Barren land about 54 leagues north of Neverport, crossed by old stone paths laid by those who lived here before. Travellers are warned to stay on the stones, because creatures lurk beneath the sand. Ironscar Hill lies 42 leagues to the north-east."
   },
   "Selum-Tor Sol": {
     "place": "Selum-Tor Sol",
@@ -10491,7 +10607,8 @@
         6264
       ]
     ],
-    "region": "Far Lands"
+    "region": "Far Lands",
+    "description": "A barren waste in the north-west of the Far Lands, between Trigg's Landing, 24 leagues to the west, and Soratin, 35 leagues to the north-west. Safe travel is found only on the old stone paths."
   },
   "Atrium Nooklands": {
     "place": "Atrium Nooklands",
@@ -10514,7 +10631,8 @@
         2583,
         3925
       ]
-    ]
+    ],
+    "description": "Open, dry plains in the far south of Morheim's holdings on the divided continent, about 323 leagues from Korthal. Wind-carved hollows and hidden nooks break up the flat ground, and travellers shelter in them from the sun.\n\nFernn lies 47 leagues to the west and the Attium Hills 18 leagues to the north-east. The Underdark Guard Post of Yuntas-Mire stands just 36 leagues to the south-east."
   },
   "The Scalded Outlands": {
     "place": "The Scalded Outlands",
@@ -10768,7 +10886,8 @@
         3341.7852469686936
       ]
     ],
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "A barren, sun-scorched stretch of land in the west of the divided continent, about 331 leagues from Korthal. Little grows here, and the ground cracks in the heat.\n\nWhite Bay lies about 50 leagues to the east, and Fernn Waters 60 leagues to the north-east."
   },
   "Relinquished Holds of Underrun": {
     "place": "Relinquished Holds of Underrun",
@@ -11126,7 +11245,8 @@
         1214.102343297302
       ]
     ],
-    "region": "Nightgrove"
+    "region": "Nightgrove",
+    "description": "Old holds in the south-west of the Nightgrove, abandoned long ago. Travellers who glimpse them from the coast see empty walls overgrown by the forest. The Ruins of Aenthi lie 62 leagues to the north-east."
   },
   "Silvercourt Valley": {
     "place": "Silvercourt Valley",
@@ -11256,7 +11376,8 @@
         1568.5
       ]
     ],
-    "region": "Nightgrove"
+    "region": "Nightgrove",
+    "description": "A valley on the northern edge of the Forbidden Lands of Nightgrove. Rage Mountain lies 67 leagues to the north, and Onyx Mountain 42 leagues to the south-east."
   },
   "Saffron Fields": {
     "place": "Saffron Fields",
@@ -11506,7 +11627,8 @@
         6503.5
       ]
     ],
-    "region": "OAR"
+    "region": "OAR",
+    "description": "Warm, golden fields in the south of the Republic, about 242 leagues from Meera, named for the saffron-coloured flowers that cover them in summer. MesaPort lies 37 leagues to the north-west, and the Repository of Records in the Far Lands 38 leagues to the south-west."
   },
   "Short Hill Valley": {
     "place": "Short Hill Valley",
@@ -11820,7 +11942,8 @@
         5890
       ]
     ],
-    "region": "OAR"
+    "region": "OAR",
+    "description": "A gentle valley of low hills about 159 leagues north of Meera, between Lake Centhe and the Stormcrest Mountains. Farms and sheep runs fill it, and travellers between Ardenport and Flurham often pass through."
   },
   "The Crystal Tundra": {
     "place": "The Crystal Tundra",
@@ -12066,7 +12189,8 @@
         636.5
       ]
     ],
-    "region": "Xandor"
+    "region": "Xandor",
+    "description": "A barren desert of snow in the far north-west, about 319 leagues from Rea Xandor. Wild winds rip across it, cutting through the thickest furs and making mounts and vehicles useless. Caves and hills hide the lairs of ferocious beasts.\n\nThe tundra is home only to the legendary Ice Elves, who claim it as their own; their hidden capital of Ty Rythel lies 53 leagues to the north."
   },
   "Blunder Slopes": {
     "place": "Blunder Slopes",
@@ -12144,7 +12268,8 @@
         1587.5
       ]
     ],
-    "region": "Xecuria"
+    "region": "Xecuria",
+    "description": "The broken, rocky slopes falling away from the Blunder Hills, about 143 leagues north-east of Mistvalley Keep. Loose scree and sudden drops make them slow going for travellers.\n\nUsuall lies 53 leagues to the west and the Great Mountain Lake 46 leagues to the north-east."
   },
   "Direshade Valley": {
     "place": "Direshade Valley",
@@ -12262,7 +12387,8 @@
         1180
       ]
     ],
-    "region": "Xecuria"
+    "region": "Xecuria",
+    "description": "A deep, shadowed valley about 152 leagues north-east of Mistvalley Keep, between the Blunder Hills and Lake Harmony. Sunlight reaches its floor for only a few hours a day, and the cold lingers there long after it has left the hills.\n\nUsuall lies 54 leagues to the south."
   },
   "Nightstar Fields": {
     "place": "Nightstar Fields",
@@ -12392,7 +12518,8 @@
         765
       ]
     ],
-    "region": "Xecuria"
+    "region": "Xecuria",
+    "description": "Open fields about 35 leagues north-west of Mistvalley Keep, named for the way the night sky seems to hang low over them. Farmers from Druin, 27 leagues to the north-east, work their edges, and travellers on the roads to KingsPort cross them.\n\nCindere lies 49 leagues to the east."
   },
   "The Azure Fields": {
     "place": "The Azure Fields",
@@ -12586,7 +12713,8 @@
         633.5
       ]
     ],
-    "region": "Xecuria"
+    "region": "Xecuria",
+    "description": "Cold, open grassland in the far north of Xecuria's lands, about 272 leagues from Mistvalley Keep. In late summer the fields bloom blue with hardy wildflowers.\n\nFrostling Stronghold, on the border with Xandor, lies 37 leagues to the south-east, and the Watch House 43 leagues to the north-west."
   },
   "The Hammerstone Wastes": {
     "place": "The Hammerstone Wastes",
@@ -12804,7 +12932,8 @@
         3429
       ]
     ],
-    "region": "Yuntas-Mire"
+    "region": "Yuntas-Mire",
+    "description": "Unforgiving desert waste about 147 leagues west of Yuntas, below the Hammerstone Hills. The Hold of Civilization lies 51 leagues to the east."
   },
   "Dire Forest": {
     "place": "Dire Forest",
@@ -12992,7 +13121,7 @@
     ],
     "type": "Forest",
     "region": "Collective",
-    "leader": "Ecin Aveyry, 46"
+    "description": "A dark stretch of forest about 73 leagues north-west of The Hold. It earned its name long ago, and travellers on the roads between the Thicket and the Willow Basin still give it a wide berth.\n\nThe Willow Basin lies about 29 leagues to the south-west, the Thicket 52 leagues to the west, and the town of Mithril Lake some 62 leagues north."
   },
   "Dreamseap Forests": {
     "place": "Dreamseap Forests",
@@ -13136,7 +13265,7 @@
     ],
     "type": "Forest",
     "region": "Collective",
-    "leader": "Ethed Gelnne, 53"
+    "description": "A broad stretch of woodland beginning about 23 leagues east of The Hold. Its trees are tall and old, and the deeper paths are dim even at midday. Woodcutters and hunters from The Hold work its western edge, and few go further in than they must.\n\nThe Sycamore hunting grounds lie about 41 leagues to the south, and Claw Harbour some 65 leagues beyond them."
   },
   "Sycamores Hunt Grounds": {
     "place": "Sycamores Hunt Grounds",
@@ -13223,7 +13352,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Collective"
+    "region": "Collective",
+    "description": "Open, sycamore-studded woodland about 51 leagues south of The Hold, long used as hunting grounds by the people of the southern Collective. Deer and boar are plentiful, and hunting parties from The Hold and Claw Harbour, only 25 leagues to the south, often meet here.\n\nThe Dreamseap Forests rise about 41 leagues to the north."
   },
   "The Thicket": {
     "place": "The Thicket",
@@ -13426,7 +13556,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Collective"
+    "region": "Collective",
+    "description": "A small but dense forest sheltered from storms by the mountain slopes around it. It lies about 122 leagues north-west of The Hold, close to the Collective's border with the dwarven lands; the dwarven hold of Korhelihr is some 60 leagues away.\n\nCochrane River lies about 50 leagues to the south-west, Montistum 65 leagues to the west, and the Dire Forest 52 leagues to the east."
   },
   "Damned Forest": {
     "place": "Damned Forest",
@@ -13657,7 +13788,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "A forest of rough ground and harmful plants just 10 leagues west of Gaj Gedad. It is deliberately kept that way to protect the city, so only those who know the area can cross it safely."
   },
   "Eprerre Woods": {
     "place": "Eprerre Woods",
@@ -13856,7 +13988,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "A forest in the far east of Creatus, about 293 leagues from Gedad, reaching toward the borders of the Ocean's Alliance Republic. The Evennfall Woods lie 57 leagues to the south."
   },
   "Misty Bog": {
     "place": "Misty Bog",
@@ -14059,7 +14192,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "A fog-bound bog about 157 leagues south-west of Gedad, where mist hangs low over still water and soft ground. Paths through it shift with the seasons, and travellers are wise to hire a guide."
   },
   "Patola Woods": {
     "place": "Patola Woods",
@@ -14186,7 +14320,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "Woodland about 152 leagues south of Gedad, close to the Great Falls of Azam, 25 leagues to the north. The Patola Mountain Range rises 38 leagues to the north-west, and the Everfalls lie 41 leagues to the west."
   },
   "The Covert": {
     "place": "The Covert",
@@ -14441,7 +14576,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "A large orcish forest between two mountains that see heavy rain, about 201 leagues east of Gedad. A river runs through it into the lake to the south known as the Hunt Waters. The canopy is dense and dark, the leaves drip constantly, and the forest floor never dries, which makes it ideal for nocturnal hunters and stalkers."
   },
   "The Deep Woodlands": {
     "place": "The Deep Woodlands",
@@ -14668,7 +14804,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "The forest least known to anyone but the orcs, about 101 leagues south-east of Gedad. It covers some 49,000 square kilometres, surrounded by four mountain ranges. Its inhabitants are largely unknown, and legend says it holds ancient civilisations, mythical beasts and the heart of the Feywild."
   },
   "Tiny Wood": {
     "place": "Tiny Wood",
@@ -14771,7 +14908,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "A small woodland about 155 leagues east of Gedad, below Mt. Mer'Ehl, 24 leagues to the south-east. Od-Nenga lies 36 leagues to the south-west."
   },
   "Witch King Woodlands": {
     "place": "Witch King Woodlands",
@@ -15038,7 +15176,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "A dark forest about 87 leagues north of Gedad, between the Carato Mountains and the Carato Marshlands. The orcs tell old stories about the king it is named for and rarely go deep into it."
   },
   "Ikidian Jungle": {
     "place": "Ikidian Jungle",
@@ -15225,7 +15364,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Far Lands"
+    "region": "Far Lands",
+    "description": "An untamed, wild jungle in the east of the Far Lands, teeming with unknown life. It lies about 141 leagues north-east of Neverport. The indigenous peoples of the Far Lands, beast-like and unpredictable, hold fast to the lands they claim, and few outsiders who enter the jungle return with much to say."
   },
   "The Wildlands": {
     "place": "The Wildlands",
@@ -15444,7 +15584,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "A quiet woodland about 193 leagues south-east of Korthal, between the Capital Inlet and Tortle Lake. Its paths are known mostly to local foresters and to travellers cutting overland toward Boscus Pass.\n\nTortle Lake lies 52 leagues to the east and Joultou Grove 56 leagues to the north-east."
   },
   "Arteron Woods": {
     "place": "Arteron Woods",
@@ -15607,7 +15748,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "A wide forest named for the old royal house, lying about 137 leagues south-west of Korthal between Fort Arteron, 47 leagues to the west, and Lyric, 55 leagues to the south. Its timber feeds Lyric's lumber trade, and the old royal hunting lodges within it have long since fallen to ruin.\n\nElvene lies 58 leagues to the north-east."
   },
   "Astral Woodss": {
     "place": "Astral Woodss",
@@ -15702,7 +15844,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "A strange forest about 198 leagues south of Korthal, said to be the site of a great falling star. Legend holds that the star did not flatten the land around it but came to rest softly, and the woods have felt different ever since.\n\nLake Arcane lies 39 leagues to the north-west and the Velvin Thicket 44 leagues to the south-west. The University, 61 leagues to the west, sends scholars to study it."
   },
   "Deadgrowth Forest": {
     "place": "Deadgrowth Forest",
@@ -15849,7 +15992,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "A grey, half-dead forest on the divided continent, about 367 leagues south of Korthal, close to the border with Yuntas-Mire. Trees here grow twisted and leafless, and the ground is dry and brittle underfoot.\n\nFernn lies 47 leagues to the north-west, the Dead Lake 41 leagues to the south, and the Yuntas-Mire city of Katsu-Tal 40 leagues to the south-east."
   },
   "Grogwood wilds": {
     "place": "Grogwood wilds",
@@ -16096,7 +16240,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "Low, rocky shrublands about 309 leagues east of Korthal, north-west of the town of Groggwood. The ground is treacherous and broken, and wild animals roam freely.\n\nGroggwood lies 29 leagues to the south-east and the Everfalls 54 leagues to the east."
   },
   "Hellcrawl Forest": {
     "place": "Hellcrawl Forest",
@@ -16435,7 +16580,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "A colossal, ancient forest in the far east of Morheim, about 387 leagues from Korthal. Its canopy of oak, beech and walnut lets light dance down onto soft, rich soil. Climbing plants cling to the trees, and flowers found nowhere else brighten the forest floor. The constant noise of beasts and vermin rarely matches the sway of the treetops.\n\nBorderton lies 49 leagues to the north, and the Great Stone Road skirts its north-western edge. Miners from Yellow Ridge have recently found iron and silver in the hills deep inside it."
   },
   "Joultou Grove": {
     "place": "Joultou Grove",
@@ -16502,7 +16648,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "A secluded grove about 195 leagues south-east of Korthal, between Mytre Peak and Tortle Lake. Its old trees stand in a rough ring, and local folk leave small offerings at their roots.\n\nBoscus Pass lies 57 leagues to the east and the Korthal Forest 62 leagues to the north-west."
   },
   "Korthal Forest": {
     "place": "Korthal Forest",
@@ -17493,7 +17640,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "OAR"
+    "region": "OAR",
+    "description": "A lush forest about 313 leagues east of Meera, between Tebiton, 34 leagues to the north, and Cindergulch, 39 leagues to the south-west. Its trees grow tall and bright, and travellers say the light falling through its canopy has an almost heavenly quality."
   },
   "Evennfall Woods": {
     "place": "Evennfall Woods",
@@ -17648,7 +17796,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "OAR"
+    "region": "OAR",
+    "description": "A forest in the far north-east of the Republic, about 310 leagues from Meera, reaching toward the orc lands of Creatus. Port Sheerstone lies 57 leagues to the south, and the Eprerre Woods 57 leagues to the north."
   },
   "Firelight Forest": {
     "place": "Firelight Forest",
@@ -17763,7 +17912,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "OAR"
+    "region": "OAR",
+    "description": "A forest about 243 leagues north-east of Meera, between Port Mid, 35 leagues to the south-east, and Nightshale, 52 leagues to the west. Travellers report strange lights among its trees after dark."
   },
   "Ancient Woodlands of Xandor": {
     "place": "Ancient Woodlands of Xandor",
@@ -17906,7 +18056,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Xandor"
+    "region": "Xandor",
+    "description": "The ancient fey forest at the heart of Xandor, beginning about 42 leagues south-east of Rea Xandor. Its trees are older than any kingdom, and the Archfey guard it jealously. Mt. Feyr and the Temple of the Kneeling Knight lie 53 leagues to the south."
   },
   "Feyrian Woods": {
     "place": "Feyrian Woods",
@@ -18009,7 +18160,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Xandor"
+    "region": "Xandor",
+    "description": "A fey-touched forest about 116 leagues south-west of Rea Xandor, below the Hyrsasm Peaks. The dwarven lands of Kadrehl lie 63 leagues to the south-west, and Barlenghir 67 leagues to the south-east."
   },
   "Esperian Woods": {
     "place": "Esperian Woods",
@@ -18080,7 +18232,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Xecuria"
+    "region": "Xecuria",
+    "description": "A small but thick woodland in the cove of mountains around Esperia, about 58 leagues south-east of Mistvalley Keep. Watchtowers rise from its dense low brush and woods, keeping a close eye to the west.\n\nAt the end of the forest, along the one road in, lie the Dynasty's Crystal Mines."
   },
   "Hammercrag Growth": {
     "place": "Hammercrag Growth",
@@ -18175,7 +18328,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Xecuria"
+    "region": "Xecuria",
+    "description": "A rough, rocky forest about 161 leagues south of Mistvalley Keep, where tough trees grow between crags of stone. Oberon Ports lies 47 leagues to the west, Freeton 67 leagues to the east, and Zirconia 66 leagues south."
   },
   "Old Growth of Elmonn": {
     "place": "Old Growth of Elmonn",
@@ -18286,7 +18440,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Xecuria"
+    "region": "Xecuria",
+    "description": "A modest, gloomy and ancient forest about 105 leagues south-west of Mistvalley Keep. Beech, maple and willow shade its flat, fertile floor, letting through just enough light for scattered herbs. Thin limbs hang from the trees, and flowers found only in this region brighten the brown forest floor.\n\nThe Gilded Ruins lie 30 leagues to the north-west."
   },
   "Stillwind Forest": {
     "place": "Stillwind Forest",
@@ -18453,7 +18608,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Xecuria"
+    "region": "Xecuria",
+    "description": "A sheltered forest about 127 leagues south-east of Mistvalley Keep, where the air is famously still. It lies just 24 leagues south-east of Still Creek, and its far edge touches the border with the Collective, with Cochrane River 47 leagues away and Ardesia 50."
   },
   "Winter Woods": {
     "place": "Winter Woods",
@@ -18596,7 +18752,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Xecuria"
+    "region": "Xecuria",
+    "description": "A vast, cold forest of about 25,000 square kilometres in northern Xecuria, crossed by roads that were only recently built. Usuall, Andale Port and Sledge rely on it for most of their lumber and game, and its rare Blueleaf and Suth woods are Andale Port's main export.\n\nThe woods are also known to be home to the occasional dragon."
   },
   "Lake Shimmer": {
     "place": "Lake Shimmer",
@@ -18683,7 +18840,8 @@
       ]
     ],
     "type": "Lake",
-    "region": "Aurillis"
+    "region": "Aurillis",
+    "description": "A frozen lake in the Wastes of Aurillis, whose ice glitters in the low northern sun."
   },
   "Lurker's Vale": {
     "place": "Lurker's Vale",
@@ -18706,7 +18864,8 @@
         5511,
         2509
       ]
-    ]
+    ],
+    "description": "A cold inland lake in the Wastes of Aurillis, joined to the sea by the narrow inlet called the Lurker's Vale."
   },
   "Willow Basin": {
     "place": "Willow Basin",
@@ -18805,7 +18964,8 @@
       ]
     ],
     "type": "Lake",
-    "region": "Collective"
+    "region": "Collective",
+    "description": "The Willow Glades, once known as the Old Morheim Marshlands, spread around this basin about 73 leagues north-west of The Hold. It looks more like a flooded forest than a true swamp: middling-dense woods standing in shallow water, thick undergrowth and bogs, and precious little dry land. The ground is soft, spongy peat, and the only paths are muddy trails. Before Morheim relinquished it to the Collective, the marsh was left largely undeveloped.\n\nUnlike a natural marsh, the Willow Glades do little to clean the water that flows through them; a long history of dark magic and foul inhabitants has left the wilds polluted, with a sulphurous smell that makes the eyes water. Large brown snakes lie still among the branches, and travellers tell of worse things in the water. The Dire Forest lies 29 leagues to the north-east, and the town of WillowGlade sits at the foot of the glades far to the south."
   },
   "Atlashire Cove": {
     "place": "Atlashire Cove",
@@ -18896,7 +19056,8 @@
       ]
     ],
     "type": "Lake",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "A sheltered cove about 126 leagues west of Gedad, below the Ekhis Hills. Atlashire Inlet opens to the sea 59 leagues to the south-west."
   },
   "Carato Marshlands": {
     "place": "Carato Marshlands",
@@ -19143,7 +19304,8 @@
       ]
     ],
     "type": "Lake",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "A vast marshland about 88 leagues north-east of Gedad. The great rock of the Hand of the Gods rises from its distant reaches, 39 leagues to the north, and the Firbolg Shallows lie 41 leagues to the south-east."
   },
   "Casrath Lagoon": {
     "place": "Casrath Lagoon",
@@ -19262,7 +19424,8 @@
       ]
     ],
     "type": "Lake",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "A lagoon about 135 leagues north-west of Gedad, just 34 leagues west of Aztarok. The Ekhis Hills lie 53 leagues to the south-west."
   },
   "Firbolg Shallows": {
     "place": "Firbolg Shallows",
@@ -19349,7 +19512,8 @@
       ]
     ],
     "type": "Lake",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "Broad, shallow waters about 96 leagues north-east of Gedad, below the Agonia Foothills, 24 leagues to the north-east. Firbolg clans are said to fish here."
   },
   "Orc Hunt Waters": {
     "place": "Orc Hunt Waters",
@@ -19452,7 +19616,8 @@
       ]
     ],
     "type": "Lake",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "The lake south of the Covert, fed by the river that runs through the forest, about 239 leagues south-east of Gedad. Orc hunting parties gather on its shores. The Twilight Gates rise 43 leagues to the south-west."
   },
   "Patola Lake": {
     "place": "Patola Lake",
@@ -19475,7 +19640,8 @@
         4194,
         5282
       ]
-    ]
+    ],
+    "description": "A lake about 105 leagues south of Gedad, below Mt. Hellion. The Great Falls of Azam lie 45 leagues to the south-west, and Smuggler's Cove 62 leagues to the south-east."
   },
   "Tribal Depths": {
     "place": "Tribal Depths",
@@ -19586,7 +19752,8 @@
       ]
     ],
     "type": "Lake",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "Deep waters just 36 leagues east of Gedad, where the orc clans of the capital fish and gather. The Border Stones rise 26 leagues to the north-west."
   },
   "Lake Arcane": {
     "place": "Lake Arcane",
@@ -19709,7 +19876,8 @@
       ]
     ],
     "type": "Lake",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "A broad lake about 179 leagues south of Korthal, with Lyric 42 leagues to the west and the University 48 leagues to the south-west. The noble family of Mattermont led the first expedition onto its waters, and the town that bears their name, 49 leagues to the north-east, still watches the lake's mouth.\n\nIts surface sparkles behind the University's towers, and scholars and fishermen alike tell stories about what lies at the bottom."
   },
   "Lake Ene": {
     "place": "Lake Ene",
@@ -19824,7 +19992,8 @@
       ]
     ],
     "type": "Lake",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "A mountain lake about 253 leagues west of Korthal, in the high country of the dwarven clans. The dwarven field-town of Anduril lies just 35 leagues to the west, and Vel-Gendar 55 leagues to the south-east.\n\nIts cold, clear water feeds the farms of the Anduril dwarves."
   },
   "Lake Mithril": {
     "place": "Lake Mithril",
@@ -19951,7 +20120,8 @@
       ]
     ],
     "type": "Lake",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "A clear lake on the western edge of the Tarsal Desert, about 310 leagues south-west of Korthal. The Collective town of Mithril Lake sits on its south-eastern shore, and the dwarven hold of Lordakihr lies 30 leagues to the north-west.\n\nThe lake is one of the few sure sources of fresh water before the sands, and travellers on the desert road stop here to fill every skin they carry."
   },
   "Tortle Lake": {
     "place": "Tortle Lake",
@@ -20150,7 +20320,8 @@
       ]
     ],
     "type": "Lake",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "A natural lake about 232 leagues south-east of Korthal, left on the border of the Hellcrawl long ago. Relics of giant tortle shells lie deep in its waters. It is joined to the Capital Inlet by a man-made river that gives ships access to Boscus Pass.\n\nThe connecting river runs about twenty kilometres and is perfectly straight, with no bends or rapids. History credits it to humans and dwarves working together to open shipping routes for the old city of Dehum, though no one knows how it was built. It makes for a peaceful slow trip or a fast direct one, and locals sometimes race on it."
   },
   "Lake Centhe": {
     "place": "Lake Centhe",
@@ -20205,7 +20376,8 @@
       ]
     ],
     "type": "Lake",
-    "region": "OAR"
+    "region": "OAR",
+    "description": "A broad lake about 193 leagues north of Meera, between Flurham, Nightshale and Short Hill Valley. Its waters supply the farms of the valley below."
   },
   "Lake Harmony": {
     "place": "Lake Harmony",
@@ -20228,7 +20400,8 @@
         3622,
         1435
       ]
-    ]
+    ],
+    "description": "A high mountain lake about 196 leagues north-east of Mistvalley Keep, just below Mt. Harmony. The dwarven lands of Torruhn lie only 23 leagues to the north, and the lake marks part of Xecuria's border with the dwarves.\n\nDireshade Valley lies 44 leagues to the south."
   },
   "Lake Vari": {
     "place": "Lake Vari",
@@ -20299,7 +20472,8 @@
       ]
     ],
     "type": "Lake",
-    "region": "Xecuria"
+    "region": "Xecuria",
+    "description": "A lake on the Xecuria side of the border with the Collective, just 11 leagues from Revari and 19 from Montistum. The dwarven hold of Korhelihr lies 32 leagues to the east. Its waters feed the great river basin that gives Revari its legends."
   },
   "Loch Redwater": {
     "place": "Loch Redwater",
@@ -20406,7 +20580,8 @@
       ]
     ],
     "type": "Lake",
-    "region": "Xecuria"
+    "region": "Xecuria",
+    "description": "A lake about 94 leagues north-east of Mistvalley Keep whose bed is rich in the red mineral that has made the city of Red Rock, 13 leagues to the south, so wealthy. The water itself takes on a reddish tint in the evening light.\n\nUsuall lies 16 leagues to the north-west."
   },
   "The Great Mountain Lake": {
     "place": "The Great Mountain Lake",
@@ -20941,7 +21116,8 @@
       ]
     ],
     "type": "Lake",
-    "region": "Xecuria"
+    "region": "Xecuria",
+    "description": "A great lake high in the mountains about 187 leagues north-east of Mistvalley Keep. An island sits in its middle, 12 leagues out. Omega Peak rises 65 leagues to the north, and the Smoulder Mountains 50 leagues to the east."
   },
   "The Dead Lake": {
     "place": "The Dead Lake",
@@ -21040,7 +21216,8 @@
       ]
     ],
     "type": "Lake",
-    "region": "Yuntas-Mire"
+    "region": "Yuntas-Mire",
+    "description": "A still, lifeless lake in the heart of the Dead Continent, about 96 leagues north-west of Yuntas. Katsu-Tal lies 34 leagues to the north-east, and the Hold of Civilization 47 leagues to the south-west."
   },
   "Royal Mines of Morheim": {
     "place": "Royal Mines of Morheim",
@@ -21187,7 +21364,8 @@
       ]
     ],
     "type": "Mine",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "The crown's great mines, about 134 leagues east of Korthal. The mountains here are rich in mithril and adamantine, and their discovery is what made Korthal the richest city in the kingdom.\n\nThe mines are guarded by the crown. Starguard, the City of Miner's Wealth, lies 62 leagues to the west, and the Korthal Forest 55 leagues to the south."
   },
   "Claw of the World": {
     "place": "Claw of the World",
@@ -21646,7 +21824,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Collective"
+    "region": "Collective",
+    "description": "A jagged range on the southern edge of the Collective, about 92 leagues south-west of The Hold. Its peaks curl like talons over the lands below, and on clear days travellers from WillowGlade, 47 leagues to the north, can see its outline against the sky.\n\nIts sister peak, Mt. Teribrand, rises just to the south. Beyond lies the edge of the Forbidden Lands of Nightgrove."
   },
   "Rage Mountain": {
     "place": "Rage Mountain",
@@ -21701,7 +21880,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Collective"
+    "region": "Collective",
+    "description": "A brooding mountain in the west of the Collective, about 132 leagues from The Hold. Locals speak of a great cave somewhere on its slopes, known simply as the Rage Cave, and few who go looking for it say much about what they find.\n\nThe xenophobic city of Ardesia lies just 32 leagues to the north-west, WillowGlade 64 leagues to the east, and the Silvercourt Valley 67 leagues south."
   },
   "Border Stones": {
     "place": "Border Stones",
@@ -22028,7 +22208,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "A ridge of standing rock just 20 leagues north-east of Gedad, long used by the clans to mark territory. Tribal Depths lies 26 leagues to the south-east."
   },
   "Carato Mountains": {
     "place": "Carato Mountains",
@@ -22223,7 +22404,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "A range about 88 leagues north of Gedad. Aztarok lies 35 leagues to the north-west, and the Witch King Woodlands 39 leagues to the east."
   },
   "Domain of the Gods": {
     "place": "Domain of the Gods",
@@ -22502,7 +22684,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "Mountains in the far north of Creatus, about 161 leagues from Gedad, rising above Aztarok, 44 leagues to the south. Few climb them, and the orcs treat them with reverence."
   },
   "Ekhis Hills": {
     "place": "Ekhis Hills",
@@ -22641,7 +22824,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "A vast, sparse field of sharp hills and small mountains about 130 leagues north-west of Gedad. Bandits and nomads live in these treacherous lands, along with the occasional orc clan. Atlashire Cove lies 38 leagues to the south."
   },
   "Hand of The Gods": {
     "place": "Hand of The Gods",
@@ -22800,7 +22984,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "A lone, towering rock rising from the distant reaches of the Carato Marshlands, about 125 leagues north-east of Gedad. It can be seen for leagues across the flat marsh."
   },
   "Jusomaas Border Hills": {
     "place": "Jusomaas Border Hills",
@@ -22939,7 +23124,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "Low hills about 177 leagues east of Gedad, sheltering the town of Jusomaas, 27 leagues to the north-west. The Covert lies 36 leagues to the north-east."
   },
   "Mt. Blackfuse": {
     "place": "Mt. Blackfuse",
@@ -22998,7 +23184,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "A dark mountain on the southern edge of the Creatus lands, near the Morheim border. The Royal Mines of Morheim lie 60 leagues to the south-east and Starguard 66 leagues to the south-west."
   },
   "Mt. Hellion": {
     "place": "Mt. Hellion",
@@ -23089,7 +23276,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "A mountain about 63 leagues south of Gedad, between Gaj Gedad, 47 leagues to the west, and Patola Lake, 45 leagues to the south."
   },
   "Mt. Mer'Ehl": {
     "place": "Mt. Mer'Ehl",
@@ -23196,7 +23384,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "A peak about 162 leagues east of Gedad, standing over Od-Nenga, 34 leagues to the west, and the Tiny Wood, 24 leagues to the north-west."
   },
   "Patola Mountain Range": {
     "place": "Patola Mountain Range",
@@ -23827,7 +24016,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "A range about 139 leagues south-west of Gedad, near the Morheim border. The Great Falls of Azam lie 20 leagues to the east, and the Everfalls 40 leagues to the south."
   },
   "The Lonely Peak": {
     "place": "The Lonely Peak",
@@ -23906,7 +24096,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "Part of a much larger range, the Lonely Peak stands out for its sheer size; it pierces the clouds and rises higher than most think possible. It lies just 29 leagues south of Gedad. At its base are many caverns and places of interest, and dragons fight over many of the caves."
   },
   "Twillight Gates": {
     "place": "Twillight Gates",
@@ -24177,7 +24368,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "Mountains on the border between Creatus and the Ocean's Alliance Republic, about 226 leagues south-east of Gedad. Nightshale lies 52 leagues to the south-west, and the Firelight Forest 41 leagues to the south."
   },
   "Mt. Harmony": {
     "place": "Mt. Harmony",
@@ -24256,7 +24448,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Dwarven Kingdom"
+    "region": "Dwarven Kingdom",
+    "description": "A peak about 202 leagues west of Vel-Gendar, just above Lake Harmony, 9 leagues to the south. The ruins of Torruhn lie 16 leagues to the north-west."
   },
   "Omega Peak": {
     "place": "Omega Peak",
@@ -24423,7 +24616,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Dwarven Kingdom"
+    "region": "Dwarven Kingdom",
+    "description": "A great mountain about 142 leagues west of Vel-Gendar, revered across Morthia. Legend says the child Claire was offered to the gods at its summit gateway, and a garden with her statue still marks the spot. After the Mad King fell, the Aasimar descended from Omega Peak to search for a new king. The hidden entrance of the Anduril dwarves lies at its base, and Kadrehl 39 leagues to the north."
   },
   "Arcarath Mountains": {
     "place": "Arcarath Mountains",
@@ -24758,7 +24952,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Far Lands"
+    "region": "Far Lands",
+    "description": "A range in the north of the Far Lands, about 110 leagues north of Neverport, rich in metal. Ironscar Hill grew wealthy on their ore, and the Repository of Records stands 21 leagues to the north."
   },
   "The Wildland Cliffs": {
     "place": "The Wildland Cliffs",
@@ -24889,7 +25084,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Far Lands"
+    "region": "Far Lands",
+    "description": "Sheer cliffs about 62 leagues south of Neverport. Travellers speak of a volcanic island off the coast nearby."
   },
   "Adon's Rest": {
     "place": "Adon's Rest",
@@ -25024,7 +25220,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "A high, solitary peak about 181 leagues west of Korthal. Shepherds from WakeField, 46 leagues to the south-east, graze flocks on its lower slopes in summer.\n\nMt. Feyr and the Temple of the Kneeling Knight lie 42 leagues to the north."
   },
   "Attium Hills": {
     "place": "Attium Hills",
@@ -25047,7 +25244,8 @@
         2698,
         3948
       ]
-    ]
+    ],
+    "description": "Rolling, dry hills on the divided continent, about 313 leagues south-east of Korthal. They mark the edge of Morheim's claim on the Dead Continent, and the Underdark Guard Post of Yuntas-Mire lies just 41 leagues to the south-east.\n\nThe Atrium Nooklands lie at their feet to the south-west, and Fernn 61 leagues away."
   },
   "Capital Mountain Range": {
     "place": "Capital Mountain Range",
@@ -25234,7 +25432,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "The mountains that shelter Korthal from the north, rising about 30 leagues from the capital. They are rich in mithril and adamantine, and their snowmelt feeds the waterways that run through the city.\n\nElder Point lies 34 leagues south of the range."
   },
   "Morheim Border Hills": {
     "place": "Morheim Border Hills",
@@ -25637,7 +25836,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "Long, rolling hills that mark Morheim's northern border with the United Clans of Creatus, about 235 leagues east of Korthal. Watchtowers and old boundary stones dot the ridges, and patrols from both sides keep a careful eye on each other."
   },
   "Smoulder Mountains": {
     "place": "Smoulder Mountains",
@@ -25968,7 +26168,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Not Alligned"
+    "region": "Not Alligned",
+    "description": "Smoking, rugged mountains above the dwarven holds of Aerduluk, 34 leagues to the south, and Varkuhldir, 36 leagues to the east. The Great Mountain Lake lies 50 leagues to the west."
   },
   "Onyx Mountain": {
     "place": "Onyx Mountain",
@@ -26051,7 +26252,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Nightgrove"
+    "region": "Nightgrove",
+    "description": "A dark mountain in the heart of the Forbidden Lands of Nightgrove. All governments have forbidden these lands, and centaurs guard their western gates, turning back anyone who comes too close. The Silvercourt Valley lies 42 leagues to the north-west, and the Ruins of Aenthi 47 leagues to the south-west."
   },
   "Guardian Mountains": {
     "place": "Guardian Mountains",
@@ -26190,7 +26392,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "OAR"
+    "region": "OAR",
+    "description": "The mountains that shelter Flurham from the north, about 242 leagues from Meera, rising just 23 leagues from the city. They form part of the boundary between the Republic and the orc lands of Creatus."
   },
   "Stormcrest Mountains": {
     "place": "Stormcrest Mountains",
@@ -26601,7 +26804,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "OAR"
+    "region": "OAR",
+    "description": "A range about 158 leagues north-east of Meera at the heart of the Stormcrest subcontinent, between Short Hill Valley and Retria. Storms often break against its peaks, which gives the range its name."
   },
   "The Anvil of Stone": {
     "place": "The Anvil of Stone",
@@ -26660,7 +26864,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "OAR"
+    "region": "OAR",
+    "description": "A flat-topped mountain about 214 leagues north-west of Meera, shaped like a smith's anvil. Smuggler's Cove lies 39 leagues to the north-east, and the Twin Hills on the Morheim border 56 leagues to the south."
   },
   "Auril Peak": {
     "place": "Auril Peak",
@@ -26723,7 +26928,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Xandor"
+    "region": "Xandor",
+    "description": "A cold peak about 77 leagues north of Rea Xandor, named for Auril, the Cold Goddess of the elves. Elantis lies 47 leagues to the west."
   },
   "Elantis Faehills": {
     "place": "Elantis Faehills",
@@ -26790,7 +26996,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Xandor"
+    "region": "Xandor",
+    "description": "Fey-touched hills about 56 leagues north-west of Rea Xandor, rising just south of Elantis."
   },
   "Hyrsasm Peaks": {
     "place": "Hyrsasm Peaks",
@@ -26849,7 +27056,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Xandor"
+    "region": "Xandor",
+    "description": "Peaks about 100 leagues west of Rea Xandor, named for Hyrsam, the trickster Prince of Fools. The Feyrian Woods lie 45 leagues to the south."
   },
   "Mourning Walls": {
     "place": "Mourning Walls",
@@ -27144,7 +27352,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Xandor"
+    "region": "Xandor",
+    "description": "A wall of mountains in the far north-west, just 25 leagues south of Ty Rythel. Beyond lies the Crystal Tundra."
   },
   "Mt. Feyr": {
     "place": "Mt. Feyr",
@@ -27327,7 +27536,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Xandor"
+    "region": "Xandor",
+    "description": "A mountain about 78 leagues south-east of Rea Xandor, west of Morheim and south of Xandor. At its base stands the Temple of the Kneeling Knight, said to have close ties to many gods. Pilgrims of the Iron Temple and the Elysian Protectorate come here first; some speak with gods, some are cursed, and some find their path in life."
   },
   "Xandor Faehills": {
     "place": "Xandor Faehills",
@@ -27402,7 +27612,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Xandor"
+    "region": "Xandor",
+    "description": "Fey-touched hills about 61 leagues east of Rea Xandor, bordering the Ancient Woodlands of Xandor, 43 leagues to the south-west."
   },
   "Blunder hills": {
     "place": "Blunder hills",
@@ -27485,7 +27696,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Xecuria"
+    "region": "Xecuria",
+    "description": "A line of hills, rocky outcrops and small mountains running north to south, about 143 leagues north of Mistvalley Keep. They separate the Winter Woods from the Usuall basin and force a long detour on anyone travelling to Usuall. Rumour says dragons nest among them."
   },
   "Dagger Peaks": {
     "place": "Dagger Peaks",
@@ -27632,7 +27844,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Xecuria"
+    "region": "Xecuria",
+    "description": "A rocky, sharp-edged range about 118 leagues south of Mistvalley Keep, guarding the approach to the Dynasty's southern lands. Hearth lies 25 leagues to the north-east and Freeton 61 leagues to the south."
   },
   "Mourning Mountains": {
     "place": "Mourning Mountains",
@@ -27883,7 +28096,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Xecuria"
+    "region": "Xecuria",
+    "description": "A long, bleak range in the far north of Xecuria, about 255 leagues from Mistvalley Keep. The people of Sledge, 48 leagues to the south-west, are working to map the range and the riches it holds. The dwarven lands of Torruhn lie 51 leagues south."
   },
   "Mt. Esper": {
     "place": "Mt. Esper",
@@ -28010,7 +28224,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Xecuria"
+    "region": "Xecuria",
+    "description": "A peak about 83 leagues south-east of Mistvalley Keep, above the Esperian Woods. Esper Falls spills from its southern flank, and the town of Hearth sits 19 leagues below it."
   },
   "Mt. Winvern": {
     "place": "Mt. Winvern",
@@ -28053,7 +28268,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Xecuria"
+    "region": "Xecuria",
+    "description": "A mountain just 33 leagues south-east of Mistvalley Keep, standing over the Crystal Mines, 16 leagues away, and the stronghold of Somarden, 23 leagues to the south-west."
   },
   "Sickle Mountains": {
     "place": "Sickle Mountains",
@@ -28212,7 +28428,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Yuntas-Mire"
+    "region": "Yuntas-Mire",
+    "description": "A curved range about 61 leagues north-west of Yuntas, between the Hold of Civilization and the Shard Mountains."
   },
   "The Shard Mountains": {
     "place": "The Shard Mountains",
@@ -28503,7 +28720,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Yuntas-Mire"
+    "region": "Yuntas-Mire",
+    "description": "Jagged mountains about 82 leagues west of Yuntas, marking the southern end of the city-states' lands. Sutherland Keep lies 38 leagues to the south-west."
   },
   "Dreamshard Depths": {
     "place": "Dreamshard Depths",
@@ -28635,7 +28853,7 @@
     ],
     "type": "Ocean/Water",
     "region": "Collective",
-    "leader": "Gunthur Eshlemen, 200"
+    "description": "The deep, dark waters south of the Collective, stretching away from the Dreamshard coast toward the divided continent. The northern reaches are sheltered by a scatter of islands around Anchorage Vista; beyond them the sea is riddled with monsters, and the Dead Continent lies to the east.\n\nSailors use the Depths as the quickest sea road between the Collective, Morheim and the Ocean's Alliance Republic, and pay well for captains who know them."
   },
   "Atlashire Inlet (Cove)": {
     "place": "Atlashire Inlet (Cove)",
@@ -28838,7 +29056,8 @@
       ]
     ],
     "type": "Ocean/Water",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "An inlet on the western coast of Creatus, about 170 leagues west of Gedad, opening onto Atlashire Cove, 59 leagues to the north-east."
   },
   "The Sea of the Gods": {
     "place": "The Sea of the Gods",
@@ -28961,7 +29180,8 @@
       ]
     ],
     "type": "Ocean/Water",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "The cold sea north of Creatus and Morheim. Some sailors have gone further north into its unknown waters, but few have returned. Those who did, and have since died, told of a warm land beyond the freezing storms with a palace that dwarfs everything around it."
   },
   "Tortlewall Reef": {
     "place": "Tortlewall Reef",
@@ -29124,7 +29344,8 @@
       ]
     ],
     "type": "Ocean/Water",
-    "region": "Far Lands"
+    "region": "Far Lands",
+    "description": "Known as the Sea-Gates of the Ikidian, Tortlewall Reef guards the approach to the Ikidian Jungle from the sea, about 208 leagues south of Neverport."
   },
   "Angel's Route": {
     "place": "Angel's Route",
@@ -29147,7 +29368,8 @@
         2615,
         6491
       ]
-    ]
+    ],
+    "description": "A sea route about 192 leagues east of Meera, linking Angelfer Island, MesaPort and Far Water. Merchant ships favour it for its calm water."
   },
   "The Meerilian Islands": {
     "place": "The Meerilian Islands",
@@ -29282,7 +29504,8 @@
       ]
     ],
     "type": "Ocean/Water",
-    "region": "OAR"
+    "region": "OAR",
+    "description": "A scattering of remote islands far out in the Meerilian Ocean, about 345 leagues east of Meera and 60 leagues beyond Pirates Sanctum. Few charts show them accurately, and fewer captains choose to go there. Beyond them lies the Endless Ocean."
   },
   "The Meerilian Ocean": {
     "place": "The Meerilian Ocean",
@@ -29637,7 +29860,8 @@
       ]
     ],
     "type": "Ocean/Water",
-    "region": "OAR"
+    "region": "OAR",
+    "description": "The wide ocean east of Meera that gives the capital its name. Its coastal waters carry the Republic's trade, but the deep water belongs to pirates and sea beasts, so most captains keep the coast in sight. Far beyond, the Everstorm rages without end."
   },
   "Realm's Reach (South)": {
     "place": "Realm's Reach (South)",
@@ -29944,7 +30168,8 @@
       ]
     ],
     "type": "Ocean/Water",
-    "region": "Shattered Isles"
+    "region": "Shattered Isles",
+    "description": "The open southern sea beyond the Shattered Isle Archipelago, stretching away toward waters few have charted. The Shattered Islands lie 51 leagues to the north-east."
   },
   "Aurillian Ocean": {
     "place": "Aurillian Ocean",
@@ -30163,7 +30388,8 @@
       ]
     ],
     "type": "Ocean/Water",
-    "region": "Xandor"
+    "region": "Xandor",
+    "description": "The cold ocean north-west of Xandor, between the mainland and the frozen Wastes of Aurillis."
   },
   "Domain of the Lurker": {
     "place": "Domain of the Lurker",
@@ -30358,7 +30584,8 @@
       ]
     ],
     "type": "Ocean/Water",
-    "region": "Xandor"
+    "region": "Xandor",
+    "description": "Dark water about 167 leagues north-east of Rea Xandor. Sailors avoid it, saying something ancient lurks in its depths. Val'Alora lies 61 leagues to the south."
   },
   "Nancy's Reef": {
     "place": "Nancy's Reef",
@@ -30453,7 +30680,8 @@
       ]
     ],
     "type": "Ocean/Water",
-    "region": "Xandor"
+    "region": "Xandor",
+    "description": "A scattered reef far out in the north-eastern sea, off the coast of Creatus. Ships keep well clear of its shallow rocks."
   },
   "Reef of Captain Leadhand": {
     "place": "Reef of Captain Leadhand",
@@ -30592,7 +30820,8 @@
       ]
     ],
     "type": "Ocean/Water",
-    "region": "Xandor"
+    "region": "Xandor",
+    "description": "A long chain of reefs and islets far to the north-east, named after the pirate Captain Leadhand. Pirates of the Lead Hand Legion are said to know its hidden channels better than anyone."
   },
   "Spirit Bay": {
     "place": "Spirit Bay",
@@ -30687,7 +30916,8 @@
       ]
     ],
     "type": "Ocean/Water",
-    "region": "Xandor"
+    "region": "Xandor",
+    "description": "A bay about 179 leagues west of Rea Xandor. Fishermen say the mist that rolls in here at dusk takes the shapes of drowned sailors. The Mourning Mountains lie 68 leagues to the south-west."
   },
   "White Bay": {
     "place": "White Bay",
@@ -30774,7 +31004,8 @@
       ]
     ],
     "type": "Ocean/Water",
-    "region": "Xandor"
+    "region": "Not Alligned",
+    "description": "A bay on the northern shore of the divided continent, just 23 leagues south-west of Fernn. Fernn Waters lies 33 leagues to the north, and the Scalded Outlands 50 leagues to the west."
   },
   "Oberon Reef": {
     "place": "Oberon Reef",
@@ -30933,7 +31164,8 @@
       ]
     ],
     "type": "Ocean/Water",
-    "region": "Xecuria"
+    "region": "Xecuria",
+    "description": "A reef off Xecuria's south-western coast, about 48 leagues from Oberon Ports. Ships bound for Oberon steer wide of it, and pilots who know its channels are well paid."
   },
   "Yuntas Sea": {
     "place": "Yuntas Sea",
@@ -31400,7 +31632,8 @@
       ]
     ],
     "type": "Ocean/Water",
-    "region": "Yuntas-Mire"
+    "region": "Yuntas-Mire",
+    "description": "The sea between the Dead Continent, the Far Lands and the Shattered Isle Archipelago. Its deepest stretch is the Dead Water Deep, guarded by the Meera Trading Company's Sea Lords."
   },
   "The Great Stone Road": {
     "place": "The Great Stone Road",
@@ -31623,7 +31856,8 @@
       ]
     ],
     "type": "Point of Interest",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "The paved backbone of trade in Morheim, running from the farmlands of Lunalem east through the Endless Forest toward the eastern coast. Built in the early centuries of the Haps to bind the recovering kingdom together, it is patrolled by the Iron Temple.\n\nThis stretch passes about 49 leagues east of Boscus Pass and 37 leagues west of Coval. Bandits and beasts have made it dangerous of late."
   },
   "The Great Stone Road (2)": {
     "place": "The Great Stone Road",
@@ -31646,7 +31880,8 @@
         3467,
         4649
       ]
-    ]
+    ],
+    "description": "The eastern stretch of the Great Stone Road, about 328 leagues east of Korthal. It passes within 15 leagues of the village of Coval, which shelters travellers down its own trail, before running on toward Borderton, 60 leagues to the east.\n\nThe Hellcrawl Forest lies 65 leagues to the south-east."
   },
   "The Twin Hills (GreatGaunt + Arden)": {
     "place": "The Twin Hills (GreatGaunt + Arden)",
@@ -31733,7 +31968,8 @@
       ]
     ],
     "type": "Point of Interest",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "Two prominent hills, GreatGaunt and Arden, standing near Morheim's eastern border about 441 leagues from Korthal. They are a familiar landmark for travellers between the kingdom and the Republic, and the port of Ardenport lies just 46 leagues to the east.\n\nThe Anvil of Stone rises 56 leagues to the north, and the Great Stone Road passes 51 leagues to the south."
   },
   "The Trail of Bridges": {
     "place": "The Trail of Bridges",
@@ -31756,7 +31992,8 @@
         2658,
         1482
       ]
-    ]
+    ],
+    "description": "A road of many bridges about 97 leagues east of Mistvalley Keep, crossing the rivers and gorges between Esperia, Revari and Still Creek. It runs close to the border with the Collective, with Montistum 39 leagues to the north-east."
   },
   "The Guarded Coast": {
     "place": "The Guarded Coast",
@@ -31895,7 +32132,8 @@
       ]
     ],
     "type": "Shores/Coasts",
-    "region": "Collective"
+    "region": "Collective",
+    "description": "A long stretch of coastline in the south-east of the Collective, about 117 leagues from The Hold, beginning some 56 leagues east of Claw Harbour. Cliffs and reefs make landing difficult, which has kept raiders away for generations and given the coast its name.\n\nFishing villages cling to the few safe coves, trading with Claw Harbour by small boat."
   },
   "The Dead Coast": {
     "place": "The Dead Coast",
@@ -31998,7 +32236,8 @@
       ]
     ],
     "type": "Shores/Coasts",
-    "region": "Far Lands"
+    "region": "Far Lands",
+    "description": "A barren coastline in the west of the Far Lands, about 171 leagues north-west of Neverport. Trigg's Landing lies 41 leagues to the north. Little grows here, and few ships put in."
   },
   "Capital Channel": {
     "place": "Capital Channel",
@@ -32233,7 +32472,8 @@
       ]
     ],
     "type": "Shores/Coasts",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "The broad channel between the southern coast of Morheim and the divided continent, about 351 leagues from Korthal. Merchant ships use it to reach the Capital Inlet and the cities of the interior.\n\nTremmor Falls lies 50 leagues to the south-west, and the dark woods of Rage Hollow 58 leagues to the north-east."
   },
   "Capital Inlet": {
     "place": "Capital Inlet",
@@ -32432,7 +32672,8 @@
       ]
     ],
     "type": "Shores/Coasts",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "Often mistaken for a great lake, the Capital Inlet is in fact a direct route to the Continental River and the ocean trade, about 137 leagues south-east of Korthal. To the west rise the mountains, with Lyric and the University beyond; to the east lie more of Morheim, its forests and the Battle-Hardened Plains.\n\nLunalem lies 57 leagues to the north-east, and Serpent's Pass 39 leagues to the north-west."
   },
   "Citizen's Path": {
     "place": "Citizen's Path",
@@ -32639,7 +32880,8 @@
       ]
     ],
     "type": "Shores/Coasts",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "A busy waterway and shoreline route about 114 leagues south of Korthal, just 17 leagues north-east of Mattermont. Ferries and small boats carry townsfolk, nobles and goods along it daily.\n\nSerpent's Pass lies 43 leagues to the east."
   },
   "Serpent's Pass": {
     "place": "Serpent's Pass",
@@ -32682,7 +32924,8 @@
       ]
     ],
     "type": "Shores/Coasts",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "A winding channel about 109 leagues south of Korthal, named for its twisting course and, some say, for what once swam in it. It links the waters near Mattermont with the Capital Inlet, 39 leagues to the south-east.\n\nCitizen's Path lies 43 leagues to the west."
   },
   "The Forgotten Shores": {
     "place": "The Forgotten Shores",
@@ -32829,7 +33072,8 @@
       ]
     ],
     "type": "Shores/Coasts",
-    "region": "Nightgrove"
+    "region": "Nightgrove",
+    "description": "The southern coast of the Forbidden Lands of Nightgrove. Ships rarely land here: the forest comes down to the water, and every kingdom forbids entering the Nightgrove."
   },
   "Cemetery of the Forgotten": {
     "place": "Cemetery of the Forgotten",
@@ -32888,7 +33132,8 @@
       ]
     ],
     "type": "Shores/Coasts",
-    "region": "OAR"
+    "region": "OAR",
+    "description": "A coastline along the separated subcontinent of the Republic, following one of its most popular trade routes. Offshore runs a rough, treacherous stone reef known for sinking ships, and tales of the loot waiting in the wrecks are told in every harbour tavern. Ruslet lies 39 leagues to the north-east."
   },
   "Shimmerian Coast": {
     "place": "Shimmerian Coast",
@@ -33023,7 +33268,8 @@
       ]
     ],
     "type": "Shores/Coasts",
-    "region": "OAR"
+    "region": "OAR",
+    "description": "The coast north of Meera, running past the city of Smit, 27 leagues to the north. The water here glitters in the sun, which gives the coast its name, and merchants of the Shimmerian Coast are said to pay the Shade-Bringers for protection."
   },
   "The Andalin Coast": {
     "place": "The Andalin Coast",
@@ -33266,7 +33512,8 @@
       ]
     ],
     "type": "Shores/Coasts",
-    "region": "Xecuria"
+    "region": "Xecuria",
+    "description": "The western coastline of Xecuria around KingsPort, about 103 leagues west of Mistvalley Keep. Fishing villages and watchtowers line the shore, and KingsPort's docks begin 28 leagues to the east."
   },
   "The Shores of Zirconia": {
     "place": "The Shores of Zirconia",
@@ -33361,7 +33608,8 @@
       ]
     ],
     "type": "Shores/Coasts",
-    "region": "Xecuria"
+    "region": "Xecuria",
+    "description": "The coastline north-west of Zirconia, about 218 leagues south of Mistvalley Keep. The sheltered waters here serve Zirconia's shipyards, and Oberon Reef lies 55 leagues to the west."
   },
   "The Yuntas Coast": {
     "place": "The Yuntas Coast",
@@ -33384,7 +33632,8 @@
         1798,
         4259
       ]
-    ]
+    ],
+    "description": "The coastline east of Yuntas, about 53 leagues from the city. Barsellaq lies 30 leagues to the north-west."
   },
   "The Great Falls of Azam": {
     "place": "The Great Falls of Azam",
@@ -33419,7 +33668,8 @@
       ]
     ],
     "type": "Waterfall",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "A great waterfall about 133 leagues south of Gedad, below the Patola Mountain Range, 20 leagues to the west. The Patola Woods lie 25 leagues to the south."
   },
   "The Everfalls": {
     "place": "The Everfalls",
@@ -33482,7 +33732,8 @@
       ]
     ],
     "type": "Waterfall",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "A massive waterfall about 362 leagues east of Korthal, where the great river near Groggwood plunges toward the Flurham inlet. The roar of the Everfalls can be heard from Groggwood, 32 leagues to the west.\n\nThe Patola Mountain Range rises 40 leagues to the north, and the Great Falls of Azam lie 47 leagues to the north-east."
   },
   "Esper Falls": {
     "place": "Esper Falls",
@@ -33505,7 +33756,8 @@
       ]
     ],
     "type": "Waterfall",
-    "region": "Xecuria"
+    "region": "Xecuria",
+    "description": "A waterfall pouring from the southern flank of Mt. Esper, about 93 leagues south-east of Mistvalley Keep. The resort town of Hearth sits on its crest, just 9 leagues away."
   },
   "Tremmor Falls": {
     "place": "Tremmor Falls",
@@ -33588,7 +33840,8 @@
       ]
     ],
     "type": "Waterfall",
-    "region": "Yuntas-Mire"
+    "region": "Yuntas-Mire",
+    "description": "A waterfall in the north of the Dead Continent, about 158 leagues west of Mire'Seil. The Underdark Guard Post lies 46 leagues to the south-west, and the Capital Channel 50 leagues to the north-east."
   },
   "The Isles of Ice": {
     "place": "The Isles of Ice",
@@ -33793,7 +34046,8 @@
       ]
     ],
     "type": "Ocean/Water",
-    "region": "Not Alligned"
+    "region": "Not Alligned",
+    "description": "Known to everyone in Morheim, Fernn Waters is a central hub of the kingdom's trade, where the southern Dreamshard Depths, the Continental River and the Capital Inlet meet. There are no official ports, but royal warships patrol often to watch traffic bound for the capital. Fernn lies 36 leagues to the south-east.\n\nThe water runs deep, and several ships are known to have sunk here; none has ever been found, and no one knows what lies at the bottom. Legend tells of a monster that scuttles along the bed eating whatever it finds, though attacks on ships here are very rare."
   },
   "Ocean's Alliance Republic": {
     "place": "Ocean's Alliance Republic",
@@ -33998,8 +34252,9 @@
     ],
     "type": "City/Settlement",
     "region": "OAR",
-    "leader": "Tanver, 61",
-    "alias": "Meera"
+    "leader": "Gregory, 51",
+    "alias": "Meera",
+    "description": "The capital of the Ocean's Alliance Republic is a dense island hill-city built on and around an old volcano, its paths and roads cutting through every slope. With a population of more than 800,000, it is a sight to behold. Meera lives on the goods it imports and exports and on the fish of the Meerilian Ocean, and its port-masters keep a close eye on everyone who docks.\n\nThe Castle of Meera sits atop the main hill, filling much of the volcano's mouth behind its own wall and gate. Its highest peak holds the private quarters of the Naval Chancellor, Gregory, and no one enters without business with a high-ranking official. The city also holds a volcanic forge, the Meera Trading Company's warehouses, the Iron Temple, a University branch, the Artificer's College, the Musician's Guild and a church. Rumour says the Shade-Bringers keep a hideout somewhere in its streets."
   },
   "Crystal Mines": {
     "place": "Crystal Mines",
@@ -34121,7 +34376,8 @@
         1875.5
       ]
     ],
-    "type": "Point of Interest"
+    "type": "Point of Interest",
+    "description": "Ruins in the south of the Nightgrove, 47 leagues south-west of Onyx Mountain. Their builders are unknown, and few have ever seen them up close."
   },
   "The Hollow Peninsula": {
     "place": "The Hollow Peninsula",
@@ -34320,7 +34576,8 @@
       ]
     ],
     "type": "Island(s)",
-    "region": "Yuntas-Mire"
+    "region": "Yuntas-Mire",
+    "description": "A scatter of islands off the coast of Yuntas-Mire, about 112 leagues north-east of Yuntas, between Ousoul-Droth, Fallmoer and Vassalqar."
   },
   "The Free Coast": {
     "place": "The Fiery Coast",
@@ -34455,7 +34712,8 @@
       ]
     ],
     "type": "Shores/Coasts",
-    "region": "Yuntas-Mire"
+    "region": "Yuntas-Mire",
+    "description": "The coastline south of Mire'Seil, about 53 leagues from the city, running past Tineihm. The Faven of Fire lies just 14 leagues offshore."
   },
   "Whale Tail Islands": {
     "place": "Whale Tail Islands",
@@ -34521,7 +34779,8 @@
         4936.5
       ]
     ],
-    "type": "Island(s)"
+    "type": "Island(s)",
+    "description": "A chain of islands off the coast of Yuntas-Mire, about 41 leagues east of Fallmoer, named for their resemblance to a whale's tail breaking the surface."
   },
   "Forest Spine Mtn. Range": {
     "place": "Forest Spine Mtn. Range",
@@ -34687,7 +34946,8 @@
         4398
       ]
     ],
-    "type": "Mountain"
+    "type": "Mountain",
+    "description": "A long ridge of forested mountains running along the edge of the Endless Forest, just 12 leagues away. Boscus Pass lies 50 leagues to the south."
   },
   "Mytre Peak": {
     "place": "Mytre Peak",
@@ -34737,7 +34997,8 @@
         4056.5
       ]
     ],
-    "type": "Mountain"
+    "type": "Mountain",
+    "description": "A peak about 46 leagues north-west of Boscus Pass, rising over Joultou Grove, 38 leagues to the south-west, and the Endless Forest, 45 leagues to the east."
   },
   "Elmonn Island": {
     "place": "Elmonn Island",
@@ -34940,7 +35201,8 @@
       ]
     ],
     "type": "Island(s)",
-    "region": "Xecuria"
+    "region": "Xecuria",
+    "description": "The island off Xecuria's south-western coast that is home to West Warden, one of the Dynasty's oldest cities. Its people live by mining, fishing and lumber."
   },
   "Andale Islands": {
     "place": "Andale Islands",
@@ -35134,7 +35396,8 @@
         539
       ]
     ],
-    "type": "Island(s)"
+    "type": "Island(s)",
+    "description": "A scatter of islands off the coast of Xecuria."
   },
   "N. Blunder Hills": {
     "place": "N. Blunder Hills",
@@ -35288,7 +35551,8 @@
         1177
       ]
     ],
-    "type": "Mountain"
+    "type": "Mountain",
+    "description": "The northern end of the Blunder Hills, where the range climbs higher and colder toward the dwarven lands. Lake Harmony lies 31 leagues to the east."
   },
   "Agonia Foothills": {
     "place": "Agonia Foothills",
@@ -35499,7 +35763,8 @@
       ]
     ],
     "type": "Region",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "A mirror of the Ekhis Hills, the Agonia Foothills are mostly home to gnomes, halflings and elves. The hills are lush, green and hidden from common view. Their prosperity is a closely guarded secret, and travellers often pass them by. They lie about 120 leagues north-east of Gedad, above the Firbolg Shallows."
   },
   "Tawere Forest": {
     "place": "Tawere & Watere Forests",
@@ -35790,7 +36055,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "A forest about 223 leagues east of Gedad, on the border with Xandor; the elven town of Rhûn lies 45 leagues to the east. The Orc Hills rise 56 leagues to the south."
   },
   "The Great Stone Road (3)": {
     "place": "The Great Stone Road",
@@ -35813,7 +36079,8 @@
       ]
     ],
     "type": "Point of Interest",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "The far eastern end of the Great Stone Road, about 455 leagues from Korthal, where the road leaves Morheim and enters the lands of the Ocean's Alliance Republic. The city of Smit lies 61 leagues to the east and Ardenport 67 leagues to the north-east.\n\nThe Twin Hills stand 51 leagues to the north."
   },
   "Borderton Woodlands": {
     "place": "Borderton Woodlands",
@@ -36008,7 +36275,8 @@
       ]
     ],
     "type": "Forest",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "A stretch of forest about 33 leagues north of Borderton, near Morheim's eastern border. Woodcutters and Grove Striders from Borderton work its edges.\n\nThe Twin Hills stand about 62 leagues to the east."
   },
   "Mt. Teribrand": {
     "place": "Mt. Teribrand",
@@ -36135,7 +36403,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Collective"
+    "region": "Collective",
+    "description": "A lone, steep peak at the southern end of the Claw of the World, about 97 leagues south-west of The Hold. Few climb it; its slopes are loose and the winds unpredictable.\n\nWillowGlade lies about 51 leagues to the north. From Teribrand's upper slopes, shepherds say, you can see the dark canopy of the Nightgrove stretching away to the south."
   },
   "Aethria": {
     "place": "Aethria",
@@ -36538,7 +36807,8 @@
       ]
     ],
     "type": "City/Settlement",
-    "region": "Nightgrove"
+    "region": "Nightgrove",
+    "description": "A settlement deep in the Forbidden Lands of Nightgrove. The Nightgrove is a largely unexplored and fabled forest of enormous trees, said to be home to unicorns, dragons and perhaps even gods, and strongly connected to the Feywild and the Shadowfell. Little reliable is known of Aethria, since every kingdom forbids travel into the Nightgrove."
   },
   "Faven of Fire": {
     "place": "Faven of Fire",
@@ -36721,7 +36991,8 @@
       ]
     ],
     "type": "Island(s)",
-    "region": "Yuntas-Mire"
+    "region": "Yuntas-Mire",
+    "description": "A small island group off the Free Coast, about 57 leagues south of Mire'Seil, named for the red glow of its rocks at sunset."
   },
   "The Lurker's  Vale": {
     "place": "The Lurker's  Vale",
@@ -36804,7 +37075,8 @@
       ]
     ],
     "type": "Ocean/Water",
-    "region": "Aurillis"
+    "region": "Aurillis",
+    "description": "A narrow, deep inlet on the coast of the Wastes of Aurillis. Sailors who have seen it say the water is unnaturally dark and still."
   },
   "The Wastes of Aurillis": {
     "place": "The Wastes of Aurillis",
@@ -37491,7 +37763,8 @@
       ]
     ],
     "type": "Region",
-    "region": "Aurillis"
+    "region": "Aurillis",
+    "description": "A frozen waste of ice and snow on the great northern island across the Aurillian Ocean, named for Auril, the Cold Goddess. Lake Shimmer lies 30 leagues to the east."
   },
   "Hammerstone Mountains": {
     "place": "Hammerstone Mountains",
@@ -38094,7 +38367,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Yuntas-Mire"
+    "region": "Yuntas-Mire",
+    "description": "The mountains at whose foot the city-states of Yuntas-Mire begin. Katsu-Tal lies 31 leagues to the south-west, and the Underdark Guard Post 33 leagues to the north."
   },
   "Shattered Islands": {
     "place": "Shattered Islands",
@@ -38257,7 +38531,8 @@
       ]
     ],
     "type": "City/Settlement",
-    "region": "Shattered Isles"
+    "region": "Shattered Isles",
+    "description": "Known as the Range of Broken Clans, these are the rugged islands that give the Shattered Isle Archipelago its name. The archipelago has no capital: each island acts and rules on its own, but all seat a representative on a shared council and make the big decisions together with equal votes."
   },
   "Mt. Sledge": {
     "place": "Mt. Sledge",
@@ -38476,7 +38751,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Xecuria"
+    "region": "Xecuria",
+    "description": "A cold peak about 229 leagues north of Mistvalley Keep, giving its name to the town of Sledge, 40 leagues to the south-east. Frostling Stronghold, on the border with Xandor, lies 30 leagues to the west."
   },
   "The Island on the lake": {
     "place": "The Island on the lake",
@@ -38555,7 +38831,8 @@
       ]
     ],
     "type": "Island(s)",
-    "region": "Not Alligned"
+    "region": "Not Alligned",
+    "description": "An island in the middle of the Great Mountain Lake, 12 leagues from its western shore. Here the World Turtle, said to be an avatar of Lunas, turned to stone after the Shine. Oogway the monk lives on the island as guide to the World Turtle."
   },
   "East Capital Mountains": {
     "place": "East Capital Mountains",
@@ -38822,7 +39099,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Morheim"
+    "region": "Morheim",
+    "description": "A rugged range about 76 leagues south-west of Korthal. The mountain-pass town of Bright Stone sits 26 leagues to the north-west, and the inlet city of Elvene 24 leagues to the south.\n\nThe mines of Elvene reach into the range's lower slopes."
   },
   "Orc Hills": {
     "place": "Orc Hills",
@@ -39041,7 +39319,8 @@
       ]
     ],
     "type": "Mountain",
-    "region": "Creatus"
+    "region": "Creatus",
+    "description": "Rugged hills about 224 leagues east of Gedad, just 25 leagues east of the Covert. Orc clans have hunted and fought across them for generations."
   },
   "Measure of Distance": {
     "place": "Measure of Distance",
@@ -39317,7 +39596,8 @@
       ]
     ],
     "type": "Ocean/Water",
-    "region": "Not Alligned"
+    "region": "Not Alligned",
+    "description": "The open ocean beyond the Meerilian Islands, stretching east toward the Everstorm. Very few ships go this far."
   },
   "The Night Sea": {
     "place": "The Night Sea",
@@ -39615,6 +39895,7 @@
         3541.1907601822304
       ]
     ],
-    "type": "Ocean/Water"
+    "type": "Ocean/Water",
+    "description": "A dark stretch of sea known to sailors for moonless nights and dangerous currents."
   }
 }
