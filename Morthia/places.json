@@ -7618,7 +7618,7 @@
     "type": "City/Settlement",
     "region": "Xecuria",
     "leader": "Sam, 56",
-    "description": "A bustling city of ocean and land trade on the Andalin Coast, west of Mistvalley Keep. Its docks stretch for kilometres, and sailors are always loading and unloading cargo. A line of houses outside the enormous stone walls offers temporary lodging for captains and importers. Ships enter through the main port gates, a 70-foot stone and brick arch flanked by two round towers, where guards check every cargo.\n\nThe port has slowed in recent years; it is lucky if more than half its berths are busy. KingsPort was founded long ago by Sarym Grandjoy, and it was here that a common old man was found worthy to become the first king of the Haps. The town lives on trade, fishing and farming.\n\n5 days' travel by carriage from Elafi Field."
+    "description": "A bustling city of ocean and land trade on the Andalin Coast, west of Mistvalley Keep. Its docks stretch for kilometres, and sailors are always loading and unloading cargo. A line of houses outside the enormous stone walls offers temporary lodging for sailors and importers. Ships enter through the main port gates, a 70-foot stone and brick arch flanked by two round towers, where guards check every cargo.\n\nThe port has slowed in recent years; it is lucky if more than half its berths are busy. KingsPort was founded long ago by Sarym Grandjoy, and it was here that a common old man was found worthy to become the first king of the Haps. The town lives on trade, fishing and farming.\n\n5 days' travel by carriage from Elafi Field."
   },
   "Mistvalley Keep": {
     "place": "Mistvalley Keep",
@@ -28853,7 +28853,7 @@
     ],
     "type": "Ocean/Water",
     "region": "Collective",
-    "description": "The deep, dark waters south of the Collective, stretching away from the Dreamshard coast toward the divided continent. The northern reaches are sheltered by a scatter of islands around Anchorage Vista; beyond them the sea is riddled with monsters, and the Dead Continent lies to the east.\n\nSailors use the Depths as the quickest sea road between the Collective, Morheim and the Ocean's Alliance Republic, and pay well for captains who know them.\n\nSailors say the waters are named for the dreams that come to those who sleep at sea here: vivid, unsettling and sometimes true. Captains who know the Depths swear by a simple rule, never to sail them on the night of a new Lune."
+    "description": "The deep, dark waters south of the Collective, stretching away from the Dreamshard coast toward the divided continent. The northern reaches are sheltered by a scatter of islands around Anchorage Vista; beyond them the sea is riddled with monsters, and the Dead Continent lies to the east.\n\nSailors use the Depths as the quickest sea road between the Collective, Morheim and the Ocean's Alliance Republic, and pay well for sailors who know them.\n\nSailors say the waters are named for the dreams that come to those who sleep at sea here: vivid, unsettling and sometimes true. sailors who know the Depths swear by a simple rule, never to sail them on the night of a new Lune."
   },
   "Atlashire Inlet (Cove)": {
     "place": "Atlashire Inlet (Cove)",
@@ -29505,7 +29505,7 @@
     ],
     "type": "Ocean/Water",
     "region": "OAR",
-    "description": "A scattering of remote islands far out in the Meerilian Ocean, east of Meera and beyond Pirates Sanctum. Few charts show them accurately, and fewer captains choose to go there. Beyond them lies the Endless Ocean.\n\nPirates and smugglers make use of the islands, but so, the stories say, does something older: the ruins of a great stone harbour lie half-sunk on the largest island, its carvings facing east toward the Everstorm."
+    "description": "A scattering of remote islands far out in the Meerilian Ocean, east of Meera and beyond Pirates Sanctum. Few charts show them accurately, and fewer sailors choose to go there. Beyond them lies the Endless Ocean.\n\nPirates and smugglers make use of the islands, but so, the stories say, does something older: the ruins of a great stone harbour lie half-sunk on the largest island, its carvings facing east toward the Everstorm."
   },
   "The Meerilian Ocean": {
     "place": "The Meerilian Ocean",
@@ -29861,7 +29861,7 @@
     ],
     "type": "Ocean/Water",
     "region": "OAR",
-    "description": "The wide ocean east of Meera that gives the capital its name. Its coastal waters carry the Republic's trade, but the deep water belongs to pirates and sea beasts, so most captains keep the coast in sight. Far beyond, the Everstorm rages without end.\n\nOn calm nights, whole schools of glowing fish rise to the surface and turn the sea silver for miles. Republic sailors call it the Silver Tide and take it as a sign of a safe passage."
+    "description": "The wide ocean east of Meera that gives the capital its name. Its coastal waters carry the Republic's trade, but the deep water belongs to pirates and sea beasts, so most sailors keep the coast in sight. Far beyond, the Everstorm rages without end.\n\nOn calm nights, whole schools of glowing fish rise to the surface and turn the sea silver for miles. Republic sailors call it the Silver Tide and take it as a sign of a safe passage."
   },
   "Realm's Reach (South)": {
     "place": "Realm's Reach (South)",
@@ -30169,7 +30169,7 @@
     ],
     "type": "Ocean/Water",
     "region": "Shattered Isles",
-    "description": "The open southern sea beyond the Shattered Isle Archipelago, stretching away toward waters few have charted. The Shattered Islands lie to the north-east.\n\nShattered Isles captains tell of a sea-wall of fog far to the south that never moves and never lifts. Ships that sail into it come back weeks later, if they come back at all, with their crews unable to agree on what they saw."
+    "description": "The open southern sea beyond the Shattered Isle Archipelago, stretching away toward waters few have charted. The Shattered Islands lie to the north-east.\n\nShattered Isles sailors tell of a sea-wall of fog far to the south that never moves and never lifts. Ships that sail into it come back weeks later, if they come back at all, with their crews unable to agree on what they saw."
   },
   "Aurillian Ocean": {
     "place": "Aurillian Ocean",
@@ -31165,7 +31165,7 @@
     ],
     "type": "Ocean/Water",
     "region": "Xecuria",
-    "description": "A reef off Xecuria's south-western coast, some way from Oberon Ports. Ships bound for Oberon steer wide of it, and pilots who know its channels are well paid.\n\nThe reef is a ship graveyard, and the masts of a dozen wrecks rise from the water at low tide. Divers of Oberon Ports make a living salvaging them, but the oldest wreck, a great ship with a golden figurehead, has been left alone since the last diver to go aboard came up screaming."
+    "description": "A reef off Xecuria's south-western coast, some way from Oberon Ports. Ships bound for Oberon steer wide of it, and sailors who know its channels are well paid.\n\nThe reef is a ship graveyard, and the masts of a dozen wrecks rise from the water at low tide. Divers of Oberon Ports make a living salvaging them, but the oldest wreck, a great ship with a golden figurehead, has been left alone since the last diver to go aboard came up screaming."
   },
   "Yuntas Sea": {
     "place": "Yuntas Sea",
@@ -32233,7 +32233,7 @@
     ],
     "type": "Travel Route",
     "region": "Far Lands",
-    "description": "A barren coastline in the west of the Far Lands, north-west of Neverport. Trigg's Landing lies to the north. Little grows here, and few ships put in.\n\nThere are no harbours, only a few landing beaches where boats can be hauled ashore, and the nearest help is at Trigg's Landing. Captains charge double to put anyone ashore here, and most insist on payment up front; a beached boat on this coast is rarely seen again."
+    "description": "A barren coastline in the west of the Far Lands, north-west of Neverport. Trigg's Landing lies to the north. Little grows here, and few ships put in.\n\nThere are no harbours, only a few landing beaches where boats can be hauled ashore, and the nearest help is at Trigg's Landing. sailors charge double to put anyone ashore here, and most insist on payment up front; a beached boat on this coast is rarely seen again."
   },
   "Capital Channel": {
     "place": "Capital Channel",
@@ -32669,7 +32669,7 @@
     ],
     "type": "Travel Route",
     "region": "Morheim",
-    "description": "Often mistaken for a great lake, the Capital Inlet is in fact a direct route to the Continental River and the ocean trade, south-east of Korthal. To the west rise the mountains, with Lyric and the University beyond; to the east lie more of Morheim, its forests and the Battle-Hardened Plains.\n\nLunalem lies to the north-east, and Serpent's Pass to the north-west.\n\nGrain barges, timber rafts and river traders crowd the inlet in every season but winter, and berths at its busiest landings must be bought days ahead. Pilots who know its sandbanks hire out for a few silver a day, and those who don't hire one usually end up paying more to be pulled free."
+    "description": "Often mistaken for a great lake, the Capital Inlet is in fact a direct route to the Continental River and the ocean trade, south-east of Korthal. To the west rise the mountains, with Lyric and the University beyond; to the east lie more of Morheim, its forests and the Battle-Hardened Plains.\n\nLunalem lies to the north-east, and Serpent's Pass to the north-west.\n\nGrain barges, timber rafts and river traders crowd the inlet in every season but winter, and berths at its busiest landings must be bought days ahead. sailors who know its sandbanks hire out for a few silver a day, and those who don't hire one usually end up paying more to be pulled free."
   },
   "Citizen's Path": {
     "place": "Citizen's Path",
@@ -32921,7 +32921,7 @@
     ],
     "type": "Travel Route",
     "region": "Morheim",
-    "description": "A winding channel south of Korthal, named for its twisting course and, some say, for what once swam in it. It links the waters near Mattermont with the Capital Inlet, to the south-east.\n\nCitizen's Path lies to the west.\n\nRiver pilots will tell you, for a drink, that the pass was dredged by something long and heavy that swam up from the sea in the Age of Man. Every few years a pilot claims to have seen scales, larger than a cart wheel, glinting below the surface at dusk. Most laugh it off; the pilots never sail the pass at night.\n\nBarges pass in a single file, guided by a licensed pilot who rides the bow and calls out the turns, and passage costs a silver per boat plus a tip for the pilot. Waiting boats gather at the pass's mouth, where a small floating market sells charms, rope and strong drink."
+    "description": "A winding channel south of Korthal, named for its twisting course and, some say, for what once swam in it. It links the waters near Mattermont with the Capital Inlet, to the south-east.\n\nCitizen's Path lies to the west.\n\nRiver sailors will tell you, for a drink, that the pass was dredged by something long and heavy that swam up from the sea in the Age of Man. Every few years a captain claims to have seen scales, larger than a cart wheel, glinting below the surface at dusk. Most laugh it off; the sailors never sail the pass at night.\n\nBarges pass in a single file, guided by a licensed captain who rides the bow and calls out the turns, and passage costs a silver per boat plus a tip for the captain. Waiting boats gather at the pass's mouth, where a small floating market sells charms, rope and strong drink."
   },
   "The Forgotten Shores": {
     "place": "The Forgotten Shores",
@@ -33265,7 +33265,7 @@
     ],
     "type": "Travel Route",
     "region": "OAR",
-    "description": "The coast north of Meera, running past the city of Smit, to the north. The water here glitters in the sun, which gives the coast its name, and merchants of the Shimmerian Coast are said to pay the Shade-Bringers for protection.\n\nCoastal traders hop from village to village along the shore, and passage on one costs a few coppers per leg; most captains sail only by day. Merchants here pay a quiet 'harbour fee' that no official ever collects, and travellers are advised to ask no questions about it."
+    "description": "The coast north of Meera, running past the city of Smit, to the north. The water here glitters in the sun, which gives the coast its name, and merchants of the Shimmerian Coast are said to pay the Shade-Bringers for protection.\n\nCoastal traders hop from village to village along the shore, and passage on one costs a few coppers per leg; most sailors sail only by day. Merchants here pay a quiet 'harbour fee' that no official ever collects, and travellers are advised to ask no questions about it."
   },
   "The Andalin Coast": {
     "place": "The Andalin Coast",
@@ -39548,7 +39548,7 @@
       ]
     ],
     "type": "Ocean/Water",
-    "description": "A dark stretch of sea known to sailors for moonless nights and dangerous currents.\n\nSailors say the stars above the Night Sea do not match the stars anywhere else, and navigators who rely on them end up miles from where they meant to be. Experienced captains steer by the current and the taste of the water instead, and charge dearly for the knowledge."
+    "description": "A dark stretch of sea known to sailors for moonless nights and dangerous currents.\n\nSailors say the stars above the Night Sea do not match the stars anywhere else, and navigators who rely on them end up miles from where they meant to be. Experienced sailors steer by the current and the taste of the water instead, and charge dearly for the knowledge."
   },
   "The Free Coast": {
     "place": "The Fiery Coast",
