@@ -4,6 +4,8 @@
 // (Editor, Manage regions) on this device until "Log out".
 // Only "logged in" is remembered, never the password, and the links are only
 // shortcuts: every DM page still needs the password to change anything.
+// The DM pages (Editor, Manage regions) send anyone who isn't logged in to the
+// world's map (or the Regions page), and so does Log out.
 // Needs regions.js on the page.
 
 (() => {
@@ -12,6 +14,8 @@
   const root = new URL('.', document.currentScript.src);   // the site's root folder
 
   const loggedIn = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
+  // If the browser won't keep the login (storage blocked), DM pages stay open rather than lock the DM out
+  const canRemember = (() => { try { localStorage.setItem('dm-login-test', '1'); localStorage.removeItem('dm-login-test'); return true; } catch { return false; } })();
   const setLoggedIn = (on) => { try { on ? localStorage.setItem(KEY, '1') : localStorage.removeItem(KEY); } catch { /* private mode */ } };
 
   // The region this page is about, for the Editor link
@@ -28,6 +32,59 @@
     if (text != null) n.textContent = text;
     return n;
   };
+
+  // ---------- DM-only pages ----------
+
+  const onEditor = /\/editor\//.test(location.pathname);
+  const onDmPage = onEditor || /\/manage\//.test(location.pathname);
+
+  // The editor goes to its world's map; Manage regions goes to the Regions page
+  function leaveDmPage() {
+    const target = onEditor
+      ? new URL(`world/index.html?region=${encodeURIComponent(regionKey())}`, root)
+      : new URL('index.html', root);
+    location.replace(target.href);
+  }
+
+  // Same comparison as the editor's Publish (publish.js): only real changes count
+  function normalised(places) {
+    const out = {};
+    for (const k of Object.keys(places || {}).sort()) {
+      const p = places[k] || {};
+      const c = {};
+      for (const f of ['place', 'coords', 'holes', 'type', 'region', 'leader', 'alias', 'description']) {
+        const v = p[f];
+        if (v == null || v === '' || (f === 'holes' && (!Array.isArray(v) || !v.length))) continue;
+        c[f] = v;
+      }
+      out[k] = c;
+    }
+    return JSON.stringify(out);
+  }
+
+  // Does the editor hold changes that aren't on the site yet?
+  async function editorHasUnpublished() {
+    if (!onEditor || typeof placesData !== 'object' || typeof REGION !== 'object') return false;
+    if (window.DMNotes && DMNotes.changed()) return true;
+    try {
+      const live = await (await fetch(REGION.places, { cache: 'no-cache' })).json();
+      return normalised(live) !== normalised(placesData);
+    } catch { return true; }   // can't tell: ask, to be safe
+  }
+
+  async function logOut() {
+    if (onDmPage && await editorHasUnpublished()
+      && !confirm("You have changes in the editor that aren't published yet. Log out and lose them?")) return;
+    setLoggedIn(false);
+    if (onDmPage) leaveDmPage();
+    else render();
+  }
+
+  // Not logged in on a DM page (a refresh, an old link): go to the map instead
+  if (onDmPage && canRemember && !loggedIn()) {
+    leaveDmPage();
+    return;
+  }
 
   const corner = h('nav', 'dm-corner');
   corner.setAttribute('aria-label', 'DM');
@@ -57,7 +114,7 @@
     }
     const out = h('button', 'dm-corner-link dm-corner-out', 'Log out');
     out.type = 'button';
-    out.addEventListener('click', () => { setLoggedIn(false); render(); });
+    out.addEventListener('click', logOut);
     corner.append(out);
   }
 
@@ -123,5 +180,9 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render);
   else render();
   // Logging in or out in another tab updates this one
-  window.addEventListener('storage', (e) => { if (e.key === KEY) render(); });
+  window.addEventListener('storage', (e) => {
+    if (e.key !== KEY) return;
+    if (onDmPage && !loggedIn()) leaveDmPage();
+    else render();
+  });
 })();
