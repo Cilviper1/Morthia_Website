@@ -1,7 +1,7 @@
 // Reads a Word history document (.docx) in the browser and turns it into the
 // same history data that scripts/docx_to_history.py makes. No libraries needed.
 //
-// Format (see Documents/<World>/History of <World>.docx):
+// Format (see worlds/<World>/History of <World>.docx):
 //   Title      -> "History of <World>"  (must name the world)
 //   Heading 1  -> an era, optional date span in brackets: "The First Era (0 – 500)"
 //   Heading 2  -> an event, "Year – Title"

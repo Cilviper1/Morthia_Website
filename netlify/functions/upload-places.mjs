@@ -4,11 +4,11 @@
 //   { world, password, places }
 //
 // Checks the password, checks every place on the server, then commits
-// <World>/places.json to GitHub. Netlify redeploys, so everyone sees the new map.
+// worlds/<World>/places.json to GitHub. Netlify redeploys, so everyone sees the new map.
 // Setup: see netlify/lib/publish.mjs for the environment variables.
 
 import {
-  json, missingSetup, checkPassword, readBody, validWorldName, checkWorldExists, commitFiles, readFile, branch,
+  json, missingSetup, checkPassword, readBody, validWorldName, checkWorldExists, commitFiles, readFile, branch, worldFolder,
 } from '../lib/publish.mjs';
 
 const MAX_BYTES = 8 * 1024 * 1024;
@@ -104,7 +104,7 @@ export default async (req) => {
 
   // Compare with what's live, cleaned the same way so only real changes count
   let current = {};
-  try { current = cleanPlaces(JSON.parse(await readFile(`${world}/places.json`) || '{}')); } catch { current = {}; }
+  try { current = cleanPlaces(JSON.parse(await readFile(`${worldFolder(world)}places.json`) || '{}')); } catch { current = {}; }
   const diff = summarise(current, places);
   if (!diff.added && !diff.changed && !diff.removed) {
     return json(200, { ok: true, unchanged: true, places: Object.keys(places).length, ...diff });
@@ -112,7 +112,7 @@ export default async (req) => {
 
   const text = JSON.stringify(places, null, 2) + '\n';
   const n = Object.keys(places).length;
-  const result = await commitFiles([{ path: `${world}/places.json`, content: text }],
+  const result = await commitFiles([{ path: `${worldFolder(world)}places.json`, content: text }],
     `Update ${world} places (${n} places: +${diff.added} added, ${diff.changed} changed, -${diff.removed} removed)\n\nPublished from the ${world} map editor.`);
   if (result instanceof Response) return result;
 

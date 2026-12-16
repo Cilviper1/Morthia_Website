@@ -103,10 +103,13 @@ export function validWorldName(world) {
   return /^[A-Za-z0-9_-]{1,60}$/.test(world);
 }
 
+// Everything a world has lives in worlds/<World>/ (see README.md)
+export const worldFolder = (world) => `worlds/${world}/`;
+
 // The world must already exist in the repo: its folder has a places.json.
 // Returns an error Response, or null if it exists.
 export async function checkWorldExists(world) {
-  const res = await github(`/contents/${encodeURIComponent(world)}/places.json?ref=${encodeURIComponent(branch())}`);
+  const res = await github(`/contents/worlds/${encodeURIComponent(world)}/places.json?ref=${encodeURIComponent(branch())}`);
   if (res.ok) return null;
   return json(res.status === 404 ? 400 : 502, {
     error: res.status === 404 ? `There's no world called ${world} on the ${branch()} branch` : 'Could not reach GitHub',

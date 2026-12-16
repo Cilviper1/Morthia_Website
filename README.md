@@ -13,7 +13,7 @@ publish changes back to this repo.
 | Address | What it is | Files |
 |---|---|---|
 | `/` | Landing page: pick a region | `index.html` |
-| `/world/?region=Morthia` | The world map. Click a place for its details and location map | `world/index.html`, `renderMap.js` |
+| `/world/?region=Morthia` | The world map. Click a place for its details and location map | `world/` |
 | `/explore/?region=Morthia` | Search and filter every place | `explore/` |
 | `/history/?region=Morthia` | History timeline (eras and events); upload a new Word history | `history/` |
 | `/editor/?region=Morthia` | Draw and edit places, their location maps, and publish | `editor/` |
@@ -28,17 +28,19 @@ still work: they forward to the pages above.
 index.html, style.css     Landing page and the look shared by every page
 regions.js                The list of regions (see "Regions" below)
 freshness.js              Waits for a just-published change to go live before showing data
-renderMap.js              World map page code
 
-world/ explore/ history/ editor/ manage/     One folder per page (HTML, JS, CSS)
+world/ explore/ history/ editor/ manage/     One folder per page: its HTML, JS and CSS
 
-Morthia/  Askeris/        One folder per region: its data
-  places.json             Every place: shape, type, leader, description, ...
-  history.json            The history timeline
+worlds/<World>/           Everything one world has (see worlds/README.md):
+  places.json               every place: shape, type, leader, description, ...
+  history.json              the history timeline
+  map and landing pictures  file names in regions.js
+  locations/                location maps, named exactly like the place
+  History of <World>.docx   the Word history
 
-images/                   Region maps and landing-page pictures, plus the site icon
-Location_images/<World>/  Location maps, named exactly like the place (see its README)
-Documents/                Campaign notes (private) and Documents/<World>/History of <World>.docx
+images/favicon.png        The site icon
+Documents/                Private campaign notes; never served by the site
+Morthia/, Askeris/        Old addresses only: they forward to the pages above
 
 netlify/functions/        Publishing (each change is one commit to this repo)
   upload-places.mjs         Editor: "Publish to site"
@@ -46,7 +48,7 @@ netlify/functions/        Publishing (each change is one commit to this repo)
   location-image.mjs        Editor: add / replace / remove a location map
   manage-regions.mjs        Manage regions page
 netlify/lib/publish.mjs   Shared by the functions: password check, input checks, GitHub commits
-netlify.toml              Netlify settings (functions folder; keeps private Documents/ files off the site)
+netlify.toml              Netlify settings (functions folder; keeps Documents/ off the site)
 package.json              The one package the functions need (@netlify/blobs)
 
 scripts/                  Offline helpers (Python), not used by the site
@@ -58,11 +60,13 @@ scripts/                  Offline helpers (Python), not used by the site
 
 `regions.js` holds the region list as a plain JSON block between the
 `BEGIN REGION DATA` and `END REGION DATA` lines: each region's map picture,
-landing-page picture and map size. Every page reads it, and a region's data
-always lives in `<Region>/places.json` and `<Region>/history.json`.
+landing-page picture and map size. Every page reads it, and everything else a
+region has is in its folder, `worlds/<Region>/`.
 
 Use the **Manage regions** page to change regions. It rewrites that block and
-moves or creates the files in one commit, so there's no need to edit it by hand.
+creates, renames or deletes the region's folder in one commit, so there's no need
+to edit it by hand. Deleting a region keeps its Word history in
+`Documents/<Region>/`.
 
 ## Publishing and setup
 
@@ -89,10 +93,10 @@ the browser (to about 4 MB) before they're uploaded.
 
 ## Private files
 
-`Documents/1. Notes.docx` and `Documents/1. Data.xlsx` are private campaign notes.
-`netlify.toml` stops the live site from serving any file directly inside
-`Documents/`. The world folders (`Documents/<World>/`) can be downloaded from the
-History page, so keep only player-facing files there. Anyone who can see this
+`Documents/` holds private files: the campaign notes (`1. Notes.docx`,
+`1. Data.xlsx`) and the Word histories of deleted regions. `netlify.toml` stops
+the live site from serving anything in it. Everything under `worlds/` is public
+(players can open it), so keep private notes out of there. Anyone who can see this
 repo on GitHub can read every file, so keep the repo private.
 
 ## Working on the site

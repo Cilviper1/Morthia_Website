@@ -4,12 +4,12 @@
 //   { world, password, history, docxBase64? }
 //
 // Checks the password, checks the history data again on the server, then commits
-// <World>/history.json (and the original Word file) to GitHub in one commit.
+// worlds/<World>/history.json (and the original Word file) to GitHub in one commit.
 // Netlify redeploys from that commit, so everyone sees the new history.
 // Setup: see netlify/lib/publish.mjs for the environment variables.
 
 import {
-  json, missingSetup, checkPassword, readBody, validWorldName, checkWorldExists, commitFiles, branch,
+  json, missingSetup, checkPassword, readBody, validWorldName, checkWorldExists, commitFiles, branch, worldFolder,
 } from '../lib/publish.mjs';
 
 const ALLOWED_TAGS = new Set(['p', 'strong', 'em', 'b', 'i', 'br', 'ul', 'ol', 'li', 'h4']);
@@ -99,8 +99,8 @@ export default async (req) => {
   const missing = await checkWorldExists(world);
   if (missing) return missing;
 
-  const files = [{ path: `${world}/history.json`, content: historyText }];
-  if (docx) files.push({ path: `Documents/${world}/History of ${world}.docx`, content: docx, encoding: 'base64' });
+  const files = [{ path: `${worldFolder(world)}history.json`, content: historyText }];
+  if (docx) files.push({ path: `${worldFolder(world)}History of ${world}.docx`, content: docx, encoding: 'base64' });
 
   const nEvents = history.eras.reduce((n, e) => n + e.events.length, 0);
   const result = await commitFiles(files,

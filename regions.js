@@ -3,10 +3,11 @@
 // Regions are added, renamed, given a new map or deleted on the
 // Manage regions page (manage/), which rewrites only the block between the
 // BEGIN and END lines below. That block must stay plain JSON.
-//   image / thumb   file names in images/ (the map, and the landing-page picture)
+//   image / thumb   file names in the region's folder (the map, and the landing-page picture)
 //   height / width  the map's coordinate size; place shapes are drawn in it
-// Each region's places and history live in its own folder: <Region>/places.json
-// and <Region>/history.json.
+// Everything a region has lives in its own folder, worlds/<Region>/:
+//   places.json, history.json, the map and landing picture, locations/ (location
+//   maps) and "History of <Region>.docx" (the Word history).
 
 // BEGIN REGION DATA
 const REGION_DATA = {
@@ -32,14 +33,18 @@ const REGION_DATA = {
 const REGIONS = {};
 for (const [key, r] of Object.entries(REGION_DATA.regions)) {
   const k = encodeURIComponent(key);
+  const folder = `../worlds/${k}/`;
   REGIONS[key] = {
     name: key,
-    image: `../images/${r.image}`,
-    thumb: `../images/${r.thumb}`,
+    folder,
+    image: folder + encodeURIComponent(r.image),
+    thumb: folder + encodeURIComponent(r.thumb),
     height: r.height,
     width: r.width,
-    places: `../${k}/places.json`,
-    history: `../${k}/history.json`,
+    places: `${folder}places.json`,
+    history: `${folder}history.json`,
+    locations: `${folder}locations/`,
+    wordHistory: `${folder}History%20of%20${k}.docx`,
     home: `../world/index.html?region=${k}`,
   };
 }

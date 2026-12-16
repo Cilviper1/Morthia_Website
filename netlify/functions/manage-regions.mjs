@@ -9,40 +9,18 @@
 //   action "delete":  { name, confirm }                 confirm must equal name
 // image / thumb: { data (base64), ext: "webp" | "jpg" | "png", width, height }
 //
+// A region is one folder, worlds/<Region>/ (places, history, map and landing
+// pictures, locations/ and its Word history), plus its entry in regions.js.
 // Uses the same Netlify environment variables as the other upload functions.
 
 import {
-  json, missingSetup, checkPassword, readBody, validWorldName, readFile, listFiles, commitFiles,
+  json, missingSetup, checkPassword, readBody, validWorldName, readFile, listFiles, commitFiles, worldFolder,
 } from '../lib/publish.mjs';
 
 const MAX_BODY = 6_000_000;   // Netlify refuses requests over 6 MB anyway
 const REGIONS_FILE = 'regions.js';
 const BEGIN = '// BEGIN REGION DATA\n';
 const END = '// END REGION DATA';
-
-// Placed in a new region's folder so <Region>/ opens its map, like the first two regions
-const FOLDER_REDIRECT = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <title>Opening the map…</title>
-  <link rel="icon" type="image/png" href="../images/favicon.png" />
-  <script>
-    // This page has moved to world/index.html, which is shared by every region.
-    // The region is this folder's name, so the link still works if the region is renamed.
-    (function () {
-      var parts = location.pathname.split('/');
-      var region = decodeURIComponent(parts[parts.length - 2] || '');
-      var query = '?region=' + encodeURIComponent(region);
-      location.replace('../world/index.html' + query + location.hash);
-    })();
-  </script>
-</head>
-<body>
-  <p><a href="../index.html">Choose a region</a></p>
-</body>
-</html>
-`;
 
 // ---------- regions.js ----------
 
@@ -102,17 +80,17 @@ function pictureFiles(name, image, thumb) {
   return {
     imageName, thumbName,
     files: [
-      { path: `images/${imageName}`, content: image.data, encoding: 'base64' },
-      { path: `images/${thumbName}`, content: thumb.data, encoding: 'base64' },
+      { path: worldFolder(name) + imageName, content: image.data, encoding: 'base64' },
+      { path: worldFolder(name) + thumbName, content: thumb.data, encoding: 'base64' },
     ],
   };
 }
 
-// Pictures of the old region list that no region uses any more
-function unusedPictures(before, after, files) {
-  const used = new Set(Object.values(after).flatMap(r => [r.image, r.thumb]));
-  const old = new Set(Object.values(before).flatMap(r => [r.image, r.thumb]));
-  return files.filter(f => f.path.startsWith('images/') && old.has(f.path.slice(7)) && !used.has(f.path.slice(7)));
+// A region's old map and landing pictures that its new entry no longer uses
+function replacedPictures(name, before, after, files) {
+  const used = new Set([after.image, after.thumb]);
+  const gone = new Set([before.image, before.thumb].filter(f => !used.has(f)).map(f => worldFolder(name) + f));
+  return files.filter(f => gone.has(f.path));
 }
 
 // ---------- Place shapes ----------
@@ -127,11 +105,12 @@ function scalePoints(value, sy, sx) {
 
 // ---------- Names ----------
 
-function nameProblem(name, regions, top, except) {
+// folders: names of the folders already in worlds/
+function nameProblem(name, regions, folders, except) {
   if (!validWorldName(name)) return 'Region names can only use letters, numbers, - and _ (no spaces), up to 60 characters';
   const lower = name.toLowerCase();
-  const taken = [...Object.keys(regions), ...top].some(n => n.toLowerCase() === lower && n !== except);
-  if (taken) return `The name "${name}" is already used by a region or a folder of the site`;
+  const taken = [...Object.keys(regions), ...folders].some(n => n.toLowerCase() === lower && n !== except);
+  if (taken) return `The name "${name}" is already used by a region`;
   return null;
 }
 
@@ -152,8 +131,9 @@ export default async (req) => {
   if (!data) return json(502, { error: 'Could not read the region list (regions.js) on GitHub' });
   const listing = await listFiles();
   if (listing.error) return listing.error;
-  const { files: allFiles, top } = listing;
+  const allFiles = listing.files;
   const filesUnder = (prefix) => allFiles.filter(f => f.path.startsWith(prefix));
+  const folders = new Set(filesUnder('worlds/').map(f => f.path.split('/')[1]));
   const regions = data.regions;
 
   let changes = [];
@@ -162,7 +142,7 @@ export default async (req) => {
 
   if (input.action === 'create') {
     const name = String(input.name ?? '').trim();
-    const problem = nameProblem(name, regions, top);
+    const problem = nameProblem(name, regions, folders);
     if (problem) return json(400, { error: problem });
     const image = checkPicture(input.image, 'map');
     if (typeof image === 'string') return json(400, { error: image });
@@ -173,9 +153,8 @@ export default async (req) => {
     next.regions = { ...regions, [name]: { image: pics.imageName, thumb: pics.thumbName, height: image.height, width: image.width } };
     changes = [
       ...pics.files,
-      { path: `${name}/places.json`, content: '{}\n' },
-      { path: `${name}/history.json`, content: JSON.stringify({ title: `History of ${name}`, world: name, eras: [] }, null, 2) + '\n' },
-      { path: `${name}/index.html`, content: FOLDER_REDIRECT },
+      { path: `${worldFolder(name)}places.json`, content: '{}\n' },
+      { path: `${worldFolder(name)}history.json`, content: JSON.stringify({ title: `History of ${name}`, world: name, eras: [] }, null, 2) + '\n' },
     ];
     message = `Add region ${name}`;
 
@@ -184,30 +163,30 @@ export default async (req) => {
     const to = String(input.to ?? '').trim();
     if (!regions[from]) return json(400, { error: `There's no region called ${from}` });
     if (from === to) return json(400, { error: 'That is already its name' });
-    const problem = nameProblem(to, regions, top, from);
+    const problem = nameProblem(to, regions, folders, from);
     if (problem) return json(400, { error: problem });
 
-    // Move the region's folder, its location maps and its documents
-    for (const folder of ['', 'Location_images/', 'Documents/']) {
-      const prefix = `${folder}${from}/`;
-      for (const f of filesUnder(prefix)) {
-        const path = `${folder}${to}/` + f.path.slice(prefix.length);
-        changes.push({ path: f.path, delete: true, mode: f.mode });
-        if (f.path === `${from}/history.json`) {
-          // The History page only shows a history labelled for its own world, so relabel it.
-          // Its title follows too, if it still says "History of <old name>".
-          const text = await readFile(f.path);
-          let history = null;
-          try { history = JSON.parse(text); } catch { /* leave it as it is */ }
-          if (history && typeof history === 'object' && (history.world === from || history.title === `History of ${from}`)) {
-            if (history.world === from) history.world = to;
-            if (history.title === `History of ${from}`) history.title = `History of ${to}`;
-            changes.push({ path, content: JSON.stringify(history, null, 2) + '\n' });
-            continue;
-          }
+    // Move the region's folder. Its Word history is named after it, so that is renamed too.
+    const prefix = worldFolder(from);
+    for (const f of filesUnder(prefix)) {
+      let rest = f.path.slice(prefix.length);
+      if (rest === `History of ${from}.docx`) rest = `History of ${to}.docx`;
+      const path = worldFolder(to) + rest;
+      changes.push({ path: f.path, delete: true, mode: f.mode });
+      if (rest === 'history.json') {
+        // The History page only shows a history labelled for its own world, so relabel it.
+        // Its title follows too, if it still says "History of <old name>".
+        const text = await readFile(f.path);
+        let history = null;
+        try { history = JSON.parse(text); } catch { /* leave it as it is */ }
+        if (history && typeof history === 'object' && (history.world === from || history.title === `History of ${from}`)) {
+          if (history.world === from) history.world = to;
+          if (history.title === `History of ${from}`) history.title = `History of ${to}`;
+          changes.push({ path, content: JSON.stringify(history, null, 2) + '\n' });
+          continue;
         }
-        changes.push({ path, sha: f.sha, mode: f.mode });
       }
+      changes.push({ path, sha: f.sha, mode: f.mode });
     }
     next.regions = remap(regions, from, to);
     if (data.default === from) next.default = to;
@@ -227,7 +206,7 @@ export default async (req) => {
     changes = [...pics.files];
     if (input.rescale === true && (image.height !== old.height || image.width !== old.width)) {
       // Stretch every place shape from the old map size to the new one
-      const text = await readFile(`${name}/places.json`);
+      const text = await readFile(`${worldFolder(name)}places.json`);
       let places;
       try { places = JSON.parse(text); } catch { return json(502, { error: `Could not read ${name}'s places from GitHub` }); }
       const sy = image.height / old.height;
@@ -236,9 +215,12 @@ export default async (req) => {
         if (place && place.coords) place.coords = scalePoints(place.coords, sy, sx);
         if (place && place.holes) place.holes = scalePoints(place.holes, sy, sx);
       }
-      changes.push({ path: `${name}/places.json`, content: JSON.stringify(places, null, 2) + '\n' });
+      changes.push({ path: `${worldFolder(name)}places.json`, content: JSON.stringify(places, null, 2) + '\n' });
       region.height = image.height;
       region.width = image.width;
+    }
+    for (const f of replacedPictures(name, old, region, allFiles)) {
+      changes.push({ path: f.path, delete: true, mode: f.mode });
     }
     next.regions = remap(regions, name, name, region);
     message = `New map for ${name}`;
@@ -248,9 +230,13 @@ export default async (req) => {
     if (!regions[name]) return json(400, { error: `There's no region called ${name}` });
     if (input.confirm !== name) return json(400, { error: 'Type the region name exactly to confirm' });
     if (Object.keys(regions).length < 2) return json(400, { error: "The last region can't be deleted" });
-    // The region's folder and location maps go; its Documents/ notes are kept
-    for (const f of [...filesUnder(`${name}/`), ...filesUnder(`Location_images/${name}/`)]) {
+    // The region's folder goes. Its Word history is kept in Documents/<Region>/,
+    // which the site doesn't serve (netlify.toml).
+    for (const f of filesUnder(worldFolder(name))) {
       changes.push({ path: f.path, delete: true, mode: f.mode });
+      if (f.path === `${worldFolder(name)}History of ${name}.docx`) {
+        changes.push({ path: `Documents/${name}/History of ${name}.docx`, sha: f.sha, mode: f.mode });
+      }
     }
     next.regions = remap(regions, name, null);
     if (!next.regions[data.default]) next.default = Object.keys(next.regions)[0];
@@ -260,9 +246,6 @@ export default async (req) => {
     return json(400, { error: 'Unknown action' });
   }
 
-  for (const f of unusedPictures(regions, next.regions, allFiles)) {
-    changes.push({ path: f.path, delete: true, mode: f.mode });
-  }
   changes.push({ path: REGIONS_FILE, content: writeRegions(regionsText, next) });
 
   const result = await commitFiles(changes, message);

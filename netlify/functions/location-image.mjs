@@ -5,13 +5,12 @@
 //   action "upload": image = { ext: "webp" | "jpg" | "png" | "gif", data (base64) }
 //   action "remove"
 //
-// Pictures are named exactly like the place (see Location_images/README.md) and kept in
-// Location_images/<World>/, which only that world reads. Any other picture of the place
-// is removed at the same time (another type in the world folder, or an old copy left
-// directly in Location_images/ from before pictures were kept per world).
+// Pictures are named exactly like the place (see worlds/README.md) and kept in
+// worlds/<World>/locations/, which only that world reads. A picture of the place
+// with another file type is removed at the same time.
 
 import {
-  json, missingSetup, checkPassword, readBody, validWorldName, checkWorldExists, listFiles, commitFiles,
+  json, missingSetup, checkPassword, readBody, validWorldName, checkWorldExists, listFiles, commitFiles, worldFolder,
 } from '../lib/publish.mjs';
 
 const MAX_BODY = 6_000_000;   // Netlify refuses requests over 6 MB anyway
@@ -65,11 +64,11 @@ export default async (req) => {
   if (listing.error) return listing.error;
 
   // The pictures this world shows for the place now
-  const shownPaths = new Set(['Location_images/', `Location_images/${world}/`]
-    .flatMap((dir) => TYPES.map((ext) => `${dir}${place}.${ext}`)));
+  const dir = `${worldFolder(world)}locations/`;
+  const shownPaths = new Set(TYPES.map((ext) => `${dir}${place}.${ext}`));
   const current = listing.files.filter((f) => shownPaths.has(f.path));
 
-  const target = image ? `Location_images/${world}/${place}.${image.ext}` : null;
+  const target = image ? `${dir}${place}.${image.ext}` : null;
   const changes = current
     .filter((f) => f.path !== target)
     .map((f) => ({ path: f.path, delete: true, mode: f.mode }));

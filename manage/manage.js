@@ -54,7 +54,7 @@
       const card = els.template.content.firstElementChild.cloneNode(true);
       const q = `?region=${encodeURIComponent(name)}`;
       const thumb = card.querySelector('.region-thumb');
-      thumb.src = `../images/${encodeURIComponent(region.thumb)}`;
+      thumb.src = `../worlds/${encodeURIComponent(name)}/${encodeURIComponent(region.thumb)}`;
       thumb.addEventListener('error', () => { thumb.style.visibility = 'hidden'; }, { once: true });
       const link = card.querySelector('.region-name');
       link.textContent = name;
@@ -63,7 +63,7 @@
 
       card.querySelector('.region-delete-note').textContent =
         `This removes ${name}'s map, places, history and location maps from the site. ` +
-        `Its notes in Documents/${name} are kept. Everything stays in the GitHub history.`;
+        `Its Word history is kept in Documents/${name} (not shown on the site). Everything stays in the GitHub history.`;
       card.querySelector('.region-confirm-label').textContent = `Type ${name} to confirm`;
       card.querySelector('[data-form="rename"] input[name="to"]').value = name;
 

@@ -18,7 +18,7 @@ async function loadPlaceInfo(placesPath) {
 
 // ---------- Location maps ----------
 // A place can have its own map image, named exactly like the place, in its world's folder:
-//   Location_images/<World>/<Place name>.png
+//   worlds/<World>/locations/<Place name>.png
 // Each world only reads its own folder. .png, .jpg, .jpeg, .webp and .gif all work.
 
 const LOCATION_IMAGE_TYPES = ["png", "jpg", "jpeg", "webp", "gif", "PNG", "JPG", "JPEG", "WEBP"];
@@ -42,7 +42,7 @@ async function findLocationImage(placeName) {
 
   const file = encodeURIComponent(placeName);
   if (!currentWorld) return null;
-  const dir = `../Location_images/${encodeURIComponent(currentWorld)}/`;
+  const dir = REGIONS[currentWorld].locations;
   const candidates = LOCATION_IMAGE_TYPES.map((ext) => `${dir}${file}.${ext}`);
 
   // Try them all at once, then take the first that loaded
@@ -364,8 +364,8 @@ collapseSidebar();
 
 // Leaflet
 // placesPath defaults to Morthia's data so existing pages keep working
-async function renderMap(imgPath, mapHeight, mapWidth, placesPath = '../Morthia/places.json') {
-  // Which world this is (for its welcome text and Location_images/<World>/)
+async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFAULT_REGION].places) {
+  // Which world this is (for its welcome text and its location maps)
   currentWorld = Object.keys(typeof REGIONS === 'object' ? REGIONS : {})
     .find((key) => REGIONS[key].places === placesPath) || null
   if (currentWorld) applyRegionText(REGIONS[currentWorld])

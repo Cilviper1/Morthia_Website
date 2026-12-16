@@ -6,7 +6,7 @@
   if (!REGION) return; // the world chooser page has nothing to upload to
 
   const PUBLISH_URL = '/.netlify/functions/upload-history';
-  const TEMPLATE_URL = `../Documents/${encodeURIComponent(REGION_KEY)}/History%20of%20${encodeURIComponent(REGION_KEY)}.docx`;
+  const TEMPLATE_URL = REGIONS[REGION_KEY].wordHistory;
 
   const dialog = document.getElementById('uploadDialog');
   const banner = document.getElementById('previewBanner');

@@ -3,8 +3,8 @@
 Convert a Word history document (.docx) into a region's history.json.
 
 Usage:
-    python scripts/docx_to_history.py "Documents/Morthia/History of Morthia.docx" Morthia/history.json
-    python scripts/docx_to_history.py "Documents/Askeris/History of Askeris.docx" Askeris/history.json
+    python scripts/docx_to_history.py "worlds/Morthia/History of Morthia.docx" worlds/Morthia/history.json
+    python scripts/docx_to_history.py "worlds/Askeris/History of Askeris.docx" worlds/Askeris/history.json
 
 Each world (Morthia, Askeris, ...) has its own history document and its own
 history.json. The document's Title must name the world, e.g. "History of Askeris";

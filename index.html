@@ -39,7 +39,7 @@
       plate.className = 'select-nameplate';
       plate.textContent = key;
       const img = document.createElement('img');
-      img.src = `./images/${encodeURIComponent(region.thumb)}`;
+      img.src = `./worlds/${encodeURIComponent(key)}/${encodeURIComponent(region.thumb)}`;
       img.alt = key;
       card.append(plate, img);
       list.append(card);

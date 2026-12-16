@@ -1,6 +1,6 @@
 // Map editor: view, add, replace or remove a place's location map picture.
 // The picture is the one the world map shows with "Show Map" (see renderMap.js):
-// Location_images/<World>/<Place name>.<type>. Each world only reads its own folder.
+// worlds/<World>/locations/<Place name>.<type>. Each world only reads its own folder.
 // Changes publish straight away through netlify/functions/location-image.mjs.
 // Uses the editor's REGION_KEY, REGION, placesData and toast().
 
@@ -40,7 +40,7 @@
 
   async function findPicture(name) {
     const file = encodeURIComponent(name);
-    const candidates = TYPES.map((ext) => ({ url: `../Location_images/${encodeURIComponent(REGION_KEY)}/${file}.${ext}` }));
+    const candidates = TYPES.map((ext) => ({ url: `${REGION.locations}${file}.${ext}` }));
     const ok = await Promise.all(candidates.map((c) => loadsAsImage(c.url)));
     return candidates[ok.indexOf(true)] || null;
   }
