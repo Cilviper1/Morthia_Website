@@ -5,6 +5,8 @@
 // BEGIN and END lines below. That block must stay plain JSON.
 //   image / thumb   file names in the region's folder (the map, and the landing-page picture)
 //   height / width  the map's coordinate size; place shapes are drawn in it
+//   scale           optional: { distance, unit: "miles" | "km", mapUnits } - "distance" is
+//                   mapUnits apart on the map. Set from the editor's "Map scale" button.
 // Everything a region has lives in its own folder, worlds/<Region>/:
 //   places.json, history.json, the map and landing picture, locations/ (location
 //   maps) and "History of <Region>.docx" (the Word history).
@@ -41,6 +43,7 @@ for (const [key, r] of Object.entries(REGION_DATA.regions)) {
     thumb: folder + encodeURIComponent(r.thumb),
     height: r.height,
     width: r.width,
+    scale: r.scale || null,
     places: `${folder}places.json`,
     history: `${folder}history.json`,
     locations: `${folder}locations/`,

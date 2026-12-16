@@ -480,6 +480,7 @@ function setPickMode(on) {
 }
 
 function onPlaceLayerClick(key) {
+  if (typeof ScaleTool !== 'undefined' && ScaleTool.active) return;   // picking points for the map scale (scale.js)
   if (!pickMode) { loadPlaceForEditing(key); return; }
   setPickMode(false);
   if (key === editingKey) { toast("A place can't be cut out of itself", 'error'); return; }

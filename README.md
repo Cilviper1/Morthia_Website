@@ -119,6 +119,15 @@ the live site from serving anything in it. Everything under `worlds/` is public
 (players can open it), so keep private notes out of there. Anyone who can see this
 repo on GitHub can read every file, so keep the repo private.
 
+## Measuring distances
+
+Each map can have a scale (`scale` in `regions.js`). In the editor, "📏 Map scale":
+click two points a known distance apart (e.g. across one hex) and enter that
+distance in miles or km. The world map then has a "📏 Measure" button: click
+points along a route to see its length and the travel time at D&D 5e paces
+(slow 18, normal 24, fast 30 miles a day; sailing ship 48). Replacing a map with
+"stretch shapes" adjusts the scale to match.
+
 ## Link previews
 
 The public pages have preview tags (title, description and `images/share-preview.jpg`)

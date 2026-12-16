@@ -7,6 +7,8 @@
 //   action "rename":  { from, to }
 //   action "map":     { name, image, thumb, rescale }   new map picture for a region
 //   action "delete":  { name, confirm }                 confirm must equal name
+//   action "scale":   { name, scale }                   the map's scale (null removes it):
+//                     { distance, unit: "miles" | "km", mapUnits } - distance per mapUnits
 // image / thumb: { data (base64), ext: "webp" | "jpg" | "png", width, height }
 //
 // A region is one folder, worlds/<Region>/ (places, history, map and landing
@@ -223,12 +225,32 @@ export default async (req, context) => {
       changes.push({ path: `${worldFolder(name)}places.json`, content: JSON.stringify(places, null, 2) + '\n' });
       region.height = image.height;
       region.width = image.width;
+      // the scale is in map units, which just changed size
+      if (old.scale) region.scale = { ...old.scale, mapUnits: Math.round(old.scale.mapUnits * (sx + sy) / 2 * 1000) / 1000 };
     }
     for (const f of replacedPictures(name, old, region, allFiles)) {
       changes.push({ path: f.path, delete: true, mode: f.mode });
     }
     next.regions = remap(regions, name, name, region);
     message = `New map for ${name}`;
+
+  } else if (input.action === 'scale') {
+    const name = String(input.name ?? '');
+    if (!regions[name]) return json(400, { error: `There's no region called ${name}` });
+    const region = { ...regions[name] };
+    const sc = input.scale;
+    if (sc === null) {
+      delete region.scale;
+    } else {
+      const ok = sc && typeof sc === 'object'
+        && Number.isFinite(sc.distance) && sc.distance > 0 && sc.distance < 1e7
+        && Number.isFinite(sc.mapUnits) && sc.mapUnits > 0 && sc.mapUnits < 1e7
+        && ['miles', 'km'].includes(sc.unit);
+      if (!ok) return json(400, { error: 'The scale needs a distance above 0, miles or km, and two points apart on the map' });
+      region.scale = { distance: sc.distance, unit: sc.unit, mapUnits: Math.round(sc.mapUnits * 1000) / 1000 };
+    }
+    next.regions = remap(regions, name, name, region);
+    message = sc === null ? `Remove map scale for ${name}` : `Set map scale for ${name}: ${region.scale.distance} ${region.scale.unit}`;
 
   } else if (input.action === 'delete') {
     const name = String(input.name ?? '');
