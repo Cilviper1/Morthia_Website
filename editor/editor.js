@@ -9,7 +9,31 @@ const MAP_WIDTH  = REGION.width;
 const IMG_PATH   = REGION.image;
 
 document.title = `${REGION.name} — Map Editor`;
-document.getElementById('regionTitle').textContent = REGION.name;
+// "Editing [Morthia ▾]": switch to another world's editor
+(() => {
+  const sw = document.getElementById('regionSwitch');
+  for (const key of Object.keys(REGIONS)) sw.append(new Option(REGIONS[key].name, key, false, key === REGION_KEY));
+  // Wide enough for the longest world name plus the ▾ (browsers size it too tight on their own)
+  const fit = () => {
+    const cs = getComputedStyle(sw);
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const longest = Math.max(...[...sw.options].map((o) => ctx.measureText(o.text).width));
+    sw.style.width = `${Math.ceil(longest + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 4)}px`;
+  };
+  fit();
+  if (document.fonts) document.fonts.ready.then(fit);   // again once the title font has loaded
+  sw.addEventListener('change', async () => {
+    const to = sw.value;
+    // same check as Log out: places, hidden places, DM notes or the party not yet published
+    if (window.editorHasUnpublished && await window.editorHasUnpublished()
+      && !confirm(`You have changes in ${REGION.name}'s editor that aren't published yet. Switch to ${REGIONS[to].name} and lose them?`)) {
+      sw.value = REGION_KEY;
+      return;
+    }
+    location.href = `${location.pathname}?region=${encodeURIComponent(to)}`;
+  });
+})();
 document.getElementById('regionHomeLink').href = REGION.home;
 document.getElementById('titleLink').href = location.pathname + `?region=${encodeURIComponent(REGION_KEY)}`;
 document.getElementById('historyLink').href = `../history/index.html?region=${encodeURIComponent(REGION_KEY)}`;

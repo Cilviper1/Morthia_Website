@@ -79,6 +79,9 @@
     } catch { return true; }   // can't tell: ask, to be safe
   }
 
+  // the editor's world switcher asks the same question before leaving
+  if (onEditor) window.editorHasUnpublished = editorHasUnpublished;
+
   async function logOut() {
     if (onDmPage && await editorHasUnpublished()
       && !confirm("You have changes in the editor that aren't published yet. Log out and lose them?")) return;

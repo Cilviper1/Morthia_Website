@@ -20,13 +20,45 @@
   min-width: 0;
 }
 
-.toolbar-world {
+/* "Editing [Morthia ▾]" world switcher (".editor-page" so it wins over the form fields' select style) */
+.region-switch-label {
+  font-family: var(--font-label);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.region-switch { position: relative; display: inline-block; }
+.region-switch::after {
+  content: "▾";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1rem;
+  color: var(--text);
+  pointer-events: none;
+}
+.editor-page .region-switch select {
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  padding: 5px 34px 6px 12px;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 1.5rem;
-  line-height: 1;
-  white-space: nowrap;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  color: var(--text);
+  background: var(--navy-700);
+  border: none;
+  border-radius: var(--radius);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
 }
+.editor-page .region-switch select:hover { background: var(--navy-600); }
+.editor-page .region-switch select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.editor-page .region-switch select option { background: var(--navy-700); color: var(--text); }
 
 /* Same look as the History era tabs */
 .toolbar-btn {
