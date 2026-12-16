@@ -424,10 +424,12 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
   image.getElement().style.boxSizing = "border-box";
 
   const layers = {};
+  let placeClicked = false;   // a place's click also reaches the map: tells the map it wasn't empty
   for (const [key, placeInfo] of Object.entries(placesInfo)) {
     if (placeInfo.coords) {
       layers[key] = L.polygon(placeRings(placeInfo), { color: 'transparent', fillOpacity: 0 })
         .on('click', () => {
+          placeClicked = true;
           // while measuring, a click on a place adds a point to the route instead (measure.js)
           if (typeof MeasureTool !== 'undefined' && MeasureTool.active) return;
           getInfo(placeInfo, key);
@@ -435,6 +437,15 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
         .addTo(map)
     }
   }
+
+  // A click on empty map (no place there) closes the description panel
+  map.on('click', () => {
+    const wasPlace = placeClicked;
+    placeClicked = false;
+    if (wasPlace) return;
+    if (typeof MeasureTool !== 'undefined' && MeasureTool.active) return;   // that click adds a point to the route
+    if (!sidebarContainer.classList.contains('collapsed')) collapseSidebar();
+  });
 
   // Distance measuring, if this map has a scale
   if (typeof MeasureTool !== 'undefined' && currentWorld) MeasureTool.add(map, REGIONS[currentWorld]);
