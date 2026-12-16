@@ -324,7 +324,7 @@ function applyRegionText(region) {
 
 // Opens sidebar and populates it with place info
 
-function getInfo(info) {
+function getInfo(info, key) {
   closeLocationMap();
   sidebarContent.innerHTML = "";
 
@@ -334,6 +334,15 @@ function getInfo(info) {
   Header.textContent = info.place;
   titleRow.append(Header, locationMapButton(info.place));
   sidebarContent.appendChild(titleRow);
+
+  // A link to this place; the address bar follows too, so it can be copied from there
+  if (currentWorld && key != null) {
+    const share = document.createElement("div");
+    share.className = "place-share";
+    share.append(copyLinkButton(currentWorld, key));
+    sidebarContent.appendChild(share);
+    setPlaceInAddress(key);
+  }
 
   if (info.leader) {
     const Leader = document.createElement("h4");
@@ -350,8 +359,22 @@ function getInfo(info) {
   wrapper.classList.add("sidebar-open");
 }
 
+// The place a link asks for (?place=Carran), read before anything changes the address
+const linkedPlace = new URLSearchParams(location.search).get("place");
+
+// Keep ?place= in the address bar in step with the open place
+function setPlaceInAddress(key) {
+  try {
+    const url = new URL(location.href);
+    if (key == null) url.searchParams.delete("place");
+    else url.searchParams.set("place", key);
+    history.replaceState(history.state, "", url);
+  } catch { /* not important */ }
+}
+
 function collapseSidebar() {
   closeLocationMap();
+  setPlaceInAddress(null);
   sidebarContainer.classList.add("collapsed");
   wrapper.classList.remove("sidebar-open");
 }
@@ -388,11 +411,57 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
   map.fitBounds(bounds);
   image.getElement().style.boxSizing = "border-box";
 
-  for (const placeInfo of Object.values(placesInfo)) {
+  const layers = {};
+  for (const [key, placeInfo] of Object.entries(placesInfo)) {
     if (placeInfo.coords) {
-      L.polygon(placeRings(placeInfo), { color: 'transparent', fillOpacity: 0 })
-        .on('click', () => getInfo(placeInfo))
+      layers[key] = L.polygon(placeRings(placeInfo), { color: 'transparent', fillOpacity: 0 })
+        .on('click', () => getInfo(placeInfo, key))
         .addTo(map)
     }
   }
+
+  // A link to one place (?place=Carran): open it, zoom to it and briefly outline it
+  const wanted = linkedPlace;
+  if (wanted) {
+    const lower = wanted.toLowerCase();
+    const key = [
+      (k) => k === wanted,
+      (k) => placesInfo[k].place === wanted,
+      (k) => k.toLowerCase() === lower || String(placesInfo[k].place || '').toLowerCase() === lower,
+    ].reduce((found, test) => found ?? Object.keys(placesInfo).find(test), undefined);
+    if (key == null) {
+      const p = document.createElement("p");
+      p.className = "placeholder";
+      const em = document.createElement("em");
+      em.textContent = `There's no place called "${wanted}" on this map. Click a place to explore.`;
+      p.append(em);
+      sidebarContent.replaceChildren(p);
+      sidebarContainer.classList.remove("collapsed");
+      wrapper.classList.add("sidebar-open");
+      setPlaceInAddress(null);
+    } else {
+      getInfo(placesInfo[key], key);
+      const layer = layers[key];
+      if (layer) {
+        // wait for the side panel to open, so the map knows its new size
+        setTimeout(() => {
+          map.invalidateSize();
+          map.fitBounds(layer.getBounds(), { padding: [60, 60], maxZoom: 0 });
+          flashPlace(layer);
+        }, 400);
+      }
+    }
+  }
+}
+
+// Outline a place for a few seconds, then fade it back to invisible
+function flashPlace(layer) {
+  layer.setStyle({ color: '#ffd166', weight: 3, opacity: 1, fillColor: '#ffd166', fillOpacity: 0.25 });
+  const el = layer.getElement && layer.getElement();
+  if (el) el.style.transition = 'stroke-opacity 1.2s ease, fill-opacity 1.2s ease';
+  setTimeout(() => layer.setStyle({ opacity: 0, fillOpacity: 0 }), 3000);
+  setTimeout(() => {
+    if (el) el.style.transition = '';
+    layer.setStyle({ color: 'transparent', weight: 3, opacity: 1, fillOpacity: 0 });
+  }, 4400);
 }

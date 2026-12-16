@@ -583,6 +583,8 @@ a.dm-corner-link { color: var(--text-soft); opacity: 1; }
 .sidebar-title-row h3 { min-width: 0; overflow-wrap: anywhere; }
 
 .location-map-btn { flex: 0 0 auto; margin-top: 4px; white-space: nowrap; }
+.place-share { margin: -4px 0 12px; }
+.copy-link-btn { white-space: nowrap; }
 .location-map-btn.unavailable { opacity: 0.75; cursor: default; }
 
 /* Pop-up sits over the map, flush against the side panel, centred top to bottom */

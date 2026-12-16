@@ -91,3 +91,43 @@ function descriptionParagraphs(text) {
     });
   return frag;
 }
+
+// ---------- Links to one place ----------
+// world/index.html?region=Morthia&place=Carran opens Carran on Morthia's map.
+// (For pages one folder down: world/, explore/, ...)
+function placeLink(regionKey, placeKey) {
+  return new URL(`../world/index.html?region=${encodeURIComponent(regionKey)}&place=${encodeURIComponent(placeKey)}`, location.href).href;
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* try the old way */ }
+  try {
+    const box = document.createElement('textarea');
+    box.value = text;
+    box.style.cssText = 'position:fixed;opacity:0';
+    document.body.append(box);
+    box.select();
+    const ok = document.execCommand('copy');
+    box.remove();
+    return ok;
+  } catch { return false; }
+}
+
+// A "Copy link" button for one place
+function copyLinkButton(regionKey, placeKey, className = 'btn btn-secondary btn-small') {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = `${className} copy-link-btn`;
+  btn.textContent = '🔗 Copy link';
+  btn.title = 'Copy a link that opens this place on the map';
+  btn.addEventListener('click', async () => {
+    const url = placeLink(regionKey, placeKey);
+    if (await copyText(url)) {
+      btn.textContent = '✓ Link copied';
+      setTimeout(() => { btn.textContent = '🔗 Copy link'; }, 2000);
+    } else {
+      window.prompt('Copy this link:', url);
+    }
+  });
+  return btn;
+}
