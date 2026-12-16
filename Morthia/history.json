@@ -1,72 +1,448 @@
 {
   "title": "History of Morthia",
+  "world": "Morthia",
   "eras": [
     {
-      "id": "the-first-era",
-      "name": "The First Era",
-      "span": "0 – 500",
-      "summary": "<p>Write an overview of this era here: what defined it, who held power, and how it began and ended. This text appears when someone opens the era before picking an event.</p>",
+      "id": "the-age-of-chaos",
+      "name": "The Age of Chaos",
+      "span": "Before Time",
+      "summary": "<p>Before there was a sun, a world or a god to name them, there was only the void. The astral sea churned with spirits of chaos and primordial things that fought without aim, each struggling only to outlast the others. Nothing held its shape for long.</p>\n<p>This age has no years and no witnesses. Everything known of it comes from the oldest scriptures of the Church of the Gods and from the few divine visions that have touched on it. It ends with the coming of the First.</p>",
       "events": [
         {
-          "id": "0-event-of-note",
-          "year": "0",
-          "title": "Event of Note",
-          "body": "<p>Describe what happened. You can use <strong>bold</strong> and <em>italic</em> text, and it will look the same on the site.</p>\n<p>Add as many paragraphs as you need.</p>"
-        },
-        {
-          "id": "120-event-of-note",
-          "year": "120",
-          "title": "Event of Note",
-          "body": "<p>Describe what happened in this year.</p>\n<h4>Consequences</h4>\n<p>Sub-headings like this one help break up longer entries.</p>\n<ul><li>Bullet lists work too</li><li>One point per line</li></ul>"
-        },
-        {
-          "id": "480-event-of-note",
-          "year": "480",
-          "title": "Event of Note",
-          "body": "<p>Describe what happened in this year.</p>"
+          "id": "before-time-the-coming-of-the-first",
+          "year": "Before Time",
+          "title": "The Coming of the First",
+          "body": "<p>Out of the darkness came a single presence that did not thrive in it. Scholars call it <strong>the First</strong>, because no name for it survives, and perhaps it never had one. The First radiated a power the void could not swallow, and from that power the primal realms were born.</p>\n<p>At first the realms were one tangle of elemental chaos: fire inside stone, water inside wind. Yet they were rich beyond measure, and over unknowable spans of time their essences drew together, separated and settled. In this way the planes known today took form.</p>\n<p>The priests of every faith in Morthia agree on one lesson from this story: <em>every plane and every power was born of the same source, and nothing can be wholly separated from anything else.</em></p>"
         }
       ]
     },
     {
-      "id": "the-second-era",
-      "name": "The Second Era",
-      "span": "500 – 1200",
-      "summary": "<p>Overview of the second era.</p>",
+      "id": "the-age-of-demons-and-celestials",
+      "name": "The Age of Demons and Celestials",
+      "span": "c. 1,000,000 – 250,000 years ago",
+      "summary": "<p>The age in which the gods of the West claimed the heavens. It begins with Lumas fighting the elemental chaos for control of his realm and ends with the Shine, the great purifying light that remade the world and set the Pantheon in its order.</p>\n<p>In this age the sun, the moon, the oceans and the storms each gained a god, and the world itself, Geeba, learned what it costs to defy the Father of Light. It also saw the first coming of the darkness that is not named.</p>",
       "events": [
         {
-          "id": "512-event-of-note",
-          "year": "512",
-          "title": "Event of Note",
-          "body": "<p>Describe what happened in this year.</p>"
+          "id": "c-1-000-000-years-ago-lumas-claims-the-realm",
+          "year": "c. 1,000,000 years ago",
+          "title": "Lumas Claims the Realm",
+          "body": "<p>Through ash-choked skies, over a universe of unbridled fire and churning, saw-edged rock, a new and formless radiance arrived to claim this realm as its own. This was <strong>Lumas</strong>, the Father of Light.</p>\n<p>He could not create anything while chaos ruled his space, so for many millennia he made war on the elemental and planar beings that dwelt there. He could not destroy them. Instead he chained them and cast each into the plane that called to it, which is why the elemental planes are as they are today. When the fighting was done, Lumas held a realm that was open, quiet and ordered.</p>"
         },
         {
-          "id": "870-event-of-note",
-          "year": "870",
-          "title": "Event of Note",
-          "body": "<p>Describe what happened in this year.</p>"
+          "id": "c-950-000-years-ago-the-twelve-bodies-of-lumas",
+          "year": "c. 950,000 years ago",
+          "title": "The Twelve Bodies of Lumas",
+          "body": "<p>With his realm cleared, Lumas began his creation with twelve worlds set in rings around him. Astronomers of the University have charted eleven of them:</p>\n<ul><li><strong>Suenus</strong>, nearest to Lumas, engulfed in fire and barren under his full power</li><li><strong>Lestreon</strong>, warm and perhaps one day habitable, attended by small moons</li><li><strong>Morthia</strong>, the fourth world, teeming with life</li><li><strong>Durilla</strong>, a cold purple mass held to be the origin of every poison</li><li><strong>Gonagua</strong>, a great blue giant of gas</li><li><strong>Cenzilles</strong>, dazzling orange, with thirty-nine known moons</li><li><strong>Xeter</strong>, hardly more than a moon itself, sighted only twice in recorded history</li><li><strong>Vielara</strong>, <strong>Bophus</strong> and <strong>Hinope</strong>, known only from religious texts</li><li><strong>Vonerth</strong>, pure white and believed to be the largest, the Guardian of the System that stands between the worlds and the chaos outside</li></ul>\n<p>Once every 24,554 years the worlds of Lumas align, causing an hour-long <strong>Surge</strong> in which every magical aura on every world is amplified.</p>"
+        },
+        {
+          "id": "c-900-000-years-ago-geeba-the-fourth-world",
+          "year": "c. 900,000 years ago",
+          "title": "Geeba, the Fourth World",
+          "body": "<p>Of all his worlds, Lumas believed the fourth best suited to his work. He poured part of his own godhood into it, and the world woke and named itself <strong>Geeba</strong>. Its life turned around Lumas, and Geeba turned his whole body so that every part of it could feel the Father's light.</p>\n<p>It was not enough. Half of the world always lay in darkness, and what grew there was stunted.</p>"
+        },
+        {
+          "id": "c-850-000-years-ago-lunas-and-the-lune",
+          "year": "c. 850,000 years ago",
+          "title": "Lunas and the Lune",
+          "body": "<p>To light the dark side of Geeba, Lumas shaped an orb of pure silver to circle the world and reflect his radiance back at a gentler strength. Into it he placed a lesser reflection of himself: <strong>Lunas</strong>, Lady of the Moon. She named her new body <strong>the Lune</strong>.</p>\n<p>Lunas quickly fell for Geeba, for his beauty and for the gift that had made her. Her light reached the dark places of the world, and life of every kind followed it.</p>"
+        },
+        {
+          "id": "c-700-000-years-ago-the-birth-of-the-oceans",
+          "year": "c. 700,000 years ago",
+          "title": "The Birth of the Oceans",
+          "body": "<p>Life grew more complex under the two lights, but it was crude and cruel, and all of it fought for scraps. Geeba felt his core warming with power but found nothing to move him, except Lunas. When at last their affection met, it burst forth as an explosion of water that fell back over Geeba's body and became the oceans, rivers and lakes.</p>\n<p>The blast was so strong that it folded the land over itself and raised a vast ring of mountains that can still be traced across the world. From it came a new god, <strong>Nereus</strong>, who claimed the seas and sank into their depths to grow. Lumas could not fully understand what had happened, but he rejoiced at it: life exploded across Morthia, and intelligence followed quickly.</p>"
+        },
+        {
+          "id": "c-650-000-years-ago-torrent-and-the-superstorm",
+          "year": "c. 650,000 years ago",
+          "title": "Torrent and the Superstorm",
+          "body": "<p>The new oceans gave the world an atmosphere, and the radiance of Lumas gathered in it until it became a single superstorm that circled the globe. It took the combined light of Lumas, Geeba, Lunas and Nereus to give that storm a mind. The god born of it, <strong>Torrent</strong>, chained the storm with links of cloud and took the winds and the sky as his domain.</p>"
+        },
+        {
+          "id": "c-600-000-years-ago-the-world-turtle",
+          "year": "c. 600,000 years ago",
+          "title": "The World Turtle",
+          "body": "<p>Wanting to be closer to Geeba, Lunas placed part of her being into a body that could hide her radiance and walk his surface. The creature that resulted, the <strong>World Turtle</strong>, is still revered as divine. After the Shine it turned to stone, and the island in the middle of the great lake where it rests is now tended by Oogway the monk, guide to the World Turtle.</p>"
+        },
+        {
+          "id": "c-500-000-years-ago-geeba-s-folly",
+          "year": "c. 500,000 years ago",
+          "title": "Geeba's Folly",
+          "body": "<p>As gods and godlike beings multiplied on his body, Geeba grew afraid of what life would make of him. In a desperate attempt to preserve himself he shook the earth, intending to kill everything living on it, and he did not stop for eons.</p>\n<p>Lumas watched from afar and was enraged. Lunas watched in horror. To protect herself, she tore from her heart every memory of Geeba that dimmed her shine and cast them back down at the world. Those memories of heartbreak became <strong>the first shadows</strong>, and they stained the land forever. Lunas did not know it then, but those shadows would one day shelter the enemies of the gods.</p>"
+        },
+        {
+          "id": "c-450-000-years-ago-the-shine",
+          "year": "c. 450,000 years ago",
+          "title": "The Shine",
+          "body": "<p>Lumas punished Geeba harshly. He loosed his full light upon the world, scorching it and vowing to begin again, and Lunas offered her silver surface to spread his light into every corner. This was <strong>the Shine</strong>, and it lasted longer than anyone can reckon.</p>\n<p>The Shine reforged much of Geeba. When it ended, the world had been reconditioned: Geeba now lives to preserve life, his fear of what life might do to him quieted by his greater fear of punishment. The light never fully faded. It remains as the currents of wild magic that run through the lands, seas and skies of Morthia.</p>"
+        },
+        {
+          "id": "c-300-000-years-ago-the-darkness-from-the-void",
+          "year": "c. 300,000 years ago",
+          "title": "The Darkness from the Void",
+          "body": "<p>The Shine did not go unseen. Drawn by the light of Lumas, a darkness came out of the void beyond the realm and challenged the gods for their world. Scripture records a long and terrible war, and the darkness was finally driven back. Before it went, it swore to return again and again to take what it believed was its own, the souls and powers of this world included.</p>\n<p>The Church does not record the darkness by name. Its name has been struck from all but a few of the oldest religious coins, and in many places speaking it aloud is a crime.</p>"
+        },
+        {
+          "id": "c-250-000-years-ago-the-pantheon-is-ordered",
+          "year": "c. 250,000 years ago",
+          "title": "The Pantheon Is Ordered",
+          "body": "<p>Lumas took the victory over the void as proof of his right to rule, and he set the gods of the West into the order the Church still teaches: Lumas at its head, Lunas at his left hand (narrowly ahead of Geeba), then Geeba, Nereus and Torrent. Magic now flowed freely in the world, and the age of the gods' making gave way to the age of mortal creation.</p>"
         }
       ]
     },
     {
-      "id": "the-third-era",
-      "name": "The Third Era",
-      "span": "1200 – Present",
-      "summary": "<p>Overview of the third era.</p>",
+      "id": "the-age-of-creation",
+      "name": "The Age of Creation",
+      "span": "c. 250,000 – 150,000 years ago",
+      "summary": "<p>The age when thinking peoples first walked Morthia. It opened with the five creation races and the divergence of the proto-humans into fey and humankind. Mortal worship created new gods, and the Archfey were raised to rule the Feywild.</p>\n<p>It ended in fire. The demon lord Azerim brought the gods' discarded creations against the mortal world in the Thousand-Year War, and the war ended only when one man, Hammer Ranjfold, called down the power of every god at the Hold of Civilization.</p>",
       "events": [
         {
-          "id": "1204-event-of-note",
-          "year": "1204",
-          "title": "Event of Note",
-          "body": "<p>Describe what happened in this year.</p>"
+          "id": "c-250-000-years-ago-the-five-creation-races",
+          "year": "c. 250,000 years ago",
+          "title": "The Five Creation Races",
+          "body": "<p>With the void driven back, intelligent life spread across the continents. Modern scholars count five creation races:</p>\n<ul><li><strong>Nagas</strong>, serpentine folk who hunted silently in caves and deep woods. They are the rarest and least seen, and for ages they were believed extinct.</li><li><strong>Proto-humans</strong>, the slowest to rise but always adaptable and ingenious. Theirs is the only creation race that survives today as a whole civilization.</li><li><strong>Troglodytes</strong>, dragon-snake-human beasts who lived by barbarism and killing instinct. They were driven to the harshest corners of the world and forgotten.</li><li><strong>Sylvans</strong>, a forest people who lived in harmony with nature and left few traces. Their civilization broke apart after a great plague; the sprites and small wood folk of today are their descendants.</li><li><strong>Dragons</strong>, supreme among the five, able to obliterate whole communities at will. They ruled the surface until the other races mastered magic, and much of their history lies sealed in ancient caves that no one has opened.</li></ul>"
         },
         {
-          "id": "1350-event-of-note",
-          "year": "1350",
-          "title": "Event of Note",
-          "body": "<p>Describe what happened in this year.</p>"
+          "id": "c-230-000-years-ago-the-proto-human-divergence",
+          "year": "c. 230,000 years ago",
+          "title": "The Proto-Human Divergence",
+          "body": "<p>The proto-humans split into two peoples. The first lived in moderation and held the favour of Lunas, Geeba and later Till; over the ages they changed into the fey known today, including eladrin, satyrs and gnomes. The second chased advancement and invention, won the favour of Lumas and Torrent, kept their form, and became modern humans.</p>\n<p>Humans learned to band together for survival and hunted magical creatures for their power. Hundreds of their civilizations came and went, and almost nothing of them survived the ages that followed.</p>"
+        },
+        {
+          "id": "c-200-000-years-ago-three-gods-made-by-mortals",
+          "year": "c. 200,000 years ago",
+          "title": "Three Gods Made by Mortals",
+          "body": "<p>This primitive age saw the first gods ever created by mortals, and there were three:</p>\n<ul><li><strong>Flip</strong> came first, born from the desperation of the poor and the greed of the rich. People knew gods existed but not who they were, so they prayed to anything that would listen, and those prayers became Flip.</li><li><strong>Kiel</strong> was born of conflict. Warring tribes begged the gods for victory, and when no god answered, one was formed for the purpose. Kiel favours wit and strategy over brute strength, and he keeps the true history of the world from every side.</li><li><strong>Till</strong> came later, in the age of the first farms. Farmers sang as they worked the soil and prayed to whoever might hear, and their respect for the land pleased Lunas. She shaped Till to answer them, and Till is bound to Geeba as goddess of nature, hearth and love.</li></ul>\n<p>In time, Lumas and Lunas caught Flip spreading his darkness through the hearts of mortals and offered him a bargain: a seat in the Pantheon in exchange for keeping that darkness in check and obeying its laws. Flip accepted. Crime and murder returned on a smaller scale, mortals wrote laws to answer them, and the balance that resulted helped civilization grow.</p>"
+        },
+        {
+          "id": "c-195-000-years-ago-claire-the-painted-lady",
+          "year": "c. 195,000 years ago",
+          "title": "Claire, the Painted Lady",
+          "body": "<p>In a time of plague and death, a king carried his first-born child to the gateway at the summit of Omega Peak and offered her to the gods. Legend says the child turned to crystal and dissolved into a glittering cloud that spread over the world, healing everything it touched. For a year and a day, the world grew anew.</p>\n<p>The child's name was <strong>Claire</strong>. Till claimed her soul, and she became <strong>the Painted Lady</strong>, Till's right hand: a ghostly woman who appears at the far edges of lakes, healing those who respect her waters and punishing those who foul them. A statue of her still stands in the garden at the gateway, with a plaque of thanks to <em>the pure soul of Claire, savior of man, now servant of Till.</em></p>"
+        },
+        {
+          "id": "c-190-000-years-ago-the-archfey",
+          "year": "c. 190,000 years ago",
+          "title": "The Archfey",
+          "body": "<p>At about the same time, the fey gave rise to gods of their own: <strong>Oberon</strong>, Lord of Beasts; <strong>Hyrsam</strong>, the Prince of Fools; and <strong>Auril</strong>, the Cold Goddess. Life in the Feywild was in tune with nature, but it was chaotic, and Oberon believed his people needed a path of their own.</p>\n<p>He wandered the forests, caves and rivers for years until he found a house so well hidden that it seemed part of the wild around it. Inside lived a family of elves: Thourmon and Filaurel and their children Eldrin and Elsa. Oberon judged their hearts pure and granted them immortality, the gifts of great rulers and a hidden castle to rule from. For fifty thousand years since, <strong>the Archfey Family</strong> has ruled the fey absolutely, and neither orc nor elf will cross their path.</p>"
+        },
+        {
+          "id": "c-175-000-years-ago-the-rise-of-azerim",
+          "year": "c. 175,000 years ago",
+          "title": "The Rise of Azerim",
+          "body": "<p>Long before, Lumas had cast his failed attempts at life into an abyssal realm without knowing that the realm already had a master: the demon lord <strong>Azerim</strong>. Azerim had never known there were other worlds. As the gods' discarded creatures appeared in his domain, he gathered them and reshaped them into an army, and every one Lumas threw away made it stronger.</p>\n<p>When the time came, Azerim tore a door open in the centre of the southern continent and poured his host into the world.</p>"
+        },
+        {
+          "id": "c-175-000-years-ago-the-thousand-year-war",
+          "year": "c. 175,000 years ago",
+          "title": "The Thousand-Year War",
+          "body": "<p>Much of the world fell to Azerim's beasts. The far north and south were guarded by the gods of nature, so the demons turned on humankind. Men held their ground with a courage that surprised the higher gods, who had thought little of the race of men until then.</p>\n<p>Every people fought, and both sides lost heavily. As mortals learned how to destroy demons, the beasts withdrew into the shadows to prey on the weak, and priests and warriors hunted them for centuries. Then men grew confident and began to fight one another over land, power and honour. Most of what they had built was lost to their own wars, and when the demons came back in force, little strength remained to stop them.</p>"
+        },
+        {
+          "id": "c-150-000-years-ago-the-battle-of-the-hold",
+          "year": "c. 150,000 years ago",
+          "title": "The Battle of the Hold",
+          "body": "<p>One man still stood. <strong>Hammer Ranjfold</strong> had lost his family to the demons and swore to rid the world of them. For thirty years he fought, gathering followers and inspiring others to fight in his name, until, at the old gates of the <strong>Hold of Civilization</strong>, he faced a vast demon army alone. His followers had fallen. Knowing this was his end, he called on the gods to make him the last line of defence.</p>\n<p>No one watching believed a single god would answer one man, much less all of them. But as the demons fell on the gates, Hammer raised his weapon to the sky, and the clouds opened. A radiant light poured into him and did not fade, even after the clouds closed again. Witnesses on the walls saw blue, gold and silver light blazing through his skin and his hammer burning with a blue and red aura. He destroyed hundreds of thousands of demons with powers no mortal had wielded before or has since. What was seen that day was carved into stone and sealed in crypts beneath the city so the future would remember.</p>\n<p>Hammer then crossed the land hunting the remaining demons, and in the heart of the continent he called out for any evil left to face him. <strong>Azerim answered in person.</strong></p>\n<p>By then the divine light was fading. Hammer struck with lightning, fire and holy power, and their duel flattened a town. With Azerim pinned beneath him, the demon lord drove his hands into Hammer's chest and pierced his heart. With his last strength, Hammer raised his hammer once more and called on the gods to send them both to oblivion. A single straight bolt of silver lightning and divine fire fell. The earth opened and swallowed them both.</p>\n<p>The earth gave back only Hammer. It is said that a wind carried his body for miles to the town square and set his hammer beside him, standing perfectly upright on its head.</p>\n<h4>What Was Left Behind</h4>\n<ul><li>A ruined town and a sea of slain demons</li><li>A gaping hole into the depths of the world, later found to lead into the Underdark</li><li>Hammer's body and his weapon, marked on every flat face with a symbol no one had seen before</li></ul>\n<p>Those who reached him first said he spoke to them before he died. He told them the marks showed the gods of this land joined in one purpose, and that anyone who carried the symbol, or any part of it, would be a conduit of the gods. The symbol has since been worked into nearly every church in Morthia, though few know where it came from. A new Hold of Civilization was built around the place where he fell, and his hammer was locked in a sealed golden chest, judged too sacred for any other mortal to wield.</p>\n<p>Hammer himself rose to godhood and is worshipped today as the god of heroes and potential.</p>"
+        },
+        {
+          "id": "c-150-000-years-ago-the-underdark-guard-post",
+          "year": "c. 150,000 years ago",
+          "title": "The Underdark Guard Post",
+          "body": "<p>The pit Hammer left behind leads into the Underdark, a world of nagas, troglodytes and twisted sylvans believed long extinct. To watch it, an outpost was built at its edge. The <strong>Underdark Guard Post</strong> has stood watch over it ever since, maintained in later ages by the University and the Kingdom of Morheim.</p>"
+        }
+      ]
+    },
+    {
+      "id": "the-age-of-man",
+      "name": "The Age of Man",
+      "span": "c. 150,000 – 829 years ago",
+      "summary": "<p>The longest and most turbulent age of Morthia. After Azerim's defeat the gods walked closely with humankind, but that closeness led to the Exodus, the invasion from the East and a war that devastated both continents. Afterward the gods fell silent for tens of thousands of years, and the world lived through the Time of Dragons, when no prayer was answered.</p>\n<p>When the gods returned they brought the dragon deities of balance, and humankind built its greatest works: the University, the Kingdom of Morheim, Korthal and KingsPort. The age ended in shame, with the Mad King Arteron and the breaking of his kingdom.</p>",
+      "events": [
+        {
+          "id": "c-150-000-years-ago-the-gods-walk-among-men",
+          "year": "c. 150,000 years ago",
+          "title": "The Gods Walk Among Men",
+          "body": "<p>After the victory over Azerim, the gods stayed deeply involved in the lives of men. They spoke through avatars, taught, and watched generations grow and die. Faith had never been stronger, the gods were at the height of their power, and the world rebuilt itself into true magnificence.</p>\n<p>With the gods so close, animals and plants flourished and many were touched by divine magic, which is the source of the glowing and giant creatures still found in the wild. Fey creatures left their realm to see what humankind had become, and the peoples began to mix.</p>"
+        },
+        {
+          "id": "c-120-000-years-ago-the-exodus-to-the-east",
+          "year": "c. 120,000 years ago",
+          "title": "The Exodus to the East",
+          "body": "<p>Proud of how far they had come, humans sailed outward to share their knowledge. Far to the east they found a land ruled by dragons and elves, and by a vicious humanlike people, with tales of lion-folk, bird-folk and many other beast-peoples besides. The news drew a mass migration of people who believed they were doing the gods' work.</p>\n<p>But the East had gods of its own, and those gods did not welcome newcomers. Over generations they absorbed the western faiths until the names and rites of the western gods became unrecognisable, and soon easterners were sailing west. Towns and kingdoms began choosing which gods they allowed. Lumas led the Pantheon to favour the devout and punish the rest, and Nereus and Torrent raised vast storms on the seas until most of the eastern faithful were driven home.</p>"
+        },
+        {
+          "id": "c-110-000-years-ago-the-invasion-from-the-east",
+          "year": "c. 110,000 years ago",
+          "title": "The Invasion from the East",
+          "body": "<p>The peace did not last. The gods of the East believed they had been denied, and they sent their peoples west in force. The war began at sea and lasted centuries; many died before ever reaching land, and those who arrived were too battered to fight.</p>\n<p>As ships improved, the war came ashore. Cities burned, ports sank or emptied, and within a few hundred years no kingdom or ruler remained, only religious slaughter. It went on for thousands of years and scarred nearly the whole continent. This war is also one of the very few times the gods openly intervened together: they worked with men, orcs, elves and every other people to fill weapons and champions with divine power.</p>"
+        },
+        {
+          "id": "c-100-000-years-ago-the-founding-of-enigmus",
+          "year": "c. 100,000 years ago",
+          "title": "The Founding of Enigmus",
+          "body": "<p>Tabaxi and lizardfolk fleeing the war travelled far in search of land untouched by conflict. They stopped on a hill above the most beautiful valley they had ever seen and spent thousands of years raising a monumental city on the mountain behind it.</p>\n<p>Fearing the greed of outsiders, they wrapped the city in mystery and named it <strong>Enigmus</strong>. It is walled in by mountains behind and an endless forest-valley in front, and it is said to be centuries ahead of the rest of the world. Anyone who enters may leave only after swearing a soul-bond of secrecy, so little is known for certain. Most maps mark it simply to show that something is there.</p>"
+        },
+        {
+          "id": "c-95-000-years-ago-the-fight-of-the-pantheon",
+          "year": "c. 95,000 years ago",
+          "title": "The Fight of the Pantheon",
+          "body": "<p>When the western lands had begun to heal, Lumas resolved to end the eastern war for good. Many texts tell of eight streaks of light crossing the sky toward the east, after which the whole eastern horizon burned red and orange for a year and a day.</p>\n<p>Priests have warned ever since never to sail east, saying the eastern lands are cursed or destroyed and their gods dead. The western gods came out of the battle badly weakened, and they withdrew to the Astral Plane to recover.</p>"
+        },
+        {
+          "id": "c-95-000-years-ago-the-everstorm",
+          "year": "c. 95,000 years ago",
+          "title": "The Everstorm",
+          "body": "<p>Since that battle, a storm has raged off the eastern seas. In all the millennia since, it has never moved; it lies like a wall between Morthia and whatever lies beyond it. No one has entered it and returned. The few who have come close and lived tell of shapes hundreds of feet tall, lit by lightning, locked in battle inside the clouds.</p>\n<p>Legend says the storm is held there by the will of the gods. The Chasers of the Great Storm have spent two centuries trying to get through it.</p>"
+        },
+        {
+          "id": "c-90-000-years-ago-the-disappearance-of-the-deep-dwarves",
+          "year": "c. 90,000 years ago",
+          "title": "The Disappearance of the Deep Dwarves",
+          "body": "<p>The dwarves of the old kingdoms were prosperous and far advanced, and their greed undid them. They built too grandly and dug too deep, and one day the deepest of them were simply gone. A band of elves seeking enlightenment followed them down. In the dark they went mad, and when they reached the Underdark they scattered and founded new, corrupted cities. They are known today as the <strong>drow</strong>.</p>\n<p>Vel-Gendar, in the eastern mountains, is the last keep of the old dwarven kingdom whose name is lost.</p>"
+        },
+        {
+          "id": "c-80-000-years-ago-the-time-of-dragons",
+          "year": "c. 80,000 years ago",
+          "title": "The Time of Dragons",
+          "body": "<p>With the gods recovering beyond the sky, no prayers were answered and justice often went undone. Kings rose and fell, murders within families were common, and with no divine answer to fear, many people did whatever they pleased. Many fell into barbarism; others shut themselves away from the world.</p>\n<p>Arcane magic grew wild and often killed the wizards who tried to master it. At the same time, clerics, druids and witches appeared, drawing power from prayers to the gods and the spirits of nature rather than from the schools of the arcane. Humans recovered fastest and began building feudal kingdoms.</p>\n<p>The gods heard every prayer even though they could not answer. Lumas pardoned the souls of all who died in this age, and Lunas made an entire astral plane on the Lune to receive them. The afterlife there is quiet and peaceful, though any living visitor would begin to suffocate among thousands of ghosts.</p>"
+        },
+        {
+          "id": "c-20-000-years-ago-the-duel-of-talon-gwendolyn-and-the-dragons",
+          "year": "c. 20,000 years ago",
+          "title": "The Duel of Talon, Gwendolyn and the Dragons",
+          "body": "<p>The kingdom of <strong>Grove</strong> spread over pasture, forest and rich mines beneath a line of high mountains, and its wealth drew two greedy dragons. Hero after hero tried to kill them, but whenever one dragon was close to defeat, the other came to save it.</p>\n<p><strong>Gwendolyn</strong>, a guardian of the woods with bow and blade, and <strong>Talon</strong>, an elven druid who could take the shape of any beast, came to answer the king's call and refused his reward. They found the dragons' lair and attacked: Gwendolyn on the ground, Talon in the sky as a great eagle. When both dragons caught Talon in the air, he called down to her, and she knew his meaning. As he twisted between them, she loosed a single arrow that passed through the first dragon's head, through Talon and through the second dragon. All three fell.</p>\n<p>Gwendolyn found the dragons dead in a ring around an old raised stone. Talon was not there. On the stone lay a perfect blue jewel shimmering in the dark. The king's finest smith and wizard set it into a sword, <strong>Talon's Honor</strong>, and Gwendolyn used it to slay dragons for the rest of her life. She died in her sleep, clutching a letter saying that a new hero would find her sword when a new evil called for one. The sword's whereabouts are lost. Her letter, preserved in resin, is kept in Val'Alora, and the tale is carved in runes in the caves of the Nightgrove, which grew over the ruins of Grove.</p>"
+        },
+        {
+          "id": "c-5-000-years-ago-the-return-of-the-gods-and-the-birth-of-balance",
+          "year": "c. 5,000 years ago",
+          "title": "The Return of the Gods and the Birth of Balance",
+          "body": "<p>About five thousand years before the end of the Age of Man, the gods had recovered enough to act again. They knew they could not yet hold the world alone, so they gathered their power into <strong>three dragon eggs</strong> and set them on the peaks of three of the tallest mountains in the land, peaks no mortal has climbed.</p>\n<p>The eggs hatched into the dragon deities of balance:</p>\n<ul><li><strong>Asamanthius</strong>, gold and radiant, who believed every free spirit could find joy under caring guardians and filled the eyes of men with wonder</li><li><strong>Eigengrau</strong>, dark grey and blue, who offered the opposite counsel: order and peace through strict control</li><li><strong>Makon</strong>, the sage dragon turtle, truly neutral, who weighs both voices and rarely acts</li></ul>\n<p>All three are said to walk the world in mortal form and to hold influence in society to this day.</p>"
+        },
+        {
+          "id": "c-4-500-years-ago-wars-and-ruins",
+          "year": "c. 4,500 years ago",
+          "title": "Wars and Ruins",
+          "body": "<p>Human cities and trade towns grew along the great rivers and coasts. Wars between the rising nations constantly moved borders and left the world full of ruins, empty towers and keeps that all manner of creatures moved into. Lycanthropy, vampirism and possession by creatures of other planes became common threats in the new cities, while monsters plagued the villages. Many feared Azerim was returning, and the fear drew humankind together against the dark.</p>"
+        },
+        {
+          "id": "c-4-000-years-ago-the-founding-of-the-university",
+          "year": "c. 4,000 years ago",
+          "title": "The Founding of the University",
+          "body": "<p>In those years of wild magic and endless war, eight men from very different lives found they had something in common: each carried a fragment of the same old necklace, an heirloom passed down from the first people to reach Hammer's side as he died. Among them were a warrior, a wizard, a historian, a conqueror, a priest, a merchant and a botanist. History has lost the identity of the eighth.</p>\n<p>At the foot of a lake they began building a monument to the virtues of men: a towering castle on a great hill, surrounded by halls, towers, fields, walls and secrets. Legend says the gods sped the work and the whole of it was finished in a year and a day. <strong>The University</strong> has been the centre of learning in Morthia ever since. In later ages a wizard named <strong>Darvik</strong> founded its academy of magic and its eight great schools, intending it to be <em>a beacon of knowledge</em>.</p>"
+        },
+        {
+          "id": "c-3-500-years-ago-the-fall-of-eigengrau",
+          "year": "c. 3,500 years ago",
+          "title": "The Fall of Eigengrau",
+          "body": "<p>Eigengrau served the gods faithfully for more than a thousand years. During a war that engulfed a whole kingdom, he tried to hold the two armies apart. A circle of powerful wizards saw him as an oppressor and brought him down. When the war ended he was buried with honours near the place that would later become Korthal.</p>"
+        },
+        {
+          "id": "c-3-000-years-ago-the-rise-of-the-kingdom-of-morheim",
+          "year": "c. 3,000 years ago",
+          "title": "The Rise of the Kingdom of Morheim",
+          "body": "<p>After the wars, a human kingdom rose along the eastern coasts and conquered and united one land after another. Its ruling family gave it the name <strong>Morheim</strong>, and at its height it stretched from sea to sea across mountains, peoples and everything in between. Peace with the elves of the north and the dwarven clans of the western mountains helped it greatly. Few know that many of the early kings had some elven blood.</p>\n<p>In these years the Guild of the Hammer, the old brotherhood of heroes founded in Hammer's memory, was brought into the service of the crown.</p>"
+        },
+        {
+          "id": "c-2-800-years-ago-the-battle-of-battlebeard",
+          "year": "c. 2,800 years ago",
+          "title": "The Battle of Battlebeard",
+          "body": "<p>Keeping a promise his father had made to the dwarves, the young <strong>King Cállam Ragamanst</strong> marched south into the <strong>Nightgrove Forest</strong> and drove out an invading goblinoid horde. <strong>King Battlebeard</strong> of the dwarves rewarded him generously, and new trade routes opened along the western peaks, carrying Morheim's reach to the western shore. Cállam reigned for nearly sixty years.</p>"
+        },
+        {
+          "id": "c-2-750-years-ago-the-gift-to-the-elves",
+          "year": "c. 2,750 years ago",
+          "title": "The Gift to the Elves",
+          "body": "<p>As a last sign of peace, King Cállam ordered peaceful borders drawn along the newly opened north-west, the north and the north-east. From these came <strong>Frostling Stronghold</strong>, <strong>Flurham</strong> and the <strong>Forest Paths</strong>. Wars in later centuries turned them into guarded borders meant to prevent conflict.</p>"
+        },
+        {
+          "id": "c-2-700-years-ago-the-founding-of-revari",
+          "year": "c. 2,700 years ago",
+          "title": "The Founding of Revari",
+          "body": "<p>The road to the west coast was open, but fewer than half of those who set out on it survived, because there was nowhere safe to rest. A fortified camp was raised on a bend of the river where the ground was flat. It grew walls and trade, and it became <strong>Revari</strong>. The road is still dangerous, but far more travellers survive it, and some have learned to prosper along it.</p>"
+        },
+        {
+          "id": "c-2-650-years-ago-the-building-of-kingsport",
+          "year": "c. 2,650 years ago",
+          "title": "The Building of KingsPort",
+          "body": "<p>With the west open, the people of Morheim rushed to the coast looking for trade and resources. An eccentric and ambitious man named <strong>Sarym Grandjoy</strong> found a cove sheltered by a peninsula of jagged rock and claimed it in the name of man. Building <strong>KingsPort</strong> took eighty years of hard labour and cost many lives, but the city still stands, and its people remain grateful to him.</p>"
+        },
+        {
+          "id": "c-2-500-years-ago-from-kaskada-to-korthal",
+          "year": "c. 2,500 years ago",
+          "title": "From Kaskada to Korthal",
+          "body": "<p><strong>Korthal</strong> began as a bridge over the river above the thundering <strong>Patola Falls</strong>, built to make land travel easier. The bridge proved invaluable, but the towns of Lyric and Dehum argued over it for years, each claiming it and neither wanting to pay for it. They finally agreed to build a small town beside the falls, named <strong>Kaskada</strong> after the waterfall that had divided them.</p>\n<p>Tired of maintaining a road others depended on, Kaskada began charging a toll and put every coin back into the town: larger buildings, walls, towers and finally a port on the hill. The crown saw the town's value and offered to give the old capital of <strong>Carran</strong> to Kaskada's citizens in exchange. They refused. The crown took the town by force, few survived on either side, and over the next century the kingdom poured its wealth into the new capital. When miners found the surrounding mountains rich in <strong>mithril and adamantine</strong>, Korthal became the richest city in the realm.</p>\n<p>Over the centuries the name wore down: Kaskada, Kaskala, Koskala, Kostala, Kostalar, Kotalar, Kotaral, and at last Korthal. The dwarves insist the city stands on one of their ancient cities, though they have no record to prove it.</p>"
+        },
+        {
+          "id": "c-2-000-years-ago-the-divided-continent",
+          "year": "c. 2,000 years ago",
+          "title": "The Divided Continent",
+          "body": "<p>A great sundering split the southern land that bears the Hold of Civilization away from the mainland. Most believe it was the first divine act in millennia, performed to prevent a war over an incident of blood that history no longer agrees on. The people left on the new land drifted apart from the mainland and developed their own culture, though the kingdoms of the mainland still claim it on paper.</p>\n<p>Soon afterward, a plague swept the divided land and killed nearly everything on it. It has been called <strong>the Dead Continent</strong> ever since. The city-states of <strong>Yuntas-Mire</strong> now line its eastern coast, where nagas and humans live side by side with a quiet resilience their neighbours admire.</p>"
+        },
+        {
+          "id": "c-1-800-years-ago-the-sinking-of-aquatas",
+          "year": "c. 1,800 years ago",
+          "title": "The Sinking of Aquatas",
+          "body": "<p><strong>Aquatas</strong> was an island city of sailors and inventors whose wonders were said to be centuries ahead of their time. Rumours even claim they reached for the stars. The temples teach that its people displeased the western gods, who turned the island into a great turtle that dove beneath the waves and cursed its people into tritons. Sailors tell another version: that when outsiders came to seize their secrets, the Aquatans sank their own city into the deepest trench of the sea, where they wait as merfolk for the day they can raise it again.</p>"
+        },
+        {
+          "id": "c-1-500-years-ago-the-gods-break-away",
+          "year": "c. 1,500 years ago",
+          "title": "The Gods Break Away",
+          "body": "<p><strong>Till</strong> looked at the world and judged that the gods were doing more harm than good. With several lesser gods she raised astral barriers across the world to loosen the gods' hold on it, while <strong>Lumas</strong>, <strong>Lunas</strong> and <strong>Geeba</strong> claimed the right to stay. The quarrel spilled raw magic across the land. Hearing the terrified prayers of mortals, both sides agreed to step back. The greater gods withdrew to the Astral Plane behind a barrier called <strong>the Diverging Gate</strong>, and their power reached the world only faintly after that. The others settled into nature and the background of mortal life.</p>"
+        },
+        {
+          "id": "c-1-450-years-ago-the-iron-temple-and-the-sentinels",
+          "year": "c. 1,450 years ago",
+          "title": "The Iron Temple and the Sentinels",
+          "body": "<p>The gods had withdrawn, but the monsters and disasters had not. The Lord of Morheim founded two orders to deal with them. <strong>The Iron Temple</strong> would keep order among the people, and <strong>the Sentinels</strong> would hunt the horrors that lurk just beyond sight. Both send their initiates on pilgrimage to the <strong>Temple of the Kneeling Knight</strong> at the foot of Mt. Feyr, where people are said to have spoken with gods, been cursed or found their path.</p>\n<p>The Iron Temple grew too large for the crown to run. The king before Arteron made it a private order, on the condition that it reported to the crown and enforced only the laws of the land.</p>"
+        },
+        {
+          "id": "c-850-years-ago-the-reign-of-the-mad-king-arteron",
+          "year": "c. 850 years ago",
+          "title": "The Reign of the Mad King Arteron",
+          "body": "<p>Over generations, greed and corruption rotted the house of Morheim, and the rot was complete in <strong>King Arteron</strong>. Greed, sloth and envy turned him into a cruel old man, and he set the Guild of the Hammer against towns that spoke of rebellion.</p>\n<p>During his reign the province of <strong>Xecuria</strong> broke away from the kingdom. Morheim's attempt to bring it back failed embarrassingly, and the kingdom drew back. Seeing this, a group of trade cities to the south left as well; they are known today as <strong>the Collective</strong>. Neither suffered for it. The kingdom that had once stretched from sea to sea was left at a third of its former size or less.</p>"
+        }
+      ]
+    },
+    {
+      "id": "the-haps",
+      "name": "The Haps",
+      "span": "1 – 829",
+      "summary": "<p>The present age, sometimes called the Age Untold. It began when a single man killed the Mad King, ending the Age of Man. The new king, ironically, was chosen by the gods.</p>\n<p>In the eight centuries since, the people of Morthia have learned to live without the gods at their side. Morheim has recovered from its disgrace and lives in peace with Xecuria and the Collective; the Ocean's Alliance Republic rules the eastern seas; and guilds, orders and companies now hold much of the power that once belonged to temples. The Church of the Gods watches its influence shrink as science and learning grow.</p>\n<p>Not all is well. The seas are full of monsters and pirates, bandits and beasts crowd the trade roads, and there are new rumours from the deep woods.</p>",
+      "events": [
+        {
+          "id": "1-the-mad-king-killer",
+          "year": "1",
+          "title": "The Mad King-Killer",
+          "body": "<p>On the night before Arteron was to order the destruction of the rebellious towns, <strong>Antaris</strong>, a member of the Guild of the Hammer who had risen to the king's full trust while secretly aiding the rebellion, cut the king's throat, took his head and mounted it on a pike at the castle doors. Antaris died for the deed, and so did the Guild's bond with the crown: he had shown that any of its members, however trusted, could bring down an empire.</p>\n<p>History remembers him as <strong>the Mad King-Killer</strong>, but historians hold him in high regard, and within the Guild he is honoured almost as a seer.</p>"
+        },
+        {
+          "id": "2-the-aasimar-descend",
+          "year": "2",
+          "title": "The Aasimar Descend",
+          "body": "<p>Arteron left no heir. With the throne empty and war feared, the people prayed for a righteous ruler, and the gods answered: <strong>Aasimar</strong> came down from <strong>Omega Peak</strong> to search the land. A council governed in the meantime, and the Aasimar carried a test from town to town. Each candidate had to choose one artifact from a collection of thousands. Only one had been touched by every god, and it would speak only to someone pure of heart.</p>"
+        },
+        {
+          "id": "6-the-divinitus-morheilium-line-takes-the-throne",
+          "year": "6",
+          "title": "The Divinitus Morheilium Line Takes the Throne",
+          "body": "<p>After four years, the artifact spoke to a common old man from <strong>KingsPort</strong>, and he and his family were brought to Korthal. He was crowned <strong>Alterial Divinitus Morheilium</strong>, the first king of the Haps. He ruled harshly but fairly, as a man had to in order to take hold of a broken kingdom. His line has held the throne ever since.</p>\n<p>Not everyone welcomed him. Loyalists of the old king kept their secrets and traditions, and their descendants still meddle in small ways: ruining festivals, setting fires and teaching children how rich the old days made people, without mentioning who was made poor.</p>"
+        },
+        {
+          "id": "30-the-relic-hunters",
+          "year": "30",
+          "title": "The Relic Hunters",
+          "body": "<p>As people depended less on the gods, a group of bold and learned adventurers realised how many divine weapons and artifacts were still scattered across the world. They began working in secret to find these relics and take control of the lands where they lay. Their name appears in many accounts from then on, though almost never in their own words.</p>"
+        },
+        {
+          "id": "c-120-the-great-stone-road",
+          "year": "c. 120",
+          "title": "The Great Stone Road",
+          "body": "<p>To bind the recovering kingdom together, the crown paved a road east from Korthal through the Endless Forest and on toward the eastern coast. <strong>The Great Stone Road</strong> remains the backbone of trade in Morheim, and the Iron Temple's highway patrols walk it to this day.</p>"
+        },
+        {
+          "id": "c-150-the-ocean-s-alliance-republic",
+          "year": "c. 150",
+          "title": "The Ocean's Alliance Republic",
+          "body": "<p>The free cities of the eastern coast, from Carran and Tebiton to Flurham and Retria, joined into a single republic of the sea with its capital at <strong>Meera</strong>. It is governed by elected representatives and a <strong>Naval Chancellor</strong>, and its people live by ocean trade. They sail along the coast, because the deep water belongs to pirates and sea beasts.</p>"
+        },
+        {
+          "id": "c-200-the-raging-seas",
+          "year": "c. 200",
+          "title": "The Raging Seas",
+          "body": "<p>Monsters rose in the eastern oceans and attacked every ship they found. For years trade nearly stopped, and not even coastal voyages north or south were safe. Some blamed an enemy of Nereus; others said the sea itself had grown tired of humankind. Meera answered by building a rough armada of ships and soldiers to defend the Republic. That armada would one day become the <strong>Meera Trading Company</strong>.</p>"
+        },
+        {
+          "id": "299-the-empty-tomb",
+          "year": "299",
+          "title": "The Empty Tomb",
+          "body": "<p>Pilgrims to Eigengrau's barrow near Korthal found the great stone doors broken open from the inside and the tomb empty. The Church declared it grave-robbery and sealed the site. Shepherds in the hills still tell of a grey shadow crossing the moon.</p>"
+        },
+        {
+          "id": "c-300-the-guild-of-the-hammer-restored",
+          "year": "c. 300",
+          "title": "The Guild of the Hammer Restored",
+          "body": "<p>In the centuries after Antaris, the Guild of the Hammer rebuilt itself as an independent brotherhood above the borders of kingdoms. By the fourth century it again had chapters in every land, devoted to peace, truth and community, and it was still happy to earn fame and fortune, as long as its deeds served humankind.</p>"
+        },
+        {
+          "id": "c-350-the-armada-becomes-a-company",
+          "year": "c. 350",
+          "title": "The Armada Becomes a Company",
+          "body": "<p>With relative peace on the coast, the Meera armada cost more than it was worth. The Chancellor disbanded it as a military force, keeping the right to draft its ships in time of war. Since then the <strong>Meera Trading Company</strong> has certified privately owned ships under the Republic's flag, commanded by seventeen captains, five Sea Lords and the Naval Chancellor. Its great rival on the water is a pirate collective known only as the Sunken Souls.</p>"
+        },
+        {
+          "id": "510-the-refounding-of-fernn",
+          "year": "510",
+          "title": "The Refounding of Fernn",
+          "body": "<p>On the northern shore of the divided continent stood the ruins of an ancient keep whose old name meant <em>the heavy-bound gates of the mountain</em>. No one had touched it in centuries until a shipwreck survivor named <strong>Howard Fernn</strong> washed up nearby. Ignoring local warnings, he spent the rest of his life drawing settlers to its fertile, sheltered farmland and ore-rich mountains. The port town that grew there bears his name.</p>"
+        },
+        {
+          "id": "629-the-chasers-of-the-great-storm",
+          "year": "629",
+          "title": "The Chasers of the Great Storm",
+          "body": "<p>A company of sailors, scholars and mages swore to find a way through the Everstorm and learn what lies beyond it. <strong>The Chasers of the Great Storm</strong> sail ships with retractable sails and reinforced hulls from <strong>Tebiton</strong> and <strong>Port Sheerstone</strong>, and their flagship, the <em>Storm Breaker</em>, is berthed at Sheerstone Island. Some praise them as the bravest sailors of the Republic; others call them fools.</p>"
+        },
+        {
+          "id": "c-640-war-in-creatus",
+          "year": "c. 640",
+          "title": "War in Creatus",
+          "body": "<p>The orc clans and elven houses of the north turned on each other in a war that has dragged on for generations. Neither side can win and neither will yield, and the <strong>United Clans of Creatus</strong> have been divided ever since. Travellers who return from the far northern seas tell of a warm land beyond the freezing storms with a palace that dwarfs everything around it, though few return and none have lived long afterward.</p>"
+        },
+        {
+          "id": "c-660-ganzo-and-the-dragon-of-nightshale",
+          "year": "c. 660",
+          "title": "Ganzo and the Dragon of Nightshale",
+          "body": "<p><strong>Ganzo</strong>, a retired Chaser of the Great Storm, went looking for wisdom among the monks of <strong>Rhûn</strong> and stayed as an acolyte. Back in the Republic, his talk of peace was laughed at, until a dragon began attacking <strong>Nightshale</strong>. On the second night of the attacks Ganzo walked out to meet it, and he talked with it for three days until it agreed to leave the town in peace. His followers became <strong>the Guiding Wind</strong>, an order of wandering monks who settle conflicts without violence. They are based in <strong>Lyric</strong> and highly regarded in Nightshale and Flurham.</p>"
+        },
+        {
+          "id": "706-the-shade-bringers",
+          "year": "706",
+          "title": "The Shade-Bringers",
+          "body": "<p>Five charismatic rogues and assassins founded a thieves' guild in <strong>Meera</strong>. For forty years <strong>the Shade-Bringers</strong> shared power among the founders' families, and their cons, rackets and smugglers reached into daily life in Meera, Flurham and Ruslet.</p>"
+        },
+        {
+          "id": "746-the-night-of-the-painted-lady",
+          "year": "746",
+          "title": "The Night of the Painted Lady",
+          "body": "<p>An infiltrator known only as <strong>the Painted Lady</strong> killed four of the Shade-Bringers' five founders in one night. The survivors fled the capital and went into hiding. The guild never quite disappeared: merchants of the Shimmerian Coast still pay for protection they would rather not discuss.</p>"
+        },
+        {
+          "id": "c-780-the-creed-of-sesikhi-broken",
+          "year": "c. 780",
+          "title": "The Creed of Sesikhi Broken",
+          "body": "<p>In the <strong>Tarsal Desert</strong>, a cult called the Creed of Sesikhi rose among the dunes and was destroyed by <strong>the Silver Priests</strong>, the nomadic servants of Lunas who guide travellers between settlements, tend the sick and walk the dying into the afterlife. Armed by the College of Gond in Vermillis and the dwarven smiths of Vel-Gendar, they remain the chief protectors of <strong>Rasa</strong>, the largest town in the desert.</p>"
+        },
+        {
+          "id": "799-the-coronation-of-king-ferguson",
+          "year": "799",
+          "title": "The Coronation of King Ferguson",
+          "body": "<p><strong>Ferguson Divinitus Morheilium</strong> was crowned in Korthal. His rule has been kind and fair, and his kingdom prosperous. The University, which the crown credits with keeping the peace in Morheim, enjoys full autonomy under him.</p>"
+        },
+        {
+          "id": "c-805-queen-andale-of-xecuria",
+          "year": "c. 805",
+          "title": "Queen Andale of Xecuria",
+          "body": "<p>The lords of the <strong>Free Dynasty of Xecuria</strong> elected <strong>Andale</strong>, a powerful mage, as their queen, ruling from <strong>Mistvalley Keep</strong>. Her election marked a new chapter for a people still defining what their old separation from Morheim means. Xecuria has never forgiven the University for standing by while the Mad King ruled.</p>"
+        },
+        {
+          "id": "822-the-darkening-of-stormhall",
+          "year": "822",
+          "title": "The Darkening of Stormhall",
+          "body": "<p>Cloaked night-travellers known as <strong>the Nightcloaks</strong> tried to snuff out the light of <strong>Stormhall</strong> in the Republic. They were driven off, but no one has found out who hired them. The Iron Temple and the Sentinels have hunted them ever since.</p>"
+        },
+        {
+          "id": "826-gaarin-ranjfold",
+          "year": "826",
+          "title": "Gaarin Ranjfold",
+          "body": "<p>Searching for a new figurehead, elders of the Guild of the Hammer found <strong>Gaarin Ranjfold</strong>, a field worker from south of KingsPort who shares the hero's name. He was reluctant, but agreed to travel with them for one year before deciding. In that year he did things thought possible only for legendary heroes. Tales of him are now told in every tavern, and he leads the Guild's council.</p>"
+        },
+        {
+          "id": "829-the-present-day",
+          "year": "829",
+          "title": "The Present Day",
+          "body": "<p>The world stands at peace, though an uneasy one.</p>\n<ul><li><strong>Morheim</strong>, under King Ferguson in Korthal, is troubled by bandits and beasts on its trade routes, especially the Great Stone Road through the Endless Forest and the Hellcrawl.</li><li><strong>Xecuria</strong>, under Queen Andale, is still finding its own path, with the Crossroads Militia guarding its outer towns alongside the Collective.</li><li><strong>The Collective</strong> is governed by a council of nine guild leaders and values order and development above everything else.</li><li><strong>The Ocean's Alliance Republic</strong> trades along its coasts while the Meera Trading Company fights pirates and sea beasts on the open water.</li><li><strong>Creatus</strong> remains split by its endless war between orcs and elves.</li><li><strong>Yuntas-Mire</strong>, ruled jointly from Yuntas and Mire'Seil, keeps a wary eye on the University's power.</li><li><strong>The Fey Realms of Xandor</strong> keep to themselves, as they always have.</li></ul>\n<p>Taverns trade the usual rumours: lights moving at night in the Korthal Forest, wolves acting less like wolves, and fey folk who have not been seen at their usual haunts since spring. Most people pay them little mind.</p>"
         }
       ]
     }
-  ],
-  "world": "Morthia"
+  ]
 }
