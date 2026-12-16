@@ -34,7 +34,7 @@ const REGION_DATA = {
       "scale": {
         "distance": 360,
         "unit": "miles",
-        "mapUnits": 305.026
+        "mapUnits": 305.08
       }
     }
   }
