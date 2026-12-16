@@ -663,6 +663,8 @@ a.dm-corner-link { color: var(--text-soft); opacity: 1; }
   cursor: pointer;
 }
 .map-search-toggle:hover { background: var(--navy-600); }
+/* the emoji sits a little low in its box: raise it 1px */
+.map-search-icon { display: inline-block; transform: translateY(-1px); }
 .map-search-results {
   position: absolute;
   top: calc(100% + 4px);

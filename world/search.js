@@ -42,7 +42,7 @@ const MapSearch = (() => {
     const toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'map-search-toggle';
-    toggle.textContent = '🔍';
+    toggle.append(Object.assign(document.createElement('span'), { className: 'map-search-icon', textContent: '🔍' }));
     toggle.title = 'Find a place (press /)';
     toggle.setAttribute('aria-label', 'Find a place');
     toggle.setAttribute('aria-expanded', 'false');
