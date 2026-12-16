@@ -30,7 +30,12 @@ const REGION_DATA = {
       "image": "Askeris-main.jpg",
       "thumb": "Askeris-thumb.webp",
       "height": 6144,
-      "width": 8192
+      "width": 8192,
+      "scale": {
+        "distance": 360,
+        "unit": "miles",
+        "mapUnits": 305.026
+      }
     }
   }
 };
