@@ -31855,33 +31855,29 @@
         3738.5
       ]
     ],
+    "holes": [
+      [
+        [
+          3503,
+          4974.5
+        ],
+        [
+          3498,
+          5114.5
+        ],
+        [
+          3470.5,
+          5116
+        ],
+        [
+          3481,
+          4972.5
+        ]
+      ]
+    ],
     "type": "Travel Route",
     "region": "Morheim",
     "description": "The paved backbone of trade in Morheim, running from the farmlands of Lunalem east through the Endless Forest toward the eastern coast. Built in the early centuries of the Haps to bind the recovering kingdom together, it is patrolled by the Iron Temple.\n\nThis stretch passes east of Boscus Pass and west of Coval. Bandits and beasts have made it dangerous of late.\n\nThe road is wide enough for two wagons to pass, and Iron Temple waystations stand roughly a day's walk apart, offering a bed, a meal and a stable for a few coppers. Merchants travel in caravans for safety, and a seat on a caravan wagon to the next town costs a silver or two; guards willing to ride with one are always in demand."
-  },
-  "The Great Stone Road (2)": {
-    "place": "The Great Stone Road",
-    "type": "Travel Route",
-    "region": "Morheim",
-    "coords": [
-      [
-        3507,
-        4649
-      ],
-      [
-        3507,
-        4860
-      ],
-      [
-        3467,
-        4860
-      ],
-      [
-        3467,
-        4649
-      ]
-    ],
-    "description": "The eastern stretch of the Great Stone Road, east of Korthal. It passes close to the village of Coval, which shelters travellers down its own trail, before running on toward Borderton, to the east.\n\nThe Hellcrawl Forest lies to the south-east.\n\nThis stretch is known for its milestones, each carved with the distance to Korthal and topped with a small shrine to Hammer. Travellers touch each one for luck. The waystation near Coval is the last reliable one before Borderton, and its keeper charges extra for news of the road ahead."
   },
   "The Twin Hills (GreatGaunt + Arden)": {
     "place": "The Twin Hills (GreatGaunt + Arden)",
@@ -35921,30 +35917,6 @@
     "type": "Forest",
     "region": "Creatus",
     "description": "A forest east of Gedad, on the border with Xandor; the elven town of Rhûn lies to the east. The Orc Hills rise to the south.\n\nThe elves of Rhûn tend shrines throughout the forest where travellers may rest in silence for a night, guarded by monks who carry no weapons. Orc and elf alike observe the peace of the shrines, one of the few places in Creatus where the war does not reach."
-  },
-  "The Great Stone Road (3)": {
-    "place": "The Great Stone Road",
-    "coords": [
-      [
-        3374.5,
-        5317
-      ],
-      [
-        3393.5,
-        5317
-      ],
-      [
-        3393.5,
-        5399
-      ],
-      [
-        3374.5,
-        5399
-      ]
-    ],
-    "type": "Travel Route",
-    "region": "Morheim",
-    "description": "The far eastern end of the Great Stone Road, far from Korthal, where the road leaves Morheim and enters the lands of the Ocean's Alliance Republic. The city of Smit lies to the east and Ardenport to the north-east.\n\nThe Twin Hills stand to the north.\n\nMorheim's customs post at the border collects a toll on every wagon heading into the Republic, and the queue can stretch for half a day at market season. A small coaching town has grown up around the post, where travellers can change horses, hire guards or simply wait out the line in a tavern."
   },
   "Borderton Woodlands": {
     "place": "Borderton Woodlands",
