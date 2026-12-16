@@ -2615,9 +2615,9 @@
       ]
     ],
     "type": "City/Settlement",
-    "leader": "Illyana Thourman, 300",
     "region": "Far Lands",
-    "description": "A great house of records in the north of the Far Lands, close to the borders of the Ocean's Alliance Republic; MesaPort lies to the north and Drymoor to the north-west. Scholars from across the world come here to study, and the Grand Secretariat, Illyana Thourman, has kept its collections for three centuries.\n\nThe Arcarath Mountains rise to the south.\n\n5 days' travel on foot from MesaPort."
+    "leader": "Illyana Thourman, 300",
+    "description": "A great house of records in the north of the Far Lands, close to the borders of the Ocean's Alliance Republic; MesaPort lies to the north and Drymoor to the north-west. Scholars from across the world come here to study, and the Grand Secretariat, Illyana Thourman, has kept its collections for three centuries.\n\nThe Arcarath Mountains rise to the south.\n\n8 days' travel on foot from Slag's Reach."
   },
   "Rockfort Ridge": {
     "place": "Rockfort Ridge",
