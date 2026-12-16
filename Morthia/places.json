@@ -2617,7 +2617,7 @@
     "type": "City/Settlement",
     "region": "Far Lands",
     "leader": "Illyana Thourman, 300",
-    "description": "A great house of records in the north of the Far Lands, close to the borders of the Ocean's Alliance Republic; MesaPort lies to the north and Drymoor to the north-west. Scholars from across the world come here to study, and the Grand Secretariat, Illyana Thourman, has kept its collections for three centuries.\n\nThe Arcarath Mountains rise to the south.\n\n8 days' travel on foot from Slag's Reach."
+    "description": "A great house of records in the north of the Far Lands, close to the borders of the Ocean's Alliance Republic; MesaPort lies to the north and Drymoor to the north-west. Scholars from across the world come here to study, and the Grand Secretariat, Illyana Thourman, has kept its collections for three centuries.\n\nThe Arcarath Mountains rise to the south.\n\nThe Repository's oldest collections are kept in a vault called the Closed Stacks, and no one but the Grand Secretariat may enter. Last winter a junior archivist was found asleep in the stacks' antechamber, unable to wake and murmuring in a language no scholar can identify, and the Repository has quietly begun hiring guards.\n\n8 days' travel on foot from Slag's Reach."
   },
   "Rockfort Ridge": {
     "place": "Rockfort Ridge",
@@ -9657,7 +9657,7 @@
     ],
     "type": "Desert",
     "region": "Collective",
-    "description": "The Tarsal Desert is a magical, illusory stretch of sand that takes people and rarely lets them go. Travellers are turned around and lost with no markers to guide them, and many say there is no hope once your way is lost. Its edges fall away in sheer drops of 50 to 100 feet, and a recent astrological event has made the crossing more treacherous than ever.\n\nNomadic humans, half-elves and half-orcs drive their herds across it with little formal structure among them, and the Silver Priests of Lunas guide those who ask between its bright settlements. Strange plants grow here: Wolf's Milk, a cactus drug that stains the lips blue; brineweed, nutritious and disgusting; and the rare golden desert tree, whose sap is prized for perfume. Rasa lies on its south-eastern edge, Vermillis to the north, and Mithril Lake to the west."
+    "description": "The Tarsal Desert is a magical, illusory stretch of sand that takes people and rarely lets them go. Travellers are turned around and lost with no markers to guide them, and many say there is no hope once your way is lost. Its edges fall away in sheer drops of 50 to 100 feet, and a recent astrological event has made the crossing more treacherous than ever.\n\nNomadic humans, half-elves and half-orcs drive their herds across it with little formal structure among them, and the Silver Priests of Lunas guide those who ask between its bright settlements. Strange plants grow here: Wolf's Milk, a cactus drug that stains the lips blue; brineweed, nutritious and disgusting; and the rare golden desert tree, whose sap is prized for perfume. Rasa lies on its south-eastern edge, Vermillis to the north, and Mithril Lake to the west.\n\nCaravan drivers swear the dunes move against the wind on nights when the Lune is full, and the Silver Priests will not lead anyone across during the three nights either side of it. Every few years a lost caravan walks out of the sand, its people convinced only a day has passed, though their families buried them long ago."
   },
   "The Sabul Stones": {
     "place": "The Sabul Stones",
@@ -9844,7 +9844,7 @@
       ]
     ],
     "region": "Collective",
-    "description": "A ring of ancient standing stones in the hills north-east of Sabul Pass. Their faces are carved with elven script that scholars read as little more than names of distant places. Farmers say the stones hum at night and that animals will not graze near them.\n\nThe University lies beyond them to the north-east, across the Morheim border, and its scholars visit from time to time to take measurements and argue."
+    "description": "A ring of ancient standing stones in the hills north-east of Sabul Pass. Their faces are carved with elven script that scholars read as little more than names of distant places. Farmers say the stones hum at night and that animals will not graze near them.\n\nThe University lies beyond them to the north-east, across the Morheim border, and its scholars visit from time to time to take measurements and argue.\n\nOnce a generation, on the longest night of the year, the shadows of the stones point the same way regardless of where the moon stands. The last time it happened, a shepherd boy followed the line of shadows into the hills and came back a week later speaking fluent Elvish, with no memory of where he had been."
   },
   "The Fejur Badlands": {
     "place": "The Fejur Badlands",
@@ -10083,7 +10083,7 @@
       ]
     ],
     "region": "Creatus",
-    "description": "A great dead plain in the west of Creatus, far from Gedad, laid waste by some unseen force that swept through the valley. Only the inhabitants of the Feywild know it well. Zut'Kitot lies to the south-east."
+    "description": "A great dead plain in the west of Creatus, far from Gedad, laid waste by some unseen force that swept through the valley. Only the inhabitants of the Feywild know it well. Zut'Kitot lies to the south-east.\n\nNothing rots here. Travellers find the bones of animals that died centuries ago lying exactly as they fell, and an orc war-band slain in a skirmish two lifetimes past still lies in its battle lines, armour untouched by rust. The fey who visit say only that the valley is still holding its breath."
   },
   "Nehr-Fehlen Er-Losar": {
     "place": "Nehr-Fehlen Er-Losar",
@@ -10278,7 +10278,7 @@
       ]
     ],
     "region": "Far Lands",
-    "description": "A wild stretch of land in the south of the Far Lands, south-west of Neverport, claimed by its indigenous peoples. The Wildland Cliffs rise to the east. Its name comes from a language few outsiders speak."
+    "description": "A wild stretch of land in the south of the Far Lands, south-west of Neverport, claimed by its indigenous peoples. The Wildland Cliffs rise to the east. Its name comes from a language few outsiders speak.\n\nThe indigenous peoples mark their borders with carved poles hung with bones and bright feathers, and they move the poles without warning. A trader who learns their sign-language can do very good business here; one who mistakes a warning pole for a welcome one rarely gets the chance to learn."
   },
   "Nir-Uhlin Sol": {
     "place": "Nir-Uhlin Sol",
@@ -10477,7 +10477,7 @@
       ]
     ],
     "region": "Far Lands",
-    "description": "Barren land north of Neverport, crossed by old stone paths laid by those who lived here before. Travellers are warned to stay on the stones, because creatures lurk beneath the sand. Ironscar Hill lies to the north-east."
+    "description": "Barren land north of Neverport, crossed by old stone paths laid by those who lived here before. Travellers are warned to stay on the stones, because creatures lurk beneath the sand. Ironscar Hill lies to the north-east.\n\nNo one knows who laid the stone paths, but they never crack, never sink and never gather sand, even after the worst storms. The Repository of Records keeps a standing bounty for a full map of them, since every surveyor who has tried reports paths that were not there the day before."
   },
   "Selum-Tor Sol": {
     "place": "Selum-Tor Sol",
@@ -10608,7 +10608,7 @@
       ]
     ],
     "region": "Far Lands",
-    "description": "A barren waste in the north-west of the Far Lands, between Trigg's Landing, to the west, and Soratin, to the north-west. Safe travel is found only on the old stone paths."
+    "description": "A barren waste in the north-west of the Far Lands, between Trigg's Landing, to the west, and Soratin, to the north-west. Safe travel is found only on the old stone paths.\n\nAt the centre of the waste stands a single stone archway with no wall around it, older than any people living in the Far Lands. Prospectors camp beside it for the shade, but none will walk through it, and the locals' word for it translates roughly as 'the door that answers'."
   },
   "Atrium Nooklands": {
     "place": "Atrium Nooklands",
@@ -10632,7 +10632,7 @@
         3925
       ]
     ],
-    "description": "Open, dry plains in the far south of Morheim's holdings on the divided continent, far from Korthal. Wind-carved hollows and hidden nooks break up the flat ground, and travellers shelter in them from the sun.\n\nFernn lies to the west and the Attium Hills to the north-east. The Underdark Guard Post of Yuntas-Mire stands to the south-east."
+    "description": "Open, dry plains in the far south of Morheim's holdings on the divided continent, far from Korthal. Wind-carved hollows and hidden nooks break up the flat ground, and travellers shelter in them from the sun.\n\nFernn lies to the west and the Attium Hills to the north-east. The Underdark Guard Post of Yuntas-Mire stands to the south-east.\n\nMany of the larger hollows hold faded paintings on their walls: hunters, strange stars and a great wave rising over the land, which scholars link to the sundering of the continent. Nomads leave a cup of water in any hollow they sleep in, and say those who don't wake to find their own water skins dry."
   },
   "The Scalded Outlands": {
     "place": "The Scalded Outlands",
@@ -10887,7 +10887,7 @@
       ]
     ],
     "region": "Morheim",
-    "description": "A barren, sun-scorched stretch of land in the west of the divided continent, far from Korthal. Little grows here, and the ground cracks in the heat.\n\nWhite Bay lies to the east, and Fernn Waters to the north-east."
+    "description": "A barren, sun-scorched stretch of land in the west of the divided continent, far from Korthal. Little grows here, and the ground cracks in the heat.\n\nWhite Bay lies to the east, and Fernn Waters to the north-east.\n\nThe ground here is warm to the touch even at night, and in places steam vents through the cracked earth with a smell of copper. Treasure hunters dig for what they believe is a buried forge of the old world; most give up after a season, burned and empty-handed."
   },
   "Relinquished Holds of Underrun": {
     "place": "Relinquished Holds of Underrun",
@@ -11246,7 +11246,7 @@
       ]
     ],
     "region": "Nightgrove",
-    "description": "Old holds in the south-west of the Nightgrove, abandoned long ago. Travellers who glimpse them from the coast see empty walls overgrown by the forest. The Ruins of Aenthi lie to the north-east."
+    "description": "Old holds in the south-west of the Nightgrove, abandoned long ago. Travellers who glimpse them from the coast see empty walls overgrown by the forest. The Ruins of Aenthi lie to the north-east.\n\nFrom the sea, sailors sometimes see lantern light moving along the empty battlements, always at the same hour before dawn. Records in Vel-Gendar mention Underrun as a trading partner long ago, and then, abruptly, never again."
   },
   "Silvercourt Valley": {
     "place": "Silvercourt Valley",
@@ -11377,7 +11377,7 @@
       ]
     ],
     "region": "Nightgrove",
-    "description": "A valley on the northern edge of the Forbidden Lands of Nightgrove. Rage Mountain lies to the north, and Onyx Mountain to the south-east."
+    "description": "A valley on the northern edge of the Forbidden Lands of Nightgrove. Rage Mountain lies to the north, and Onyx Mountain to the south-east.\n\nThe valley takes its name from a carpet of pale silver moss that glows faintly at night, said to grow only where blood was spilled in the old wars of Grove. Hunters from the Collective risk the centaurs' anger to harvest it, because alchemists in Vermillis pay in gold by the pinch."
   },
   "Saffron Fields": {
     "place": "Saffron Fields",
@@ -11628,7 +11628,7 @@
       ]
     ],
     "region": "OAR",
-    "description": "Warm, golden fields in the south of the Republic, far from Meera, named for the saffron-coloured flowers that cover them in summer. MesaPort lies to the north-west, and the Repository of Records in the Far Lands to the south-west."
+    "description": "Warm, golden fields in the south of the Republic, far from Meera, named for the saffron-coloured flowers that cover them in summer. MesaPort lies to the north-west, and the Repository of Records in the Far Lands to the south-west.\n\nAt harvest the fields hold the Saffron Fair, a week of music, races and very strong saffron wine that draws merchants from as far as Meera. Every year the harvesters leave one field uncut for 'the lady of the flowers', and every year something cuts it overnight."
   },
   "Short Hill Valley": {
     "place": "Short Hill Valley",
@@ -11943,7 +11943,7 @@
       ]
     ],
     "region": "OAR",
-    "description": "A gentle valley of low hills north of Meera, between Lake Centhe and the Stormcrest Mountains. Farms and sheep runs fill it."
+    "description": "A gentle valley of low hills north of Meera, between Lake Centhe and the Stormcrest Mountains. Farms and sheep runs fill it.\n\nEvery spring the valley's farmers hold the Shearing Games, and the champion shearer wins a year's free passage on the Lake Centhe ferries. Shepherds also tell of a hill that wasn't there last season, and swear it has moved a little closer to Flurham each year since."
   },
   "The Crystal Tundra": {
     "place": "The Crystal Tundra",
@@ -12190,7 +12190,7 @@
       ]
     ],
     "region": "Xandor",
-    "description": "A barren desert of snow in the far north-west, far from Rea Xandor. Wild winds rip across it, cutting through the thickest furs and making mounts and vehicles useless. Caves and hills hide the lairs of ferocious beasts.\n\nThe tundra is home only to the legendary Ice Elves, who claim it as their own; their hidden capital of Ty Rythel lies to the north."
+    "description": "A barren desert of snow in the far north-west, far from Rea Xandor. Wild winds rip across it, cutting through the thickest furs and making mounts and vehicles useless. Caves and hills hide the lairs of ferocious beasts.\n\nThe tundra is home only to the legendary Ice Elves, who claim it as their own; their hidden capital of Ty Rythel lies to the north.\n\nDeep in the tundra stand frozen figures of travellers, preserved mid-stride in clear ice, with their faces turned toward Ty Rythel. The Ice Elves say these are trespassers who ignored the Mourning Walls, and that the tundra keeps what it takes."
   },
   "Blunder Slopes": {
     "place": "Blunder Slopes",
@@ -12269,7 +12269,7 @@
       ]
     ],
     "region": "Xecuria",
-    "description": "The broken, rocky slopes falling away from the Blunder Hills, north-east of Mistvalley Keep. Loose scree and sudden drops make them slow going for travellers.\n\nUsuall lies to the west and the Great Mountain Lake to the north-east."
+    "description": "The broken, rocky slopes falling away from the Blunder Hills, north-east of Mistvalley Keep. Loose scree and sudden drops make them slow going for travellers.\n\nUsuall lies to the west and the Great Mountain Lake to the north-east.\n\nRockfalls here uncover old dwarven cairns every few winters, each holding a single hammer and a sealed clay jar. The jars hold seeds, and a farmer in Usuall who planted some swears his barley has grown waist-high in a week ever since."
   },
   "Direshade Valley": {
     "place": "Direshade Valley",
@@ -12388,7 +12388,7 @@
       ]
     ],
     "region": "Xecuria",
-    "description": "A deep, shadowed valley north-east of Mistvalley Keep, between the Blunder Hills and Lake Harmony. Sunlight reaches its floor for only a few hours a day, and the cold lingers there long after it has left the hills.\n\nUsuall lies to the south."
+    "description": "A deep, shadowed valley north-east of Mistvalley Keep, between the Blunder Hills and Lake Harmony. Sunlight reaches its floor for only a few hours a day, and the cold lingers there long after it has left the hills.\n\nUsuall lies to the south.\n\nIn the few hours of light, the valley floor shows rows of low stone walls, like the foundations of a town that was never finished. Shepherds avoid sleeping there, saying the valley's shadow returns early to anyone who stays too long."
   },
   "Nightstar Fields": {
     "place": "Nightstar Fields",
@@ -12519,7 +12519,7 @@
       ]
     ],
     "region": "Xecuria",
-    "description": "Open fields north-west of Mistvalley Keep, named for the way the night sky seems to hang low over them. Farmers from Druin, to the north-east, work their edges, and travellers on the roads to KingsPort cross them.\n\nCindere lies to the east."
+    "description": "Open fields north-west of Mistvalley Keep, named for the way the night sky seems to hang low over them. Farmers from Druin, to the north-east, work their edges, and travellers on the roads to KingsPort cross them.\n\nCindere lies to the east.\n\nOn clear autumn nights falling stars streak low over the fields, and farmers sometimes find a smoking star-stone in the morning furrows. University scholars pay well for the stones, and so, it is whispered, do people who will not say who they work for."
   },
   "The Azure Fields": {
     "place": "The Azure Fields",
@@ -12714,7 +12714,7 @@
       ]
     ],
     "region": "Xecuria",
-    "description": "Cold, open grassland in the far north of Xecuria's lands, far from Mistvalley Keep. In late summer the fields bloom blue with hardy wildflowers.\n\nFrostling Stronghold, on the border with Xandor, lies to the south-east, and the Watch House to the north-west."
+    "description": "Cold, open grassland in the far north of Xecuria's lands, far from Mistvalley Keep. In late summer the fields bloom blue with hardy wildflowers.\n\nFrostling Stronghold, on the border with Xandor, lies to the south-east, and the Watch House to the north-west.\n\nHerders say the blue flowers turn white overnight when a dragon flies over the Winter Woods, and a white morning is a warning to keep the flocks penned. Frostling Stronghold hires riders each summer to watch the fields for exactly that."
   },
   "The Hammerstone Wastes": {
     "place": "The Hammerstone Wastes",
@@ -12933,7 +12933,7 @@
       ]
     ],
     "region": "Yuntas-Mire",
-    "description": "Unforgiving desert waste west of Yuntas, below the Hammerstone Hills. The Hold of Civilization lies to the east."
+    "description": "Unforgiving desert waste west of Yuntas, below the Hammerstone Hills. The Hold of Civilization lies to the east.\n\nSomewhere in the waste lie the Anvil Pits, great craters ringed with fused black glass. Locals in the Hold of Civilization claim they mark the footsteps of the demon army in the Thousand-Year War, and that the glass still hums before a sandstorm."
   },
   "Dire Forest": {
     "place": "Dire Forest",
@@ -13121,7 +13121,7 @@
     ],
     "type": "Forest",
     "region": "Collective",
-    "description": "A dark stretch of forest north-west of The Hold. It earned its name long ago, and travellers on the roads between the Thicket and the Willow Basin still give it a wide berth.\n\nThe Willow Basin lies to the south-west, the Thicket to the west, and the town of Mithril Lake to the north."
+    "description": "A dark stretch of forest north-west of The Hold. It earned its name long ago, and travellers on the roads between the Thicket and the Willow Basin still give it a wide berth.\n\nThe Willow Basin lies to the south-west, the Thicket to the west, and the town of Mithril Lake to the north.\n\nThe name dates from the year of the Hungry Winter, when a pack of wolves the size of horses came out of the trees and besieged a woodcutters' camp for nine days. The pack was never found, but the old camp's palisade still stands, scored with claw marks higher than a man's head."
   },
   "Dreamseap Forests": {
     "place": "Dreamseap Forests",
@@ -13265,7 +13265,7 @@
     ],
     "type": "Forest",
     "region": "Collective",
-    "description": "A broad stretch of woodland beginning east of The Hold. Its trees are tall and old, and the deeper paths are dim even at midday. Woodcutters and hunters from The Hold work its western edge, and few go further in than they must.\n\nThe Sycamore hunting grounds lie to the south, and Claw Harbour beyond them."
+    "description": "A broad stretch of woodland beginning east of The Hold. Its trees are tall and old, and the deeper paths are dim even at midday. Woodcutters and hunters from The Hold work its western edge, and few go further in than they must.\n\nThe Sycamore hunting grounds lie to the south, and Claw Harbour beyond them.\n\nThe forest takes its name from its sap, which sends anyone who breathes its scent too long into a heavy, dream-filled sleep. Woodcutters work with cloths over their faces, and the healers of The Hold quietly buy the sap for their hardest surgeries."
   },
   "Sycamores Hunt Grounds": {
     "place": "Sycamores Hunt Grounds",
@@ -13353,7 +13353,7 @@
     ],
     "type": "Forest",
     "region": "Collective",
-    "description": "Open, sycamore-studded woodland south of The Hold, long used as hunting grounds by the people of the southern Collective. Deer and boar are plentiful, and hunting parties from The Hold and Claw Harbour, to the south, often meet here.\n\nThe Dreamseap Forests rise to the north."
+    "description": "Open, sycamore-studded woodland south of The Hold, long used as hunting grounds by the people of the southern Collective. Deer and boar are plentiful, and hunting parties from The Hold and Claw Harbour, to the south, often meet here.\n\nThe Dreamseap Forests rise to the north.\n\nEvery autumn The Hold and Claw Harbour compete in the Long Hunt, and the winning party's trophy is hung in the council hall for a year. Last season's prize was never claimed: the leading hunters followed a white stag deeper into the trees and came back two days later, refusing to say what they had seen."
   },
   "The Thicket": {
     "place": "The Thicket",
@@ -13557,7 +13557,7 @@
     ],
     "type": "Forest",
     "region": "Collective",
-    "description": "A small but dense forest sheltered from storms by the mountain slopes around it. It lies north-west of The Hold, close to the Collective's border with the dwarven lands; the dwarven hold of Korhelihr is some distance away.\n\nCochrane lies to the south-west, Montistum to the west, and the Dire Forest to the east."
+    "description": "A small but dense forest sheltered from storms by the mountain slopes around it. It lies north-west of The Hold, close to the Collective's border with the dwarven lands; the dwarven hold of Korhelihr is some distance away.\n\nCochrane lies to the south-west, Montistum to the west, and the Dire Forest to the east.\n\nBandits once used the Thicket as a hideout until a single night, a generation ago, when the whole gang vanished, leaving their fires still burning. The trees have been pressing tighter around the old camp ever since, and the dwarves of Korhelihr say the forest decided it had had enough of guests."
   },
   "Damned Forest": {
     "place": "Damned Forest",
@@ -13789,7 +13789,7 @@
     ],
     "type": "Forest",
     "region": "Creatus",
-    "description": "A forest of rough ground and harmful plants west of Gaj Gedad. It is deliberately kept that way to protect the city, so only those who know the area can cross it safely."
+    "description": "A forest of rough ground and harmful plants west of Gaj Gedad. It is deliberately kept that way to protect the city, so only those who know the area can cross it safely.\n\nThe guardians of Gaj Gedad cultivate the forest's thorns and poisons as carefully as any gardener, and they mark safe paths with knots tied in vines that only they can read. More than one army has tried to cut through; the forest has its own graveyard of rusted siege engines."
   },
   "Eprerre Woods": {
     "place": "Eprerre Woods",
@@ -13989,7 +13989,7 @@
     ],
     "type": "Forest",
     "region": "Creatus",
-    "description": "A forest in the far east of Creatus, far from Gedad, reaching toward the borders of the Ocean's Alliance Republic. The Evennfall Woods lie to the south."
+    "description": "A forest in the far east of Creatus, far from Gedad, reaching toward the borders of the Ocean's Alliance Republic. The Evennfall Woods lie to the south.\n\nEprerre is famous for its honey, harvested from bees the size of a thumb, and for the beekeepers who brave them. A single jar of its red honey can clear a fever, which is why both orc and Republic traders keep an uneasy truce here at harvest time."
   },
   "Misty Bog": {
     "place": "Misty Bog",
@@ -14193,7 +14193,7 @@
     ],
     "type": "Forest",
     "region": "Creatus",
-    "description": "A fog-bound bog south-west of Gedad, where mist hangs low over still water and soft ground. Paths through it shift with the seasons, and travellers are wise to hire a guide."
+    "description": "A fog-bound bog south-west of Gedad, where mist hangs low over still water and soft ground. Paths through it shift with the seasons, and travellers are wise to hire a guide.\n\nGuides charge by the hour, not the distance, because the paths change so often. On still nights a pale lantern light drifts across the water, and the guides say that following it will either lead you home or lead you under."
   },
   "Patola Woods": {
     "place": "Patola Woods",
@@ -14321,7 +14321,7 @@
     ],
     "type": "Forest",
     "region": "Creatus",
-    "description": "Woodland south of Gedad, close to the Great Falls of Azam to the north. The Patola Mountain Range rises to the north-west, and the Everfalls lie to the west."
+    "description": "Woodland south of Gedad, close to the Great Falls of Azam to the north. The Patola Mountain Range rises to the north-west, and the Everfalls lie to the west.\n\nThe roar of the Great Falls of Azam carries through the trees day and night, and locals say the woods are the only place a person can scream without anyone hearing. That makes them popular with duellists, smugglers and anyone else who prefers to settle things quietly."
   },
   "The Covert": {
     "place": "The Covert",
@@ -14577,7 +14577,7 @@
     ],
     "type": "Forest",
     "region": "Creatus",
-    "description": "A large orcish forest between two mountains that see heavy rain, east of Gedad. A river runs through it into the lake to the south known as the Hunt Waters. The canopy is dense and dark, the leaves drip constantly, and the forest floor never dries, which makes it ideal for nocturnal hunters and stalkers."
+    "description": "A large orcish forest between two mountains that see heavy rain, east of Gedad. A river runs through it into the lake to the south known as the Hunt Waters. The canopy is dense and dark, the leaves drip constantly, and the forest floor never dries, which makes it ideal for nocturnal hunters and stalkers.\n\nThe orcs of the Covert hold the Rain Hunt each year, a rite of passage in which young hunters must track and bring down a beast using only what the forest provides. Outsiders who stumble into the hunt are not harmed, but they are expected to keep up."
   },
   "The Deep Woodlands": {
     "place": "The Deep Woodlands",
@@ -14805,7 +14805,7 @@
     ],
     "type": "Forest",
     "region": "Creatus",
-    "description": "The forest least known to anyone but the orcs, south-east of Gedad. It covers some 49,000 square kilometres, surrounded by four mountain ranges. Its inhabitants are largely unknown, and legend says it holds ancient civilisations, mythical beasts and the heart of the Feywild."
+    "description": "The forest least known to anyone but the orcs, south-east of Gedad. It covers some 49,000 square kilometres, surrounded by four mountain ranges. Its inhabitants are largely unknown, and legend says it holds ancient civilisations, mythical beasts and the heart of the Feywild.\n\nOrc scouts who return from the deep forest bring back strange things: carved stone masks, arrows fletched with feathers of no known bird, and once a living flower that sang. The scout who carried the flower was never seen again; the flower is said to sit in a clan chief's tent, still singing."
   },
   "Tiny Wood": {
     "place": "Tiny Wood",
@@ -14909,7 +14909,7 @@
     ],
     "type": "Forest",
     "region": "Creatus",
-    "description": "A small woodland east of Gedad, below Mt. Mer'Ehl, to the south-east. Od-Nenga lies to the south-west."
+    "description": "A small woodland east of Gedad, below Mt. Mer'Ehl, to the south-east. Od-Nenga lies to the south-west.\n\nThe woodland is small enough to walk across in an hour, yet travellers routinely take half a day to get through it. Od-Nenga's children say the trees like to play, and leave sweets at the edge to keep them in a good mood."
   },
   "Witch King Woodlands": {
     "place": "Witch King Woodlands",
@@ -15177,7 +15177,7 @@
     ],
     "type": "Forest",
     "region": "Creatus",
-    "description": "A dark forest north of Gedad, between the Carato Mountains and the Carato Marshlands. The orcs tell old stories about the king it is named for and rarely go deep into it."
+    "description": "A dark forest north of Gedad, between the Carato Mountains and the Carato Marshlands. The orcs tell old stories about the king it is named for and rarely go deep into it.\n\nOrc stories say the Witch King ruled from a tower of black glass in the heart of the forest, and that he was never killed, only put to sleep. Shamans go in once a year to make sure he is still sleeping; in some years, fewer come back than went in."
   },
   "Ikidian Jungle": {
     "place": "Ikidian Jungle",
@@ -15365,7 +15365,7 @@
     ],
     "type": "Forest",
     "region": "Far Lands",
-    "description": "An untamed, wild jungle in the east of the Far Lands, teeming with unknown life. It lies north-east of Neverport. The indigenous peoples of the Far Lands, beast-like and unpredictable, hold fast to the lands they claim, and few outsiders who enter the jungle return with much to say."
+    "description": "An untamed, wild jungle in the east of the Far Lands, teeming with unknown life. It lies north-east of Neverport. The indigenous peoples of the Far Lands, beast-like and unpredictable, hold fast to the lands they claim, and few outsiders who enter the jungle return with much to say.\n\nExplorers who have reached the jungle's edge describe stepped stone ziggurats swallowed by vines, and the rhythmic drumming that starts at dusk and stops the moment anyone draws near. The Repository of Records has offered a fortune for a single rubbing of the carvings on their walls."
   },
   "The Wildlands": {
     "place": "The Wildlands",
@@ -15541,7 +15541,7 @@
     ],
     "type": "Forest",
     "region": "Far Lands",
-    "description": "The forest is vast. It takes days to get across, through thick and thin, up, and down mountains and valleys within. There are pockets of gold ore bleeding through more and more mountain cracks, which are uncharacteristically dark and dreary. These areas are newly inhabited by an influx of hags who are coming to see or join the new world, and are in turn beginning to terrorise the space around for their own amusement and benefit. Large parts of the lowlands within the forest are flooded, creating a murky swampland. The lands are covered in collections of trees, and wide-open plains. Wild animals dominate the landscape and legend has it that Giants claim this land for their own; the only area believed to house them. There is rumor of a building army with a new leader, but no one has dared venture near enough to verify these claims."
+    "description": "The forest is vast. It takes days to get across, through thick and thin, up, and down mountains and valleys within. There are pockets of gold ore bleeding through more and more mountain cracks, which are uncharacteristically dark and dreary. These areas are newly inhabited by an influx of hags who are coming to see or join the new world, and are in turn beginning to terrorise the space around for their own amusement and benefit. Large parts of the lowlands within the forest are flooded, creating a murky swampland. The lands are covered in collections of trees, and wide-open plains. Wild animals dominate the landscape and legend has it that Giants claim this land for their own; the only area believed to house them. There is rumor of a building army with a new leader, but no one has dared venture near enough to verify these claims.\n\nOld maps of the Far Lands show a road running straight through the Wildlands, though no trace of it has been found for centuries. The few prospectors who have struck gold here say the giants leave them alone so long as a share of every find is left on a flat stone at the forest's edge."
   },
   "Aris Woods": {
     "place": "Aris Woods",
@@ -15585,7 +15585,7 @@
     ],
     "type": "Forest",
     "region": "Morheim",
-    "description": "A quiet woodland south-east of Korthal, between the Capital Inlet and Tortle Lake. Its paths are known mostly to local foresters and to travellers cutting overland toward Boscus Pass.\n\nTortle Lake lies to the east and Joultou Grove to the north-east."
+    "description": "A quiet woodland south-east of Korthal, between the Capital Inlet and Tortle Lake. Its paths are known mostly to local foresters and to travellers cutting overland toward Boscus Pass.\n\nTortle Lake lies to the east and Joultou Grove to the north-east.\n\nEvery midsummer the foresters of Aris hold the Lantern Walk, hanging hundreds of paper lanterns along the old paths for travellers to follow. It started as a way to guide lost children home, and on that night, they say, no one who keeps to the lantern path can come to harm."
   },
   "Arteron Woods": {
     "place": "Arteron Woods",
@@ -15749,7 +15749,7 @@
     ],
     "type": "Forest",
     "region": "Morheim",
-    "description": "A wide forest named for the old royal house, lying south-west of Korthal between Fort Arteron, to the west, and Lyric, to the south. Its timber feeds Lyric's lumber trade, and the old royal hunting lodges within it have long since fallen to ruin.\n\nElvene lies to the north-east."
+    "description": "A wide forest named for the old royal house, lying south-west of Korthal between Fort Arteron, to the west, and Lyric, to the south. Its timber feeds Lyric's lumber trade, and the old royal hunting lodges within it have long since fallen to ruin.\n\nElvene lies to the north-east.\n\nThe largest of the ruined lodges was the Mad King's favourite retreat, and stories say Arteron buried part of his treasury beneath it before his fall. Treasure hunters have dug the site bare for eight centuries, though some claim the real vault lies under a different lodge entirely."
   },
   "Astral Woodss": {
     "place": "Astral Woodss",
@@ -15845,7 +15845,7 @@
     ],
     "type": "Forest",
     "region": "Morheim",
-    "description": "A strange forest south of Korthal, said to be the site of a great falling star. Legend holds that the star did not flatten the land around it but came to rest softly, and the woods have felt different ever since.\n\nLake Arcane lies to the north-west and the Velvin Thicket to the south-west. The University, to the west, sends scholars to study it."
+    "description": "A strange forest south of Korthal, said to be the site of a great falling star. Legend holds that the star did not flatten the land around it but came to rest softly, and the woods have felt different ever since.\n\nLake Arcane lies to the north-west and the Velvin Thicket to the south-west. The University, to the west, sends scholars to study it.\n\nCompasses spin uselessly under its trees, and at night the forest floor glitters with motes of pale light that drift upward like reversed snowfall. Scholars from the University argue over whether the falling star was a stone, a spirit or a gift, and none of them have found where it landed."
   },
   "Deadgrowth Forest": {
     "place": "Deadgrowth Forest",
@@ -15993,7 +15993,7 @@
     ],
     "type": "Forest",
     "region": "Morheim",
-    "description": "A grey, half-dead forest on the divided continent, south of Korthal, close to the border with Yuntas-Mire. Trees here grow twisted and leafless, and the ground is dry and brittle underfoot.\n\nFernn lies to the north-west, the Dead Lake to the south, and the Yuntas-Mire city of Katsu-Tal to the south-east."
+    "description": "A grey, half-dead forest on the divided continent, south of Korthal, close to the border with Yuntas-Mire. Trees here grow twisted and leafless, and the ground is dry and brittle underfoot.\n\nFernn lies to the north-west, the Dead Lake to the south, and the Yuntas-Mire city of Katsu-Tal to the south-east.\n\nLocals say the forest died the same year the plague took the Dead Continent, and that it has been trying to come back ever since: every spring a single green leaf appears somewhere in the grey trees. Whoever finds it, so the story goes, is granted one honest answer to any question."
   },
   "Grogwood wilds": {
     "place": "Grogwood wilds",
@@ -16241,7 +16241,7 @@
     ],
     "type": "Forest",
     "region": "Morheim",
-    "description": "Low, rocky shrublands east of Korthal, north-west of the town of Groggwood. The ground is treacherous and broken, and wild animals roam freely.\n\nGroggwood lies to the south-east and the Everfalls to the east."
+    "description": "Low, rocky shrublands east of Korthal, north-west of the town of Groggwood. The ground is treacherous and broken, and wild animals roam freely.\n\nGroggwood lies to the south-east and the Everfalls to the east.\n\nThe wilds are home to great herds of shaggy rock goats, prized for their wool and hunted for their curling horns. Herders tell of a goat king with horns of silver who leads the herds away whenever hunters get too close."
   },
   "Hellcrawl Forest": {
     "place": "Hellcrawl Forest",
@@ -16581,7 +16581,7 @@
     ],
     "type": "Forest",
     "region": "Morheim",
-    "description": "A colossal, ancient forest in the far east of Morheim, far from Korthal. Its canopy of oak, beech and walnut lets light dance down onto soft, rich soil. Climbing plants cling to the trees, and flowers found nowhere else brighten the forest floor. The constant noise of beasts and vermin rarely matches the sway of the treetops.\n\nBorderton lies to the north, and the Great Stone Road skirts its north-western edge. Miners from Yellow Ridge have recently found iron and silver in the hills deep inside it."
+    "description": "A colossal, ancient forest in the far east of Morheim, far from Korthal. Its canopy of oak, beech and walnut lets light dance down onto soft, rich soil. Climbing plants cling to the trees, and flowers found nowhere else brighten the forest floor. The constant noise of beasts and vermin rarely matches the sway of the treetops.\n\nBorderton lies to the north, and the Great Stone Road skirts its north-western edge. Miners from Yellow Ridge have recently found iron and silver in the hills deep inside it.\n\nThe forest earned its name from the swarms that rise from its floor each summer, a crawling tide of beetles that strips anything left on the ground in an hour. The new mines near Yellow Ridge have dug into something underneath that the miners will only call 'the hollows', and some shafts have already been sealed."
   },
   "Joultou Grove": {
     "place": "Joultou Grove",
@@ -16649,7 +16649,7 @@
     ],
     "type": "Forest",
     "region": "Morheim",
-    "description": "A secluded grove south-east of Korthal, between Mytre Peak and Tortle Lake. Its old trees stand in a rough ring, and local folk leave small offerings at their roots.\n\nBoscus Pass lies to the east and the Korthal Forest to the north-west."
+    "description": "A secluded grove south-east of Korthal, between Mytre Peak and Tortle Lake. Its old trees stand in a rough ring, and local folk leave small offerings at their roots.\n\nBoscus Pass lies to the east and the Korthal Forest to the north-west.\n\nThe offerings left at the roots are always gone by morning, replaced by small things in return: a smooth stone, a wooden whistle, a silver coin of no known mint. Children who find a whistle are told never to blow it after dark."
   },
   "Korthal Forest": {
     "place": "Korthal Forest",
@@ -16789,7 +16789,7 @@
     ],
     "type": "Forest",
     "region": "Morheim",
-    "description": "One would be easily lost in the Korthal Forest. And while the kingdom claims dominion over the land, governance is severely lacking. \n\nThe forest stretches for hundreds of kilometers and has few hard-to-find trails that wind through it. Rumors of the forest include portals to the Fey, ancient creatures and temples of old worship."
+    "description": "One would be easily lost in the Korthal Forest. And while the kingdom claims dominion over the land, governance is severely lacking. \n\nThe forest stretches for hundreds of kilometers and has few hard-to-find trails that wind through it. Rumors of the forest include portals to the Fey, ancient creatures and temples of old worship.\n\nIn recent months, woodcutters have reported lights moving between the trees at night, always in a slow line, as if a procession were walking somewhere deep in the forest."
   },
   "Rage Hollow": {
     "place": "Rage Hollow",
@@ -16849,7 +16849,7 @@
     ],
     "type": "Forest",
     "region": "Morheim",
-    "description": "Split and broken by mountains, hills, rivers, and lakes, RageHollow forest is known for its dense and dark atmosphere. \n\nIt's located south of the Great Stone Road. One river cuts right through the forest from mountains in the north to the Continental River. An eerie fog penetrates the dark of the forest and masks the horrors inside. Howls and growls can be heard at night from nearby towns, spreading fear far and wide. \n\nFew would dare brave the brush, and only the insane would dare go in at night. The roof of the forest allows the occasional speck of light into the grounds but never much. The forest is always visible from the clear-cut path heading across the land, and is always on the south. \n\nMany locals call it the haunted forest, but there are no spirits here, only monsters. Who can really argue on the distinction though. Any local nearby would urge PC's not to venture off of the path, even to make camp. If anything, stay north."
+    "description": "Split and broken by mountains, hills, rivers, and lakes, RageHollow forest is known for its dense and dark atmosphere. \n\nIt's located south of the Great Stone Road. One river cuts right through the forest from mountains in the north to the Continental River. An eerie fog penetrates the dark of the forest and masks the horrors inside. Howls and growls can be heard at night from nearby towns, spreading fear far and wide. \n\nFew would dare brave the brush, and only the insane would dare go in at night. The roof of the forest allows the occasional speck of light into the grounds but never much. The forest is always visible from the clear-cut path heading across the land, and is always on the south. \n\nMany locals call it the haunted forest, but there are no spirits here, only monsters. Who can really argue on the distinction though. Any local nearby would urge PC's not to venture off of the path, even to make camp. If anything, stay north.\n\nSome years ago a travelling circus tried to cross the hollow by night to make up lost time; its painted wagons were found the next morning, empty and neatly parked in a ring, with the lanterns still lit."
   },
   "The Endless Forest": {
     "place": "The Endless Forest",
@@ -17397,7 +17397,7 @@
     ],
     "type": "Forest",
     "region": "Morheim",
-    "description": "A large forest in the central part of Morheim. The kingdom controls portions of the forest. Though not a common destination in itself, the forest's central location means that many must pass through it. \n\nCombined with its isolation, this makes the forest a nearly perfect environment for bandits."
+    "description": "A large forest in the central part of Morheim. The kingdom controls portions of the forest. Though not a common destination in itself, the forest's central location means that many must pass through it. \n\nCombined with its isolation, this makes the forest a nearly perfect environment for bandits.\n\nIron Temple patrols on the Great Stone Road have recently found bandit camps abandoned in a hurry, meals still on the fire, and no sign of where the bandits went."
   },
   "Velvin Thicket": {
     "place": "Velvin Thicket",
@@ -17513,7 +17513,7 @@
     ],
     "type": "Forest",
     "region": "Morheim",
-    "description": "Mainly used by the University as a special testing or hunting ground, the Velvin thicket is a special, dangerous forest. The Velvin thicket also grows special trees, Livewood, which is used for spell casting and enchantment."
+    "description": "Mainly used by the University as a special testing or hunting ground, the Velvin thicket is a special, dangerous forest. The Velvin thicket also grows special trees, Livewood, which is used for spell casting and enchantment.\n\nStudents who complete the University's trial in the thicket earn a sliver of Livewood for their first focus, and the tradition of carving one's name into the trunk of the Old Velvin goes back nearly to the founding. The tree's bark is said to hold the names of every great mage of Morthia, and a few names no one recognises."
   },
   "Angel's Growth": {
     "place": "Angel's Growth",
@@ -17641,7 +17641,7 @@
     ],
     "type": "Forest",
     "region": "OAR",
-    "description": "A lush forest east of Meera, between Tebiton, to the north, and Cindergulch, to the south-west. Its trees grow tall and bright, and travellers say the light falling through its canopy has an almost heavenly quality."
+    "description": "A lush forest east of Meera, between Tebiton, to the north, and Cindergulch, to the south-west. Its trees grow tall and bright, and travellers say the light falling through its canopy has an almost heavenly quality.\n\nPilgrims come to the forest's heart to see the Angel's Tree, a white-barked giant that blooms gold every spring. Its fallen petals are said to heal small hurts, and Tebiton's sailors carry a pressed one for luck on long voyages."
   },
   "Evennfall Woods": {
     "place": "Evennfall Woods",
@@ -17797,7 +17797,7 @@
     ],
     "type": "Forest",
     "region": "OAR",
-    "description": "A forest in the far north-east of the Republic, far from Meera, reaching toward the orc lands of Creatus. Port Sheerstone lies to the south, and the Eprerre Woods to the north."
+    "description": "A forest in the far north-east of the Republic, far from Meera, reaching toward the orc lands of Creatus. Port Sheerstone lies to the south, and the Eprerre Woods to the north.\n\nThe woods are known for their autumn, when every leaf turns crimson in a single night and falls the next. Republic rangers and orc hunters keep a tense truce here, and both sides claim a ghostly ranger in grey walks the boundary to keep it."
   },
   "Firelight Forest": {
     "place": "Firelight Forest",
@@ -17913,7 +17913,7 @@
     ],
     "type": "Forest",
     "region": "OAR",
-    "description": "A forest north-east of Meera, between Port Mid, to the south-east, and Nightshale, to the west. Travellers report strange lights among its trees after dark."
+    "description": "A forest north-east of Meera, between Port Mid, to the south-east, and Nightshale, to the west. Travellers report strange lights among its trees after dark.\n\nThe lights are small, warm and gold, and they gather around travellers who camp quietly and scatter from anyone who lights a fire. Nightshale's people believe they are the spirits of those the Guiding Wind brought to peace."
   },
   "Ancient Woodlands of Xandor": {
     "place": "Ancient Woodlands of Xandor",
@@ -18057,7 +18057,7 @@
     ],
     "type": "Forest",
     "region": "Xandor",
-    "description": "The ancient fey forest at the heart of Xandor, beginning south-east of Rea Xandor. Its trees are older than any kingdom, and the Archfey guard it jealously. Mt. Feyr and the Temple of the Kneeling Knight lie to the south."
+    "description": "The ancient fey forest at the heart of Xandor, beginning south-east of Rea Xandor. Its trees are older than any kingdom, and the Archfey guard it jealously. Mt. Feyr and the Temple of the Kneeling Knight lie to the south.\n\nThose few non-fey who have entered say the trees can speak and that time runs differently under their branches: a night here can be a week outside. Trespassers who are caught are not killed but simply set back at the forest's edge, years older or younger than when they entered."
   },
   "Feyrian Woods": {
     "place": "Feyrian Woods",
@@ -18161,7 +18161,7 @@
     ],
     "type": "Forest",
     "region": "Xandor",
-    "description": "A fey-touched forest south-west of Rea Xandor, below the Hyrsasm Peaks. The dwarven lands of Kadrehl lie to the south-west, and Barlenghir to the south-east."
+    "description": "A fey-touched forest south-west of Rea Xandor, below the Hyrsasm Peaks. The dwarven lands of Kadrehl lie to the south-west, and Barlenghir to the south-east.\n\nPaths in the Feyrian Woods are said to obey the whims of Hyrsam, and a common local warning is to never ask a stranger in the woods for directions, because they will give you exactly what you asked for. Dwarves from Kadrehl cross it only in groups, singing loudly to keep the jokes away."
   },
   "Esperian Woods": {
     "place": "Esperian Woods",
@@ -18233,7 +18233,7 @@
     ],
     "type": "Forest",
     "region": "Xecuria",
-    "description": "A small but thick woodland in the cove of mountains around Esperia, south-east of Mistvalley Keep. Watchtowers rise from its dense low brush and woods, keeping a close eye to the west.\n\nAt the end of the forest, along the one road in, lie the Dynasty's Crystal Mines."
+    "description": "A small but thick woodland in the cove of mountains around Esperia, south-east of Mistvalley Keep. Watchtowers rise from its dense low brush and woods, keeping a close eye to the west.\n\nAt the end of the forest, along the one road in, lie the Dynasty's Crystal Mines.\n\nThe watchtowers were raised after an attempted raid on the Crystal Mines a few years ago; the raiders came through the woods at night and have never been identified. Since then the Dynasty pays good coin to anyone who brings word of strangers in the brush."
   },
   "Hammercrag Growth": {
     "place": "Hammercrag Growth",
@@ -18329,7 +18329,7 @@
     ],
     "type": "Forest",
     "region": "Xecuria",
-    "description": "A rough, rocky forest south of Mistvalley Keep, where tough trees grow between crags of stone. Oberon Ports lies to the west, Freeton to the east, and Zirconia to the south."
+    "description": "A rough, rocky forest south of Mistvalley Keep, where tough trees grow between crags of stone. Oberon Ports lies to the west, Freeton to the east, and Zirconia to the south.\n\nIts trees grow so slowly that their wood is nearly as hard as iron, and Freeton's shipwrights pay handsomely for fallen limbs. Felling a living tree is forbidden by old Dynasty law, and poachers of the ironwood are hanged from the very branches they tried to take."
   },
   "Old Growth of Elmonn": {
     "place": "Old Growth of Elmonn",
@@ -18441,7 +18441,7 @@
     ],
     "type": "Forest",
     "region": "Xecuria",
-    "description": "A modest, gloomy and ancient forest south-west of Mistvalley Keep. Beech, maple and willow shade its flat, fertile floor, letting through just enough light for scattered herbs. Thin limbs hang from the trees, and flowers found only in this region brighten the brown forest floor.\n\nThe Gilded Ruins lie to the north-west."
+    "description": "A modest, gloomy and ancient forest south-west of Mistvalley Keep. Beech, maple and willow shade its flat, fertile floor, letting through just enough light for scattered herbs. Thin limbs hang from the trees, and flowers found only in this region brighten the brown forest floor.\n\nThe Gilded Ruins lie to the north-west.\n\nHerbalists from across Xecuria come to gather Elmonn's moonflowers, which bloom only on nights of the full Lune. The willows near the Gilded Ruins are said to weep real tears, and the water that pools beneath them never freezes."
   },
   "Stillwind Forest": {
     "place": "Stillwind Forest",
@@ -18609,7 +18609,7 @@
     ],
     "type": "Forest",
     "region": "Xecuria",
-    "description": "A sheltered forest south-east of Mistvalley Keep, where the air is famously still. It lies south-east of Still Creek, and its far edge touches the border with the Collective, with Cochrane and Ardesia beyond it."
+    "description": "A sheltered forest south-east of Mistvalley Keep, where the air is famously still. It lies south-east of Still Creek, and its far edge touches the border with the Collective, with Cochrane and Ardesia beyond it.\n\nSound carries strangely in the still air: a whisper on one side of a clearing can be heard clearly on the other. Smugglers from Cochrane use the forest for meetings because of it, and the Crossroads Militia has learned to listen in."
   },
   "Winter Woods": {
     "place": "Winter Woods",
@@ -18753,7 +18753,7 @@
     ],
     "type": "Forest",
     "region": "Xecuria",
-    "description": "A vast, cold forest of about 25,000 square kilometres in northern Xecuria, crossed by roads that were only recently built. Usuall, Andale Port and Sledge rely on it for most of their lumber and game, and its rare Blueleaf and Suth woods are Andale Port's main export.\n\nThe woods are also known to be home to the occasional dragon."
+    "description": "A vast, cold forest of about 25,000 square kilometres in northern Xecuria, crossed by roads that were only recently built. Usuall, Andale Port and Sledge rely on it for most of their lumber and game, and its rare Blueleaf and Suth woods are Andale Port's main export.\n\nThe woods are also known to be home to the occasional dragon.\n\nAndale Port's woodsmen leave the first tree of every season's cut uncut, binding it with a blue ribbon for the dragon. Those who skip the custom tend to find their camps scorched by spring."
   },
   "Lake Shimmer": {
     "place": "Lake Shimmer",
@@ -19993,7 +19993,7 @@
     ],
     "type": "Lake",
     "region": "Morheim",
-    "description": "A mountain lake west of Korthal, in the high country of the dwarven clans. The dwarven field-town of Anduril lies to the west, and Vel-Gendar to the south-east.\n\nIts cold, clear water feeds the farms of the Anduril dwarves."
+    "description": "A mountain lake west of Korthal, in the high country of the dwarven clans. The dwarven field-town of Anduril lies to the west, and Vel-Gendar to the south-east.\n\nIts cold, clear water feeds the farms of the Anduril dwarves.\n\nThe lake is said to be bottomless, and its water is so clear that on still days the outline of a great dwarven hall can be seen far below the surface, its lanterns somehow still burning. The dwarves of Anduril will not fish its deepest waters and become quiet when asked why. In recent months the lanterns below have been seen moving."
   },
   "Lake Mithril": {
     "place": "Lake Mithril",
@@ -20321,7 +20321,7 @@
     ],
     "type": "Lake",
     "region": "Morheim",
-    "description": "A natural lake south-east of Korthal, left on the border of the Hellcrawl long ago. Relics of giant tortle shells lie deep in its waters. It is joined to the Capital Inlet by a man-made river that gives ships access to Boscus Pass.\n\nThe connecting river runs about twenty kilometres and is perfectly straight, with no bends or rapids. History credits it to humans and dwarves working together to open shipping routes for the old city of Dehum, though no one knows how it was built. It makes for a peaceful slow trip or a fast direct one, and locals sometimes race on it."
+    "description": "A natural lake south-east of Korthal, left on the border of the Hellcrawl long ago. Relics of giant tortle shells lie deep in its waters. It is joined to the Capital Inlet by a man-made river that gives ships access to Boscus Pass.\n\nThe connecting river runs about twenty kilometres and is perfectly straight, with no bends or rapids. History credits it to humans and dwarves working together to open shipping routes for the old city of Dehum, though no one knows how it was built. It makes for a peaceful slow trip or a fast direct one, and locals sometimes race on it.\n\nDivers who go after the old shells tell of a sunken shrine on the lake bed, carved with tortles bowing toward a central empty pedestal. In the last year, the giant shells have been turning up in the shallows one by one, cleaner than they should be after centuries underwater, and Boscus Pass's elders have started asking who, or what, is bringing them up."
   },
   "Lake Centhe": {
     "place": "Lake Centhe",
@@ -21117,7 +21117,7 @@
     ],
     "type": "Lake",
     "region": "Xecuria",
-    "description": "A great lake high in the mountains north-east of Mistvalley Keep. An island sits in its middle. Omega Peak rises to the north, and the Smoulder Mountains to the east."
+    "description": "A vast lake held high in the mountains north-east of Mistvalley Keep, with Omega Peak rising above it to the north and the smoking Smoulder Mountains to the east. The priests teach that its waters were born in the first union of Lunas and Geeba, when the oceans, rivers and lakes of the world burst forth, and that the ring of peaks around it was raised in that same moment. On the island near its western shore lies the World Turtle, the being Lunas made so she could walk the world, turned to stone after the Shine; the monk Oogway tends it and guides the few pilgrims who make the crossing.\n\nTravellers speak of the lake with both wonder and unease. The water is perfectly still even when the wind howls off Omega Peak, and so clear that the bottom seems close enough to touch, though no rope has ever found it. At night the surface holds the Lune's reflection even when clouds cover the sky. Fishermen of the nearby holds tell of a pale woman glimpsed at the far edge of the water, said to be Claire, the Painted Lady, who heals those who respect the lake and punishes those who foul it. Some pilgrims swear the stone Turtle has turned its head since they last visited, and Oogway, when asked, only smiles."
   },
   "The Dead Lake": {
     "place": "The Dead Lake",
@@ -21825,7 +21825,7 @@
     ],
     "type": "Mountain",
     "region": "Collective",
-    "description": "A jagged range on the southern edge of the Collective, south-west of The Hold. Its peaks curl like talons over the lands below, and on clear days travellers from WillowGlade, to the north, can see its outline against the sky.\n\nIts sister peak, Mt. Teribrand, rises just to the south. Beyond lies the edge of the Forbidden Lands of Nightgrove."
+    "description": "A jagged range on the southern edge of the Collective, south-west of The Hold. Its peaks curl like talons over the lands below, and on clear days travellers from WillowGlade, to the north, can see its outline against the sky.\n\nIts sister peak, Mt. Teribrand, rises just to the south. Beyond lies the edge of the Forbidden Lands of Nightgrove.\n\nEach talon-peak has its own name and its own story among the people of WillowGlade, and the tallest, the Fifth Claw, is said to hold an eagle's nest the size of a house. A feather from it fetches a fortune in Vermillis, which keeps climbers trying every summer."
   },
   "Rage Mountain": {
     "place": "Rage Mountain",
@@ -21881,7 +21881,7 @@
     ],
     "type": "Mountain",
     "region": "Collective",
-    "description": "A brooding mountain in the west of the Collective, far from The Hold. Locals speak of a great cave somewhere on its slopes, known simply as the Rage Cave, and few who go looking for it say much about what they find.\n\nThe xenophobic city of Ardesia lies to the north-west, WillowGlade to the east, and the Silvercourt Valley to the south."
+    "description": "A brooding mountain in the west of the Collective, far from The Hold. Locals speak of a great cave somewhere on its slopes, known simply as the Rage Cave, and few who go looking for it say much about what they find.\n\nThe xenophobic city of Ardesia lies to the north-west, WillowGlade to the east, and the Silvercourt Valley to the south.\n\nStorms gather over the peak even on clear days, and the thunder that rolls down from it sounds, to many, like a great voice shouting in anger. The Collective's guilds pay a standing reward for any accurate map of the Rage Cave, and the reward has never been collected."
   },
   "Border Stones": {
     "place": "Border Stones",
@@ -22209,7 +22209,7 @@
     ],
     "type": "Mountain",
     "region": "Creatus",
-    "description": "A ridge of standing rock north-east of Gedad, long used by the clans to mark territory. Tribal Depths lies to the south-east."
+    "description": "A ridge of standing rock north-east of Gedad, long used by the clans to mark territory. Tribal Depths lies to the south-east.\n\nEach standing rock is carved with the sign of a clan, and moving one is an act of war. Some of the oldest stones bear signs no living clan uses, and the orcs say those belong to the clans that came before them."
   },
   "Carato Mountains": {
     "place": "Carato Mountains",
@@ -22405,7 +22405,7 @@
     ],
     "type": "Mountain",
     "region": "Creatus",
-    "description": "A range north of Gedad. Aztarok lies to the north-west, and the Witch King Woodlands to the east."
+    "description": "A range north of Gedad. Aztarok lies to the north-west, and the Witch King Woodlands to the east.\n\nOrc hunters say that the Carato peaks are hollow, and that on cold nights you can hear wind blowing through great halls inside them. The entrances, if there are any, have never been found."
   },
   "Domain of the Gods": {
     "place": "Domain of the Gods",
@@ -22685,7 +22685,7 @@
     ],
     "type": "Mountain",
     "region": "Creatus",
-    "description": "Mountains in the far north of Creatus, far from Gedad, rising above Aztarok to the south. Few climb them, and the orcs treat them with reverence."
+    "description": "Mountains in the far north of Creatus, far from Gedad, rising above Aztarok to the south. Few climb them, and the orcs treat them with reverence.\n\nOrc legend holds that the gods once met on its highest peak to decide the fate of the world, and that their footprints are still pressed into the stone. Every few generations a shaman climbs to look for them; those who return speak little and go grey early."
   },
   "Ekhis Hills": {
     "place": "Ekhis Hills",
@@ -22825,7 +22825,7 @@
     ],
     "type": "Mountain",
     "region": "Creatus",
-    "description": "A vast, sparse field of sharp hills and small mountains north-west of Gedad. Bandits and nomads live in these treacherous lands, along with the occasional orc clan. Atlashire Cove lies to the south."
+    "description": "A vast, sparse field of sharp hills and small mountains north-west of Gedad. Bandits and nomads live in these treacherous lands, along with the occasional orc clan. Atlashire Cove lies to the south.\n\nA bandit lord called the Ekhis King has united several gangs in recent years and charges a 'road tax' on anyone crossing his hills. He is said to keep his word to those who pay, which makes him more trustworthy, some joke, than the officials in Gedad."
   },
   "Hand of The Gods": {
     "place": "Hand of The Gods",
@@ -22985,7 +22985,7 @@
     ],
     "type": "Mountain",
     "region": "Creatus",
-    "description": "A lone, towering rock rising from the distant reaches of the Carato Marshlands, north-east of Gedad. It can be seen for leagues across the flat marsh."
+    "description": "A lone, towering rock rising from the distant reaches of the Carato Marshlands, north-east of Gedad. It can be seen for leagues across the flat marsh.\n\nThe rock rises like five fingers from the marsh, and on still days its shadow falls across the water in the shape of an open hand. The orcs bury their greatest chiefs at its base, and grave robbers who try their luck are swallowed by the marsh."
   },
   "Jusomaas Border Hills": {
     "place": "Jusomaas Border Hills",
@@ -23125,7 +23125,7 @@
     ],
     "type": "Mountain",
     "region": "Creatus",
-    "description": "Low hills east of Gedad, sheltering the town of Jusomaas, to the north-west. The Covert lies to the north-east."
+    "description": "Low hills east of Gedad, sheltering the town of Jusomaas, to the north-west. The Covert lies to the north-east.\n\nThe hills are honeycombed with old tunnels that the people of Jusomaas use as cellars, shrines and, in hard times, hiding places. Nobody admits to knowing how far the tunnels go, and children are warned never to follow the cold draughts."
   },
   "Mt. Blackfuse": {
     "place": "Mt. Blackfuse",
@@ -23185,7 +23185,7 @@
     ],
     "type": "Mountain",
     "region": "Creatus",
-    "description": "A dark mountain on the southern edge of the Creatus lands, near the Morheim border. The Royal Mines of Morheim lie to the south-east and Starguard to the south-west."
+    "description": "A dark mountain on the southern edge of the Creatus lands, near the Morheim border. The Royal Mines of Morheim lie to the south-east and Starguard to the south-west.\n\nThe mountain gets its name from the dark seams of ore that burn slowly when lit, and Morheim's miners have long eyed it hungrily. The orc clans consider it sacred, and every attempt to open a mine on its slopes has ended in a burned camp."
   },
   "Mt. Hellion": {
     "place": "Mt. Hellion",
@@ -23277,7 +23277,7 @@
     ],
     "type": "Mountain",
     "region": "Creatus",
-    "description": "A mountain south of Gedad, between Gaj Gedad, to the west, and Patola Lake, to the south."
+    "description": "A mountain south of Gedad, between Gaj Gedad, to the west, and Patola Lake, to the south.\n\nHot springs bubble up across Mt. Hellion's lower slopes, drawing orc and traveller alike to soak away the aches of the road. The springs are considered neutral ground, and drawing a weapon in the water is an insult that clans have gone to war over."
   },
   "Mt. Mer'Ehl": {
     "place": "Mt. Mer'Ehl",
@@ -23385,7 +23385,7 @@
     ],
     "type": "Mountain",
     "region": "Creatus",
-    "description": "A peak east of Gedad, standing over Od-Nenga, to the west, and the Tiny Wood, to the north-west."
+    "description": "A peak east of Gedad, standing over Od-Nenga, to the west, and the Tiny Wood, to the north-west.\n\nA ruined watchtower crowns Mt. Mer'Ehl, built by no people anyone remembers, its stones fitted so precisely that a knife-blade cannot slip between them. Od-Nenga's shamans light a signal fire there when the clans are called to war."
   },
   "Patola Mountain Range": {
     "place": "Patola Mountain Range",
@@ -24017,7 +24017,7 @@
     ],
     "type": "Mountain",
     "region": "Creatus",
-    "description": "A range south-west of Gedad, near the Morheim border. The Great Falls of Azam lie to the east, and the Everfalls to the south."
+    "description": "A range south-west of Gedad, near the Morheim border. The Great Falls of Azam lie to the east, and the Everfalls to the south.\n\nThe rivers of the Patola Range feed both the Great Falls of Azam and the Everfalls, and its high meadows are famous for wild horses that no one has ever managed to break. A Morheim noble once offered a fortune for one of its golden-maned stallions; the hunters he sent never returned."
   },
   "The Lonely Peak": {
     "place": "The Lonely Peak",
@@ -24097,7 +24097,7 @@
     ],
     "type": "Mountain",
     "region": "Creatus",
-    "description": "Part of a much larger range, the Lonely Peak stands out for its sheer size; it pierces the clouds and rises higher than most think possible. It lies south of Gedad. At its base are many caverns and places of interest, and dragons fight over many of the caves."
+    "description": "Part of a much larger range, the Lonely Peak stands out for its sheer size; it pierces the clouds and rises higher than most think possible. It lies south of Gedad. At its base are many caverns and places of interest, and dragons fight over many of the caves.\n\nDragon-watchers camp on nearby slopes to bet on the battles over the caves, and the wagers in Gedad's taverns run high. Every so often, a dragon is driven from the peak, and its old lair, left unguarded, draws every treasure hunter in Creatus."
   },
   "Twillight Gates": {
     "place": "Twillight Gates",
@@ -24369,7 +24369,7 @@
     ],
     "type": "Mountain",
     "region": "Creatus",
-    "description": "Mountains on the border between Creatus and the Ocean's Alliance Republic, south-east of Gedad. Nightshale lies to the south-west, and the Firelight Forest to the south."
+    "description": "Mountains on the border between Creatus and the Ocean's Alliance Republic, south-east of Gedad. Nightshale lies to the south-west, and the Firelight Forest to the south.\n\nIts pass is famous for its sunsets, when the setting sun shines straight through the gap between the two highest peaks and lights the valley below in gold. Travellers say making a promise in that light binds you to it forever."
   },
   "Mt. Harmony": {
     "place": "Mt. Harmony",
@@ -24449,7 +24449,7 @@
     ],
     "type": "Mountain",
     "region": "Dwarven Kingdom",
-    "description": "A peak west of Vel-Gendar, just above Lake Harmony to the south. The ruins of Torruhn lie to the north-west."
+    "description": "A peak west of Vel-Gendar, just above Lake Harmony to the south. The ruins of Torruhn lie to the north-west.\n\nOn calm days the wind passing over the peak produces a low, steady note that the dwarves say is the mountain singing. When the note changes, the dwarves of Vel-Gendar look to their defences."
   },
   "Omega Peak": {
     "place": "Omega Peak",
@@ -24617,7 +24617,7 @@
     ],
     "type": "Mountain",
     "region": "Dwarven Kingdom",
-    "description": "A great mountain west of Vel-Gendar, revered across Morthia. Legend says the child Claire was offered to the gods at its summit gateway, and a garden with her statue still marks the spot. After the Mad King fell, the Aasimar descended from Omega Peak to search for a new king. The hidden entrance of the Anduril dwarves lies at its base, and Kadrehl to the north."
+    "description": "A great mountain west of Vel-Gendar, revered across Morthia. Legend says the child Claire was offered to the gods at its summit gateway, and a garden with her statue still marks the spot. After the Mad King fell, the Aasimar descended from Omega Peak to search for a new king. The hidden entrance of the Anduril dwarves lies at its base, and Kadrehl to the north.\n\nPilgrims climb its long stair each year to leave flowers at Claire's statue, and the gateway at the summit is said to glow on the night the Aasimar first descended. Some who sleep beneath it wake with visions they cannot explain."
   },
   "Arcarath Mountains": {
     "place": "Arcarath Mountains",
@@ -24953,7 +24953,7 @@
     ],
     "type": "Mountain",
     "region": "Far Lands",
-    "description": "A range in the north of the Far Lands, north of Neverport, rich in metal. Ironscar Hill grew wealthy on their ore, and the Repository of Records stands to the north."
+    "description": "A range in the north of the Far Lands, north of Neverport, rich in metal. Ironscar Hill grew wealthy on their ore, and the Repository of Records stands to the north.\n\nThe mountains' veins of iron and copper are mined by Ironscar Hill, but prospectors whisper of a deeper vein of pure starmetal, found once and lost when the mine collapsed. A map to it is said to be held somewhere in the Repository of Records."
   },
   "The Wildland Cliffs": {
     "place": "The Wildland Cliffs",
@@ -25085,7 +25085,7 @@
     ],
     "type": "Mountain",
     "region": "Far Lands",
-    "description": "Sheer cliffs south of Neverport. Travellers speak of a volcanic island off the coast nearby."
+    "description": "Sheer cliffs south of Neverport. Travellers speak of a volcanic island off the coast nearby.\n\nSailors claim the volcanic island rises from the sea only every few years, glowing red, and sinks again soon after. A shipwrecked crew who spent a night on it were found the next morning floating on the open water, their pockets full of black glass."
   },
   "Adon's Rest": {
     "place": "Adon's Rest",
@@ -25221,7 +25221,7 @@
     ],
     "type": "Mountain",
     "region": "Morheim",
-    "description": "A high, solitary peak west of Korthal. Shepherds from WakeField, to the south-east, graze flocks on its lower slopes in summer.\n\nMt. Feyr and the Temple of the Kneeling Knight lie to the north."
+    "description": "A high, solitary peak west of Korthal. Shepherds from WakeField, to the south-east, graze flocks on its lower slopes in summer.\n\nMt. Feyr and the Temple of the Kneeling Knight lie to the north.\n\nShepherds say Adon was a giant who lay down to sleep after a long war and became the mountain, and that the shape of his face can be seen in the cliffs at dawn. Every spring they leave an offering of bread at the foot of the cliffs so he does not wake hungry."
   },
   "Attium Hills": {
     "place": "Attium Hills",
@@ -25245,7 +25245,7 @@
         3948
       ]
     ],
-    "description": "Rolling, dry hills on the divided continent, south-east of Korthal. They mark the edge of Morheim's claim on the Dead Continent, and the Underdark Guard Post of Yuntas-Mire lies to the south-east.\n\nThe Atrium Nooklands lie at their feet to the south-west, and Fernn some distance away."
+    "description": "Rolling, dry hills on the divided continent, south-east of Korthal. They mark the edge of Morheim's claim on the Dead Continent, and the Underdark Guard Post of Yuntas-Mire lies to the south-east.\n\nThe Atrium Nooklands lie at their feet to the south-west, and Fernn some distance away.\n\nThe hills are dotted with burial mounds from before the sundering, and Morheim's scholars have dug into a few of them under armed guard. The find that made them stop was a sealed chamber holding nothing but a single chair, facing a wall carved with a map of the world as it was before the split."
   },
   "Capital Mountain Range": {
     "place": "Capital Mountain Range",
@@ -25433,7 +25433,7 @@
     ],
     "type": "Mountain",
     "region": "Morheim",
-    "description": "The mountains that shelter Korthal from the north, rising close to the capital. They are rich in mithril and adamantine, and their snowmelt feeds the waterways that run through the city.\n\nElder Point lies south of the range."
+    "description": "The mountains that shelter Korthal from the north, rising close to the capital. They are rich in mithril and adamantine, and their snowmelt feeds the waterways that run through the city.\n\nElder Point lies south of the range.\n\nThe range is riddled with Morheim's mine shafts, and the miners tell of a 'Silent Gallery' deep in the oldest workings, where no sound carries and lanterns burn blue. The crown keeps its entrance sealed and guarded, without saying why."
   },
   "Morheim Border Hills": {
     "place": "Morheim Border Hills",
@@ -25837,7 +25837,7 @@
     ],
     "type": "Mountain",
     "region": "Morheim",
-    "description": "Long, rolling hills that mark Morheim's northern border with the United Clans of Creatus, east of Korthal. Watchtowers and old boundary stones dot the ridges, and patrols from both sides keep a careful eye on each other."
+    "description": "Long, rolling hills that mark Morheim's northern border with the United Clans of Creatus, east of Korthal. Watchtowers and old boundary stones dot the ridges, and patrols from both sides keep a careful eye on each other.\n\nBored soldiers on both sides of the border play a long-running game of moving one boundary stone back and forth by a few feet each night. By some counts the stone has crossed the border more than a thousand times."
   },
   "Smoulder Mountains": {
     "place": "Smoulder Mountains",
@@ -26169,7 +26169,7 @@
     ],
     "type": "Mountain",
     "region": "Not Alligned",
-    "description": "Smoking, rugged mountains above the dwarven holds of Aerduluk, to the south, and Varkuhldir, to the east. The Great Mountain Lake lies to the west."
+    "description": "Smoking, rugged mountains above the dwarven holds of Aerduluk, to the south, and Varkuhldir, to the east. The Great Mountain Lake lies to the west.\n\nThe smoke rises from vents deep in the rock, and the dwarves of Aerduluk and Varkuhldir draw on the heat to power their forges. In recent years the vents have grown hotter, and the dwarves have been heard arguing about what is stirring beneath them."
   },
   "Onyx Mountain": {
     "place": "Onyx Mountain",
@@ -26253,7 +26253,7 @@
     ],
     "type": "Mountain",
     "region": "Nightgrove",
-    "description": "A dark mountain in the heart of the Forbidden Lands of Nightgrove. All governments have forbidden these lands, and centaurs guard their western gates, turning back anyone who comes too close. The Silvercourt Valley lies to the north-west, and the Ruins of Aenthi to the south-west."
+    "description": "A dark mountain in the heart of the Forbidden Lands of Nightgrove. All governments have forbidden these lands, and centaurs guard their western gates, turning back anyone who comes too close. The Silvercourt Valley lies to the north-west, and the Ruins of Aenthi to the south-west.\n\nFrom the borders of the Nightgrove, the mountain looks like a black spearhead rising from the canopy, and on certain nights its peak shines silver as though catching moonlight that isn't there. The centaurs will not speak of it, except to say that it is not theirs to guard but theirs to keep others away from."
   },
   "Guardian Mountains": {
     "place": "Guardian Mountains",
@@ -26393,7 +26393,7 @@
     ],
     "type": "Mountain",
     "region": "OAR",
-    "description": "The mountains that shelter Flurham from the north, far from Meera, rising close to the city. They form part of the boundary between the Republic and the orc lands of Creatus."
+    "description": "The mountains that shelter Flurham from the north, far from Meera, rising close to the city. They form part of the boundary between the Republic and the orc lands of Creatus.\n\nFlurham's people say the mountains are guarded by stone giants that sleep in their peaks and wake only when the city is in danger. Twice in its history, landslides have buried armies marching on Flurham from the north, and the people take this as proof enough."
   },
   "Stormcrest Mountains": {
     "place": "Stormcrest Mountains",
@@ -26805,7 +26805,7 @@
     ],
     "type": "Mountain",
     "region": "OAR",
-    "description": "A range north-east of Meera at the heart of the Stormcrest subcontinent, between Short Hill Valley and Retria. Storms often break against its peaks, which gives the range its name."
+    "description": "A range north-east of Meera at the heart of the Stormcrest subcontinent, between Short Hill Valley and Retria. Storms often break against its peaks, which gives the range its name.\n\nThe tallest peak, the Crest, is struck by lightning so often that its summit has been turned to glass. Mages from Meera climb it to bottle the lightning, and a few of them come down with it."
   },
   "The Anvil of Stone": {
     "place": "The Anvil of Stone",
@@ -26865,7 +26865,7 @@
     ],
     "type": "Mountain",
     "region": "OAR",
-    "description": "A flat-topped mountain north-west of Meera, shaped like a smith's anvil. Smuggler's Cove lies to the north-east, and the Twin Hills on the Morheim border to the south."
+    "description": "A flat-topped mountain north-west of Meera, shaped like a smith's anvil. Smuggler's Cove lies to the north-east, and the Twin Hills on the Morheim border to the south.\n\nLegend says the gods forged the first weapons for the war against Azerim on its flat summit, and that their hammer strikes left deep, square pits in the rock that are still there. Smiths from across the Republic make pilgrimages to temper a blade in the summit's rainwater."
   },
   "Auril Peak": {
     "place": "Auril Peak",
@@ -26929,7 +26929,7 @@
     ],
     "type": "Mountain",
     "region": "Xandor",
-    "description": "A cold peak north of Rea Xandor, named for Auril, the Cold Goddess of the elves. Elantis lies to the west."
+    "description": "A cold peak north of Rea Xandor, named for Auril, the Cold Goddess of the elves. Elantis lies to the west.\n\nThe peak is wrapped in snow all year, and on its summit stands an ice shrine to Auril that never melts. The elves of Elantis say the goddess appears there on the longest night of winter to judge those who have broken an oath."
   },
   "Elantis Faehills": {
     "place": "Elantis Faehills",
@@ -26997,7 +26997,7 @@
     ],
     "type": "Mountain",
     "region": "Xandor",
-    "description": "Fey-touched hills north-west of Rea Xandor, rising just south of Elantis."
+    "description": "Fey-touched hills north-west of Rea Xandor, rising just south of Elantis.\n\nThe hills are dotted with fairy rings, and the elves of Elantis warn that sleeping inside one carries you into the Feywild until the ring decides to let you go. Some come back the next morning; one old shepherd came back forty years later, not a day older."
   },
   "Hyrsasm Peaks": {
     "place": "Hyrsasm Peaks",
@@ -27057,7 +27057,7 @@
     ],
     "type": "Mountain",
     "region": "Xandor",
-    "description": "Peaks west of Rea Xandor, named for Hyrsam, the trickster Prince of Fools. The Feyrian Woods lie to the south."
+    "description": "Peaks west of Rea Xandor, named for Hyrsam, the trickster Prince of Fools. The Feyrian Woods lie to the south.\n\nThe peaks are notorious for echoes that answer back with words that were never spoken, often unkind ones. Travellers keep conversations short and polite, because Hyrsam's echoes are said to repeat secrets to anyone else who passes."
   },
   "Mourning Walls": {
     "place": "Mourning Walls",
@@ -27353,7 +27353,7 @@
     ],
     "type": "Mountain",
     "region": "Xandor",
-    "description": "A wall of mountains in the far north-west, south of Ty Rythel. Beyond lies the Crystal Tundra."
+    "description": "A wall of mountains in the far north-west, south of Ty Rythel. Beyond lies the Crystal Tundra.\n\nThe wind howling through the passes sounds like weeping, and the Ice Elves say it is the voices of those who failed to cross. They keep hidden watch-posts in the passes, and those who reach the walls uninvited rarely see the elves before the elves see them."
   },
   "Mt. Feyr": {
     "place": "Mt. Feyr",
@@ -27537,7 +27537,7 @@
     ],
     "type": "Mountain",
     "region": "Xandor",
-    "description": "A mountain south-east of Rea Xandor, west of Morheim and south of Xandor. At its base stands the Temple of the Kneeling Knight, said to have close ties to many gods. Pilgrims of the Iron Temple and the Elysian Protectorate come here first; some speak with gods, some are cursed, and some find their path in life."
+    "description": "A mountain south-east of Rea Xandor, west of Morheim and south of Xandor. At its base stands the Temple of the Kneeling Knight, said to have close ties to many gods. Pilgrims of the Iron Temple and the Elysian Protectorate come here first; some speak with gods, some are cursed, and some find their path in life.\n\nThe road up to the Temple is lined with small stone cairns, each left by a pilgrim who found an answer there. Some cairns are decorated with flowers and ribbons; others are blackened, as though by fire, and pilgrims walk past those quickly."
   },
   "Xandor Faehills": {
     "place": "Xandor Faehills",
@@ -27613,7 +27613,7 @@
     ],
     "type": "Mountain",
     "region": "Xandor",
-    "description": "Fey-touched hills east of Rea Xandor, bordering the Ancient Woodlands of Xandor, to the south-west."
+    "description": "Fey-touched hills east of Rea Xandor, bordering the Ancient Woodlands of Xandor, to the south-west.\n\nLights dance on the hills on summer nights, and music drifts from places where no one stands. The Archfey welcome no visitors, but those who leave honey, songs or good wine at the edge of the hills sometimes find a gift waiting on their return."
   },
   "Blunder hills": {
     "place": "Blunder hills",
@@ -27697,7 +27697,7 @@
     ],
     "type": "Mountain",
     "region": "Xecuria",
-    "description": "A line of hills, rocky outcrops and small mountains running north to south, north of Mistvalley Keep. They separate the Winter Woods from the Usuall basin and force a long detour on anyone travelling to Usuall. Rumour says dragons nest among them."
+    "description": "A line of hills, rocky outcrops and small mountains running north to south, north of Mistvalley Keep. They separate the Winter Woods from the Usuall basin and force a long detour on anyone travelling to Usuall. Rumour says dragons nest among them.\n\nThe hills earned their name from the old Xecurian army that tried to march across them in a single day and spent a week lost in their folds. The tale is told with great relish in Usuall, where the shortcut is still called 'the General's Mistake'."
   },
   "Dagger Peaks": {
     "place": "Dagger Peaks",
@@ -27845,7 +27845,7 @@
     ],
     "type": "Mountain",
     "region": "Xecuria",
-    "description": "A rocky, sharp-edged range south of Mistvalley Keep, guarding the approach to the Dynasty's southern lands. Hearth lies to the north-east and Freeton to the south."
+    "description": "A rocky, sharp-edged range south of Mistvalley Keep, guarding the approach to the Dynasty's southern lands. Hearth lies to the north-east and Freeton to the south.\n\nEach spring, the Dynasty's young soldiers race to the top of the tallest dagger to plant a banner, a tradition dating to Xecuria's break from Morheim. The race is dangerous, and the names of those who fell are carved into a stone at the base."
   },
   "Mourning Mountains": {
     "place": "Mourning Mountains",
@@ -28097,7 +28097,7 @@
     ],
     "type": "Mountain",
     "region": "Xecuria",
-    "description": "A long, bleak range in the far north of Xecuria, far from Mistvalley Keep. The people of Sledge, to the south-west, are working to map the range and the riches it holds. The dwarven lands of Torruhn lie to the south."
+    "description": "A long, bleak range in the far north of Xecuria, far from Mistvalley Keep. The people of Sledge, to the south-west, are working to map the range and the riches it holds. The dwarven lands of Torruhn lie to the south.\n\nSledge's mapmakers have found the remains of an old road climbing deep into the range, paved with stones carved in dwarvish runes that no living dwarf can read. The road ends abruptly at a sheer cliff, as if the rest of it had been cut away."
   },
   "Mt. Esper": {
     "place": "Mt. Esper",
@@ -28225,7 +28225,7 @@
     ],
     "type": "Mountain",
     "region": "Xecuria",
-    "description": "A peak south-east of Mistvalley Keep, above the Esperian Woods. Esper Falls spills from its southern flank, and the town of Hearth sits below it."
+    "description": "A peak south-east of Mistvalley Keep, above the Esperian Woods. Esper Falls spills from its southern flank, and the town of Hearth sits below it.\n\nThe townsfolk of Hearth climb Mt. Esper every new year to watch the sunrise from its summit, and they say that whoever sees the first ray of light will have a lucky year. Some climb for a different reason: an old story places a hermit oracle in a cave near the top."
   },
   "Mt. Winvern": {
     "place": "Mt. Winvern",
@@ -28269,7 +28269,7 @@
     ],
     "type": "Mountain",
     "region": "Xecuria",
-    "description": "A mountain south-east of Mistvalley Keep, standing over the Crystal Mines, nearby, and the stronghold of Somarden, to the south-west."
+    "description": "A mountain south-east of Mistvalley Keep, standing over the Crystal Mines, nearby, and the stronghold of Somarden, to the south-west.\n\nThe mountain shelters the Dynasty's most valuable mines and is closely watched by Somarden's soldiers. Rumour says the Crystal Mines reached into something deep inside the mountain before the demolitions, and that the demolitions were not an accident."
   },
   "Sickle Mountains": {
     "place": "Sickle Mountains",
@@ -28429,7 +28429,7 @@
     ],
     "type": "Mountain",
     "region": "Yuntas-Mire",
-    "description": "A curved range north-west of Yuntas, between the Hold of Civilization and the Shard Mountains."
+    "description": "A curved range north-west of Yuntas, between the Hold of Civilization and the Shard Mountains.\n\nThe curving range is said to have been carved by a single swing of a god's blade during the sundering of the continent, and its cliff faces are unnaturally smooth on the inner side. Climbers find old iron rings driven into the rock at intervals, leading toward a cave no one has reached."
   },
   "The Shard Mountains": {
     "place": "The Shard Mountains",
@@ -28721,7 +28721,7 @@
     ],
     "type": "Mountain",
     "region": "Yuntas-Mire",
-    "description": "Jagged mountains west of Yuntas, marking the southern end of the city-states' lands. Sutherland Keep lies to the south-west."
+    "description": "Jagged mountains west of Yuntas, marking the southern end of the city-states' lands. Sutherland Keep lies to the south-west.\n\nThe peaks are made of a glassy black stone that shatters at the touch of a hammer into razor-sharp shards. Smiths in Yuntas-Mire prize the stone for arrowheads and knives, and collectors brave the cliffs for it despite the falls."
   },
   "Dreamshard Depths": {
     "place": "Dreamshard Depths",
@@ -28853,7 +28853,7 @@
     ],
     "type": "Ocean/Water",
     "region": "Collective",
-    "description": "The deep, dark waters south of the Collective, stretching away from the Dreamshard coast toward the divided continent. The northern reaches are sheltered by a scatter of islands around Anchorage Vista; beyond them the sea is riddled with monsters, and the Dead Continent lies to the east.\n\nSailors use the Depths as the quickest sea road between the Collective, Morheim and the Ocean's Alliance Republic, and pay well for captains who know them."
+    "description": "The deep, dark waters south of the Collective, stretching away from the Dreamshard coast toward the divided continent. The northern reaches are sheltered by a scatter of islands around Anchorage Vista; beyond them the sea is riddled with monsters, and the Dead Continent lies to the east.\n\nSailors use the Depths as the quickest sea road between the Collective, Morheim and the Ocean's Alliance Republic, and pay well for captains who know them.\n\nSailors say the waters are named for the dreams that come to those who sleep at sea here: vivid, unsettling and sometimes true. Captains who know the Depths swear by a simple rule, never to sail them on the night of a new Lune."
   },
   "Atlashire Inlet (Cove)": {
     "place": "Atlashire Inlet (Cove)",
@@ -29057,7 +29057,7 @@
     ],
     "type": "Ocean/Water",
     "region": "Creatus",
-    "description": "An inlet on the western coast of Creatus, west of Gedad, opening onto Atlashire Cove, to the north-east."
+    "description": "An inlet on the western coast of Creatus, west of Gedad, opening onto Atlashire Cove, to the north-east.\n\nFishermen say the inlet is home to a giant crab that guards a sunken ship laden with gold, and they leave a share of their catch on the rocks each evening to keep it content. The crab has never been seen; the gold, they insist, has."
   },
   "The Sea of the Gods": {
     "place": "The Sea of the Gods",
@@ -29181,7 +29181,7 @@
     ],
     "type": "Ocean/Water",
     "region": "Creatus",
-    "description": "The cold sea north of Creatus and Morheim. Some sailors have gone further north into its unknown waters, but few have returned. Those who did, and have since died, told of a warm land beyond the freezing storms with a palace that dwarfs everything around it."
+    "description": "The cold sea north of Creatus and Morheim. Some sailors have gone further north into its unknown waters, but few have returned. Those who did, and have since died, told of a warm land beyond the freezing storms with a palace that dwarfs everything around it.\n\nIce floes drift south out of the fog carrying strange cargo: wooden carvings, broken masts of unfamiliar ships, and once a sealed chest full of warm, ripe fruit. No one has ever traced where they come from."
   },
   "Tortlewall Reef": {
     "place": "Tortlewall Reef",
@@ -29345,11 +29345,11 @@
     ],
     "type": "Ocean/Water",
     "region": "Far Lands",
-    "description": "Known as the Sea-Gates of the Ikidian, Tortlewall Reef guards the approach to the Ikidian Jungle from the sea, south of Neverport."
+    "description": "Known as the Sea-Gates of the Ikidian, Tortlewall Reef guards the approach to the Ikidian Jungle from the sea, south of Neverport.\n\nThe reef is formed of the fossilised shells of giant tortles, stacked like the stones of a great wall. Sailors who pass through the gates leave a coin on the reef for passage; those who don't, they say, find the gates closed behind them."
   },
   "Angel's Route": {
     "place": "Angel's Route",
-    "type": "Ocean/Water",
+    "type": "Travel Route",
     "region": "OAR",
     "coords": [
       [
@@ -29369,7 +29369,7 @@
         6491
       ]
     ],
-    "description": "A sea route east of Meera, linking Angelfer Island, MesaPort and Far Water. Merchant ships favour it for its calm water."
+    "description": "A sea route east of Meera, linking Angelfer Island, MesaPort and Far Water. Merchant ships favour it for its calm water.\n\nThe route is marked by white buoys and lighthouses kept by the Republic, and its waters are patrolled by the Meera Trading Company. A berth on a Company ship costs about ten silver from Angelfer Island to Far Water, and passengers are guaranteed safe passage or their fare back."
   },
   "The Meerilian Islands": {
     "place": "The Meerilian Islands",
@@ -29505,7 +29505,7 @@
     ],
     "type": "Ocean/Water",
     "region": "OAR",
-    "description": "A scattering of remote islands far out in the Meerilian Ocean, east of Meera and beyond Pirates Sanctum. Few charts show them accurately, and fewer captains choose to go there. Beyond them lies the Endless Ocean."
+    "description": "A scattering of remote islands far out in the Meerilian Ocean, east of Meera and beyond Pirates Sanctum. Few charts show them accurately, and fewer captains choose to go there. Beyond them lies the Endless Ocean.\n\nPirates and smugglers make use of the islands, but so, the stories say, does something older: the ruins of a great stone harbour lie half-sunk on the largest island, its carvings facing east toward the Everstorm."
   },
   "The Meerilian Ocean": {
     "place": "The Meerilian Ocean",
@@ -29861,7 +29861,7 @@
     ],
     "type": "Ocean/Water",
     "region": "OAR",
-    "description": "The wide ocean east of Meera that gives the capital its name. Its coastal waters carry the Republic's trade, but the deep water belongs to pirates and sea beasts, so most captains keep the coast in sight. Far beyond, the Everstorm rages without end."
+    "description": "The wide ocean east of Meera that gives the capital its name. Its coastal waters carry the Republic's trade, but the deep water belongs to pirates and sea beasts, so most captains keep the coast in sight. Far beyond, the Everstorm rages without end.\n\nOn calm nights, whole schools of glowing fish rise to the surface and turn the sea silver for miles. Republic sailors call it the Silver Tide and take it as a sign of a safe passage."
   },
   "Realm's Reach (South)": {
     "place": "Realm's Reach (South)",
@@ -30169,7 +30169,7 @@
     ],
     "type": "Ocean/Water",
     "region": "Shattered Isles",
-    "description": "The open southern sea beyond the Shattered Isle Archipelago, stretching away toward waters few have charted. The Shattered Islands lie to the north-east."
+    "description": "The open southern sea beyond the Shattered Isle Archipelago, stretching away toward waters few have charted. The Shattered Islands lie to the north-east.\n\nShattered Isles captains tell of a sea-wall of fog far to the south that never moves and never lifts. Ships that sail into it come back weeks later, if they come back at all, with their crews unable to agree on what they saw."
   },
   "Aurillian Ocean": {
     "place": "Aurillian Ocean",
@@ -30389,7 +30389,7 @@
     ],
     "type": "Ocean/Water",
     "region": "Xandor",
-    "description": "The cold ocean north-west of Xandor, between the mainland and the frozen Wastes of Aurillis."
+    "description": "The cold ocean north-west of Xandor, between the mainland and the frozen Wastes of Aurillis.\n\nIcebergs drift through the ocean all year, some carrying the frozen shapes of creatures no one can name. Whalers prize the ocean's great white whales, but say that every hunt here must leave one whale unharmed for Auril."
   },
   "Domain of the Lurker": {
     "place": "Domain of the Lurker",
@@ -30585,7 +30585,7 @@
     ],
     "type": "Ocean/Water",
     "region": "Xandor",
-    "description": "Dark water north-east of Rea Xandor. Sailors avoid it, saying something ancient lurks in its depths. Val'Alora lies to the south."
+    "description": "Dark water north-east of Rea Xandor. Sailors avoid it, saying something ancient lurks in its depths. Val'Alora lies to the south.\n\nShips that cross the domain report seeing a vast shadow moving beneath them, larger than any whale. Val'Alora's fishing fleets keep strictly to its southern edge, and every boat carries a carved charm of a closed eye."
   },
   "Nancy's Reef": {
     "place": "Nancy's Reef",
@@ -30681,7 +30681,7 @@
     ],
     "type": "Ocean/Water",
     "region": "Xandor",
-    "description": "A scattered reef far out in the north-eastern sea, off the coast of Creatus. Ships keep well clear of its shallow rocks."
+    "description": "A scattered reef far out in the north-eastern sea, off the coast of Creatus. Ships keep well clear of its shallow rocks.\n\nThe reef is named after Nancy Brightwater, a smuggler who ran her ship onto the rocks rather than surrender to the Meera Trading Company. Her cargo was never recovered, and divers still search the shallows for it."
   },
   "Reef of Captain Leadhand": {
     "place": "Reef of Captain Leadhand",
@@ -30821,7 +30821,7 @@
     ],
     "type": "Ocean/Water",
     "region": "Xandor",
-    "description": "A long chain of reefs and islets far to the north-east, named after the pirate Captain Leadhand. Pirates of the Lead Hand Legion are said to know its hidden channels better than anyone."
+    "description": "A long chain of reefs and islets far to the north-east, named after the pirate Captain Leadhand. Pirates of the Lead Hand Legion are said to know its hidden channels better than anyone.\n\nLegend says Captain Leadhand buried his greatest haul on one of the islets and drowned every crew member who knew where. Lead Hand pirates still sail the reef, and a map of the islets is said to be tattooed on the back of their current captain."
   },
   "Spirit Bay": {
     "place": "Spirit Bay",
@@ -30917,7 +30917,7 @@
     ],
     "type": "Ocean/Water",
     "region": "Xandor",
-    "description": "A bay west of Rea Xandor. Fishermen say the mist that rolls in here at dusk takes the shapes of drowned sailors. The Mourning Mountains lie to the south-west."
+    "description": "A bay west of Rea Xandor. Fishermen say the mist that rolls in here at dusk takes the shapes of drowned sailors. The Mourning Mountains lie to the south-west.\n\nOn the anniversary of a great storm long ago, the fishermen of the bay row out to lay flowers on the water for the drowned. Those who stay out after dark say the mist-shapes row alongside them, and once, they say, rowed one of their own boats home when its crew was lost."
   },
   "White Bay": {
     "place": "White Bay",
@@ -31005,7 +31005,7 @@
     ],
     "type": "Ocean/Water",
     "region": "Not Alligned",
-    "description": "A bay on the northern shore of the divided continent, south-west of Fernn. Fernn Waters lies to the north, and the Scalded Outlands to the west."
+    "description": "A bay on the northern shore of the divided continent, south-west of Fernn. Fernn Waters lies to the north, and the Scalded Outlands to the west.\n\nThe bay gets its name from its beaches of fine white sand, made, the people of Fernn say, from the bones of a great sea beast that died here long ago. Its giant ribs can still be seen at low tide, and children dare one another to walk through them."
   },
   "Oberon Reef": {
     "place": "Oberon Reef",
@@ -31165,7 +31165,7 @@
     ],
     "type": "Ocean/Water",
     "region": "Xecuria",
-    "description": "A reef off Xecuria's south-western coast, some way from Oberon Ports. Ships bound for Oberon steer wide of it, and pilots who know its channels are well paid."
+    "description": "A reef off Xecuria's south-western coast, some way from Oberon Ports. Ships bound for Oberon steer wide of it, and pilots who know its channels are well paid.\n\nThe reef is a ship graveyard, and the masts of a dozen wrecks rise from the water at low tide. Divers of Oberon Ports make a living salvaging them, but the oldest wreck, a great ship with a golden figurehead, has been left alone since the last diver to go aboard came up screaming."
   },
   "Yuntas Sea": {
     "place": "Yuntas Sea",
@@ -31633,7 +31633,7 @@
     ],
     "type": "Ocean/Water",
     "region": "Yuntas-Mire",
-    "description": "The sea between the Dead Continent, the Far Lands and the Shattered Isle Archipelago. Its deepest stretch is the Dead Water Deep, guarded by the Meera Trading Company's Sea Lords."
+    "description": "The sea between the Dead Continent, the Far Lands and the Shattered Isle Archipelago. Its deepest stretch is the Dead Water Deep, guarded by the Meera Trading Company's Sea Lords.\n\nThe Dead Water Deep is guarded because of what is said to lie at the bottom: the wreck of a Company treasure fleet, lost in a single storm. The Sea Lords insist they guard the shipping lanes, but the Sunken Souls believe otherwise."
   },
   "The Great Stone Road": {
     "place": "The Great Stone Road",
@@ -31855,13 +31855,13 @@
         3738.5
       ]
     ],
-    "type": "Point of Interest",
+    "type": "Travel Route",
     "region": "Morheim",
-    "description": "The paved backbone of trade in Morheim, running from the farmlands of Lunalem east through the Endless Forest toward the eastern coast. Built in the early centuries of the Haps to bind the recovering kingdom together, it is patrolled by the Iron Temple.\n\nThis stretch passes east of Boscus Pass and west of Coval. Bandits and beasts have made it dangerous of late."
+    "description": "The paved backbone of trade in Morheim, running from the farmlands of Lunalem east through the Endless Forest toward the eastern coast. Built in the early centuries of the Haps to bind the recovering kingdom together, it is patrolled by the Iron Temple.\n\nThis stretch passes east of Boscus Pass and west of Coval. Bandits and beasts have made it dangerous of late.\n\nThe road is wide enough for two wagons to pass, and Iron Temple waystations stand roughly a day's walk apart, offering a bed, a meal and a stable for a few coppers. Merchants travel in caravans for safety, and a seat on a caravan wagon to the next town costs a silver or two; guards willing to ride with one are always in demand."
   },
   "The Great Stone Road (2)": {
     "place": "The Great Stone Road",
-    "type": "Point of Interest",
+    "type": "Travel Route",
     "region": "Morheim",
     "coords": [
       [
@@ -31881,7 +31881,7 @@
         4649
       ]
     ],
-    "description": "The eastern stretch of the Great Stone Road, east of Korthal. It passes close to the village of Coval, which shelters travellers down its own trail, before running on toward Borderton, to the east.\n\nThe Hellcrawl Forest lies to the south-east."
+    "description": "The eastern stretch of the Great Stone Road, east of Korthal. It passes close to the village of Coval, which shelters travellers down its own trail, before running on toward Borderton, to the east.\n\nThe Hellcrawl Forest lies to the south-east.\n\nThis stretch is known for its milestones, each carved with the distance to Korthal and topped with a small shrine to Hammer. Travellers touch each one for luck. The waystation near Coval is the last reliable one before Borderton, and its keeper charges extra for news of the road ahead."
   },
   "The Twin Hills (GreatGaunt + Arden)": {
     "place": "The Twin Hills (GreatGaunt + Arden)",
@@ -31969,7 +31969,7 @@
     ],
     "type": "Point of Interest",
     "region": "Morheim",
-    "description": "Two prominent hills, GreatGaunt and Arden, standing near Morheim's eastern border far from Korthal. They are a familiar landmark for travellers between the kingdom and the Republic, and the port of Ardenport lies to the east.\n\nThe Anvil of Stone rises to the north, and the Great Stone Road passes to the south."
+    "description": "Two prominent hills, GreatGaunt and Arden, standing near Morheim's eastern border far from Korthal. They are a familiar landmark for travellers between the kingdom and the Republic, and the port of Ardenport lies to the east.\n\nThe Anvil of Stone rises to the north, and the Great Stone Road passes to the south.\n\nLocal legend says the hills were once twin brothers, a warrior and a bard, who quarrelled over a woman and were turned to stone by a god tired of their shouting. Strangely, travellers who camp between them often wake to find their gear rearranged, with the weapons on one side and the instruments on the other. A shepherd recently found a sealed stone door in GreatGaunt's eastern face that opens only when someone sings, and is now trying to sell the secret to the highest bidder."
   },
   "The Trail of Bridges": {
     "place": "The Trail of Bridges",
@@ -32235,9 +32235,9 @@
         5677
       ]
     ],
-    "type": "Shores/Coasts",
+    "type": "Travel Route",
     "region": "Far Lands",
-    "description": "A barren coastline in the west of the Far Lands, north-west of Neverport. Trigg's Landing lies to the north. Little grows here, and few ships put in."
+    "description": "A barren coastline in the west of the Far Lands, north-west of Neverport. Trigg's Landing lies to the north. Little grows here, and few ships put in.\n\nThere are no harbours, only a few landing beaches where boats can be hauled ashore, and the nearest help is at Trigg's Landing. Captains charge double to put anyone ashore here, and most insist on payment up front; a beached boat on this coast is rarely seen again."
   },
   "Capital Channel": {
     "place": "Capital Channel",
@@ -32471,9 +32471,9 @@
         3720
       ]
     ],
-    "type": "Shores/Coasts",
+    "type": "Travel Route",
     "region": "Morheim",
-    "description": "The broad channel between the southern coast of Morheim and the divided continent, far from Korthal. Merchant ships use it to reach the Capital Inlet and the cities of the interior.\n\nTremmor Falls lies to the south-west, and the dark woods of Rage Hollow to the north-east."
+    "description": "The broad channel between the southern coast of Morheim and the divided continent, far from Korthal. Merchant ships use it to reach the Capital Inlet and the cities of the interior.\n\nTremmor Falls lies to the south-west, and the dark woods of Rage Hollow to the north-east.\n\nMerchant galleys and royal warships share the channel, and its toll of a silver piece per mast is collected by a patrol cutter that flies the king's colours. Passage on a merchant ship from the channel's mouth to the Capital Inlet costs around five silver a head, more for a cabin; sailors warn of fog banks rolling off Rage Hollow and of pirates who wait in them."
   },
   "Capital Inlet": {
     "place": "Capital Inlet",
@@ -32671,9 +32671,9 @@
         3417
       ]
     ],
-    "type": "Shores/Coasts",
+    "type": "Travel Route",
     "region": "Morheim",
-    "description": "Often mistaken for a great lake, the Capital Inlet is in fact a direct route to the Continental River and the ocean trade, south-east of Korthal. To the west rise the mountains, with Lyric and the University beyond; to the east lie more of Morheim, its forests and the Battle-Hardened Plains.\n\nLunalem lies to the north-east, and Serpent's Pass to the north-west."
+    "description": "Often mistaken for a great lake, the Capital Inlet is in fact a direct route to the Continental River and the ocean trade, south-east of Korthal. To the west rise the mountains, with Lyric and the University beyond; to the east lie more of Morheim, its forests and the Battle-Hardened Plains.\n\nLunalem lies to the north-east, and Serpent's Pass to the north-west.\n\nGrain barges, timber rafts and river traders crowd the inlet in every season but winter, and berths at its busiest landings must be bought days ahead. Pilots who know its sandbanks hire out for a few silver a day, and those who don't hire one usually end up paying more to be pulled free."
   },
   "Citizen's Path": {
     "place": "Citizen's Path",
@@ -32879,9 +32879,9 @@
         3225
       ]
     ],
-    "type": "Shores/Coasts",
+    "type": "Travel Route",
     "region": "Morheim",
-    "description": "A busy waterway and shoreline route south of Korthal, north-east of Mattermont. Ferries and small boats carry townsfolk, nobles and goods along it daily.\n\nSerpent's Pass lies to the east."
+    "description": "A busy waterway and shoreline route south of Korthal, north-east of Mattermont. Ferries and small boats carry townsfolk, nobles and goods along it daily.\n\nSerpent's Pass lies to the east.\n\nFerries run from dawn to dusk at a copper a head, or two for those with a cart, and the ferrymen's guild sets fares that haven't changed in a century. Floating stalls sell hot pies, river eels and gossip to passengers, and nobles hire private barges with musicians for the trip."
   },
   "Serpent's Pass": {
     "place": "Serpent's Pass",
@@ -32923,9 +32923,9 @@
         3397
       ]
     ],
-    "type": "Shores/Coasts",
+    "type": "Travel Route",
     "region": "Morheim",
-    "description": "A winding channel south of Korthal, named for its twisting course and, some say, for what once swam in it. It links the waters near Mattermont with the Capital Inlet, to the south-east.\n\nCitizen's Path lies to the west."
+    "description": "A winding channel south of Korthal, named for its twisting course and, some say, for what once swam in it. It links the waters near Mattermont with the Capital Inlet, to the south-east.\n\nCitizen's Path lies to the west.\n\nRiver pilots will tell you, for a drink, that the pass was dredged by something long and heavy that swam up from the sea in the Age of Man. Every few years a pilot claims to have seen scales, larger than a cart wheel, glinting below the surface at dusk. Most laugh it off; the pilots never sail the pass at night.\n\nBarges pass in a single file, guided by a licensed pilot who rides the bow and calls out the turns, and passage costs a silver per boat plus a tip for the pilot. Waiting boats gather at the pass's mouth, where a small floating market sells charms, rope and strong drink."
   },
   "The Forgotten Shores": {
     "place": "The Forgotten Shores",
@@ -33267,9 +33267,9 @@
         5489.5
       ]
     ],
-    "type": "Shores/Coasts",
+    "type": "Travel Route",
     "region": "OAR",
-    "description": "The coast north of Meera, running past the city of Smit, to the north. The water here glitters in the sun, which gives the coast its name, and merchants of the Shimmerian Coast are said to pay the Shade-Bringers for protection."
+    "description": "The coast north of Meera, running past the city of Smit, to the north. The water here glitters in the sun, which gives the coast its name, and merchants of the Shimmerian Coast are said to pay the Shade-Bringers for protection.\n\nCoastal traders hop from village to village along the shore, and passage on one costs a few coppers per leg; most captains sail only by day. Merchants here pay a quiet 'harbour fee' that no official ever collects, and travellers are advised to ask no questions about it."
   },
   "The Andalin Coast": {
     "place": "The Andalin Coast",
@@ -33511,9 +33511,9 @@
         652
       ]
     ],
-    "type": "Shores/Coasts",
+    "type": "Travel Route",
     "region": "Xecuria",
-    "description": "The western coastline of Xecuria around KingsPort, west of Mistvalley Keep. Fishing villages and watchtowers line the shore, and KingsPort's docks begin to the east."
+    "description": "The western coastline of Xecuria around KingsPort, west of Mistvalley Keep. Fishing villages and watchtowers line the shore, and KingsPort's docks begin to the east.\n\nFishing boats will carry passengers between the coastal villages for a few coppers and a hand with the nets, and KingsPort's harbour master runs a regular packet boat north and south. The watchtowers light signal fires when pirates are sighted, and a blazing tower is the cue for every boat to make for shore."
   },
   "The Shores of Zirconia": {
     "place": "The Shores of Zirconia",
@@ -33970,7 +33970,7 @@
     "type": "Point of Interest",
     "region": "Xandor",
     "leader": "No Leader",
-    "description": "The Isles of Ice are not known to be inhabited by any civilization. The rough seas and lack of established settlement(s) in the small archipelago make exploration and survival extremely difficult.",
+    "description": "The Isles of Ice are not known to be inhabited by any civilization. The rough seas and lack of established settlement(s) in the small archipelago make exploration and survival extremely difficult.\n\nYet whalers who shelter in the lee of the isles tell of carved steps rising out of the ice on the largest island, and of a door of blue stone at their top that is sealed with no visible lock. A ship from Val'Alora set out three years ago to open it, and its crew returned with their hair turned white, unwilling to say what they found.",
     "alias": "Crystal Islands"
   },
   "Fernn Waters": {
@@ -34047,7 +34047,7 @@
     ],
     "type": "Ocean/Water",
     "region": "Not Alligned",
-    "description": "Known to everyone in Morheim, Fernn Waters is a central hub of the kingdom's trade, where the southern Dreamshard Depths, the Continental River and the Capital Inlet meet. There are no official ports, but royal warships patrol often to watch traffic bound for the capital. Fernn lies to the south-east.\n\nThe water runs deep, and several ships are known to have sunk here; none has ever been found, and no one knows what lies at the bottom. Legend tells of a monster that scuttles along the bed eating whatever it finds, though attacks on ships here are very rare."
+    "description": "Known to everyone in Morheim, Fernn Waters is a central hub of the kingdom's trade, where the southern Dreamshard Depths, the Continental River and the Capital Inlet meet. There are no official ports, but royal warships patrol often to watch traffic bound for the capital. Fernn lies to the south-east.\n\nThe water runs deep, and several ships are known to have sunk here; none has ever been found, and no one knows what lies at the bottom. Legend tells of a monster that scuttles along the bed eating whatever it finds, though attacks on ships here are very rare.\n\nIn recent years, fishermen have hauled up odd things from its depths: barnacled helmets, coins from kingdoms no one remembers and once a golden bell that rang on its own."
   },
   "Ocean's Alliance Republic": {
     "place": "Ocean's Alliance Republic",
@@ -34947,7 +34947,7 @@
       ]
     ],
     "type": "Mountain",
-    "description": "A long ridge of forested mountains running along the edge of the Endless Forest, nearby. Boscus Pass lies to the south."
+    "description": "A long ridge of forested mountains running along the edge of the Endless Forest, nearby. Boscus Pass lies to the south.\n\nThe ridge is covered by a single unbroken forest, and woodsmen say it is all one tree, its roots joined deep under the mountains. Cutting into it is bad luck, and those who do it say they hear the whole ridge groan."
   },
   "Mytre Peak": {
     "place": "Mytre Peak",
@@ -34998,7 +34998,7 @@
       ]
     ],
     "type": "Mountain",
-    "description": "A peak north-west of Boscus Pass, rising over Joultou Grove, to the south-west, and the Endless Forest, to the east."
+    "description": "A peak north-west of Boscus Pass, rising over Joultou Grove, to the south-west, and the Endless Forest, to the east.\n\nThe peak is crowned by a small stone chapel, long abandoned, whose bell still rings on its own in high winds. People in Boscus Pass say the bell rings out a warning before every flood of the Capital Inlet."
   },
   "Elmonn Island": {
     "place": "Elmonn Island",
@@ -35552,7 +35552,7 @@
       ]
     ],
     "type": "Mountain",
-    "description": "The northern end of the Blunder Hills, where the range climbs higher and colder toward the dwarven lands. Lake Harmony lies to the east."
+    "description": "The northern end of the Blunder Hills, where the range climbs higher and colder toward the dwarven lands. Lake Harmony lies to the east.\n\nDwarven mining crews from the north report deep, regular knocking within the hills, which they call the Hammerers. They take it as a good omen when the knocking is heard and a very bad one when it stops."
   },
   "Agonia Foothills": {
     "place": "Agonia Foothills",
@@ -35764,7 +35764,7 @@
     ],
     "type": "Region",
     "region": "Creatus",
-    "description": "A mirror of the Ekhis Hills, the Agonia Foothills are mostly home to gnomes, halflings and elves. The hills are lush, green and hidden from common view. Their prosperity is a closely guarded secret, and travellers often pass them by. They lie north-east of Gedad, above the Firbolg Shallows."
+    "description": "A mirror of the Ekhis Hills, the Agonia Foothills are mostly home to gnomes, halflings and elves. The hills are lush, green and hidden from common view. Their prosperity is a closely guarded secret, and travellers often pass them by. They lie north-east of Gedad, above the Firbolg Shallows.\n\nVisitors who are invited in speak of terraced orchards, singing irrigation channels and gnome-built bridges that fold away when strangers approach. Getting an invitation is the hard part: the hill folk trade only with those vouched for by someone they already trust."
   },
   "Tawere Forest": {
     "place": "Tawere & Watere Forests",
@@ -36056,7 +36056,7 @@
     ],
     "type": "Forest",
     "region": "Creatus",
-    "description": "A forest east of Gedad, on the border with Xandor; the elven town of Rhûn lies to the east. The Orc Hills rise to the south."
+    "description": "A forest east of Gedad, on the border with Xandor; the elven town of Rhûn lies to the east. The Orc Hills rise to the south.\n\nThe elves of Rhûn tend shrines throughout the forest where travellers may rest in silence for a night, guarded by monks who carry no weapons. Orc and elf alike observe the peace of the shrines, one of the few places in Creatus where the war does not reach."
   },
   "The Great Stone Road (3)": {
     "place": "The Great Stone Road",
@@ -36078,9 +36078,9 @@
         5399
       ]
     ],
-    "type": "Point of Interest",
+    "type": "Travel Route",
     "region": "Morheim",
-    "description": "The far eastern end of the Great Stone Road, far from Korthal, where the road leaves Morheim and enters the lands of the Ocean's Alliance Republic. The city of Smit lies to the east and Ardenport to the north-east.\n\nThe Twin Hills stand to the north."
+    "description": "The far eastern end of the Great Stone Road, far from Korthal, where the road leaves Morheim and enters the lands of the Ocean's Alliance Republic. The city of Smit lies to the east and Ardenport to the north-east.\n\nThe Twin Hills stand to the north.\n\nMorheim's customs post at the border collects a toll on every wagon heading into the Republic, and the queue can stretch for half a day at market season. A small coaching town has grown up around the post, where travellers can change horses, hire guards or simply wait out the line in a tavern."
   },
   "Borderton Woodlands": {
     "place": "Borderton Woodlands",
@@ -36276,7 +36276,7 @@
     ],
     "type": "Forest",
     "region": "Morheim",
-    "description": "A stretch of forest north of Borderton, near Morheim's eastern border. Woodcutters and Grove Striders from Borderton work its edges.\n\nThe Twin Hills stand to the east."
+    "description": "A stretch of forest north of Borderton, near Morheim's eastern border. Woodcutters and Grove Striders from Borderton work its edges.\n\nThe Twin Hills stand to the east.\n\nThe Grove Striders keep a lodge deep in the woods where they train new members, and they hold a yearly contest to track a marked fox from one end of the forest to the other. The fox has evaded them for three years running, and some now suspect it is something more than a fox."
   },
   "Mt. Teribrand": {
     "place": "Mt. Teribrand",
@@ -36404,7 +36404,7 @@
     ],
     "type": "Mountain",
     "region": "Collective",
-    "description": "A lone, steep peak at the southern end of the Claw of the World, south-west of The Hold. Few climb it; its slopes are loose and the winds unpredictable.\n\nWillowGlade lies to the north. From Teribrand's upper slopes, shepherds say, you can see the dark canopy of the Nightgrove stretching away to the south."
+    "description": "A lone, steep peak at the southern end of the Claw of the World, south-west of The Hold. Few climb it; its slopes are loose and the winds unpredictable.\n\nWillowGlade lies to the north. From Teribrand's upper slopes, shepherds say, you can see the dark canopy of the Nightgrove stretching away to the south.\n\nAn old hermit is said to live near the summit and to trade wisdom for good stories. Several who climbed to find him returned with the answer to a question they never asked aloud."
   },
   "Aethria": {
     "place": "Aethria",
@@ -37076,7 +37076,7 @@
     ],
     "type": "Ocean/Water",
     "region": "Aurillis",
-    "description": "A narrow, deep inlet on the coast of the Wastes of Aurillis. Sailors who have seen it say the water is unnaturally dark and still."
+    "description": "A narrow, deep inlet on the coast of the Wastes of Aurillis. Sailors who have seen it say the water is unnaturally dark and still.\n\nSailors who anchor in the inlet report their ropes going slack and taut in a slow rhythm, like the breathing of something enormous. No captain anchors there twice."
   },
   "The Wastes of Aurillis": {
     "place": "The Wastes of Aurillis",
@@ -37764,7 +37764,7 @@
     ],
     "type": "Region",
     "region": "Aurillis",
-    "description": "A frozen waste of ice and snow on the great northern island across the Aurillian Ocean, named for Auril, the Cold Goddess. Lake Shimmer lies to the east."
+    "description": "A frozen waste of ice and snow on the great northern island across the Aurillian Ocean, named for Auril, the Cold Goddess. Lake Shimmer lies to the east.\n\nWhalers who winter on the coast tell of a palace of blue ice that appears on the horizon in the worst blizzards and is gone when the storm clears. Some say it belongs to Auril herself, and that those who walk toward it are welcomed as guests for as long as they stay."
   },
   "Hammerstone Mountains": {
     "place": "Hammerstone Mountains",
@@ -38368,7 +38368,7 @@
     ],
     "type": "Mountain",
     "region": "Yuntas-Mire",
-    "description": "The mountains at whose foot the city-states of Yuntas-Mire begin. Katsu-Tal lies to the south-west, and the Underdark Guard Post to the north."
+    "description": "The mountains at whose foot the city-states of Yuntas-Mire begin. Katsu-Tal lies to the south-west, and the Underdark Guard Post to the north.\n\nThe city-states take their wealth from the Hammerstone Mountains, which give a black iron that rings like a bell when struck. Katsu-Tal's smiths say the best of it comes only from a single vein known as the Heart, the location of which is a closely kept secret."
   },
   "Shattered Islands": {
     "place": "Shattered Islands",
@@ -38752,7 +38752,7 @@
     ],
     "type": "Mountain",
     "region": "Xecuria",
-    "description": "A cold peak north of Mistvalley Keep, giving its name to the town of Sledge, to the south-east. Frostling Stronghold, on the border with Xandor, lies to the west."
+    "description": "A cold peak north of Mistvalley Keep, giving its name to the town of Sledge, to the south-east. Frostling Stronghold, on the border with Xandor, lies to the west.\n\nOn clear winter nights the summit's ice glows a soft blue, and Sledge's people call it the Lantern of the North. Old sledgers say it shows the safe way home through a blizzard, if you know how to read it."
   },
   "The Island on the lake": {
     "place": "The Island on the lake",
@@ -39100,7 +39100,7 @@
     ],
     "type": "Mountain",
     "region": "Morheim",
-    "description": "A rugged range south-west of Korthal. The mountain-pass town of Bright Stone sits to the north-west, and the inlet city of Elvene to the south.\n\nThe mines of Elvene reach into the range's lower slopes."
+    "description": "A rugged range south-west of Korthal. The mountain-pass town of Bright Stone sits to the north-west, and the inlet city of Elvene to the south.\n\nThe mines of Elvene reach into the range's lower slopes.\n\nElvene's miners say the oldest tunnels under the range were already there when the first miners arrived, cut by hands that were not human or dwarven. The deeper shafts are now sealed by royal order, and the reason is not recorded."
   },
   "Orc Hills": {
     "place": "Orc Hills",
@@ -39320,7 +39320,7 @@
     ],
     "type": "Mountain",
     "region": "Creatus",
-    "description": "Rugged hills east of Gedad, east of the Covert. Orc clans have hunted and fought across them for generations."
+    "description": "Rugged hills east of Gedad, east of the Covert. Orc clans have hunted and fought across them for generations.\n\nEach clan that holds the hills raises a great stone cairn on the highest point, and the cairns change hands as clans rise and fall. The current cairn has stood for an unusually long time, and the clan that built it is said to be gathering allies."
   },
   "Measure of Distance": {
     "place": "Measure of Distance",
@@ -39597,7 +39597,7 @@
     ],
     "type": "Ocean/Water",
     "region": "Not Alligned",
-    "description": "The open ocean beyond the Meerilian Islands, stretching east toward the Everstorm. Very few ships go this far."
+    "description": "The open ocean beyond the Meerilian Islands, stretching east toward the Everstorm. Very few ships go this far.\n\nEvery few years, a wave of warm water rolls in from the east carrying flowers and fruit of kinds that don't grow anywhere in Morthia. The Chasers of the Great Storm collect them, convinced they prove there is land beyond the Everstorm."
   },
   "The Night Sea": {
     "place": "The Night Sea",
@@ -39896,6 +39896,6 @@
       ]
     ],
     "type": "Ocean/Water",
-    "description": "A dark stretch of sea known to sailors for moonless nights and dangerous currents."
+    "description": "A dark stretch of sea known to sailors for moonless nights and dangerous currents.\n\nSailors say the stars above the Night Sea do not match the stars anywhere else, and navigators who rely on them end up miles from where they meant to be. Experienced captains steer by the current and the taste of the water instead, and charge dearly for the knowledge."
   }
 }
