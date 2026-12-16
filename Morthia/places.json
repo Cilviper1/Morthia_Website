@@ -2591,6 +2591,7 @@
       ]
     ],
     "type": "City/Settlement",
+    "leader": "Illyana Thourman, 300",
     "region": "Far Lands"
   },
   "Rockfort Ridge": {
@@ -7607,7 +7608,7 @@
     ],
     "type": "City/Settlement",
     "region": "Xecuria",
-    "leader": "Ashly Bonsaw, 83"
+    "leader": "Ashly Bonsaw, 83 | Greggelosh Cortex, 65"
   },
   "Oberon Ports": {
     "place": "Oberon Ports",
