@@ -18843,30 +18843,6 @@
     "region": "Aurillis",
     "description": "A frozen lake in the Wastes of Aurillis, whose ice glitters in the low northern sun."
   },
-  "Lurker's Vale": {
-    "place": "Lurker's Vale",
-    "coords": [
-      [
-        6126.223802659695,
-        2362
-      ],
-      [
-        6110.232650310247,
-        2368
-      ],
-      [
-        6116.72905595221,
-        2418
-      ],
-      [
-        6131.720761279817,
-        2400
-      ]
-    ],
-    "type": "Lake",
-    "region": "Aurillis",
-    "description": "A cold inland lake in the Wastes of Aurillis, joined to the sea by the narrow inlet called the Lurker's Vale."
-  },
   "Willow Basin": {
     "place": "Willow Basin",
     "coords": [
