@@ -148,6 +148,9 @@ points along a route to see its length and the travel time at D&D 5e paces
   the choice is remembered in their browser. A faction marked "Hidden from players"
   goes to `Documents/<World>/hidden-factions.json` instead (unlock the private data
   first). Replacing a map with "stretch shapes" stretches the areas too.
+- **Save the view as an image:** "📷 Save image" (bottom right) saves what's on screen
+  as a JPEG: the map, any factions turned on (with a legend), the party, and the
+  world's name. Only what visitors can already see goes in.
 
 ## Link previews
 

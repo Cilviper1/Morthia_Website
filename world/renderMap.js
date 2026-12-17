@@ -471,6 +471,10 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
   if (typeof MapSearch !== 'undefined') MapSearch.add(map, placesInfo, openPlaceOnMap);
   // Factions and kingdoms visitors can turn on and off, under the search box (factions.js)
   if (typeof FactionLayer !== 'undefined' && currentWorld) FactionLayer.add(map, REGIONS[currentWorld], currentWorld);
+  // Save the view as a picture, bottom right (save-view.js)
+  if (typeof SaveView !== 'undefined' && currentWorld) {
+    SaveView.add(map, REGIONS[currentWorld], currentWorld, () => (typeof FactionLayer !== 'undefined' ? FactionLayer.shown() : []));
+  }
 
   // A link to one place (?place=Carran): open it
   const wanted = linkedPlace;
