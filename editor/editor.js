@@ -494,6 +494,7 @@ function setPickMode(on) {
 function onPlaceLayerClick(key) {
   if (typeof ScaleTool !== 'undefined' && ScaleTool.active) return;   // picking points for the map scale (scale.js)
   if (typeof PartyTool !== 'undefined' && PartyTool.active) return;   // moving the party (party.js)
+  if (typeof FactionTool !== 'undefined' && FactionTool.active) return;   // drawing a faction's area (factions.js)
   if (!pickMode) { loadPlaceForEditing(key); return; }
   setPickMode(false);
   if (key === editingKey) { toast("A place can't be cut out of itself", 'error'); return; }

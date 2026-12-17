@@ -469,6 +469,8 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
 
   // Search box: find a place by name and open it (search.js)
   if (typeof MapSearch !== 'undefined') MapSearch.add(map, placesInfo, openPlaceOnMap);
+  // Factions and kingdoms visitors can turn on and off, under the search box (factions.js)
+  if (typeof FactionLayer !== 'undefined' && currentWorld) FactionLayer.add(map, REGIONS[currentWorld], currentWorld);
 
   // A link to one place (?place=Carran): open it
   const wanted = linkedPlace;

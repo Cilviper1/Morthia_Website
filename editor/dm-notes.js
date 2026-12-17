@@ -107,6 +107,7 @@
         const out = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(out.error || `Couldn't open the private data (error ${res.status}).`);
         unlock(out.notes || {}, out.hidden || {});
+        if (typeof FactionTool !== 'undefined') FactionTool.unlockHidden(out.factions || []);   // secret factions (factions.js)
         dialog.close();
       } catch (err) {
         msg.textContent = err.message === 'Failed to fetch' ? "Couldn't reach the site. Check your connection and try again." : err.message;

@@ -1,0 +1,126 @@
+// Factions and kingdoms on a world map: coloured areas of influence that visitors turn
+// on and off, from worlds/<World>/factions.json (set in the editor's Factions tab).
+// A "⛨ Factions" button under the search box opens a list with a checkbox and colour
+// for each one; it doubles as the legend. Which ones are on is remembered per world in
+// this browser. Nothing shows until a visitor turns one on.
+// Used by renderMap.js: FactionLayer.add(map, region, worldKey).
+// FactionLayer.shown() lists the factions currently on the map (for saving the view as an image).
+
+const FactionLayer = (() => {
+  let visible = [];
+
+  async function add(map, region, world) {
+    let data = null;
+    try {
+      const res = await fetch(region.factions, { cache: 'no-cache' });
+      if (res.ok) data = await res.json();
+    } catch { /* no factions file */ }
+    const list = (data && Array.isArray(data.factions) ? data.factions : [])
+      .filter((f) => f && f.id && Array.isArray(f.areas) && f.areas.length);
+    if (!list.length) return;
+
+    if (map.createPane && !map.getPane('factions')) {
+      const pane = map.createPane('factions');
+      pane.style.zIndex = 350;            // under the (invisible) place shapes, so places stay clickable
+      pane.style.pointerEvents = 'none';
+    }
+    const storeKey = `factions-shown:${world}`;
+    let shown;
+    try { shown = new Set(JSON.parse(localStorage.getItem(storeKey) || '[]')); } catch { shown = new Set(); }
+    for (const id of [...shown]) if (!list.some((f) => f.id === id)) shown.delete(id);
+
+    const layers = {};
+    for (const f of list) {
+      layers[f.id] = L.polygon(f.areas, {
+        pane: 'factions', interactive: false,
+        color: f.color, weight: 2, opacity: 0.9, dashArray: '6 5',
+        fillColor: f.color, fillOpacity: 0.25,
+      });
+    }
+
+    // ---------- Button and list ----------
+    const box = document.createElement('div');
+    box.className = 'leaflet-bar measure-control faction-control';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'measure-btn faction-btn';
+    button.setAttribute('aria-expanded', 'false');
+    button.title = 'Show the areas of influence of factions and kingdoms';
+    const panel = document.createElement('div');
+    panel.className = 'faction-panel';
+    panel.hidden = true;
+    panel.id = 'factionPanel';
+    button.setAttribute('aria-controls', panel.id);
+    const title = document.createElement('div');
+    title.className = 'faction-panel-title';
+    title.textContent = 'Factions & kingdoms';
+    const rows = document.createElement('div');
+    rows.className = 'faction-rows';
+    const checks = {};
+    for (const f of list) {
+      const row = document.createElement('label');
+      row.className = 'faction-row';
+      const tick = document.createElement('input');
+      tick.type = 'checkbox';
+      tick.checked = shown.has(f.id);
+      tick.addEventListener('change', () => { tick.checked ? shown.add(f.id) : shown.delete(f.id); apply(); });
+      checks[f.id] = tick;
+      const swatch = document.createElement('span');
+      swatch.className = 'faction-swatch';
+      swatch.style.background = f.color;
+      swatch.style.borderColor = f.color;
+      const name = document.createElement('span');
+      name.textContent = f.name;
+      row.append(tick, swatch, name);
+      rows.append(row);
+    }
+    const buttons = document.createElement('div');
+    buttons.className = 'measure-buttons';
+    const mk = (label, fn) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn btn-secondary btn-small';
+      b.textContent = label;
+      b.addEventListener('click', fn);
+      return b;
+    };
+    buttons.append(
+      mk('Show all', () => { list.forEach((f) => shown.add(f.id)); apply(); }),
+      mk('Hide all', () => { shown.clear(); apply(); }),
+      mk('Close', () => open(false)),
+    );
+    panel.append(title, rows, buttons);
+    box.append(button, panel);
+    // clicks inside shouldn't reach the map
+    ['click', 'dblclick', 'mousedown', 'wheel', 'pointerdown', 'touchstart'].forEach((t) => box.addEventListener(t, (e) => e.stopPropagation()));
+
+    function open(on) {
+      panel.hidden = !on;
+      button.classList.toggle('is-active', on);
+      button.setAttribute('aria-expanded', String(on));
+    }
+    button.addEventListener('click', () => open(panel.hidden));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) open(false); });
+    map.on('click', () => { if (!panel.hidden) open(false); });
+
+    function apply() {
+      for (const f of list) {
+        const on = shown.has(f.id);
+        checks[f.id].checked = on;
+        const layer = layers[f.id];
+        const there = map.hasLayer ? map.hasLayer(layer) : !!layer._onMap;
+        if (on && !there) layer.addTo(map);
+        if (!on && there) map.removeLayer(layer);
+      }
+      visible = list.filter((f) => shown.has(f.id));
+      button.textContent = visible.length ? `⛨ Factions (${visible.length})` : '⛨ Factions';
+      try { localStorage.setItem(storeKey, JSON.stringify([...shown])); } catch { /* not remembered */ }
+    }
+
+    const Control = L.Control.extend({ options: { position: 'topright' }, onAdd: () => box });
+    map.addControl(new Control());
+    apply();
+  }
+
+  return { add, shown: () => visible.slice() };
+})();

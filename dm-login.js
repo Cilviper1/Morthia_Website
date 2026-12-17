@@ -68,6 +68,7 @@
     if (!onEditor || typeof placesData !== 'object' || typeof REGION !== 'object') return false;
     if (window.DMNotes && DMNotes.changed()) return true;
     if (typeof PartyTool !== 'undefined' && PartyTool.unpublished()) return true;
+    if (typeof FactionTool !== 'undefined' && FactionTool.unpublished()) return true;
     if (window.DMNotes && DMNotes.unlocked()) {
       const now = {};
       for (const [k, p] of Object.entries(placesData)) if (p.hidden) { const { hidden, ...rest } = p; now[k] = rest; }

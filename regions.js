@@ -58,6 +58,7 @@ for (const [key, r] of Object.entries(REGION_DATA.regions)) {
     history: `${folder}history.json`,
     locations: `${folder}locations/`,
     party: `${folder}party.json`,
+    factions: `${folder}factions.json`,
     wordHistory: `${folder}History%20of%20${k}.docx`,
     home: `../world/index.html?region=${k}`,
   };

@@ -16,7 +16,7 @@
 // Uses the same Netlify environment variables as the other upload functions.
 
 import {
-  json, missingSetup, checkPassword, readBody, validWorldName, readFile, listFiles, commitFiles, worldFolder,
+  json, missingSetup, checkPassword, readBody, validWorldName, readFile, listFiles, commitFiles, worldFolder, hiddenFactionsPath,
 } from '../lib/publish.mjs';
 
 const MAX_BODY = 6_000_000;   // Netlify refuses requests over 6 MB anyway
@@ -231,6 +231,17 @@ export default async (req, context) => {
           if (party.location) party.location = scalePoints(party.location, sy, sx);
           if (Array.isArray(party.route)) party.route = scalePoints(party.route, sy, sx);
           changes.push({ path: `${worldFolder(name)}party.json`, content: JSON.stringify(party, null, 2) + '\n' });
+        } catch { /* leave it */ }
+      }
+      // faction territories too, the public ones and the secret ones
+      for (const path of [`${worldFolder(name)}factions.json`, hiddenFactionsPath(name)]) {
+        const text = await readFile(path);
+        if (!text) continue;
+        try {
+          const doc = JSON.parse(text);
+          if (!Array.isArray(doc.factions)) continue;
+          for (const f of doc.factions) if (Array.isArray(f.areas)) f.areas = scalePoints(f.areas, sy, sx);
+          changes.push({ path, content: JSON.stringify(doc, null, 2) + '\n' });
         } catch { /* leave it */ }
       }
       region.height = image.height;

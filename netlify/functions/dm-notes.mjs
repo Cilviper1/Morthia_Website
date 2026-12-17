@@ -3,13 +3,14 @@
 // unlocks them. Saving goes through upload-places.mjs ("Publish to site").
 //
 // POST JSON: { password, world }
-//   ->  { ok, notes: { "<place key>": "note", ... }, hidden: { "<place key>": place, ... } }
+//   ->  { ok, notes: { "<place key>": "note", ... }, hidden: { "<place key>": place, ... },
+//         factions: [ hidden faction, ... ] }
 //
-// Both live in Documents/<World>/ (dm-notes.json, hidden-places.json), which the site
+// All three live in Documents/<World>/ (dm-notes.json, hidden-places.json, hidden-factions.json), which the site
 // never serves (netlify.toml), so this password check is the only way to read them.
 
 import {
-  json, missingSetup, checkPassword, readBody, validWorldName, checkWorldExists, readFile, notesPath, hiddenPath,
+  json, missingSetup, checkPassword, readBody, validWorldName, checkWorldExists, readFile, notesPath, hiddenPath, hiddenFactionsPath,
 } from '../lib/publish.mjs';
 
 export default async (req, context) => {
@@ -35,7 +36,9 @@ export default async (req, context) => {
   try {
     const notes = await read(notesPath(world), 'DM notes');
     const hidden = await read(hiddenPath(world), 'hidden places');
-    return json(200, { ok: true, notes, hidden });
+    const secret = await read(hiddenFactionsPath(world), 'hidden factions');
+    const factions = Array.isArray(secret.factions) ? secret.factions : [];
+    return json(200, { ok: true, notes, hidden, factions });
   } catch (err) {
     return json(502, { error: err.message });
   }

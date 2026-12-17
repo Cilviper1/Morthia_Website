@@ -43,11 +43,13 @@ worlds/<World>/           Everything one world has (see worlds/README.md):
   map and landing pictures  file names in regions.js
   locations/                location maps, named exactly like the place
   party.json                the party's position and trail (editor's Party tab)
+  factions.json             factions and kingdoms with their areas (editor's Factions tab)
   History of <World>.docx   the Word history
 
 images/favicon.png        The site icon
-Documents/                Private: campaign notes, each world's DM notes and hidden places
-                          (Documents/<World>/dm-notes.json, hidden-places.json) and deleted
+Documents/                Private: campaign notes, each world's DM notes, hidden places and
+                          secret factions (Documents/<World>/dm-notes.json, hidden-places.json,
+                          hidden-factions.json) and deleted
                           regions' Word histories; never served by the site
 Morthia/, Askeris/        Old addresses only: they forward to the pages above
 
@@ -59,6 +61,7 @@ netlify/functions/        Publishing (each change is one commit to this repo)
   dm-notes.mjs              Editor: show the private data - DM notes and hidden places (password)
   dm-login.mjs              DM login: check the password
   party.mjs                 Editor: publish the party's position and trail
+  factions.mjs              Editor: publish factions and kingdoms (secret ones kept private)
 netlify/lib/publish.mjs   Shared by the functions: password check, input checks, GitHub commits
 netlify.toml              Netlify settings (functions folder; keeps Documents/ off the site)
 package.json              The one package the functions need (@netlify/blobs)
@@ -138,6 +141,13 @@ points along a route to see its length and the travel time at D&D 5e paces
 - **Linked lore:** other places a description or history mentions link to them.
 - **The party:** set in the editor's ⚑ Party tab ("Move the party", then click the
   map; "Publish party"). The map shows a ⚑ marker, the trail, and a "⚑ Party" button.
+- **Factions and kingdoms:** set in the editor's ⛨ Factions tab. Add a faction, pick a
+  colour, then "Draw an area" (click around its border; Enter finishes) or copy a
+  place's outline; "Publish factions". On the map, "⛨ Factions" (top right, under the
+  search) lists them with their colours; visitors tick the ones they want to see, and
+  the choice is remembered in their browser. A faction marked "Hidden from players"
+  goes to `Documents/<World>/hidden-factions.json` instead (unlock the private data
+  first). Replacing a map with "stretch shapes" stretches the areas too.
 
 ## Link previews
 
