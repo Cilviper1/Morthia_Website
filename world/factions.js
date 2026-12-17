@@ -3,11 +3,28 @@
 // A "⛨ Factions" button at the bottom of the left-hand buttons opens a list with a checkbox and colour
 // for each one; it doubles as the legend. Which ones are on is remembered per world in
 // this browser. Nothing shows until a visitor turns one on.
+// Each faction's edge is a dashed border, or a soft blur ("edge": "soft", set per faction in
+// the editor) whose width ("blur") is in map units, so it covers the same ground at any zoom.
 // Used by renderMap.js: FactionLayer.add(map, region, worldKey).
 // FactionLayer.shown() lists the factions currently on the map (for saving the view as an image).
 
 const FactionLayer = (() => {
   let visible = [];
+  const DEFAULT_BLUR = 60;   // map units, when a soft faction doesn't say
+
+  // The blur width of a soft-edged faction, in map units
+  const blurWidth = (f) => Math.min(2000, Math.max(5, Number(f.blur) || DEFAULT_BLUR));
+  // CSS/canvas blur radius in pixels for a width in map units, given pixels per map unit.
+  // The fade spans about three radii; capped so very close zooms stay quick to draw.
+  const blurRadius = (units, pxPerUnit) => Math.min(150, Math.max(0.5, (units / 3) * pxPerUnit));
+  const softPane = (f) => `faction-soft-${f.id}`;
+
+  // How a faction's areas are drawn. Soft ones get a layer (pane) of their own, blurred as a whole.
+  function styleFor(f) {
+    return f.edge === 'soft'
+      ? { pane: softPane(f), stroke: false, fillColor: f.color, fillOpacity: 0.3 }
+      : { pane: 'factions', color: f.color, weight: 2, opacity: 0.9, dashArray: '6 5', fillColor: f.color, fillOpacity: 0.25 };
+  }
 
   async function add(map, region, world) {
     let data = null;
@@ -19,11 +36,25 @@ const FactionLayer = (() => {
       .filter((f) => f && f.id && Array.isArray(f.areas) && f.areas.length);
     if (!list.length) return;
 
-    if (map.createPane && !map.getPane('factions')) {
-      const pane = map.createPane('factions');
-      pane.style.zIndex = 350;            // under the (invisible) place shapes, so places stay clickable
+    // Layers under the (invisible) place shapes, so places stay clickable
+    const soft = list.filter((f) => f.edge === 'soft');
+    for (const name of ['factions', ...soft.map(softPane)]) {
+      if (!map.createPane || map.getPane(name)) continue;
+      const pane = map.createPane(name);
+      pane.style.zIndex = 350;
       pane.style.pointerEvents = 'none';
     }
+    // CRS.Simple: one map unit is 2^zoom pixels. Re-blur after each zoom.
+    const reblur = () => {
+      if (!map.getPane) return;
+      const ppu = Math.pow(2, map.getZoom());
+      for (const f of soft) {
+        const pane = map.getPane(softPane(f));
+        if (pane) pane.style.filter = `blur(${blurRadius(blurWidth(f), ppu).toFixed(1)}px)`;
+      }
+    };
+    reblur();
+    map.on('zoomend', reblur);
     const storeKey = `factions-shown:${world}`;
     let shown;
     try { shown = new Set(JSON.parse(localStorage.getItem(storeKey) || '[]')); } catch { shown = new Set(); }
@@ -31,11 +62,7 @@ const FactionLayer = (() => {
 
     const layers = {};
     for (const f of list) {
-      layers[f.id] = L.polygon(f.areas, {
-        pane: 'factions', interactive: false,
-        color: f.color, weight: 2, opacity: 0.9, dashArray: '6 5',
-        fillColor: f.color, fillOpacity: 0.25,
-      });
+      layers[f.id] = L.polygon(f.areas, { ...styleFor(f), interactive: false });
     }
 
     // ---------- Button and list ----------
@@ -66,7 +93,7 @@ const FactionLayer = (() => {
       tick.addEventListener('change', () => { tick.checked ? shown.add(f.id) : shown.delete(f.id); apply(); });
       checks[f.id] = tick;
       const swatch = document.createElement('span');
-      swatch.className = 'faction-swatch';
+      swatch.className = `faction-swatch${f.edge === 'soft' ? ' soft' : ''}`;
       swatch.style.background = f.color;
       swatch.style.borderColor = f.color;
       const name = document.createElement('span');
@@ -127,5 +154,5 @@ const FactionLayer = (() => {
     apply();
   }
 
-  return { add, shown: () => visible.slice() };
+  return { add, shown: () => visible.slice(), blurWidth, blurRadius, DEFAULT_BLUR };
 })();

@@ -55,22 +55,29 @@ const SaveView = (() => {
     ctx.drawImage(art, a.x, a.y, b.x - a.x, b.y - a.y);
 
     // Factions the visitor has turned on
+    // (a soft-edged faction is blurred like on screen; browsers without canvas blur get a plain edge)
+    const FL = typeof FactionLayer !== 'undefined' ? FactionLayer : null;
+    const pxPerUnit = Math.abs(pt([0, 1]).x - pt([0, 0]).x);
     for (const f of factions) {
+      const soft = f.edge === 'soft';
       ctx.beginPath();
       for (const area of f.areas) {
         area.forEach((p, i) => { const q = pt(p); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); });
         ctx.closePath();
       }
-      ctx.globalAlpha = 0.25;
+      ctx.save();
+      if (soft && FL && 'filter' in ctx) ctx.filter = `blur(${FL.blurRadius(FL.blurWidth(f), pxPerUnit) * scale}px)`;   // canvas pixels
+      ctx.globalAlpha = soft ? 0.3 : 0.25;
       ctx.fillStyle = f.color;
       ctx.fill('evenodd');
-      ctx.globalAlpha = 0.9;
       ctx.strokeStyle = f.color;
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 5]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.globalAlpha = 1;
+      if (!soft) {
+        ctx.globalAlpha = 0.9;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 5]);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     // The party, if the DM has put them on the map
@@ -132,9 +139,12 @@ const SaveView = (() => {
       ctx.fill();
       factions.forEach((f, i) => {
         const y = size.y - 12 - h + pad + i * rowH + 8;
+        ctx.save();
         ctx.fillStyle = f.color;
         ctx.globalAlpha = 0.85;
+        if (f.edge === 'soft' && 'filter' in ctx) ctx.filter = `blur(${1.5 * scale}px)`;
         ctx.fillRect(12 + pad, y - 7, 14, 14);
+        ctx.restore();
         ctx.globalAlpha = 1;
         ctx.fillStyle = '#fff';
         ctx.fillText(f.name, 12 + pad + 22, y + 1, w - pad * 2 - 22);

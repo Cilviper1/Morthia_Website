@@ -2,6 +2,8 @@
 // more areas of influence. Draw an area by clicking around its border, or copy a
 // place's outline. "Publish factions" saves them through netlify/functions/factions.mjs;
 // players can then turn each one on and off on the world map (world/factions.js).
+// Each faction's edge is a dashed border or a soft blur ("Edge") with its own "Blur width"
+// (map units, shown in miles or km when the map has a scale), saved with it.
 // A faction marked hidden stays secret (Documents/<World>/hidden-factions.json) and
 // needs the private data unlocked (dm-notes.js calls FactionTool.unlockHidden).
 // While drawing, FactionTool.active is true and clicking a place doesn't open it.
@@ -25,16 +27,48 @@ var FactionTool = (() => {
   let highlight = null;       // { id, area } hovered in the list
 
   const group = L.featureGroup ? L.featureGroup() : L.layerGroup();
-  if (map.createPane && !map.getPane('factions')) {
-    const pane = map.createPane('factions');
-    pane.style.zIndex = 350;            // under the place shapes, so they stay clickable
-    pane.style.pointerEvents = 'none';
+  // Drawn under the place shapes, so they stay clickable. Each soft-edged faction gets a layer
+  // (pane) of its own, blurred as a whole, the same way as on the world map (world/factions.js).
+  const DEFAULT_BLUR = 60;   // map units
+  const blurWidth = (f) => Math.min(2000, Math.max(5, Number(f.blur) || DEFAULT_BLUR));
+  const blurRadius = (units) => Math.min(150, Math.max(0.5, (units / 3) * Math.pow(2, map.getZoom())));
+  function pane(name) {
+    if (!map.createPane) return null;
+    let p = map.getPane(name);
+    if (!p) {
+      p = map.createPane(name);
+      p.style.zIndex = 350;
+      p.style.pointerEvents = 'none';
+    }
+    return p;
+  }
+  pane('factions');
+  function reblur() {
+    for (const f of factions) {
+      if (f.edge !== 'soft') continue;
+      const p = pane(`faction-soft-${f.id}`);
+      if (p) p.style.filter = `blur(${blurRadius(blurWidth(f)).toFixed(1)}px)`;
+    }
+  }
+  map.on('zoomend', reblur);
+  // How far a width in map units is on the ground, if the map has a scale
+  function ground(units) {
+    const sc = REGION.scale;
+    if (!sc || !(sc.distance > 0) || !(sc.mapUnits > 0)) return `${units} map units`;
+    const d = (units * sc.distance) / sc.mapUnits;
+    return `about ${d >= 10 ? Math.round(d) : d.toFixed(1)} ${sc.unit === 'km' ? 'km' : 'miles'}`;
   }
   let preview = [];
 
-  const snapshot = () => JSON.stringify(factions.map(({ id, name, color, hidden, areas }) => ({ id, name: name.trim(), color, hidden: !!hidden, areas })));
+  const snapshot = () => snapshotOf(factions);
   const same = () => snapshot() === published;
   const byId = (id) => factions.find((f) => f.id === id);
+  function snapshotOf(list) {
+    return JSON.stringify(list.map(({ id, name, color, edge, blur, hidden, areas }) => ({
+      id, name: name.trim(), color, edge: edge === 'soft' ? 'soft' : 'dashed',
+      blur: edge === 'soft' ? Math.round(blurWidth({ blur })) : undefined, hidden: !!hidden, areas,
+    })));
+  }
   const newId = () => `f-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   const h = (tag, cls, text) => {
     const n = document.createElement(tag);
@@ -46,6 +80,7 @@ var FactionTool = (() => {
   // ---------- Map ----------
 
   function drawMap() {
+    reblur();
     group.clearLayers();
     preview.forEach((l) => map.removeLayer(l));
     preview = [];
@@ -55,9 +90,11 @@ var FactionTool = (() => {
       const on = f.id === selected;
       f.areas.forEach((area, i) => {
         const lit = highlight && highlight.id === f.id && highlight.area === i;
+        const look = f.edge === 'soft'
+          ? { pane: `faction-soft-${f.id}`, stroke: false }
+          : { pane: 'factions', weight: lit ? 4 : on ? 3 : 2, opacity: 0.95, dashArray: f.hidden ? '3 6' : '6 5' };
         group.addLayer(L.polygon(area, {
-          pane: 'factions', interactive: false, color: f.color, fillColor: f.color,
-          weight: lit ? 4 : on ? 3 : 2, opacity: 0.95, dashArray: f.hidden ? '3 6' : '6 5',
+          ...look, interactive: false, color: f.color, fillColor: f.color,
           fillOpacity: lit ? 0.45 : on ? 0.32 : 0.18,
         }));
       });
@@ -144,7 +181,7 @@ var FactionTool = (() => {
     head.addEventListener('click', (e) => { if (e.target === head && selected !== f.id) { selected = f.id; render(); } });
     box.append(head);
 
-    const summary = h('div', 'faction-summary', `${f.areas.length} area${f.areas.length === 1 ? '' : 's'}${f.hidden ? ' · hidden from players' : ''}`);
+    const summary = h('div', 'faction-summary', `${f.areas.length} area${f.areas.length === 1 ? '' : 's'}${f.edge === 'soft' ? ' · soft edge' : ''}${f.hidden ? ' · hidden from players' : ''}`);
     if (!on) {
       summary.addEventListener('click', () => { selected = f.id; render(); });
       box.append(summary);
@@ -199,6 +236,34 @@ var FactionTool = (() => {
       box.append(actions);
     }
 
+    const edgeRow = h('label', 'faction-edge');
+    edgeRow.append(h('span', null, 'Edge'));
+    const edge = h('select');
+    edge.append(new Option('Dashed border', 'dashed'), new Option('Soft blur', 'soft'));
+    edge.value = f.edge === 'soft' ? 'soft' : 'dashed';
+    edge.addEventListener('change', () => { f.edge = edge.value; render(); });
+    edgeRow.append(edge);
+    box.append(edgeRow);
+    if (f.edge === 'soft') {
+      const blurRow = h('label', 'faction-blur');
+      blurRow.append(h('span', null, 'Blur width'));
+      const range = h('input');
+      range.type = 'range';
+      range.min = '10';
+      range.max = '600';
+      range.step = '10';
+      range.value = String(blurWidth(f));
+      const readout = h('span', 'faction-blur-value', ground(blurWidth(f)));
+      range.addEventListener('input', () => {
+        f.blur = Number(range.value);
+        readout.textContent = ground(f.blur);
+        drawMap();
+        showStatus();
+      });
+      blurRow.append(range, readout);
+      box.append(blurRow);
+    }
+
     const hid = h('label', 'faction-hidden');
     const tick = h('input');
     tick.type = 'checkbox';
@@ -234,7 +299,7 @@ var FactionTool = (() => {
 
   el('factionAddBtn').addEventListener('click', () => {
     const used = new Set(factions.map((f) => f.color));
-    const f = { id: newId(), name: '', color: COLOURS.find((c) => !used.has(c)) || COLOURS[factions.length % COLOURS.length], hidden: false, areas: [] };
+    const f = { id: newId(), name: '', color: COLOURS.find((c) => !used.has(c)) || COLOURS[factions.length % COLOURS.length], edge: 'dashed', blur: DEFAULT_BLUR, hidden: false, areas: [] };
     factions.push(f);
     selected = f.id;
     if (drawing) setDrawing(false);
@@ -320,9 +385,8 @@ var FactionTool = (() => {
 
   const tidy = (f) => ({
     id: String(f.id), name: String(f.name || ''), color: f.color || COLOURS[0],
-    hidden: !!f.hidden, areas: Array.isArray(f.areas) ? f.areas : [],
+    edge: f.edge === 'soft' ? 'soft' : 'dashed', blur: Number(f.blur) || DEFAULT_BLUR, hidden: !!f.hidden, areas: Array.isArray(f.areas) ? f.areas : [],
   });
-  const snapshotOf = (list) => JSON.stringify(list.map(({ id, name, color, hidden, areas }) => ({ id, name: name.trim(), color, hidden: !!hidden, areas })));
   // What the site has: the public factions, then the secret ones (once unlocked)
   let sitePublic = [], siteSecret = [];
   const resetPublished = () => { published = snapshotOf([...sitePublic, ...siteSecret]); };

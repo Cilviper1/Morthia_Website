@@ -2,7 +2,8 @@
 // on a world map (world/factions.js). Called by the editor's Factions tab (editor/factions.js).
 //
 // POST JSON: { password, world, factions: [faction, ...], privateIncluded }
-//   faction: { id, name, color: "#rrggbb", hidden, areas: [ [[lat, lng], ...], ... ] }
+//   faction: { id, name, color: "#rrggbb", edge: "dashed" | "soft", hidden, areas: [ [[lat, lng], ...], ... ] }
+//   (edge: a dashed border, or a soft blur; saved only when soft, with blur: its width in map units)
 //   privateIncluded: the editor had the private data unlocked, so the hidden
 //   factions it sends are the whole set. Otherwise the secret ones already saved are kept.
 // Public factions go to worlds/<World>/factions.json; hidden (secret) ones to
@@ -31,6 +32,14 @@ function clean(f, n) {
   if (/[<>"`]/.test(name)) return `"${name}": faction names can't contain < > " or \``;
   const color = String(f.color ?? '').toLowerCase();
   if (!/^#[0-9a-f]{6}$/.test(color)) return `"${name}" needs a colour like #c0392b`;
+  const edge = f.edge == null || f.edge === 'dashed' ? null : f.edge;
+  if (edge !== null && edge !== 'soft') return `"${name}": the edge must be dashed or soft`;
+  let blur = null;
+  if (edge && f.blur != null) {
+    blur = Number(f.blur);
+    if (!Number.isFinite(blur) || blur < 1 || blur > 5000) return `"${name}": the blur width must be between 1 and 5000 map units`;
+    blur = Math.round(blur);
+  }
   if (!Array.isArray(f.areas)) return `"${name}": its areas must be a list`;
   const areas = [];
   for (const ring of f.areas) {
@@ -39,7 +48,7 @@ function clean(f, n) {
     if (pts.some((p) => !p)) return `"${name}" has a point that isn't a pair of numbers`;
     areas.push(pts);
   }
-  return { faction: { id, name, color, areas }, hidden: f.hidden === true };
+  return { faction: { id, name, color, ...(edge ? { edge } : {}), ...(blur ? { blur } : {}), areas }, hidden: f.hidden === true };
 }
 
 const points = (list) => list.reduce((s, f) => s + f.areas.reduce((t, a) => t + a.length, 0), 0);

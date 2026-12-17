@@ -428,6 +428,11 @@
 .faction-none { font-size: 0.82rem; color: var(--text-dim); }
 .faction-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .editor-page .faction-actions .faction-copy { flex: 1; min-width: 150px; width: auto; padding: 5px 8px; font-size: 0.85rem; background: var(--navy-700); }
+.editor-page label.faction-edge { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; }
+.editor-page label.faction-edge select { flex: 1; width: auto; padding: 5px 8px; font-size: 0.85rem; background: var(--navy-700); }
+.editor-page label.faction-blur { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; margin: 8px 0 0; }
+.editor-page label.faction-blur input[type="range"] { width: 100%; accent-color: var(--gold); }
+.faction-blur-value { grid-column: 2; font-family: var(--font-body); font-size: 0.78rem; letter-spacing: 0; text-transform: none; color: var(--text-dim); }
 .editor-page label.faction-hidden { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; font-family: var(--font-body); font-size: 0.85rem; letter-spacing: 0; text-transform: none; color: var(--text); cursor: pointer; }
 .faction-hint { margin: 6px 0 0; font-size: 0.78rem; color: var(--text-dim); }
 #factionStatus .link-btn { padding: 0; font: inherit; color: #ffd166; background: none; border: none; text-decoration: underline; cursor: pointer; }
