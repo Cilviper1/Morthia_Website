@@ -668,6 +668,7 @@ a.dm-corner-link { color: var(--text-soft); opacity: 1; }
   font-size: 16px;
   line-height: 34px;
   text-align: center;
+  color: var(--text);   /* white icon: phones otherwise give buttons black text */
   background: none;
   border: none;
   cursor: pointer;
