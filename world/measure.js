@@ -152,7 +152,7 @@ const MeasureTool = (() => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'measure-btn';
-    button.textContent = '📏 Measure';
+    iconLabel(button, 'ruler', 'Measure');
     button.title = `Measure a distance (${sc.distance} ${unitShort} per ${format(sc.mapUnits)} map units)`;
     button.setAttribute('aria-pressed', 'false');
     button.addEventListener('click', (e) => { e.stopPropagation(); setActive(!active); });

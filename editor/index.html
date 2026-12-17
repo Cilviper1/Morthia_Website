@@ -41,8 +41,8 @@
     </div>
   </div>
   <div class="toolbar-actions">
-    <button class="toolbar-btn" id="scaleBtn">📏 Map scale</button>
-    <button class="toolbar-btn" id="unlockPrivateBtn" title="Show hidden places and DM notes (password)">🔒 Unlock private data</button>
+    <button class="toolbar-btn" id="scaleBtn"><span data-icon="ruler"></span> Map scale</button>
+    <button class="toolbar-btn" id="unlockPrivateBtn" title="Show hidden places and DM notes (password)"><span data-icon="lock"></span> Unlock private data</button>
     <button class="toolbar-btn" id="loadJsonBtn">Load places.json</button>
     <input type="file" id="fileInput" accept=".json" style="display:none" />
     <button class="toolbar-btn" id="exportBtn">⬇ Export places.json</button>
@@ -54,9 +54,9 @@
   <!-- Sidebar -->
   <div class="sidebar">
     <div class="sidebar-tabs">
-      <button class="tab active" data-tab="edit">✏ Edit / Add</button>
+      <button class="tab active" data-tab="edit"><span data-icon="pencil"></span> Edit / Add</button>
       <button class="tab" data-tab="list">☰ All Places</button>
-      <button class="tab" data-tab="party">⚑ Party</button>
+      <button class="tab" data-tab="party"><span data-icon="flag"></span> Party</button>
       <button class="tab" data-tab="factions">⛨ Factions</button>
     </div>
 
@@ -69,7 +69,7 @@
 
       <div class="form-panel">
         <div class="form-section-title">Region Shape
-          <button class="btn btn-secondary btn-small" id="redrawBtn" style="margin-left:auto;">✏ Redraw Shape</button>
+          <button class="btn btn-secondary btn-small" id="redrawBtn" style="margin-left:auto;"><span data-icon="pencil"></span> Redraw Shape</button>
         </div>
 
         <div class="polygon-status no-polygon" id="polygonStatus">
@@ -150,7 +150,7 @@
         <div class="dm-notes">
           <div id="dmNotesLocked">
             <p class="loc-img-hint">Only you can see these: they're never shown on the site or included in places.json.</p>
-            <button type="button" class="btn btn-secondary btn-small" id="dmNotesUnlockBtn">🔒 Show DM Notes</button>
+            <button type="button" class="btn btn-secondary btn-small" id="dmNotesUnlockBtn"><span data-icon="lock"></span> Show DM Notes</button>
           </div>
           <div class="form-group" id="dmNotesOpen" hidden>
             <textarea id="fieldDmNotes" placeholder="Secrets, plot hooks, what the players don't know yet..."></textarea>
@@ -198,7 +198,7 @@
           <input type="text" id="partyLabel" maxlength="60" placeholder="The party" />
         </div>
         <div class="party-actions">
-          <button type="button" class="btn btn-secondary btn-small" id="partyMoveBtn" aria-pressed="false">⚑ Move the party</button>
+          <button type="button" class="btn btn-secondary btn-small" id="partyMoveBtn" aria-pressed="false"><span data-icon="flag"></span> Move the party</button>
           <button type="button" class="btn btn-secondary btn-small" id="partyUndoBtn">↶ Undo last move</button>
           <button type="button" class="btn btn-secondary btn-small" id="partyClearTrailBtn">Clear trail</button>
           <button type="button" class="btn btn-secondary btn-small" id="partyRemoveBtn">Take off the map</button>

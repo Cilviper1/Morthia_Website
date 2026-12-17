@@ -128,21 +128,24 @@ async function copyText(text) {
   } catch { return false; }
 }
 
-// A "Copy link" button for one place. iconOnly: just 🔗 (a square button; the words are its tooltip)
+// A "Copy link" button for one place. iconOnly: just the link icon (a square button; the words are its tooltip)
 function copyLinkButton(regionKey, placeKey, className = 'btn btn-secondary btn-small', { iconOnly = false } = {}) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = `${className} copy-link-btn${iconOnly ? ' icon-only' : ''}`;
-  const label = (copied) => (iconOnly ? (copied ? '✓' : '🔗') : (copied ? '✓ Link copied' : '🔗 Copy link'));
-  btn.textContent = label(false);
+  const label = (copied) => {
+    if (copied) btn.textContent = iconOnly ? '✓' : '✓ Link copied';
+    else iconLabel(btn, 'link', iconOnly ? '' : 'Copy link');
+  };
+  label(false);
   btn.title = 'Copy a link that opens this place on the map';
   btn.setAttribute('aria-label', 'Copy link to this place');
   btn.addEventListener('click', async () => {
     const url = placeLink(regionKey, placeKey);
     if (await copyText(url)) {
-      btn.textContent = label(true);
+      label(true);
       btn.title = 'Link copied';
-      setTimeout(() => { btn.textContent = label(false); btn.title = 'Copy a link that opens this place on the map'; }, 2000);
+      setTimeout(() => { label(false); btn.title = 'Copy a link that opens this place on the map'; }, 2000);
     } else {
       window.prompt('Copy this link:', url);
     }
@@ -211,4 +214,46 @@ function linkPlaceNames(root, index, { regionKey, skipKey = null, onOpen = null 
       node.replaceWith(frag);
     }
   }
+}
+
+// ---------- Icons ----------
+// Small line icons drawn in the text's colour (white on the site's dark buttons), in the
+// same spirit as the ⛨ and ☰ symbols. icon('search') returns an <svg>; iconMarkup() the
+// same as text; iconLabel(button, 'ruler', 'Measure') sets a button to icon + words.
+// In a page's HTML, <span data-icon="ruler"></span> is filled in when the page loads.
+const ICON_PATHS = {
+  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>',
+  ruler: '<rect x="2.5" y="7.5" width="19" height="9" rx="1"/><path d="M6.5 7.5v3M10.5 7.5v4.5M14.5 7.5v3M18.5 7.5v4.5"/>',
+  flag: '<path d="M5 21V3.5"/><path d="M5 4h12.5l-2.5 4.5 2.5 4.5H5"/>',
+  camera: '<path d="M3 8.5h4L9 5.5h6l2 3h4V19H3z"/><circle cx="12" cy="13.5" r="3.5"/>',
+  link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/>',
+  map: '<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/>',
+  pointer: '<path d="M5 3.5 19 11l-6.2 1.8L10 19z"/><path d="M12.8 12.8 18 18"/>',
+  book: '<path d="M3 5.5c3-1.2 6-1.2 9 .8 3-2 6-2 9-.8v13c-3-1.2-6-1.2-9 .8-3-2-6-2-9-.8z"/><path d="M12 6.3v13"/>',
+  lore: '<path d="M3.5 6.5h10M3.5 11.5h7M3.5 16.5h8"/><path d="M14.5 14h6M17.5 11l3 3-3 3"/>',
+  pencil: '<path d="M4 20l1-4.5L15.5 5l3.5 3.5L8.5 19z"/><path d="M13 7.5l3.5 3.5"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+  unlock: '<rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.8"/>',
+};
+
+function iconMarkup(name) {
+  return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICON_PATHS[name] || ''}</svg>`;
+}
+
+function icon(name) {
+  const t = document.createElement('template');
+  t.innerHTML = iconMarkup(name);
+  return t.content.firstChild;
+}
+
+function iconLabel(el, name, text) {
+  el.replaceChildren(icon(name), text ? ` ${text}` : '');
+}
+
+function fillIcons(root = document) {
+  root.querySelectorAll('[data-icon]:empty').forEach((el) => el.append(icon(el.dataset.icon)));
+}
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => fillIcons());
+  else fillIcons();
 }

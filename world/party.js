@@ -19,7 +19,7 @@ const PartyLayer = (() => {
     }
     const label = party.label || 'The party';
     const marker = L.marker(party.location, {
-      icon: L.divIcon({ className: '', html: '<div class="party-marker" aria-hidden="true">⚑</div>', iconSize: [28, 28], iconAnchor: [14, 14] }),
+      icon: L.divIcon({ className: '', html: `<div class="party-marker" aria-hidden="true">${iconMarkup('flag')}</div>`, iconSize: [28, 28], iconAnchor: [14, 14] }),
       interactive: false, keyboard: false, title: label,
     }).addTo(map);
     marker.bindTooltip(label, { permanent: true, direction: 'top', offset: [0, -16], className: 'party-label' });
@@ -27,7 +27,7 @@ const PartyLayer = (() => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'measure-btn party-btn';
-    button.textContent = '⚑ Party';
+    iconLabel(button, 'flag', 'Party');
     button.title = `Show ${label} on the map${party.updated ? ` (updated ${party.updated})` : ''}`;
     button.addEventListener('click', (e) => {
       e.stopPropagation();

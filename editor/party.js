@@ -44,7 +44,7 @@ const PartyTool = (() => {
     if (pts.length > 1) trail = L.polyline(pts, { color: '#ffd166', weight: 3, opacity: 0.9, dashArray: '2 8', lineCap: 'round', interactive: false }).addTo(map);
     if (party.location) {
       marker = L.marker(party.location, {
-        icon: L.divIcon({ className: '', html: '<div class="party-marker">⚑</div>', iconSize: [28, 28], iconAnchor: [14, 14] }),
+        icon: L.divIcon({ className: '', html: `<div class="party-marker">${iconMarkup('flag')}</div>`, iconSize: [28, 28], iconAnchor: [14, 14] }),
         interactive: false, keyboard: false,
       }).addTo(map);
     }
@@ -70,7 +70,7 @@ const PartyTool = (() => {
     active = on;
     moveBtn.classList.toggle('is-active', on);
     moveBtn.setAttribute('aria-pressed', String(on));
-    moveBtn.textContent = on ? '⚑ Moving: click the map' : '⚑ Move the party';
+    iconLabel(moveBtn, 'flag', on ? 'Moving: click the map' : 'Move the party');
     map.getContainer().classList.toggle('measuring', on);
     if (map.doubleClickZoom) on ? map.doubleClickZoom.disable() : map.doubleClickZoom.enable();
   }

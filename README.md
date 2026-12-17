@@ -155,6 +155,12 @@ points along a route to see its length and the travel time at D&D 5e paces
   as a JPEG: the map, any factions turned on (with a legend), the party, and the
   world's name. Only what visitors can already see goes in.
 
+## Icons
+
+Buttons use small white line icons from `regions.js` (`icon('search')`, or
+`<span data-icon="search"></span>` in a page's HTML), drawn in the text colour, plus the
+plain ⛨ and ☰ symbols. Avoid colour emoji so the icons stay consistent.
+
 ## Link previews
 
 The public pages have preview tags (title, description and `images/share-preview.jpg`)

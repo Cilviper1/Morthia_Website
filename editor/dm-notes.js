@@ -143,7 +143,7 @@
     el('fieldHidden').disabled = false;
     el('fieldHiddenHint').hidden = true;
     const btn = el('unlockPrivateBtn');
-    btn.textContent = '🔓 Private data shown';
+    iconLabel(btn, 'unlock', 'Private data shown');
     btn.classList.add('unlocked');
     btn.disabled = true;
     mergeHidden();

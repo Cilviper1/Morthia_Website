@@ -220,7 +220,8 @@ var FactionTool = (() => {
       actions.append(fin, undo, cancel);
       box.append(actions, h('p', 'faction-hint', 'Click around the border on the map. Enter finishes, Backspace undoes a point, Esc cancels.'));
     } else {
-      const draw = h('button', 'btn btn-secondary btn-small', '✎ Draw an area');
+      const draw = h('button', 'btn btn-secondary btn-small');
+      iconLabel(draw, 'pencil', 'Draw an area');
       draw.type = 'button';
       draw.addEventListener('click', () => setDrawing(true, f.id));
       const copy = h('select', 'faction-copy');

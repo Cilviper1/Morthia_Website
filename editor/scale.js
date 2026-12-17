@@ -17,11 +17,11 @@ const ScaleTool = (() => {
   function label() {
     const sc = REGION.scale;
     if (sc) {
-      btn.textContent = '📏 Map scale';
+      iconLabel(btn, 'ruler', 'Map scale');
       btn.title = `Scale: ${sc.distance} ${sc.unit} = ${fmt(sc.mapUnits)} map units. Click to set it again.`;
       btn.classList.remove('needs-attention');
     } else {
-      btn.textContent = '📏 Set map scale';
+      iconLabel(btn, 'ruler', 'Set map scale');
       btn.title = 'This map has no scale yet: set it so players can measure distances';
       btn.classList.add('needs-attention');
     }
@@ -163,7 +163,7 @@ const ScaleTool = (() => {
 
   label();
   // A gentle reminder when the map has no scale yet
-  if (!REGION.scale) setTimeout(() => toast(`${REGION.name} has no map scale yet. Use "📏 Set map scale" so players can measure distances.`), 3500);
+  if (!REGION.scale) setTimeout(() => toast(`${REGION.name} has no map scale yet. Use "Set map scale" so players can measure distances.`), 3500);
 
   return { get active() { return active; } };
 })();

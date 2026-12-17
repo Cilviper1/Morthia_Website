@@ -42,7 +42,10 @@ const MapSearch = (() => {
     const toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'map-search-toggle';
-    toggle.append(Object.assign(document.createElement('span'), { className: 'map-search-icon', textContent: '🔍' }));
+    const glass = document.createElement('span');
+    glass.className = 'map-search-icon';
+    glass.append(icon('search'));
+    toggle.append(glass);
     toggle.title = 'Find a place (press /)';
     toggle.setAttribute('aria-label', 'Find a place');
     toggle.setAttribute('aria-expanded', 'false');
@@ -144,7 +147,7 @@ const MapSearch = (() => {
     toggle.addEventListener('mousedown', (e) => e.preventDefault());   // keep the text box's focus
     toggle.addEventListener('click', () => {
       if (!box.classList.contains('open')) expand();
-      else if (input.value.trim()) choose(current);   // the 🔍 acts like Enter
+      else if (input.value.trim()) choose(current);   // the magnifying glass acts like Enter
       else shut();
     });
     input.addEventListener('input', show);
