@@ -770,6 +770,38 @@ a.lore-link:hover { color: #ffd166; text-decoration-style: solid; }
 .faction-swatch { flex: none; width: 16px; height: 16px; border: 2px solid; border-radius: 3px; opacity: 0.85; }
 .faction-swatch.soft { border-color: transparent !important; filter: blur(1.5px); }
 
+/* ---------- Welcome page (welcome/index.html) ---------- */
+.welcome-page main { height: auto; }
+.welcome-spacer { visibility: hidden; }
+.welcome { width: 1000px; max-width: 100%; margin: 0 auto; padding: 40px 24px 64px; }
+.welcome-intro { text-align: center; margin-bottom: 40px; }
+.welcome-intro h2 { margin: 0 0 12px; font-size: 2.4rem; }
+.welcome-intro p { max-width: 640px; margin: 0 auto 22px; font-size: 1.1rem; color: var(--text-soft); }
+.welcome-start { display: inline-block; padding: 9px 18px; font-family: var(--font-label); font-size: 0.95rem; text-decoration: none; }
+.welcome section + section { margin-top: 36px; }
+.welcome-heading {
+  margin: 0 0 14px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--gold);
+  font-family: var(--font-label);
+  font-size: 1.1rem;
+  letter-spacing: 0.04em;
+}
+.welcome-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.welcome-card { padding: 14px 16px; background: var(--navy-700); border: 1px solid var(--line); border-radius: 6px; }
+.welcome-card h4 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-family: var(--font-display); font-size: 1.3rem; font-style: italic; }
+.welcome-card p { margin: 0; font-size: 0.95rem; color: var(--text-soft); }
+.welcome-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 30px; height: 30px; font-family: var(--font-body); font-size: 1rem; font-style: normal; background: var(--navy-600); border-radius: var(--radius); }
+.welcome kbd { padding: 0 6px; font-family: var(--font-body); font-size: 0.85rem; background: var(--navy-600); border: 1px solid var(--line); border-radius: 3px; }
+.welcome-note { padding: 16px 20px; background: var(--navy-800); border: 1px solid var(--line); border-radius: 6px; }
+.welcome-note .welcome-heading { border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+.welcome-note p { margin: 0; color: var(--text-soft); }
+
+/* The landing page's link to it */
+.welcome-link { margin: -28px 0 32px; font-size: 1rem; color: var(--text-soft); }
+.welcome-link a { color: var(--text); text-decoration-color: var(--gold); text-underline-offset: 3px; }
+.welcome-link a:hover { text-decoration-color: var(--gold-light); }
+
 /* Pop-up sits over the map, flush against the side panel, centred top to bottom */
 .wrapper-home > .container { position: relative; min-width: 0; }
 

@@ -13,6 +13,7 @@ publish changes back to this repo.
 | Address | What it is | Files |
 |---|---|---|
 | `/` | Landing page: pick a region | `index.html` |
+| `/welcome/` | What visitors can do on the site (linked from the landing page) | `welcome/` |
 | `/world/?region=Morthia` | The world map. Click a place for its details and location map | `world/` |
 | `/explore/?region=Morthia` | Search and filter every place | `explore/` |
 | `/history/?region=Morthia` | History timeline (eras and events); upload a new Word history | `history/` |

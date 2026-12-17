@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="../images/favicon.png" />
+  <!-- Link previews (Discord, chats, social). The picture needs the site's full address. -->
+  <meta name="description" content="Interactive fantasy world maps from a D&D campaign: click any place for its story, browse every location, and read each world's history." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Welcome to Cilviper's World Viewer" />
+  <meta property="og:description" content="Interactive fantasy world maps from a D&D campaign: click any place for its story, browse every location, and read each world's history." />
+  <meta property="og:image" content="https://cilviper-worldviewer.netlify.app/images/share-preview.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <title>Welcome</title>
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Metamorphous&family=Overlock:wght@400;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+
+<!-- What a visitor can do on the site, in brief. Linked from the landing page. -->
+<body class="welcome-page">
+  <header>
+    <div class="header-content">
+      <ul class="nav-menu">
+        <li class="nav-item"><a href="../index.html">Regions</a></li>
+      </ul>
+      <h1 class="title"><a href="./index.html"><span class="title1">W</span><u>elcome</u></a></h1>
+      <!-- keeps the title centred, like the other pages' headers -->
+      <ul class="nav-menu welcome-spacer" aria-hidden="true">
+        <li class="nav-item">Regions</li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="welcome">
+    <section class="welcome-intro">
+      <h2>Cilviper's World Viewer</h2>
+      <p>
+        Interactive maps of the worlds from a D&amp;D campaign<span id="worldNames"></span>.
+        Each world is its own setting. Pick one, and every named place on its map has a story to tell.
+      </p>
+      <a class="btn btn-primary welcome-start" href="../index.html">Choose a region to explore →</a>
+    </section>
+
+    <section aria-labelledby="mapHeading">
+      <h3 class="welcome-heading" id="mapHeading">On the map</h3>
+      <div class="welcome-grid">
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true">✦</span>Click any place</h4>
+          <p>Its details open beside the map: what it is, who leads it, and its story. Click empty map to close them. Scroll or pinch to zoom.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true">🗺</span>Location maps</h4>
+          <p>Some places have a detailed map of their own. Open it from the place's details.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true">🔍</span>Find a place</h4>
+          <p>The search button at the top right finds any place by name. Press <kbd>/</kbd> to start typing.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true">🔗</span>Share a place</h4>
+          <p>The link button copies a link that opens the map straight to that place.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true">📏</span>Measure</h4>
+          <p>Click points along a route to see how far it is and how many days it takes to travel at each pace.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true">⚑</span>The party</h4>
+          <p>See where the adventurers are now and the trail they've travelled.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true">⛨</span>Factions &amp; kingdoms</h4>
+          <p>Turn on the areas each faction or kingdom controls. The map remembers your choice.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true">📷</span>Save an image</h4>
+          <p>Save what you see as a picture, with any factions and the party, ready to share.</p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="moreHeading">
+      <h3 class="welcome-heading" id="moreHeading">More of each world</h3>
+      <div class="welcome-grid">
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true">☰</span>Explore</h4>
+          <p>Browse every place in a list, filter by name, type or region, and see where each one lies.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true">📜</span>History</h4>
+          <p>Read the world's history as a timeline of eras and events, and search it by year or title.</p>
+        </article>
+        <article class="welcome-card welcome-card-wide">
+          <h4><span class="welcome-icon" aria-hidden="true">❧</span>Linked lore</h4>
+          <p>When a description or a piece of history names another place, the name is a link. Follow it to that place.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="welcome-note" aria-labelledby="dmHeading">
+      <h3 class="welcome-heading" id="dmHeading">What you see is the players' view</h3>
+      <p>
+        The Dungeon Master has more control, and keeps the maps up to date as the campaign goes on.
+        Some places stay hidden until the party discovers them, so check back now and then.
+        The <em>DM login</em> at the top right is for the DM only.
+      </p>
+    </section>
+  </main>
+
+  <script src="../regions.js"></script>
+  <script src="../dm-login.js"></script>
+  <script>
+    // The worlds' names, from regions.js: ", Morthia and Askeris"
+    const names = Object.keys(REGION_DATA.regions);
+    const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0] || '';
+    if (list) document.getElementById('worldNames').textContent = `: ${list}`;
+  </script>
+</body>
+
+</html>
