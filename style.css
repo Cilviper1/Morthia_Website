@@ -241,7 +241,7 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); opacity: 0.8
 /* Quiet action */
 .btn-secondary { background: transparent; }
 
-/* Accent outline, e.g. "Show on map" */
+/* Accent outline, e.g. "Delete region" */
 .btn-accent { background: transparent; border-color: var(--gold); }
 .btn-accent:hover { background: rgba(182, 124, 0, 0.18); border-color: var(--gold-light); }
 

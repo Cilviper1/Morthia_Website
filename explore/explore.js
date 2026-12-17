@@ -284,12 +284,7 @@ function showDetails(p) {
   }
 
   const actions = el('div', 'detail-actions');
-  if (p.layer) {
-    const btn = el('button', 'btn btn-accent', 'Show on map');
-    btn.type = 'button';
-    btn.addEventListener('click', () => map.flyToBounds(p.layer.getBounds(), { padding: [60, 60], maxZoom: 0, duration: 0.8 }));
-    actions.append(btn);
-  }
+  // (no "Show on map" button: choosing a place in the list already flies the map to it)
   // A link that opens this place on the world map
   actions.append(copyLinkButton(REGION_KEY, p.key, 'btn btn-secondary'));
   d.append(actions);
