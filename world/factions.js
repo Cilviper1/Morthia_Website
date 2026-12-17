@@ -1,6 +1,6 @@
 // Factions and kingdoms on a world map: coloured areas of influence that visitors turn
 // on and off, from worlds/<World>/factions.json (set in the editor's Factions tab).
-// A "⛨ Factions" button under the search box opens a list with a checkbox and colour
+// A "⛨ Factions" button at the bottom of the left-hand buttons opens a list with a checkbox and colour
 // for each one; it doubles as the legend. Which ones are on is remembered per world in
 // this browser. Nothing shows until a visitor turns one on.
 // Used by renderMap.js: FactionLayer.add(map, region, worldKey).
@@ -117,8 +117,13 @@ const FactionLayer = (() => {
       try { localStorage.setItem(storeKey, JSON.stringify([...shown])); } catch { /* not remembered */ }
     }
 
-    const Control = L.Control.extend({ options: { position: 'topright' }, onAdd: () => box });
+    const Control = L.Control.extend({ options: { position: 'topleft' }, onAdd: () => box });
     map.addControl(new Control());
+    // Stay at the bottom of the left-hand buttons, even if one (the party's) arrives later
+    const corner = box.parentNode;
+    if (corner && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(() => { if (corner.lastElementChild !== box) corner.append(box); }).observe(corner, { childList: true });
+    }
     apply();
   }
 

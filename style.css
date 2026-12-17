@@ -619,7 +619,6 @@ a.dm-corner-link { color: var(--text-soft); opacity: 1; }
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }
 .leaflet-tooltip.party-label::before { border-top-color: var(--gold); }
-.party-btn { margin-top: 6px; }
 
 /* Search box on the world map (world/search.js): a square 🔍 button that slides open
    to the left into a text box, like the description pane (same 300ms ease) */
@@ -748,11 +747,10 @@ a.lore-link:hover { color: #ffd166; text-decoration-style: solid; }
 
 /* Factions and kingdoms on the world map (world/factions.js) */
 .faction-control { position: relative; }
-.faction-control .faction-btn { margin-left: auto; }
 .faction-panel {
   position: absolute;
   top: 0;
-  right: calc(100% + 8px);
+  left: calc(100% + 8px);
   width: 250px;
   max-height: min(60vh, 420px);
   overflow-y: auto;

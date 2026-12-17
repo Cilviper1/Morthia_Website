@@ -412,6 +412,7 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
     maxZoom: 0.5,
     zoomSnap: 0.5,
     attributionControl: false,
+    zoomControl: false,   // no +/- buttons: zoom with the mouse wheel, pinch or double-click
   });
 
   var bounds = [
@@ -469,7 +470,7 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
 
   // Search box: find a place by name and open it (search.js)
   if (typeof MapSearch !== 'undefined') MapSearch.add(map, placesInfo, openPlaceOnMap);
-  // Factions and kingdoms visitors can turn on and off, under the search box (factions.js)
+  // Factions and kingdoms visitors can turn on and off, below the left-hand buttons (factions.js)
   if (typeof FactionLayer !== 'undefined' && currentWorld) FactionLayer.add(map, REGIONS[currentWorld], currentWorld);
   // Save the view as a picture, bottom right (save-view.js)
   if (typeof SaveView !== 'undefined' && currentWorld) {

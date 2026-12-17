@@ -1,6 +1,6 @@
 // The party on a world map: their trail (dashed line) and a ⚑ marker with their name,
 // from worlds/<World>/party.json (set in the editor's Party tab). A "⚑ Party" button
-// under the zoom buttons jumps to them. Used by renderMap.js: PartyLayer.add(map, region).
+// with the other buttons on the left jumps to them. Used by renderMap.js: PartyLayer.add(map, region).
 
 const PartyLayer = (() => {
   async function add(map, region) {
