@@ -151,7 +151,7 @@
     "type": "City/Settlement",
     "region": "Collective",
     "leader": "Nestée Bruce, 60",
-    "description": "Humanoids Only. The society of Ardesia is deeply xenophobic. Other races are treated as slaves. For half orcs, Ardesia is literally hell on earth. Practicing magic in public is punishable by mutilation or death. All mages are registered and monitored via arcane means. Additionally, money is everything. In Ardesia, everything and everyone has a price. Every mistake bears a cost paid by you or your Blade. People are indebted or indentured.\n\n7 days' travel on foot from Cochrane."
+    "description": "Humanoids Only. The society of Ardesia is deeply xenophobic. Other races are treated as slaves. For half orcs, Ardesia is literally hell on earth. Practicing magic in public is punishable by mutilation or death. All mages are registered and monitored via arcane means. Additionally, money is everything. In Ardesia, everything and everyone has a price. Every mistake bears a cost paid by you or your Blade. People are indebted or indentured.\n\n11 days' travel on foot from Cochrane."
   },
   "Claw Harbour": {
     "place": "Claw Harbour",
@@ -228,7 +228,7 @@
     "type": "City/Settlement",
     "region": "Collective",
     "leader": "Brenden Stott, 29",
-    "description": "Known across the Collective as an exotic retreat of magic, Claw Harbour sits on the southern coast south of The Hold. Its sheltered waters and warm, damp air draw wealthy visitors, hedge-wizards and spell-merchants who would rather work far from the University's watchful eye.\n\nThe town is ruled by Lord Brenden Stott, young and famously proud of it. The Sycamore hunting grounds lie to the north, and the long sweep of the Guarded Coast runs away to the east.\n\n9 days' travel on foot from The Hold."
+    "description": "Known across the Collective as an exotic retreat of magic, Claw Harbour sits on the southern coast south of The Hold. Its sheltered waters and warm, damp air draw wealthy visitors, hedge-wizards and spell-merchants who would rather work far from the University's watchful eye.\n\nThe town is ruled by Lord Brenden Stott, young and famously proud of it. The Sycamore hunting grounds lie to the north, and the long sweep of the Guarded Coast runs away to the east.\n\n14 days' travel on foot from The Hold."
   },
   "Cochrane": {
     "place": "Cochrane",
@@ -301,7 +301,7 @@
     "type": "City/Settlement",
     "region": "Collective",
     "leader": "Melana Finch, 30",
-    "description": "A small-set progressive town on the edge of a forest, Cochrane is largely the center of crime and criminal organizations in The Collective.\n\n6 days' travel on foot from Stillcreek."
+    "description": "A small-set progressive town on the edge of a forest, Cochrane is largely the center of crime and criminal organizations in The Collective.\n\n9 days' travel on foot from Stillcreek."
   },
   "Mithril Lake": {
     "place": "Mithril Lake",
@@ -382,7 +382,7 @@
     "type": "City/Settlement",
     "region": "Collective",
     "leader": "Loren Yu, 103",
-    "description": "A quiet town on the shore of Lake Mithril, Mithril Lake calls itself home of the Guardians of Purity. It is barely on most maps, reached by a single beaten path out of the Collective, and it alone among the Collective's towns sends no representative to the Council of Nine. Its people keep to themselves and like it that way.\n\nLord Loren Yu, more than a century old, has ruled for longer than most residents have been alive. The edge of the Tarsal Desert lies to the east, and the dwarven hold of Lordakihr to the north-west, making Mithril Lake one of the Collective's closest neighbours to the dwarves. The Hold is to the south.\n\n5 days' travel on foot from Lordakihr."
+    "description": "A quiet town on the shore of Lake Mithril, Mithril Lake calls itself home of the Guardians of Purity. It is barely on most maps, reached by a single beaten path out of the Collective, and it alone among the Collective's towns sends no representative to the Council of Nine. Its people keep to themselves and like it that way.\n\nLord Loren Yu, more than a century old, has ruled for longer than most residents have been alive. The edge of the Tarsal Desert lies to the east, and the dwarven hold of Lordakihr to the north-west, making Mithril Lake one of the Collective's closest neighbours to the dwarves. The Hold is to the south.\n\n8 days' travel on foot from Lordakihr."
   },
   "Montistum": {
     "place": "Montistum",
@@ -512,7 +512,7 @@
     "type": "City/Settlement",
     "region": "Collective",
     "leader": "Mitch Stein, 70",
-    "description": "Rasa is the largest settlement of the Tarsal Desert, a city of reclaimed ruins built on and into the stones of something far older. It stands close to the desert's edge, and travellers who cross the sands count themselves lucky to reach its walls.\n\nThe Silver Priests of Lunas, nomadic guides and healers of the desert, are instrumental in Rasa's defence and are honoured in its streets. The weary orc Lord Mitch Stein governs the city. Vermillis lies to the north and Sabul Pass to the south, while The Hold is some distance away.\n\n7 days' travel on foot from Vermillis."
+    "description": "Rasa is the largest settlement of the Tarsal Desert, a city of reclaimed ruins built on and into the stones of something far older. It stands close to the desert's edge, and travellers who cross the sands count themselves lucky to reach its walls.\n\nThe Silver Priests of Lunas, nomadic guides and healers of the desert, are instrumental in Rasa's defence and are honoured in its streets. The weary orc Lord Mitch Stein governs the city. Vermillis lies to the north and Sabul Pass to the south, while The Hold is some distance away.\n\n11 days' travel on foot from Vermillis."
   },
   "Sabul Pass": {
     "place": "Sabul Pass",
@@ -686,7 +686,7 @@
     "type": "City/Settlement",
     "region": "Collective",
     "leader": "Vern Gates, 27",
-    "description": "The capital of the Collective began as a war-time outpost, a place for soldiers and refugees to rest on the roads that crossed these lands. A few sharp-eyed traders saw a fortune in all that traffic and opened shops and inns to serve it. Old maps show a scatter of single-storey buildings; today the town centre has grown into one of the largest single structures in the Collective, ringed by markets, stables and guild houses.\n\nWhen urgent matters demand it, the Hold becomes home to every lord of the Collective at once, and the council chambers fill with argument. The young Lord Vern Gates presides, though many locals say the town is truly kept running by those who served the lords before him. The Dreamseap Forests lie to the east, and the Sycamore hunting grounds to the south.\n\n8 days' travel on foot from WillowGlade."
+    "description": "The capital of the Collective began as a war-time outpost, a place for soldiers and refugees to rest on the roads that crossed these lands. A few sharp-eyed traders saw a fortune in all that traffic and opened shops and inns to serve it. Old maps show a scatter of single-storey buildings; today the town centre has grown into one of the largest single structures in the Collective, ringed by markets, stables and guild houses.\n\nWhen urgent matters demand it, the Hold becomes home to every lord of the Collective at once, and the council chambers fill with argument. The young Lord Vern Gates presides, though many locals say the town is truly kept running by those who served the lords before him. The Dreamseap Forests lie to the east, and the Sycamore hunting grounds to the south.\n\n12 days' travel on foot from WillowGlade."
   },
   "Vermillis": {
     "place": "Vermillis",
@@ -1016,7 +1016,7 @@
     "type": "City/Settlement",
     "region": "Collective",
     "leader": "Merryl Drake, 65",
-    "description": "WillowGlade is a landmark trade-route town south-west of The Hold, offering rest and protection to travellers on the long roads of the southern Collective. Lord Merryl Drake, shrewd and well-connected, governs it.\n\nThe jagged ridges of the Claw of the World and Mt. Teribrand rise to the south, with the Forbidden Lands of Nightgrove beyond them. Rage Mountain lies to the west.\n\n8 days' travel on foot from The Hold."
+    "description": "WillowGlade is a landmark trade-route town south-west of The Hold, offering rest and protection to travellers on the long roads of the southern Collective. Lord Merryl Drake, shrewd and well-connected, governs it.\n\nThe jagged ridges of the Claw of the World and Mt. Teribrand rise to the south, with the Forbidden Lands of Nightgrove beyond them. Rage Mountain lies to the west.\n\n12 days' travel on foot from The Hold."
   },
   "Aztarok": {
     "place": "Aztarok",
@@ -1133,7 +1133,7 @@
     "type": "City/Settlement",
     "region": "Creatus",
     "leader": "Abraror, 65",
-    "description": "A city said to be built on the back of Azta, Titan of the Earth, who lies buried deep in the ground beneath it. The people of Aztarok worship Azta devoutly, and a shrine to him stands in the hills east of the city at the foot of a massive waterfall. Aztarok lies north-west of Gedad.\n\nLord Abraror, a cautious orc, rules the city. Casrath Lagoon lies to the west, the Carato Mountains to the south-east, and the Domain of the Gods to the north.\n\n15 days' travel on foot from Gedad."
+    "description": "A city said to be built on the back of Azta, Titan of the Earth, who lies buried deep in the ground beneath it. The people of Aztarok worship Azta devoutly, and a shrine to him stands in the hills east of the city at the foot of a massive waterfall. Aztarok lies north-west of Gedad.\n\nLord Abraror, a cautious orc, rules the city. Casrath Lagoon lies to the west, the Carato Mountains to the south-east, and the Domain of the Gods to the north.\n\n23 days' travel on foot from Gedad."
   },
   "Gaj Gedad": {
     "place": "Gaj Gedad",
@@ -1198,7 +1198,7 @@
     "type": "City/Settlement",
     "region": "Creatus",
     "leader": "Estelar, 43",
-    "description": "The larger of Creatus's two sister cities, south-west of Gedad, and home to more of the orcish population. With Gedad, it keeps the history and secrets of the orcish people.\n\nThe Damned Forest, to the west, is deliberately kept rough and dangerous so that only those who know it can cross it safely. Lord Estelar, an intelligent orc, rules it. Mt. Hellion rises to the east.\n\n9 days' travel on foot from Gedad."
+    "description": "The larger of Creatus's two sister cities, south-west of Gedad, and home to more of the orcish population. With Gedad, it keeps the history and secrets of the orcish people.\n\nThe Damned Forest, to the west, is deliberately kept rough and dangerous so that only those who know it can cross it safely. Lord Estelar, an intelligent orc, rules it. Mt. Hellion rises to the east.\n\n14 days' travel on foot from Gedad."
   },
   "Gedad": {
     "place": "Gedad",
@@ -1295,7 +1295,7 @@
     "type": "City/Settlement",
     "region": "Creatus",
     "leader": "Kophe, 23",
-    "description": "One of the two sister capitals of the United Clans of Creatus. Gedad shows no signs of military might and its population is small, yet it is respected as home to many of the orcs' great thinkers. The history and secrets of the orcish people are kept here and in Gaj Gedad, where more of the clans live.\n\nGedad is ruled by Kophe the Wise, who allocates resources exceptionally strictly to save for the future. The town has little contact with the outside world and relies on its own farms and mines. The Border Stones rise to the north-east, and the towering Lonely Peak to the south.\n\n9 days' travel on foot from Gaj Gedad."
+    "description": "One of the two sister capitals of the United Clans of Creatus. Gedad shows no signs of military might and its population is small, yet it is respected as home to many of the orcs' great thinkers. The history and secrets of the orcish people are kept here and in Gaj Gedad, where more of the clans live.\n\nGedad is ruled by Kophe the Wise, who allocates resources exceptionally strictly to save for the future. The town has little contact with the outside world and relies on its own farms and mines. The Border Stones rise to the north-east, and the towering Lonely Peak to the south.\n\n14 days' travel on foot from Gaj Gedad."
   },
   "Jusomaas": {
     "place": "Jusomaas",
@@ -1364,7 +1364,7 @@
     "type": "City/Settlement",
     "region": "Creatus",
     "leader": "Ulumpha, 93",
-    "description": "A clan town in the east of Creatus, far from Gedad, sheltered by the Jusomaas Border Hills to the south-east. It is ruled by Lord Ulumpha, a friendly human.\n\nA waystone stands outside the town. The Covert lies to the east, and the Deep Woodlands to the west.\n\n7 days' travel on foot from Od-Nenga."
+    "description": "A clan town in the east of Creatus, far from Gedad, sheltered by the Jusomaas Border Hills to the south-east. It is ruled by Lord Ulumpha, a friendly human.\n\nA waystone stands outside the town. The Covert lies to the east, and the Deep Woodlands to the west.\n\n11 days' travel on foot from Od-Nenga."
   },
   "Od-Nenga": {
     "place": "Od-Nenga",
@@ -1437,7 +1437,7 @@
     "type": "City/Settlement",
     "region": "Creatus",
     "leader": "Marroc, 82",
-    "description": "An orc clan town east of Gedad, below Mt. Mer'Ehl. Lord Marroc, an old and helpful orc, rules it. The Tiny Wood lies to the north-east, the Firbolg Shallows to the north-west, and Jusomaas to the south.\n\n7 days' travel on foot from Jusomaas."
+    "description": "An orc clan town east of Gedad, below Mt. Mer'Ehl. Lord Marroc, an old and helpful orc, rules it. The Tiny Wood lies to the north-east, the Firbolg Shallows to the north-west, and Jusomaas to the south.\n\n11 days' travel on foot from Jusomaas."
   },
   "Zut'Kitot": {
     "place": "Zut'Kitot",
@@ -1462,7 +1462,7 @@
     "type": "City/Settlement",
     "region": "Creatus",
     "leader": "Goddaebelle, 38",
-    "description": "A remote orc town in the far west of Creatus, far from Gedad, close to the dead plains of the Fejur Badlands, to the north-west. Lord Goddaebelle, a wise orc, rules it. A waystone stands to the west of the town.\n\n17 days' travel on foot from Starguard."
+    "description": "A remote orc town in the far west of Creatus, far from Gedad, close to the dead plains of the Fejur Badlands, to the north-west. Lord Goddaebelle, a wise orc, rules it. A waystone stands to the west of the town.\n\n26 days' travel on foot from Starguard."
   },
   "Aerduluk": {
     "place": "Aerduluk",
@@ -1523,7 +1523,7 @@
     "type": "City/Settlement",
     "region": "Dwarven Kingdom",
     "leader": "Solomon Aerduluk, 38",
-    "description": "The ancestral hold of Clan Aerduluk, the Counters of Coin, south-west of Vel-Gendar, deep in the woods beyond a mountain bridge crossing. The other clans often took the Aerduluk for granted. Lord Solomon Aerduluk is the clan's heir. The Smoulder Mountains rise to the north.\n\n4 days' travel on foot from Lordakihr."
+    "description": "The ancestral hold of Clan Aerduluk, the Counters of Coin, south-west of Vel-Gendar, deep in the woods beyond a mountain bridge crossing. The other clans often took the Aerduluk for granted. Lord Solomon Aerduluk is the clan's heir. The Smoulder Mountains rise to the north.\n\n6 days' travel on foot from Lordakihr."
   },
   "Anduril": {
     "place": "Anduril",
@@ -1668,7 +1668,7 @@
     "type": "City/Settlement",
     "region": "Dwarven Kingdom",
     "leader": "Himo Anduril, 26",
-    "description": "The ancestral hold of Clan Anduril, the field dwarves and masters of agriculture, hidden at the base of Omega Peak north-west of Vel-Gendar. Lake Ene lies to the east. Lord Himo Anduril is its heir.\n\n6 days' travel on foot from Barlenghir."
+    "description": "The ancestral hold of Clan Anduril, the field dwarves and masters of agriculture, hidden at the base of Omega Peak north-west of Vel-Gendar. Lake Ene lies to the east. Lord Himo Anduril is its heir.\n\n9 days' travel on foot from Barlenghir."
   },
   "Barlenghir": {
     "place": "Barlenghir",
@@ -1801,7 +1801,7 @@
     "type": "City/Settlement",
     "region": "Dwarven Kingdom",
     "leader": "Travon Barlenghir, 25",
-    "description": "The ancestral hold of Clan Barlenghir, the Levellers of Mountains, north-west of Vel-Gendar. The clan is famous for levelling the towering Sky-Spear Mountain over 750 years and building their city in the wreckage, among the peaks now called the Four Daggers. The hold has since fallen. Lord Travon Barlenghir is its heir.\n\n6 days' travel on foot from Anduril."
+    "description": "The ancestral hold of Clan Barlenghir, the Levellers of Mountains, north-west of Vel-Gendar. The clan is famous for levelling the towering Sky-Spear Mountain over 750 years and building their city in the wreckage, among the peaks now called the Four Daggers. The hold has since fallen. Lord Travon Barlenghir is its heir.\n\n9 days' travel on foot from Anduril."
   },
   "Kadrehl": {
     "place": "Kadrehl",
@@ -1914,7 +1914,7 @@
     "type": "City/Settlement",
     "region": "Dwarven Kingdom",
     "leader": "Aldwulf Kadrehl, 247",
-    "description": "The ancestral hold of Clan Kadrehl, the Masters of the Forge, north-west of Vel-Gendar near Omega Peak. Kadrehl once kept close ties with the elves, and that partnership helped them master smithing; their blades are still renowned for both finesse and destruction. Like most of the old dwarven holds, Kadrehl fell, and its heir, Aldwulf Kadrehl, sits on Vel-Gendar's council. Omega Peak lies to the south.\n\n8 days' travel on foot from Torruhn."
+    "description": "The ancestral hold of Clan Kadrehl, the Masters of the Forge, north-west of Vel-Gendar near Omega Peak. Kadrehl once kept close ties with the elves, and that partnership helped them master smithing; their blades are still renowned for both finesse and destruction. Like most of the old dwarven holds, Kadrehl fell, and its heir, Aldwulf Kadrehl, sits on Vel-Gendar's council. Omega Peak lies to the south.\n\n12 days' travel on foot from Torruhn."
   },
   "Korhelihr": {
     "place": "Korhelihr",
@@ -2023,7 +2023,7 @@
     "type": "City/Settlement",
     "region": "Dwarven Kingdom",
     "leader": "Marl Korhelihr, 33",
-    "description": "The ancestral hold of Clan Korhelihr, the greedy wanderers, south-west of Vel-Gendar, deep in the forest at the foot of a mountain. The Korhelihr were the first clan to fall and lose contact with the others. Dwarven lore remembers a mighty earthquake felt by every dwarf, the tunnels to their lands sealed by unbreakable stone, and a last report that they were digging further south.\n\nMany dwarves blame the Korhelihr for the ruin of their entire kingdom. Lord Marl Korhelihr is the clan's heir. The Collective hold of Montistum lies to the south-west.\n\n3 days' travel on foot from Montistum."
+    "description": "The ancestral hold of Clan Korhelihr, the greedy wanderers, south-west of Vel-Gendar, deep in the forest at the foot of a mountain. The Korhelihr were the first clan to fall and lose contact with the others. Dwarven lore remembers a mighty earthquake felt by every dwarf, the tunnels to their lands sealed by unbreakable stone, and a last report that they were digging further south.\n\nMany dwarves blame the Korhelihr for the ruin of their entire kingdom. Lord Marl Korhelihr is the clan's heir. The Collective hold of Montistum lies to the south-west.\n\n5 days' travel on foot from Montistum."
   },
   "Lordakihr": {
     "place": "Lordakihr",
@@ -2136,7 +2136,7 @@
     "type": "City/Settlement",
     "region": "Dwarven Kingdom",
     "leader": "Kia Lordakihr, 20",
-    "description": "The ancestral hold of Clan Lordakihr, the Mithril-Born, south-west of Vel-Gendar. Its entrance faces a deep canyon near the edge of the desert, and the clan was famous for its wealth of mithril: the keep was decorated to the nines in mithril, gold and silver, and babies were said to be born on mithril beds. The Mithril-Born had expensive tastes and a reputation for elitism. Lord Kia Lordakihr, just 20, is the clan's heir. Lake Mithril lies to the south-east.\n\n4 days' travel on foot from Aerduluk."
+    "description": "The ancestral hold of Clan Lordakihr, the Mithril-Born, south-west of Vel-Gendar. Its entrance faces a deep canyon near the edge of the desert, and the clan was famous for its wealth of mithril: the keep was decorated to the nines in mithril, gold and silver, and babies were said to be born on mithril beds. The Mithril-Born had expensive tastes and a reputation for elitism. Lord Kia Lordakihr, just 20, is the clan's heir. Lake Mithril lies to the south-east.\n\n6 days' travel on foot from Aerduluk."
   },
   "Torruhn": {
     "place": "Torruhn",
@@ -2221,7 +2221,7 @@
     "type": "City/Settlement",
     "region": "Dwarven Kingdom",
     "leader": "Jonelle Torruhn, 39",
-    "description": "The ancestral hold of Clan Torruhn, the Masters of History and Knowledge, west of Vel-Gendar, north-west of Omega Peak. Its ruins lie east of the Xecurian town of Sledge. Lord Jonelle Torruhn is its heir. Mt. Harmony rises to the south-east.\n\n6 days' travel on foot from Sledge."
+    "description": "The ancestral hold of Clan Torruhn, the Masters of History and Knowledge, west of Vel-Gendar, north-west of Omega Peak. Its ruins lie east of the Xecurian town of Sledge. Lord Jonelle Torruhn is its heir. Mt. Harmony rises to the south-east.\n\n9 days' travel on foot from Sledge."
   },
   "Varkuhldir": {
     "place": "Varkuhldir",
@@ -2617,7 +2617,7 @@
     "type": "City/Settlement",
     "region": "Far Lands",
     "leader": "Illyana Thourman, 300",
-    "description": "A great house of records in the north of the Far Lands, close to the borders of the Ocean's Alliance Republic; MesaPort lies to the north and Drymoor to the north-west. Scholars from across the world come here to study, and the Grand Secretariat, Illyana Thourman, has kept its collections for three centuries.\n\nThe Arcarath Mountains rise to the south.\n\nThe Repository's oldest collections are kept in a vault called the Closed Stacks, and no one but the Grand Secretariat may enter. Last winter a junior archivist was found asleep in the stacks' antechamber, unable to wake and murmuring in a language no scholar can identify, and the Repository has quietly begun hiring guards.\n\n8 days' travel on foot from Slag's Reach."
+    "description": "A great house of records in the north of the Far Lands, close to the borders of the Ocean's Alliance Republic; MesaPort lies to the north and Drymoor to the north-west. Scholars from across the world come here to study, and the Grand Secretariat, Illyana Thourman, has kept its collections for three centuries.\n\nThe Arcarath Mountains rise to the south.\n\nThe Repository's oldest collections are kept in a vault called the Closed Stacks, and no one but the Grand Secretariat may enter. Last winter a junior archivist was found asleep in the stacks' antechamber, unable to wake and murmuring in a language no scholar can identify, and the Repository has quietly begun hiring guards.\n\n12 days' travel on foot from Slag's Reach."
   },
   "Rockfort Ridge": {
     "place": "Rockfort Ridge",
@@ -2938,7 +2938,7 @@
     "type": "City/Settlement",
     "region": "Morheim",
     "leader": "Ernard, 98",
-    "description": "A small city on the Great Stone Road, close to Morheim's eastern border and east of Korthal. Borderton is the nearest Morheim city to the Ocean's Alliance Republic by land, and the constant trade and travel through its gates have made its name. A welcome sign at the road warns travellers that the kingdom's laws differ from the Republic's.\n\nThe city keeps an arcane messaging system that speaks directly to Korthal, along with a waystone, a church, an Iron Temple barracks and halls for the Guild of the Hammer, Lyres for Hire and the Grove Striders. Lord Ernard, an aged and gloomy merman, rules it. The Borderton Woodlands lie to the north, and the Hellcrawl Forest to the south.\n\n8 days' travel on foot from Coval."
+    "description": "A small city on the Great Stone Road, close to Morheim's eastern border and east of Korthal. Borderton is the nearest Morheim city to the Ocean's Alliance Republic by land, and the constant trade and travel through its gates have made its name. A welcome sign at the road warns travellers that the kingdom's laws differ from the Republic's.\n\nThe city keeps an arcane messaging system that speaks directly to Korthal, along with a waystone, a church, an Iron Temple barracks and halls for the Guild of the Hammer, Lyres for Hire and the Grove Striders. Lord Ernard, an aged and gloomy merman, rules it. The Borderton Woodlands lie to the north, and the Hellcrawl Forest to the south.\n\n12 days' travel on foot from Coval."
   },
   "Boscus Pass": {
     "place": "Boscus Pass",
@@ -3028,7 +3028,7 @@
     "type": "City/Settlement",
     "region": "Morheim",
     "leader": "Ali Lak, 56",
-    "description": "A mountain-pass town west of Korthal, set among the East Capital Mountains. Bright Stone guards the road through the pass and is known for its waterfall shrine and the ruins of its old town, which still stand above the new.\n\nIt is a surprisingly learned place for its size, with a branch of the University, a small branch of the Artificer's College, a church, an Iron Temple barracks and a Grove Striders lodge. Lord Ali Lak, a friendly half-elf, governs it. Elvene lies to the south-east.\n\n6 days' travel on foot from Elvene."
+    "description": "A mountain-pass town west of Korthal, set among the East Capital Mountains. Bright Stone guards the road through the pass and is known for its waterfall shrine and the ruins of its old town, which still stand above the new.\n\nIt is a surprisingly learned place for its size, with a branch of the University, a small branch of the Artificer's College, a church, an Iron Temple barracks and a Grove Striders lodge. Lord Ali Lak, a friendly half-elf, governs it. Elvene lies to the south-east.\n\n9 days' travel on foot from Elvene."
   },
   "Coval": {
     "place": "Coval",
@@ -3081,7 +3081,7 @@
     "type": "City/Settlement",
     "region": "Morheim",
     "leader": "Tope Gnek, 46",
-    "description": "Tucked down its own trail off the Great Stone Road, east of Korthal, Coval is a village of refuge for weary travellers. Its small population gathers the forest's resources, using ancient pathways to reach prime fishing and hunting grounds on the river that runs through the woods. The village is also known for a long line of medically trained healers with a tragic family history.\n\nThe heart of Coval is the walled castle estate of Parker Windchester, whose family founded the village. Parker has opened his walls so the market can trade in safety within them, and some citizens live in small homes along the inner perimeter. Lord Tope Gnek, a quiet man, rules the village.\n\n8 days' travel on foot from Borderton."
+    "description": "Tucked down its own trail off the Great Stone Road, east of Korthal, Coval is a village of refuge for weary travellers. Its small population gathers the forest's resources, using ancient pathways to reach prime fishing and hunting grounds on the river that runs through the woods. The village is also known for a long line of medically trained healers with a tragic family history.\n\nThe heart of Coval is the walled castle estate of Parker Windchester, whose family founded the village. Parker has opened his walls so the market can trade in safety within them, and some citizens live in small homes along the inner perimeter. Lord Tope Gnek, a quiet man, rules the village.\n\n12 days' travel on foot from Borderton."
   },
   "Elder Point": {
     "place": "Elder Point",
@@ -3207,7 +3207,7 @@
     "type": "City/Settlement",
     "region": "Morheim",
     "leader": "Fonda Martz, 64",
-    "description": "An inlet city south-west of Korthal, below the East Capital Mountains. Elvene is divided into districts: the mines, with deep and shallow shafts near the water; a busy merchant district at its centre, which is also a hub of crime; the older, poorer lower city; a small but fine upper city; a halfling district with the best inn in town; a riverside old town; and a walled city centre of sturdy noble estates.\n\nThe Maze Gardens and Golden Gardens are carefully cultivated meeting places for the nobility. The city keeps a church, the Iron Temple, the Elysian Protectorate, a Guild of the Hammer hall and the Artificer's College. Rumour says the Ghost Cloaks keep a house in the lower city. Lord Fonda Martz governs Elvene.\n\n6 days' travel on foot from Bright Stone."
+    "description": "An inlet city south-west of Korthal, below the East Capital Mountains. Elvene is divided into districts: the mines, with deep and shallow shafts near the water; a busy merchant district at its centre, which is also a hub of crime; the older, poorer lower city; a small but fine upper city; a halfling district with the best inn in town; a riverside old town; and a walled city centre of sturdy noble estates.\n\nThe Maze Gardens and Golden Gardens are carefully cultivated meeting places for the nobility. The city keeps a church, the Iron Temple, the Elysian Protectorate, a Guild of the Hammer hall and the Artificer's College. Rumour says the Ghost Cloaks keep a house in the lower city. Lord Fonda Martz governs Elvene.\n\n9 days' travel on foot from Bright Stone."
   },
   "Fernn": {
     "place": "Fernn",
@@ -3406,7 +3406,7 @@
     "type": "City/Settlement",
     "region": "Morheim",
     "leader": "Marry Carelton, 40",
-    "description": "One of the northernmost towns of Morheim, Groggwood is small and secluded, east of Korthal, on the edge of the Endless Forest and the Grogwood Wilds. It sits on a great river that feeds into the Flurham inlet, close to the massive waterfall known as the Everfalls. Few travel here; the roads are poorly kept compared to the Great Stone Road and are known to be treacherous.\n\nMany locals believe a dragon lives in the woods to the north or the mountains to the south, and say it ravaged the town a hundred years ago. Grogwood keeps a church, the Elysian Protectorate and a Guild of the Hammer hall. Its people are wary of outsiders, and a wall at the gate declares orcs, gnomes and fey unwelcome. Marry Carelton, the lord's wife, is the town's best-known face.\n\n11 days' travel on foot from Coval."
+    "description": "One of the northernmost towns of Morheim, Groggwood is small and secluded, east of Korthal, on the edge of the Endless Forest and the Grogwood Wilds. It sits on a great river that feeds into the Flurham inlet, close to the massive waterfall known as the Everfalls. Few travel here; the roads are poorly kept compared to the Great Stone Road and are known to be treacherous.\n\nMany locals believe a dragon lives in the woods to the north or the mountains to the south, and say it ravaged the town a hundred years ago. Grogwood keeps a church, the Elysian Protectorate and a Guild of the Hammer hall. Its people are wary of outsiders, and a wall at the gate declares orcs, gnomes and fey unwelcome. Marry Carelton, the lord's wife, is the town's best-known face.\n\n17 days' travel on foot from Coval."
   },
   "Korthal": {
     "place": "Korthal",
@@ -3516,7 +3516,7 @@
     "type": "City/Settlement",
     "region": "Morheim",
     "leader": "Aero Olathana, 37",
-    "description": "A farming village south-east of Korthal, past the Royal Mines, with close ties to the capital. Its land produces much of the food Korthal eats, so the capital relies on it heavily. The main town is built along the road that runs from the Great Stone Road to Korthal, and the village's borders reach into the farmland to the north.\n\nA large stone wall separates Lunalem from the Korthal Forest to the east. Homes have been built on both sides of it, so the wall is more symbolic than effective. The village has a waystone, a church, the Iron Temple, a Guild of the Hammer hall and the Grove Striders. Lord Aero Olathana, a monk, rules it.\n\n7 days' travel on foot from Starguard."
+    "description": "A farming village south-east of Korthal, past the Royal Mines, with close ties to the capital. Its land produces much of the food Korthal eats, so the capital relies on it heavily. The main town is built along the road that runs from the Great Stone Road to Korthal, and the village's borders reach into the farmland to the north.\n\nA large stone wall separates Lunalem from the Korthal Forest to the east. Homes have been built on both sides of it, so the wall is more symbolic than effective. The village has a waystone, a church, the Iron Temple, a Guild of the Hammer hall and the Grove Striders. Lord Aero Olathana, a monk, rules it.\n\n11 days' travel on foot from Starguard."
   },
   "Lyric": {
     "place": "Lyric",
@@ -3724,7 +3724,7 @@
     "type": "City/Settlement",
     "region": "Morheim",
     "leader": "Brennan Iedeman, 26",
-    "description": "The City of Miner's Wealth, east of Korthal, grown rich on the ore of the nearby hills. The Royal Mines of Morheim lie to the east, and Lunalem to the south-east.\n\nIts great town square sits above basement vaults and a jail. The Temple of Pure Old Iron is its proudest building. Starguard also keeps a church, the Iron Temple, a Relic Alliance chapter, Lyres for Hire and a hall of the Artificer's College. Lord Brennan Iedeman, young and quiet, governs it.\n\n7 days' travel on foot from Lunalem."
+    "description": "The City of Miner's Wealth, east of Korthal, grown rich on the ore of the nearby hills. The Royal Mines of Morheim lie to the east, and Lunalem to the south-east.\n\nIts great town square sits above basement vaults and a jail. The Temple of Pure Old Iron is its proudest building. Starguard also keeps a church, the Iron Temple, a Relic Alliance chapter, Lyres for Hire and a hall of the Artificer's College. Lord Brennan Iedeman, young and quiet, governs it.\n\n11 days' travel on foot from Lunalem."
   },
   "University": {
     "place": "University",
@@ -6580,7 +6580,7 @@
     "type": "City/Settlement",
     "region": "Xandor",
     "leader": "Priestess Jamer Lorenzen, 200",
-    "description": "An elven town north-west of Rea Xandor, just north of the Elantis Faehills. Auril Peak, named for the Cold Goddess, rises to the east. A priestess, Jamer Lorenzen, two centuries old, holds the town's seat. A waystone stands to the south-west.\n\n8 days' travel on foot from Rea Xandor."
+    "description": "An elven town north-west of Rea Xandor, just north of the Elantis Faehills. Auril Peak, named for the Cold Goddess, rises to the east. A priestess, Jamer Lorenzen, two centuries old, holds the town's seat. A waystone stands to the south-west.\n\n12 days' travel on foot from Rea Xandor."
   },
   "Frostling Stronghold": {
     "place": "Frostling Stronghold",
@@ -6778,7 +6778,7 @@
     "type": "City/Settlement",
     "region": "Xandor",
     "leader": "Lenon, 43",
-    "description": "The capital of the Fey Realms of Xandor lies hidden deep in ancient woodland, known to few and seen by fewer. Its lands are sparse but full of life, and the elves who live here are sworn to guard that natural balance with their lives.\n\nThe house of Thourmon stands at the heart of the forest and is strikingly humble. There are no grand temples, only small homes and larger communal halls. The Ancient Woodlands of Xandor stretch away to the south-east, and the Xandor Faehills rise to the east.\n\n8 days' travel on foot from Elantis."
+    "description": "The capital of the Fey Realms of Xandor lies hidden deep in ancient woodland, known to few and seen by fewer. Its lands are sparse but full of life, and the elves who live here are sworn to guard that natural balance with their lives.\n\nThe house of Thourmon stands at the heart of the forest and is strikingly humble. There are no grand temples, only small homes and larger communal halls. The Ancient Woodlands of Xandor stretch away to the south-east, and the Xandor Faehills rise to the east.\n\n12 days' travel on foot from Elantis."
   },
   "Rhun": {
     "place": "Rhun",
@@ -6879,7 +6879,7 @@
     "type": "City/Settlement",
     "region": "Xandor",
     "leader": "Krikle Shazorwyn, 79",
-    "description": "On the maps, Rhûn is a town lost to the wars between elves and orcs, marked as desolate and worthless. In truth it lost touch with the rest of the world, and over the centuries grew into a closed town with tight borders and seemingly endless resources. It lies far to the east of Rea Xandor, near the orc lands; the Tawere Forest is to the west.\n\nRhûn is known for its monks. It was among them that the founder of the Guiding Wind found the peace that shaped his order. Lord Krikle Shazorwyn, an elf, rules the town, and a waystone stands to its south-east.\n\n15 days' travel on foot from Od-Nenga."
+    "description": "On the maps, Rhûn is a town lost to the wars between elves and orcs, marked as desolate and worthless. In truth it lost touch with the rest of the world, and over the centuries grew into a closed town with tight borders and seemingly endless resources. It lies far to the east of Rea Xandor, near the orc lands; the Tawere Forest is to the west.\n\nRhûn is known for its monks. It was among them that the founder of the Guiding Wind found the peace that shaped his order. Lord Krikle Shazorwyn, an elf, rules the town, and a waystone stands to its south-east.\n\n23 days' travel on foot from Od-Nenga."
   },
   "The Watch House": {
     "place": "The Watch House",
@@ -7048,7 +7048,7 @@
     "type": "City/Settlement",
     "region": "Xandor",
     "leader": "Oggugat Galakir, 66",
-    "description": "The hidden capital of the Ice Elves, west of Rea Xandor near the Mourning Walls. From the surface it looks like nothing more than a low, barely visible cluster of igloos and ice buildings. Inside each is a ladder, stairway or magical lift leading down into a massive ice cavern, home to the Ice Elves.\n\nFew know their origin: a clan of elves fled north to escape growing orc raids and has lived in the ice so long that it has become part of them. Like the ice, they are cold, unemotional, slow to act and hard to talk to. Lord Oggugat Galakir rules them. A waystone stands to the west.\n\n16 days' travel on foot from The Watch House."
+    "description": "The hidden capital of the Ice Elves, west of Rea Xandor near the Mourning Walls. From the surface it looks like nothing more than a low, barely visible cluster of igloos and ice buildings. Inside each is a ladder, stairway or magical lift leading down into a massive ice cavern, home to the Ice Elves.\n\nFew know their origin: a clan of elves fled north to escape growing orc raids and has lived in the ice so long that it has become part of them. Like the ice, they are cold, unemotional, slow to act and hard to talk to. Lord Oggugat Galakir rules them. A waystone stands to the west.\n\n24 days' travel on foot from The Watch House."
   },
   "Val'Alora": {
     "place": "Val'Alora",
@@ -7125,7 +7125,7 @@
     "type": "City/Settlement",
     "region": "Xandor",
     "leader": "Gerardo O Lanse, 30",
-    "description": "An elven town known to most people only as a name on the map, east of Rea Xandor. Its citizens live quiet, happy lives, and many elves choose to spend their later years here in retirement. The resin-sealed letter of the hero Gwendolyn is kept in a keep in Val'Alora.\n\nA deep sickness has risen in the lands to the east and gravely threatens the town. The Hollow Peninsula lies to the north-east, and the Domain of the Lurker to the north. Lord Gerardo O Lanse governs the town, and a waystone stands to the east.\n\n13 days' travel on foot from Bright Stone."
+    "description": "An elven town known to most people only as a name on the map, east of Rea Xandor. Its citizens live quiet, happy lives, and many elves choose to spend their later years here in retirement. The resin-sealed letter of the hero Gwendolyn is kept in a keep in Val'Alora.\n\nA deep sickness has risen in the lands to the east and gravely threatens the town. The Hollow Peninsula lies to the north-east, and the Domain of the Lurker to the north. Lord Gerardo O Lanse governs the town, and a waystone stands to the east.\n\n20 days' travel on foot from Bright Stone."
   },
   "Andale Port": {
     "place": "Andale Port",
@@ -7170,7 +7170,7 @@
     "type": "City/Settlement",
     "region": "Xecuria",
     "leader": "Dean Richards, 74",
-    "description": "The northernmost port of Xecuria, far from Mistvalley Keep. Andale Port is a large city, entirely walled because raiding bands are common in the lands around it. A small river runs through town out of the forest and sometimes turns strange colours for no reason anyone can explain.\n\nIts main exports are Blueleaf and Suth, two rare woods found only in the Winter Woods, which begin to the north-east. Lord Dean Richards rules the city. Elafi Field lies to the south.\n\n8 days' travel on foot from Elafi Field."
+    "description": "The northernmost port of Xecuria, far from Mistvalley Keep. Andale Port is a large city, entirely walled because raiding bands are common in the lands around it. A small river runs through town out of the forest and sometimes turns strange colours for no reason anyone can explain.\n\nIts main exports are Blueleaf and Suth, two rare woods found only in the Winter Woods, which begin to the north-east. Lord Dean Richards rules the city. Elafi Field lies to the south.\n\n12 days' travel on foot from Elafi Field."
   },
   "Cindere": {
     "place": "Cindere",
@@ -7219,7 +7219,7 @@
     "type": "City/Settlement",
     "region": "Xecuria",
     "leader": "Christiana Amundsen, 48",
-    "description": "A medium-sized trading town north-east of Mistvalley Keep. Its place on a major road to the capital brings it great wealth and trade. Cindere sits at a crossroads: one road runs to Druin, to the west, and another takes a much longer route through the countryside and lowland hills to Red Rock.\n\nLord Christiana Amundsen is strict and sure of herself. She hopes to win a place at the Queen's court and is happy to play the game until she does.\n\n4 days' travel on foot from Mistvalley Keep."
+    "description": "A medium-sized trading town north-east of Mistvalley Keep. Its place on a major road to the capital brings it great wealth and trade. Cindere sits at a crossroads: one road runs to Druin, to the west, and another takes a much longer route through the countryside and lowland hills to Red Rock.\n\nLord Christiana Amundsen is strict and sure of herself. She hopes to win a place at the Queen's court and is happy to play the game until she does.\n\n6 days' travel on foot from Mistvalley Keep."
   },
   "Druin": {
     "place": "Druin",
@@ -7354,7 +7354,7 @@
     "type": "City/Settlement",
     "region": "Xecuria",
     "leader": "Clad Arnuanna, 54",
-    "description": "Commonly called Spyre for the tower at its centre, Esperia holds the tallest structure ever built by mortal hands. The tower is home to the cursed Princess Ley, who stays there until a cure can be found. The city lies east of Mistvalley Keep.\n\nEsperia climbs a gentle hill along three or four main streets. At the top are guard training posts and a large mining project, though civilians are not allowed up there and little more is known. Lord Clad Arnuanna governs the city. The Crystal Mines lie to the west.\n\n6 days' travel on foot from Mistvalley Keep."
+    "description": "Commonly called Spyre for the tower at its centre, Esperia holds the tallest structure ever built by mortal hands. The tower is home to the cursed Princess Ley, who stays there until a cure can be found. The city lies east of Mistvalley Keep.\n\nEsperia climbs a gentle hill along three or four main streets. At the top are guard training posts and a large mining project, though civilians are not allowed up there and little more is known. Lord Clad Arnuanna governs the city. The Crystal Mines lie to the west.\n\n9 days' travel on foot from Mistvalley Keep."
   },
   "Far Point": {
     "place": "Far Point",
@@ -7569,7 +7569,7 @@
     "type": "City/Settlement",
     "region": "Xecuria",
     "leader": "Coleman Cote Boyle, 49",
-    "description": "Set on the crest of a waterfall, Hearth is a resort town of peace and tranquillity south-east of Mistvalley Keep. A calm settles over everyone who visits or passes through.\n\nEsper Falls tumbles nearby, Mt. Esper rises to the north, and the Dagger Peaks lie to the south-west. Lord Coleman Cote Boyle governs the town.\n\n8 days' travel on foot from Stillcreek."
+    "description": "Set on the crest of a waterfall, Hearth is a resort town of peace and tranquillity south-east of Mistvalley Keep. A calm settles over everyone who visits or passes through.\n\nEsper Falls tumbles nearby, Mt. Esper rises to the north, and the Dagger Peaks lie to the south-west. Lord Coleman Cote Boyle governs the town.\n\n12 days' travel on foot from Stillcreek."
   },
   "KingsPort": {
     "place": "KingsPort",
@@ -7699,7 +7699,7 @@
     "type": "City/Settlement",
     "region": "Xecuria",
     "leader": "Ashly Bonsaw, 83 | Greggelosh Cortex, 65",
-    "description": "Rising high above the fog-covered land at the end of a line of forested hills, Mistvalley Keep is a massive castle built centuries ago and now the capital of the Free Dynasty of Xecuria. Known as the Keep of Freedom and Order, it is heavily patrolled, and from its throne Queen Andale Zirca rules the Dynasty.\n\nThe town around the keep holds a church, a Relic Alliance chapter and a branch of the University. Lord Ashly Bonsaw governs it on the Queen's behalf, and Prince Greggelosh Cortex also holds influence here. Cindere lies to the north-east and the walled stronghold of Somarden to the south.\n\n4 days' travel on foot from Cindere."
+    "description": "Rising high above the fog-covered land at the end of a line of forested hills, Mistvalley Keep is a massive castle built centuries ago and now the capital of the Free Dynasty of Xecuria. Known as the Keep of Freedom and Order, it is heavily patrolled, and from its throne Queen Andale Zirca rules the Dynasty.\n\nThe town around the keep holds a church, a Relic Alliance chapter and a branch of the University. Lord Ashly Bonsaw governs it on the Queen's behalf, and Prince Greggelosh Cortex also holds influence here. Cindere lies to the north-east and the walled stronghold of Somarden to the south.\n\n6 days' travel on foot from Cindere."
   },
   "Oberon Ports": {
     "place": "Oberon Ports",
@@ -7955,7 +7955,7 @@
     "type": "City/Settlement",
     "region": "Xecuria",
     "leader": "Abethra Joubert, 69",
-    "description": "The northernmost town of Xecuria, and only just. Sledge sits north of Mistvalley Keep in a cove of mountains, holding the Dynasty's claim on the region's northern tip. The ruins of the dwarven hold of Torruhn lie to the east.\n\nLife in Sledge is hard. The land is cold and often barren, with brief breaks in summer, and food arrives by regular freight from nearby towns. Many people come here to map the Mourning Mountains and the riches they hold. Lord Abethra Joubert, a dwarf, rules the town.\n\n6 days' travel on foot from Torruhn."
+    "description": "The northernmost town of Xecuria, and only just. Sledge sits north of Mistvalley Keep in a cove of mountains, holding the Dynasty's claim on the region's northern tip. The ruins of the dwarven hold of Torruhn lie to the east.\n\nLife in Sledge is hard. The land is cold and often barren, with brief breaks in summer, and food arrives by regular freight from nearby towns. Many people come here to map the Mourning Mountains and the riches they hold. Lord Abethra Joubert, a dwarf, rules the town.\n\n9 days' travel on foot from Torruhn."
   },
   "Somarden": {
     "place": "Somarden",
@@ -8036,7 +8036,7 @@
     "type": "City/Settlement",
     "region": "Xecuria",
     "leader": "Janna Asmon, 23",
-    "description": "The southern military stronghold of Xecuria, south of Mistvalley Keep. Somarden is a multi-walled city guarding the only main road into the Dynasty's southern lands, and its officers are rigid and strict.\n\nAt its centre stand the castle and jail of the town's lord and the general of the south. Anyone passing through or living here must follow the law to the letter or risk exile or prison. Lord Janna Asmon, young for her post, governs it.\n\n5 days' travel on foot from Mistvalley Keep."
+    "description": "The southern military stronghold of Xecuria, south of Mistvalley Keep. Somarden is a multi-walled city guarding the only main road into the Dynasty's southern lands, and its officers are rigid and strict.\n\nAt its centre stand the castle and jail of the town's lord and the general of the south. Anyone passing through or living here must follow the law to the letter or risk exile or prison. Lord Janna Asmon, young for her post, governs it.\n\n8 days' travel on foot from Mistvalley Keep."
   },
   "Stillcreek": {
     "place": "Stillcreek",
@@ -8081,7 +8081,7 @@
     "type": "City/Settlement",
     "region": "Xecuria",
     "leader": "Mete Fizzlebottom, 48",
-    "description": "A quiet, peaceful town east of Mistvalley Keep, on a large forest river. Around the town the river pools and slows, making for gentle boat rides.\n\nBeing so far from other cities, the people of Still Creek chose their own way of life, built on spiritual balance, beauty in simplicity and thoughtfulness. It is home to some of the world's most famous philosophers and martial masters. Lord Mete Fizzlebottom governs it. The Trail of Bridges lies to the north, and Cochrane in the Collective to the east.\n\n6 days' travel on foot from Cochrane."
+    "description": "A quiet, peaceful town east of Mistvalley Keep, on a large forest river. Around the town the river pools and slows, making for gentle boat rides.\n\nBeing so far from other cities, the people of Still Creek chose their own way of life, built on spiritual balance, beauty in simplicity and thoughtfulness. It is home to some of the world's most famous philosophers and martial masters. Lord Mete Fizzlebottom governs it. The Trail of Bridges lies to the north, and Cochrane in the Collective to the east.\n\n9 days' travel on foot from Cochrane."
   },
   "Usuall": {
     "place": "Usuall",
@@ -8970,7 +8970,7 @@
     "type": "City/Settlement",
     "region": "Yuntas-Mire",
     "leader": "Elsa Raymond, 750",
-    "description": "A keep west of Yuntas, below the Shard Mountains, which rise to the north-east. It is a place of history and record, home to a historian and a grand secretariat, and to Princess Elsa Raymond, who is said to be 750 years old. Its keepers are on close terms with the scholars of the University.\n\n9 days' travel on foot from the Hold of Civilization."
+    "description": "A keep west of Yuntas, below the Shard Mountains, which rise to the north-east. It is a place of history and record, home to a historian and a grand secretariat, and to Princess Elsa Raymond, who is said to be 750 years old. Its keepers are on close terms with the scholars of the University.\n\n14 days' travel on foot from the Hold of Civilization."
   },
   "Tineihm": {
     "place": "Tineihm",
@@ -9183,7 +9183,7 @@
     ],
     "type": "City/Settlement",
     "region": "Yuntas-Mire",
-    "description": "An outpost built to watch the great pit that Hammer's final battle tore into the earth, which leads down into the Underdark. The University and the Kingdom of Morheim have long shared responsibility for it. It lies north of Yuntas, below the Hammerstone Mountains, which rise to the south.\n\nTremmor Falls lies to the north-east, and Morheim's Atrium Nooklands to the north-west.\n\n8 days' travel on foot from Katsu-Tal."
+    "description": "An outpost built to watch the great pit that Hammer's final battle tore into the earth, which leads down into the Underdark. The University and the Kingdom of Morheim have long shared responsibility for it. It lies north of Yuntas, below the Hammerstone Mountains, which rise to the south.\n\nTremmor Falls lies to the north-east, and Morheim's Atrium Nooklands to the north-west.\n\n12 days' travel on foot from Katsu-Tal."
   },
   "Vassalqar": {
     "place": "Vassalqar",
@@ -36644,7 +36644,7 @@
     ],
     "type": "City/Settlement",
     "region": "Nightgrove",
-    "description": "A settlement deep in the Forbidden Lands of Nightgrove. The Nightgrove is a largely unexplored and fabled forest of enormous trees, said to be home to unicorns, dragons and perhaps even gods, and strongly connected to the Feywild and the Shadowfell. Little reliable is known of Aethria, since every kingdom forbids travel into the Nightgrove.\n\n30 days' travel on foot from Claw Harbour."
+    "description": "A settlement deep in the Forbidden Lands of Nightgrove. The Nightgrove is a largely unexplored and fabled forest of enormous trees, said to be home to unicorns, dragons and perhaps even gods, and strongly connected to the Feywild and the Shadowfell. Little reliable is known of Aethria, since every kingdom forbids travel into the Nightgrove.\n\n45 days' travel on foot from Claw Harbour."
   },
   "The Lurker's  Vale": {
     "place": "The Lurker's  Vale",
