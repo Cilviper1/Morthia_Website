@@ -1,5 +1,5 @@
 // Save what's on screen as a picture, for player handouts or Discord.
-// A "Save image" button (camera icon) in the map's bottom-right corner draws the current view
+// A camera button ("Save image") in the map's bottom-right corner draws the current view
 // into a JPEG: the map art, any factions the visitor has turned on (with a small
 // legend), the party's trail and marker if published, and the world's name.
 // Only what visitors can already see goes in. Used by renderMap.js:
@@ -174,12 +174,14 @@ const SaveView = (() => {
   function add(map, region, world, shownFactions) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'measure-btn save-view-btn';
-    iconLabel(button, 'camera', 'Save image');
-    button.title = 'Save what you see as a picture';
+    button.className = 'measure-btn icon-only save-view-btn';
+    iconLabel(button, 'camera');   // icon only: the name is its tooltip
+    button.title = 'Save image: save what you see as a picture';
+    button.setAttribute('aria-label', 'Save image');
     button.addEventListener('click', async () => {
       button.disabled = true;
-      button.textContent = 'Saving…';
+      button.textContent = '…';
+      button.title = 'Saving…';
       try {
         const canvas = await render(map, region, shownFactions());
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9));
@@ -192,12 +194,14 @@ const SaveView = (() => {
         link.click();
         link.remove();
         setTimeout(() => URL.revokeObjectURL(url), 10000);
-        button.textContent = '✓ Saved';
+        button.textContent = '✓';
+        button.title = 'Saved';
       } catch (err) {
         console.error(err);
-        button.textContent = "Couldn't save";
+        button.textContent = '✕';
+        button.title = "Couldn't save the picture";
       }
-      setTimeout(() => { iconLabel(button, 'camera', 'Save image'); button.disabled = false; }, 1800);
+      setTimeout(() => { iconLabel(button, 'camera'); button.title = 'Save image: save what you see as a picture'; button.disabled = false; }, 1800);
     });
     const box = document.createElement('div');
     box.className = 'leaflet-bar measure-control';

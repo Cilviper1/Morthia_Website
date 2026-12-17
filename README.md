@@ -129,7 +129,7 @@ repo on GitHub can read every file, so keep the repo private.
 
 Each map can have a scale (`scale` in `regions.js`). In the editor, "📏 Map scale":
 click two points a known distance apart (e.g. across one hex) and enter that
-distance in miles or km. The world map then has a "📏 Measure" button: click
+distance in miles or km. The world map then has a Measure button (ruler icon): click
 points along a route to see its length and the travel time at D&D 5e paces
 (slow 18, normal 24, fast 30 miles a day; sailing ship 48). Replacing a map with
 "stretch shapes" adjusts the scale to match.
@@ -151,7 +151,7 @@ points along a route to see its length and the travel time at D&D 5e paces
   first). Each faction's "Edge" is a dashed border or a soft blur; a soft edge has its
   own "Blur width", which covers the same ground at any zoom. Replacing a map with
   "stretch shapes" stretches the areas too.
-- **Save the view as an image:** "📷 Save image" (bottom right) saves what's on screen
+- **Save the view as an image:** the camera button (bottom right) saves what's on screen
   as a JPEG: the map, any factions turned on (with a legend), the party, and the
   world's name. Only what visitors can already see goes in.
 

@@ -1,5 +1,5 @@
 // Measure distances on a world map, with D&D travel times.
-// A "📏 Measure" button appears at the top left when the region has a scale
+// A Measure button (a ruler icon) appears at the top left when the region has a scale
 // (regions.js "scale", set from the editor's Map scale button). Click points on
 // the map to draw a route; the panel shows its length and how long it takes to travel.
 // Used by renderMap.js: MeasureTool.add(map, region). While measuring,
@@ -151,8 +151,9 @@ const MeasureTool = (() => {
     // ---------- Button, first of the buttons at the top left ----------
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'measure-btn';
-    iconLabel(button, 'ruler', 'Measure');
+    button.className = 'measure-btn icon-only';
+    iconLabel(button, 'ruler');   // icon only: the name is its tooltip
+    button.setAttribute('aria-label', 'Measure');
     button.title = `Measure a distance (${sc.distance} ${unitShort} per ${format(sc.mapUnits)} map units)`;
     button.setAttribute('aria-pressed', 'false');
     button.addEventListener('click', (e) => { e.stopPropagation(); setActive(!active); });
