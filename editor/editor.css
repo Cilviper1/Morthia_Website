@@ -32,14 +32,14 @@
   border-radius: 6px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
-.region-switch-label {
+.editor-page .region-switch-label {
   padding-left: 2px;
   font-family: var(--font-label);
   font-size: 0.66rem;
   line-height: 1;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--text);
+  color: var(--navy-700);   /* the same dark blue as the dropdown */
   cursor: pointer;
 }
 .region-switch { position: relative; display: inline-block; }
