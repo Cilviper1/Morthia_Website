@@ -43,6 +43,7 @@ function initMap() {
     maxZoom: 1,
     zoomSnap: 0.25,
     attributionControl: false,
+    zoomControl: false,   // no +/- buttons: zoom with the mouse wheel, pinch or double-click
   });
   const bounds = [[0, 0], [REGION.height, REGION.width]];
   L.imageOverlay(REGION.image, bounds).addTo(map);

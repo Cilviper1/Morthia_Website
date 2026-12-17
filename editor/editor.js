@@ -54,6 +54,7 @@ const map = L.map('map', {
   maxZoom: 1,
   zoomSnap: 0.5,
   attributionControl: false,
+  zoomControl: false,   // no +/- buttons: zoom with the mouse wheel, pinch or double-click
 });
 
 const bounds = [[0,0],[MAP_HEIGHT, MAP_WIDTH]];
