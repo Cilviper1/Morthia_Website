@@ -14,6 +14,7 @@ publish changes back to this repo.
 |---|---|---|
 | `/` | Landing page: pick a region | `index.html` |
 | `/welcome/` | What visitors can do on the site (linked from the landing page) | `welcome/` |
+| `/credits/` | Credits and special thanks (the "Credits" link, bottom right of every page) | `credits/` |
 | `/world/?region=Morthia` | The world map. Click a place for its details and location map | `world/` |
 | `/explore/?region=Morthia` | Search and filter every place | `explore/` |
 | `/history/?region=Morthia` | History timeline (eras and events); upload a new Word history | `history/` |

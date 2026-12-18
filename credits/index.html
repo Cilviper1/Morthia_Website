@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="../images/favicon.png" />
+  <!-- Link previews (Discord, chats, social). The picture needs the site's full address. -->
+  <meta name="description" content="Credits for Cilviper's World Viewer, with special thanks to Matteo Miceli's Pyre website, the project this site began from." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Credits · Cilviper's World Viewer" />
+  <meta property="og:description" content="Credits for Cilviper's World Viewer, with special thanks to Matteo Miceli's Pyre website, the project this site began from." />
+  <meta property="og:image" content="https://cilviper-worldviewer.netlify.app/images/share-preview.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <title>Credits</title>
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Metamorphous&family=Overlock:wght@400;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+
+<!-- Who made what. Linked from the "Credits" link in the bottom-right corner of every page. -->
+<body class="welcome-page">
+  <header>
+    <div class="header-content">
+      <!-- Home - Regions - Map | title, centred on the page | Explore - History -->
+      <nav class="nav-side nav-left" aria-label="Site">
+        <ul class="nav-menu"><li class="nav-item"><a href="../welcome/index.html">Home</a></li></ul>
+        <ul class="nav-menu"><li class="nav-item"><a href="../index.html">Regions</a></li></ul>
+      </nav>
+      <h1 class="title"><a href="./index.html"><span class="title1">C</span><u>redits</u></a></h1>
+      <nav class="nav-side nav-right" aria-label="This world">
+      </nav>
+    </div>
+  </header>
+
+  <main class="welcome">
+    <section class="welcome-intro">
+      <h2>Special thanks</h2>
+      <p>
+        This site began as a fork of <strong>Pyre</strong>, an interactive world map site built by
+        <strong>Matteo Miceli</strong> in December 2020. Its first map, clickable regions and pop-ups
+        are where all of this started. Thank you, Matteo.
+      </p>
+      <a class="btn btn-primary welcome-start" href="https://github.com/matteomiceli/Pyre_Website" target="_blank" rel="noopener">
+        <span data-icon="link"></span> Pyre_Website on GitHub
+      </a>
+    </section>
+
+    <section aria-labelledby="madeHeading">
+      <h3 class="welcome-heading" id="madeHeading">Made by</h3>
+      <div class="welcome-grid">
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true" data-icon="map"></span>The original site</h4>
+          <p><a href="https://github.com/matteomiceli" target="_blank" rel="noopener">Matteo Miceli</a> made Pyre, the project this site was forked from.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true" data-icon="book"></span>The worlds</h4>
+          <p>The maps, places and histories of <span id="worldNames">these worlds</span> are by Cilviper, the Dungeon Master.</p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="builtHeading">
+      <h3 class="welcome-heading" id="builtHeading">Built with</h3>
+      <div class="welcome-grid">
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true" data-icon="pointer"></span>Leaflet</h4>
+          <p>The interactive maps, by <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a> (BSD 2-Clause License), with <a href="https://github.com/Leaflet/Leaflet.draw" target="_blank" rel="noopener">Leaflet.draw</a> (MIT License) for drawing places.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true" data-icon="pencil"></span>Fonts</h4>
+          <p>IM Fell English, Metamorphous and Overlock from <a href="https://fonts.google.com/" target="_blank" rel="noopener">Google Fonts</a> (SIL Open Font License).</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <a class="credits-link" href="./index.html" aria-current="page">Credits</a>
+
+  <script src="../regions.js"></script>
+  <script src="../dm-login.js"></script>
+  <script>
+    // The worlds' names, from regions.js: "Morthia and Askeris"
+    const names = Object.keys(REGION_DATA.regions);
+    const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0] || '';
+    if (list) document.getElementById('worldNames').textContent = list;
+  </script>
+</body>
+
+</html>
