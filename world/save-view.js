@@ -69,7 +69,7 @@ const SaveView = (() => {
       if (soft && FL && 'filter' in ctx) ctx.filter = `blur(${FL.blurRadius(FL.blurWidth(f), pxPerUnit) * scale}px)`;   // canvas pixels
       ctx.globalAlpha = soft ? 0.3 : 0.25;
       ctx.fillStyle = f.color;
-      ctx.fill('evenodd');
+      ctx.fill('nonzero');
       ctx.strokeStyle = f.color;
       if (!soft) {
         ctx.globalAlpha = 0.9;

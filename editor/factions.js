@@ -27,8 +27,9 @@ var FactionTool = (() => {
   let highlight = null;       // { id, area } hovered in the list
 
   const group = L.featureGroup ? L.featureGroup() : L.layerGroup();
-  // Drawn under the place shapes, so they stay clickable. Each soft-edged faction gets a layer
-  // (pane) of its own, blurred as a whole, the same way as on the world map (world/factions.js).
+  // Drawn just above the map picture and the place shapes (Leaflet's overlay pane, z-index 400);
+  // they take no clicks, so places stay clickable. Each soft-edged faction gets a layer (pane)
+  // of its own, blurred as a whole, the same way as on the world map (world/factions.js).
   const DEFAULT_BLUR = 60;   // map units
   const blurWidth = (f) => Math.min(2000, Math.max(5, Number(f.blur) || DEFAULT_BLUR));
   const blurRadius = (units) => Math.min(150, Math.max(0.5, (units / 3) * Math.pow(2, map.getZoom())));
@@ -37,7 +38,7 @@ var FactionTool = (() => {
     let p = map.getPane(name);
     if (!p) {
       p = map.createPane(name);
-      p.style.zIndex = 350;
+      p.style.zIndex = 410;
       p.style.pointerEvents = 'none';
     }
     return p;

@@ -36,12 +36,13 @@ const FactionLayer = (() => {
       .filter((f) => f && f.id && Array.isArray(f.areas) && f.areas.length);
     if (!list.length) return;
 
-    // Layers under the (invisible) place shapes, so places stay clickable
+    // Layers just above the map picture (Leaflet's overlay pane, z-index 400) and below the
+    // party marker (600). They take no clicks, so the places underneath stay clickable.
     const soft = list.filter((f) => f.edge === 'soft');
     for (const name of ['factions', ...soft.map(softPane)]) {
       if (!map.createPane || map.getPane(name)) continue;
       const pane = map.createPane(name);
-      pane.style.zIndex = 350;
+      pane.style.zIndex = 410;
       pane.style.pointerEvents = 'none';
     }
     // CRS.Simple: one map unit is 2^zoom pixels. Re-blur after each zoom.
@@ -62,7 +63,7 @@ const FactionLayer = (() => {
 
     const layers = {};
     for (const f of list) {
-      layers[f.id] = L.polygon(f.areas, { ...styleFor(f), interactive: false });
+      layers[f.id] = L.polygon(f.areas.map((area) => [area]), { ...styleFor(f), interactive: false });   // one polygon per area
     }
 
     // ---------- Button and list ----------
