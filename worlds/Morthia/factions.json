@@ -1,0 +1,12 @@
+{
+  "factions": [
+    {
+      "id": "f-mxw9djbwro0d",
+      "name": "The Collective",
+      "color": "#c0392b",
+      "edge": "soft",
+      "blur": 90,
+      "areas": []
+    }
+  ]
+}
