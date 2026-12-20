@@ -1,7 +1,7 @@
 // Save what's on screen as a picture, for player handouts or Discord.
 // A camera button ("Save image") in the map's bottom-right corner draws the current view
 // into a JPEG: the map art, any factions the visitor has turned on (with a small
-// legend), the party's trail and marker if published, and the world's name.
+// legend), the party's trail and marker if published and not hidden, and the world's name.
 // Only what visitors can already see goes in. Used by renderMap.js:
 // SaveView.add(map, region, worldKey, shownFactions), where shownFactions() lists
 // the factions currently on the map (FactionLayer.shown).
@@ -82,9 +82,10 @@ const SaveView = (() => {
 
     // The party, if the DM has put them on the map
     let party = null;
+    const partyHidden = typeof PartyLayer !== 'undefined' && PartyLayer.hidden();   // turned off with its button
     try {
-      const res = await fetch(region.party, { cache: 'no-cache' });
-      if (res.ok) party = await res.json();
+      const res = partyHidden ? null : await fetch(region.party, { cache: 'no-cache' });
+      if (res && res.ok) party = await res.json();
     } catch { /* no party */ }
     if (party && Array.isArray(party.location)) {
       const trail = [...(Array.isArray(party.route) ? party.route : []), party.location].map(pt);
