@@ -183,9 +183,11 @@
 }
 
 .editor-page input[type="text"],
+.editor-page input[type="number"],
 .editor-page select,
 .editor-page textarea {
   width: 100%;
+  color-scheme: dark;   /* the browser's own parts (number arrows, scrollbars) in dark colours too */
   font-family: var(--font-body);
   font-size: 0.95rem;
   color: var(--text);
@@ -198,6 +200,7 @@
 
 /* With no border, focus shows as a gold ring drawn inside the box */
 .editor-page input[type="text"]:focus,
+.editor-page input[type="number"]:focus,
 .editor-page select:focus,
 .editor-page textarea:focus { outline: none; box-shadow: inset 0 0 0 1px var(--gold); }
 
