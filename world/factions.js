@@ -120,9 +120,16 @@ const FactionLayer = (() => {
     buttons.append(
       mk('Show all', () => { list.forEach((f) => shown.add(f.id)); apply(); }),
       mk('Hide all', () => { shown.clear(); apply(); }),
-      mk('Close', () => open(false)),
     );
-    panel.append(title, rows, buttons);
+    // ✕ in the top-right corner, like the place details panel's
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'faction-close';
+    close.textContent = '✕';
+    close.setAttribute('aria-label', 'Close');
+    close.title = 'Close';
+    close.addEventListener('click', () => open(false));
+    panel.append(close, title, rows, buttons);
     box.append(button, panel);
     // clicks inside shouldn't reach the map
     ['click', 'dblclick', 'mousedown', 'wheel', 'pointerdown', 'touchstart'].forEach((t) => box.addEventListener(t, (e) => e.stopPropagation()));
