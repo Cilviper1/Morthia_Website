@@ -61,15 +61,17 @@ const PartyLayer = (() => {
         : centred() ? `Hide ${label}${updated}`
           : `Go to ${label}${updated}`;
     }
+    // Glide over to them (a smooth fly, not a jump), zooming in a little if the map is far out
+    const goTo = () => map.flyTo(party.location, Math.max(map.getZoom(), -1), { duration: 1 });
     button.addEventListener('click', (e) => {
       e.stopPropagation();
       if (hidden) {
         setShown(true);
-        map.setView(party.location, Math.max(map.getZoom(), -1));
+        goTo();
       } else if (centred()) {
         setShown(false);
       } else {
-        map.setView(party.location, Math.max(map.getZoom(), -1));
+        goTo();
       }
     });
     map.on('moveend zoomend resize', describe);
