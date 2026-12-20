@@ -633,6 +633,43 @@ a.dm-corner-link { color: var(--text-soft); opacity: 1; }
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }
 .leaflet-tooltip.party-label::before { border-top-color: var(--gold); }
+.party-marker.is-clickable { cursor: pointer; }
+.leaflet-marker-icon:hover .party-marker.is-clickable { box-shadow: 0 0 0 3px var(--gold), 0 2px 8px rgba(0, 0, 0, 0.5); }
+
+/* Who's in a group: the side panel when a party marker is clicked (world/party.js) */
+.party-members { display: flex; flex-direction: column; gap: 12px; }
+.party-member {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  column-gap: 12px;
+  row-gap: 8px;
+  align-items: center;
+  padding: 12px;
+  background: var(--navy-700);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.party-member-portrait {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  color: var(--text-dim);
+  background: var(--navy-600);
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+}
+.party-member-portrait img { width: 100%; height: 100%; object-fit: cover; }
+.party-member-portrait .icon { width: 30px; height: 30px; }
+.party-member-text h5 { margin: 0; font-family: var(--font-display); font-size: 1.4rem; font-style: italic; font-weight: normal; line-height: 1.15; color: var(--text); }
+.party-member-summary { margin: 2px 0 0; font-size: 0.88rem; color: var(--text-soft); }
+.party-member-description { grid-column: 1 / -1; font-size: 0.92rem; color: var(--text-soft); }
+.party-member-description p { margin: 0 0 6px; }
+.party-member-description p:last-child { margin-bottom: 0; }
+.party-member-link { grid-column: 1 / -1; justify-self: start; text-decoration: none; }
+.party-empty { margin: 0; color: var(--text-dim); }
 
 /* Search box on the world map (world/search.js): a square 🔍 button that slides open
    to the left into a text box, like the description pane (same 300ms ease) */

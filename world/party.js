@@ -1,56 +1,158 @@
-// The party on a world map: their trail (dashed line) and a ⚑ marker with their name,
-// from worlds/<World>/party.json (set in the editor's Party tab). The Party button (flag
-// icon, with the other buttons on the left):
-//   party shown, map elsewhere   -> centre on them
-//   party shown and centred      -> hide them (marker and trail)
-//   party hidden                 -> show them again and centre on them
-// Used by renderMap.js: PartyLayer.add(map, region). PartyLayer.hidden() tells save-view.js
-// to leave them out of a saved picture.
+// The party on a world map, from worlds/<World>/party.json (set in the editor's Party tab):
+// one ⚑ marker per group with its name, and each group's trail (dashed). Groups that split
+// off branch from where they left; groups that rejoined keep their trail, with no marker.
+// Clicking a group opens its members in the side panel: portrait, name, race, class(es)
+// and level, a short description and a link to their character sheet.
+// The Party button (flag icon, with the other buttons on the left):
+//   groups shown, not all in view   -> fly to them (one group: centred on it)
+//   groups shown and all in view    -> hide them (markers and trails)
+//   groups hidden                   -> show them again and fly to them
+// Used by renderMap.js: PartyLayer.add(map, region, { showInSidebar }). PartyLayer.hidden()
+// and PartyLayer.groups() tell save-view.js what to draw in a saved picture.
+// Older party.json files ({ label, location, route }) read as a single group.
 
 const PartyLayer = (() => {
   let hidden = false;
+  let groups = [];        // the groups, as read (mergedInto: rejoined another, trail only)
+  let characters = {};    // id -> character
 
-  async function add(map, region) {
-    let party = null;
+  function read(saved) {
+    if (saved && Array.isArray(saved.groups)) {
+      return {
+        groups: saved.groups.filter((g) => g && Array.isArray(g.location)).map((g) => ({
+          id: String(g.id), label: g.label || 'The party', location: g.location,
+          route: Array.isArray(g.route) ? g.route : [], members: Array.isArray(g.members) ? g.members.map(String) : [],
+          merged: !!g.mergedInto,
+        })),
+        characters: Array.isArray(saved.characters) ? saved.characters : [],
+      };
+    }
+    if (saved && Array.isArray(saved.location)) {
+      return { groups: [{ id: 'g-party', label: saved.label || 'The party', location: saved.location, route: Array.isArray(saved.route) ? saved.route : [], members: [], merged: false }], characters: [] };
+    }
+    return { groups: [], characters: [] };
+  }
+
+  const h = (tag, cls, txt) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt != null) n.textContent = txt;
+    return n;
+  };
+
+  // "Half-elf · Fighter 5 / Wizard 2 · Level 7"
+  function summary(c) {
+    const classes = (c.classes || []).filter((k) => k && k.name).map((k) => `${k.name}${k.level ? ` ${k.level}` : ''}`);
+    const level = (c.classes || []).reduce((s, k) => s + (Number(k && k.level) || 0), 0);
+    return [c.race, classes.join(' / '), level ? `Level ${level}` : ''].filter(Boolean).join(' · ');
+  }
+
+  // The side panel for one group: who's in it
+  function panel(g, region) {
+    const title = h('div', 'sidebar-title-row');
+    title.append(h('h3', null, g.label));
+    const members = g.members.map((id) => characters[id]).filter(Boolean);
+    const intro = h('h4', null, members.length ? `${members.length} ${members.length === 1 ? 'adventurer' : 'adventurers'}` : 'The party');
+    const list = h('div', 'party-members');
+    if (!members.length) list.append(h('p', 'party-empty', 'No one is listed in this group yet.'));
+    for (const c of members) {
+      const card = h('article', 'party-member');
+      const pic = h('div', 'party-member-portrait');
+      const src = /^https:\/\//.test(c.portrait || '') ? c.portrait : c.portrait ? `${region.folder}${c.portrait}` : '';
+      if (src) {
+        const img = h('img');
+        img.src = src;
+        img.alt = `Portrait of ${c.name}`;
+        img.loading = 'lazy';
+        img.addEventListener('error', () => { pic.replaceChildren(icon('person')); });
+        pic.append(img);
+      } else {
+        pic.append(icon('person'));
+      }
+      const text = h('div', 'party-member-text');
+      text.append(h('h5', null, c.name));
+      const line = summary(c);
+      if (line) text.append(h('p', 'party-member-summary', line));
+      card.append(pic, text);
+      if (c.description) {
+        const desc = h('div', 'party-member-description');
+        desc.append(descriptionParagraphs(c.description));
+        card.append(desc);
+      }
+      if (c.link) {
+        let host = '';
+        try { host = new URL(c.link).hostname; } catch { /* not a link */ }
+        if (host) {
+          const a = h('a', 'btn btn-secondary btn-small party-member-link');
+          a.href = c.link;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          iconLabel(a, 'link', /dndbeyond\.com$/.test(host) ? 'D&D Beyond' : 'Character sheet');
+          card.append(a);
+        }
+      }
+      list.append(card);
+    }
+    return [title, intro, list];
+  }
+
+  async function add(map, region, { showInSidebar } = {}) {
+    let saved = null;
     try {
       const res = await fetch(region.party, { cache: 'no-cache' });
-      if (res.ok) party = await res.json();
+      if (res.ok) saved = await res.json();
     } catch { /* no party file */ }
-    if (!party || !Array.isArray(party.location)) return;
+    const data = read(saved);
+    groups = data.groups;
+    characters = Object.fromEntries(data.characters.filter((c) => c && c.id).map((c) => [String(c.id), c]));
+    const onMap = groups.filter((g) => !g.merged);
+    if (!onMap.length) return;
 
-    const route = Array.isArray(party.route) ? party.route : [];
-    const trail = route.length
-      ? L.polyline([...route, party.location], {
-        color: '#ffd166', weight: 3, opacity: 0.9, dashArray: '2 8', lineCap: 'round', interactive: false,
-      }).addTo(map)
-      : null;
-    const label = party.label || 'The party';
-    const marker = L.marker(party.location, {
-      icon: L.divIcon({ className: '', html: `<div class="party-marker" aria-hidden="true">${iconMarkup('flag')}</div>`, iconSize: [28, 28], iconAnchor: [14, 14] }),
-      interactive: false, keyboard: false, title: label,
-    }).addTo(map);
-    marker.bindTooltip(label, { permanent: true, direction: 'top', offset: [0, -16], className: 'party-label' });
+    const layers = [];
+    for (const g of groups) {
+      if (g.route.length) {
+        layers.push(L.polyline([...g.route, g.location], {
+          color: '#ffd166', weight: 3, opacity: g.merged ? 0.6 : 0.9, dashArray: '2 8', lineCap: 'round', interactive: false,
+        }));
+      }
+      if (g.merged) continue;
+      const marker = L.marker(g.location, {
+        icon: L.divIcon({ className: '', html: `<div class="party-marker is-clickable">${iconMarkup('flag')}</div>`, iconSize: [28, 28], iconAnchor: [14, 14] }),
+        keyboard: true, title: `${g.label}: who's here`, alt: g.label,
+      });
+      marker.bindTooltip(g.label, { permanent: true, direction: 'top', offset: [0, -16], className: 'party-label' });
+      marker.on('click', (e) => {
+        // while measuring, a click on the party adds a point to the route instead (measure.js)
+        if (typeof MeasureTool !== 'undefined' && MeasureTool.active) { map.fire('click', { latlng: e.latlng }); return; }
+        if (showInSidebar) showInSidebar(...panel(g, region));
+      });
+      layers.push(marker);
+    }
+    layers.forEach((l) => l.addTo(map));
 
+    const label = onMap.length === 1 ? onMap[0].label : 'the party';
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'measure-btn icon-only party-btn';
     iconLabel(button, 'flag');   // icon only (the welcome page explains it); the name is its tooltip
     button.setAttribute('aria-label', 'Party');
-    const updated = party.updated ? ` (updated ${party.updated})` : '';
+    const updated = saved && saved.updated ? ` (updated ${saved.updated})` : '';
 
-    // Is the party in the middle of the map view? (within a few pixels)
-    function centred() {
-      const at = map.latLngToContainerPoint(party.location);
+    // In view: one group in the middle of the map (within a few pixels); several all on screen
+    function inView() {
       const size = map.getSize();
-      return Math.hypot(at.x - size.x / 2, at.y - size.y / 2) <= 6;
+      if (onMap.length === 1) {
+        const at = map.latLngToContainerPoint(onMap[0].location);
+        return Math.hypot(at.x - size.x / 2, at.y - size.y / 2) <= 6;
+      }
+      return onMap.every((g) => {
+        const at = map.latLngToContainerPoint(g.location);
+        return at.x >= 20 && at.y >= 20 && at.x <= size.x - 20 && at.y <= size.y - 20;
+      });
     }
     function setShown(on) {
       hidden = !on;
-      [marker, trail].forEach((layer) => {
-        if (!layer) return;
-        if (on) layer.addTo(map);
-        else map.removeLayer(layer);
-      });
+      layers.forEach((l) => (on ? l.addTo(map) : map.removeLayer(l)));
       describe();
     }
     // The button says what a click will do next
@@ -58,21 +160,20 @@ const PartyLayer = (() => {
       button.classList.toggle('is-off', hidden);
       button.setAttribute('aria-pressed', String(!hidden));
       button.title = hidden ? `Show ${label} again${updated}`
-        : centred() ? `Hide ${label}${updated}`
+        : inView() ? `Hide ${label}${updated}`
           : `Go to ${label}${updated}`;
     }
-    // Glide over to them (a smooth fly, not a jump), zooming in a little if the map is far out
-    const goTo = () => map.flyTo(party.location, Math.max(map.getZoom(), -1), { duration: 1 });
+    // Glide over to them (a smooth fly, not a jump)
+    function goTo() {
+      if (onMap.length === 1) {
+        map.flyTo(onMap[0].location, Math.max(map.getZoom(), -1), { duration: 1 });
+      } else {
+        map.flyToBounds(L.latLngBounds(onMap.map((g) => g.location)), { padding: [80, 80], maxZoom: -1, duration: 1 });
+      }
+    }
     button.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (hidden) {
-        setShown(true);
-        goTo();
-      } else if (centred()) {
-        setShown(false);
-      } else {
-        goTo();
-      }
+      if (hidden) { setShown(true); goTo(); } else if (inView()) setShown(false); else goTo();
     });
     map.on('moveend zoomend resize', describe);
     ['dblclick', 'mousedown', 'pointerdown'].forEach((t) => button.addEventListener(t, (e) => e.stopPropagation()));
@@ -88,5 +189,10 @@ const PartyLayer = (() => {
     map.addControl(new Control());
     describe();
   }
-  return { add, hidden: () => hidden };
+
+  return {
+    add,
+    hidden: () => hidden,
+    groups: () => groups.map((g) => ({ label: g.label, location: g.location, route: g.route, merged: g.merged })),
+  };
 })();

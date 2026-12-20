@@ -228,8 +228,11 @@ export default async (req, context) => {
       if (partyText) {
         try {
           const party = JSON.parse(partyText);
-          if (party.location) party.location = scalePoints(party.location, sy, sx);
-          if (Array.isArray(party.route)) party.route = scalePoints(party.route, sy, sx);
+          // every group's position and trail (older files: one party with location and route)
+          for (const g of Array.isArray(party.groups) ? party.groups : [party]) {
+            if (g.location) g.location = scalePoints(g.location, sy, sx);
+            if (Array.isArray(g.route)) g.route = scalePoints(g.route, sy, sx);
+          }
           changes.push({ path: `${worldFolder(name)}party.json`, content: JSON.stringify(party, null, 2) + '\n' });
         } catch { /* leave it */ }
       }

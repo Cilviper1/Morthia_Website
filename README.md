@@ -141,8 +141,14 @@ points along a route to see its length and the travel time at D&D 5e paces
   "🔗 Copy link" (map details panel and Explore) copies one.
 - **Search:** "Find a place" (top right; press /).
 - **Linked lore:** other places a description or history mentions link to them.
-- **The party:** set in the editor's ⚑ Party tab ("Move the party", then click the
-  map; "Publish party"). The map shows a ⚑ marker, the trail, and a Party button (flag icon).
+- **The party:** set in the editor's Party tab. **Characters** have a name, race, class(es)
+  and levels, a portrait (an uploaded picture, stored in `worlds/<World>/party/`, or a link)
+  and a short description and character sheet link (e.g. D&D Beyond). **Groups** are markers
+  on the map: choose one, turn on Move and click the map (each click extends its trail);
+  "Split…" sends some members off from where the group stands, and "Rejoin" merges a group
+  back into another (its trail stays). "Publish party" saves `worlds/<World>/party.json`.
+  On the map, clicking a group lists its members; the Party button (flag) flies to the
+  groups, then hides them, then shows them again.
 - **Factions and kingdoms:** set in the editor's ⛨ Factions tab. Add a faction, pick a
   colour, then "Draw an area" (click around its border; Enter finishes) or copy a
   place's outline; "Publish factions". On the map, the Factions button (⛨, below the buttons on

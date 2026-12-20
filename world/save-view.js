@@ -1,7 +1,7 @@
 // Save what's on screen as a picture, for player handouts or Discord.
 // A camera button ("Save image") in the map's bottom-right corner draws the current view
 // into a JPEG: the map art, any factions the visitor has turned on (with a small
-// legend), the party's trail and marker if published and not hidden, and the world's name.
+// legend), the party's groups and trails unless hidden, and the world's name.
 // Only what visitors can already see goes in. Used by renderMap.js:
 // SaveView.add(map, region, worldKey, shownFactions), where shownFactions() lists
 // the factions currently on the map (FactionLayer.shown).
@@ -80,20 +80,16 @@ const SaveView = (() => {
       ctx.restore();
     }
 
-    // The party, if the DM has put them on the map
-    let party = null;
-    const partyHidden = typeof PartyLayer !== 'undefined' && PartyLayer.hidden();   // turned off with its button
-    try {
-      const res = partyHidden ? null : await fetch(region.party, { cache: 'no-cache' });
-      if (res && res.ok) party = await res.json();
-    } catch { /* no party */ }
-    if (party && Array.isArray(party.location)) {
-      const trail = [...(Array.isArray(party.route) ? party.route : []), party.location].map(pt);
+    // The party's groups as the map shows them (left out while hidden with the Party button)
+    const PL = typeof PartyLayer !== 'undefined' ? PartyLayer : null;
+    const partyGroups = PL && !PL.hidden() ? PL.groups() : [];
+    for (const g of partyGroups) {
+      const trail = [...g.route, g.location].map(pt);
       if (trail.length > 1) {
         ctx.beginPath();
         trail.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
         ctx.strokeStyle = '#ffd166';
-        ctx.globalAlpha = 0.9;
+        ctx.globalAlpha = g.merged ? 0.6 : 0.9;
         ctx.lineWidth = 3;
         ctx.lineCap = 'round';
         ctx.setLineDash([2, 8]);
@@ -101,7 +97,10 @@ const SaveView = (() => {
         ctx.setLineDash([]);
         ctx.globalAlpha = 1;
       }
-      const m = pt(party.location);
+    }
+    for (const g of partyGroups) {
+      if (g.merged) continue;   // rejoined another group: its trail only
+      const m = pt(g.location);
       ctx.beginPath();
       ctx.arc(m.x, m.y, 13, 0, Math.PI * 2);
       ctx.fillStyle = '#ffd166';
@@ -122,7 +121,7 @@ const SaveView = (() => {
       ctx.restore();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const label = party.label || 'The party';
+      const label = g.label || 'The party';
       ctx.font = `13px ${fontLabel}`;
       const w = ctx.measureText(label).width + 16;
       roundRect(ctx, m.x - w / 2, m.y - 44, w, 22, 4);

@@ -185,21 +185,25 @@
     <!-- Party Tab (party.js): the party's position and trail, shown on the world map -->
     <div class="tab-panel" id="tab-party">
       <div class="draw-hint">
-        Turn on <strong>Move the party</strong>, then click the map where the party goes.
-        Each click moves them and extends their trail. Players see it on the map once published.
+        Each <strong>group</strong> is a marker on the map. Choose a group, turn on <strong>Move</strong>
+        and click the map: each click moves them and extends their trail. <strong>Split</strong> sends
+        some members off from where the group stands; <strong>Rejoin</strong> merges a group back into
+        another. Players see it all once published, and can click a group to see who's in it.
       </div>
       <div class="form-panel">
-        <div class="form-section-title">Party</div>
+        <div class="form-section-title">Groups on the map</div>
         <p class="party-status" id="partyStatus">Loading…</p>
-        <div class="form-group">
-          <label>Name shown on the map</label>
-          <input type="text" id="partyLabel" maxlength="60" placeholder="The party" />
-        </div>
-        <div class="party-actions">
-          <button type="button" class="btn btn-secondary btn-small" id="partyMoveBtn" aria-pressed="false"><span data-icon="flag"></span> Move the party</button>
-          <button type="button" class="btn btn-secondary btn-small" id="partyUndoBtn">↶ Undo last move</button>
-          <button type="button" class="btn btn-secondary btn-small" id="partyClearTrailBtn">Clear trail</button>
-          <button type="button" class="btn btn-secondary btn-small" id="partyRemoveBtn">Take off the map</button>
+        <div class="party-groups" id="partyGroups"></div>
+        <button type="button" class="btn btn-secondary btn-small" id="partyAddGroupBtn">+ Add a group</button>
+
+        <div class="form-section-title party-section">Characters</div>
+        <div class="party-characters" id="partyCharacters"></div>
+        <button type="button" class="btn btn-secondary btn-small" id="partyAddCharBtn">+ Add a character</button>
+
+        <div id="partyPast" hidden>
+          <div class="form-section-title party-section">Past trails</div>
+          <p class="party-hint">Groups that rejoined another. Their trail stays on the map.</p>
+          <div class="party-past" id="partyPastList"></div>
         </div>
       </div>
       <div class="form-actions">

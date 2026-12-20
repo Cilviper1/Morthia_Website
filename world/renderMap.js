@@ -366,6 +366,16 @@ function getInfo(info, key) {
   wrapper.classList.add("sidebar-open");
 }
 
+// Show other things in the side panel (the party's members, party.js)
+function showInSidebar(...nodes) {
+  closeLocationMap();
+  setPlaceInAddress(null);
+  sidebarContent.innerHTML = "";
+  sidebarContent.append(...nodes);
+  sidebarContainer.classList.remove("collapsed");
+  wrapper.classList.add("sidebar-open");
+}
+
 // Set by renderMap(): open a place on this map (details, zoom, outline), and the
 // index of place names that descriptions link to (linked lore, regions.js)
 let openPlaceOnMap = null;
@@ -451,7 +461,7 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
   // Distance measuring, if this map has a scale
   if (typeof MeasureTool !== 'undefined' && currentWorld) MeasureTool.add(map, REGIONS[currentWorld]);
   // The party's position and trail, if the DM has published them (party.js)
-  if (typeof PartyLayer !== 'undefined' && currentWorld) PartyLayer.add(map, REGIONS[currentWorld]);
+  if (typeof PartyLayer !== 'undefined' && currentWorld) PartyLayer.add(map, REGIONS[currentWorld], { showInSidebar });
 
   // Open a place: its details, zoomed to and briefly outlined
   loreIndex = placeNameIndex(placesInfo);
