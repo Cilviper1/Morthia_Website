@@ -26,8 +26,9 @@ const PartyLayer = (() => {
 
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'measure-btn party-btn';
-    iconLabel(button, 'flag', 'Party');
+    button.className = 'measure-btn icon-only party-btn';
+    iconLabel(button, 'flag');   // icon only (the welcome page explains it); the name is its tooltip
+    button.setAttribute('aria-label', 'Party');
     button.title = `Show ${label} on the map${party.updated ? ` (updated ${party.updated})` : ''}`;
     button.addEventListener('click', (e) => {
       e.stopPropagation();

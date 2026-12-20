@@ -71,9 +71,9 @@ const FactionLayer = (() => {
     box.className = 'leaflet-bar measure-control faction-control';
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'measure-btn faction-btn';
+    button.className = 'measure-btn icon-only faction-btn';
     button.setAttribute('aria-expanded', 'false');
-    button.title = 'Show the areas of influence of factions and kingdoms';
+    button.title = 'Factions and kingdoms: show their areas of influence';
     const panel = document.createElement('div');
     panel.className = 'faction-panel';
     panel.hidden = true;
@@ -86,7 +86,9 @@ const FactionLayer = (() => {
     const count = document.createElement('span');
     count.className = 'faction-count';
     title.append(count);
-    button.textContent = '⛨ Factions';
+    // icon only: the ⛨ the welcome page uses for factions; the name is its tooltip
+    button.textContent = '⛨';
+    button.setAttribute('aria-label', 'Factions and kingdoms');
     const rows = document.createElement('div');
     rows.className = 'faction-rows';
     const checks = {};
