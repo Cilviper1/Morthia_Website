@@ -677,6 +677,86 @@ button.party-member-portrait:disabled { cursor: default; }
 .party-member-link { grid-column: 1 / -1; justify-self: start; text-decoration: none; }
 .party-empty { margin: 0; color: var(--text-dim); }
 
+/* Encounters on the world map (world/encounters.js): numbered markers along the trails,
+   the list and one encounter in the side panel */
+.encounter-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1;
+  color: var(--text);
+  background: var(--navy-800);
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+.encounter-marker.current { color: #1d2b30; background: #ffd166; border-color: #1d2b30; transform: scale(1.2); }
+.encounter-marker.dim { opacity: 0.45; }
+.leaflet-marker-icon:hover .encounter-marker { box-shadow: 0 0 0 3px var(--gold), 0 2px 6px rgba(0, 0, 0, 0.5); }
+
+.encounter-filter { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 0.88rem; color: var(--text-soft); }
+.encounter-filter select { flex: 1; min-width: 0; padding: 5px 8px; font: inherit; color: var(--text); background: var(--navy-600); border: 1px solid var(--line); border-radius: var(--radius); color-scheme: dark; }
+.encounter-list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.encounter-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: var(--navy-700);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.encounter-row:hover, .encounter-row:focus-visible { border-color: var(--gold); }
+.encounter-num {
+  display: flex;
+  flex: 0 0 26px;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  font-family: var(--font-label);
+  font-size: 0.8rem;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+}
+.encounter-row-text { display: flex; flex-direction: column; min-width: 0; }
+.encounter-row-text strong { overflow: hidden; font-weight: normal; text-overflow: ellipsis; white-space: nowrap; }
+.encounter-row-text span { font-size: 0.8rem; color: var(--text-dim); }
+.encounter-none { color: var(--text-dim); }
+
+.encounter-nav { display: flex; gap: 6px; margin: 0 0 14px; }
+.encounter-nav .btn { flex: 1 1 0; white-space: nowrap; }
+.encounter-nav .btn:disabled { opacity: 0.4; cursor: default; }
+.encounter-section { margin: 0 0 16px; }
+.encounter-section h5 { margin: 0 0 8px; font-family: var(--font-label); font-size: 0.8rem; font-weight: normal; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-dim); }
+.encounter-players { display: flex; flex-wrap: wrap; gap: 6px; }
+.encounter-player { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; font-size: 0.88rem; background: var(--navy-700); border: 1px solid var(--line); border-radius: 999px; }
+.encounter-player-pic { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; overflow: hidden; color: var(--text-dim); background: var(--navy-600); border-radius: 50%; }
+.encounter-player-pic img { width: 100%; height: 100%; object-fit: cover; }
+.encounter-player-pic .icon { width: 14px; height: 14px; }
+.encounter-enemy { display: flex; gap: 12px; padding: 10px; margin: 0 0 8px; background: var(--navy-700); border: 1px solid var(--line); border-radius: 6px; }
+.encounter-enemy-text { min-width: 0; font-size: 0.92rem; color: var(--text-soft); }
+.encounter-enemy-text strong { display: block; margin: 0 0 4px; font-family: var(--font-display); font-size: 1.25rem; font-style: italic; font-weight: normal; color: var(--text); }
+.encounter-enemy-text p { margin: 0 0 6px; }
+.encounter-pic { display: block; flex: 0 0 auto; padding: 0; overflow: hidden; background: var(--navy-600); border: 2px solid var(--gold); cursor: zoom-in; }
+.encounter-pic:hover { border-color: var(--gold-light); }
+.encounter-pic:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.encounter-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.encounter-pic-enemy { width: 72px; height: 90px; border-radius: 4px; }
+.encounter-pic-photo { width: 100%; max-height: 260px; margin: 0 0 16px; border-radius: 6px; }
+.encounter-pic-photo img { max-height: 256px; object-fit: contain; background: var(--navy-900); }
+
 /* Search box on the world map (world/search.js): a square 🔍 button that slides open
    to the left into a text box, like the description pane (same 300ms ease) */
 .map-search { position: relative; width: 36px; transition: width 300ms ease; }

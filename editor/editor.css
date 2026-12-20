@@ -117,10 +117,11 @@
 
 .tab {
   flex: 1 1 auto;
-  padding: 12px 4px;   /* four tabs fit on one line */
+  min-width: 0;
+  padding: 12px 2px;   /* five tabs fit on one line in the 320px sidebar */
   font-family: var(--font-label);
-  font-size: 0.76rem;
-  letter-spacing: 0.02em;
+  font-size: 0.72rem;
+  letter-spacing: 0;
   white-space: nowrap;
   color: var(--text-dim);
   background: transparent;
@@ -131,6 +132,7 @@
 .tab:hover:not(.active) { color: var(--text); }
 .tab.active { color: var(--text); border-bottom-color: var(--gold); }
 
+.tab .icon { width: 13px; height: 13px; vertical-align: -2px; }
 .tab-panel { display: none; flex-direction: column; flex: 1; overflow: hidden; }
 .tab-panel.active { display: flex; }
 
@@ -488,6 +490,23 @@
 .editor-page .party-class-row input[type="number"] { flex: none; width: 64px; }
 .party-portrait-field .party-actions { margin-bottom: 6px; }
 .party-remove { align-self: flex-start; }
+
+/* ---------- Encounters tab (encounters.js) ---------- */
+.editor-page .enc-form div.party-field { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.editor-page .enc-form select { width: 100%; background: var(--navy-700); }
+.enc-top { cursor: pointer; }
+.enc-top .encounter-num { flex: 0 0 26px; }
+.editor-page .enc-move { flex: none; width: 28px; height: 28px; padding: 0; font-size: 0.9rem; }
+.editor-page .enc-move:disabled { opacity: 0.35; cursor: default; }
+.enc-spot { display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem; color: var(--text); }
+.enc-players { display: flex; flex-wrap: wrap; column-gap: 14px; }
+.enc-players .party-check { white-space: nowrap; }
+.enc-enemies { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.enc-enemy { display: flex; flex-direction: column; gap: 8px; align-self: stretch; padding: 8px; background: var(--navy-700); border-radius: var(--radius); }
+.editor-page .enc-enemy input, .editor-page .enc-enemy textarea { background: var(--navy-600); }
+.enc-enemy-head { font-family: var(--font-label); font-size: 0.78rem; color: #ffd166; }
+.enc-picture { display: flex; flex-direction: column; gap: 6px; }
+.enc-picture img { max-width: 100%; max-height: 150px; align-self: flex-start; border: 1px solid var(--line); border-radius: 4px; }
 .party-past { display: flex; flex-direction: column; gap: 6px; }
 .party-past-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.85rem; color: var(--text-dim); }
 .party-marker {

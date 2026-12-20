@@ -16,7 +16,7 @@
 // Uses the same Netlify environment variables as the other upload functions.
 
 import {
-  json, missingSetup, checkAuth, readBody, validWorldName, readFile, listFiles, commitFiles, worldFolder, notesPath, hiddenPath, hiddenFactionsPath,
+  json, missingSetup, checkAuth, readBody, validWorldName, readFile, listFiles, commitFiles, worldFolder, notesPath, hiddenPath, hiddenFactionsPath, encounterNotesPath,
 } from '../lib/publish.mjs';
 
 const MAX_BODY = 6_000_000;   // Netlify refuses requests over 6 MB anyway
@@ -245,6 +245,17 @@ export default async (req, context) => {
           changes.push({ path: `${worldFolder(name)}party.json`, content: JSON.stringify(party, null, 2) + '\n' });
         } catch { /* leave it */ }
       }
+      // encounters' spots on the trails
+      const encText = await readFile(`${worldFolder(name)}encounters.json`);
+      if (encText) {
+        try {
+          const doc = JSON.parse(encText);
+          if (Array.isArray(doc.encounters)) {
+            for (const e of doc.encounters) if (e && e.location) e.location = scalePoints(e.location, sy, sx);
+            changes.push({ path: `${worldFolder(name)}encounters.json`, content: JSON.stringify(doc, null, 2) + '\n' });
+          }
+        } catch { /* leave it */ }
+      }
       // faction territories too, the public ones and the secret ones
       for (const path of [`${worldFolder(name)}factions.json`, hiddenFactionsPath(name)]) {
         const text = await readFile(path);
@@ -299,10 +310,10 @@ export default async (req, context) => {
         changes.push({ path: `Documents/${name}/History of ${name}.docx`, sha: f.sha, mode: f.mode });
       }
     }
-    // Its private data (DM notes, hidden places, secret factions) is archived in a dated
+    // Its private data (DM notes, hidden places, secret factions, encounter notes) is archived in a dated
     // folder, so a new region given the same name later starts with none of it
     const archive = `Documents/${name}/Deleted ${new Date().toISOString().slice(0, 10)}/`;
-    for (const path of [notesPath(name), hiddenPath(name), hiddenFactionsPath(name)]) {
+    for (const path of [notesPath(name), hiddenPath(name), hiddenFactionsPath(name), encounterNotesPath(name)]) {
       const f = allFiles.find((x) => x.path === path);
       if (!f) continue;
       changes.push({ path: f.path, delete: true, mode: f.mode });

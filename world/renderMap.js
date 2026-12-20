@@ -2,8 +2,8 @@
 // public place as an invisible, clickable shape. Clicking one opens the side panel with
 // its details; "Show Map" opens its location map in a pop-up that can be zoomed.
 // renderMap() (called by world/index.html) builds the map, then adds the other tools,
-// each in its own file: Measure (measure.js), the party (party.js), search (search.js),
-// factions (factions.js) and Save image (save-view.js).
+// each in its own file: Measure (measure.js), the party (party.js), encounters
+// (encounters.js), search (search.js), factions (factions.js) and Save image (save-view.js).
 // A link with ?place=Carran opens that place; the address follows the open place.
 //
 // PLANNED: location map pictures are found by trying each picture type in turn (up to
@@ -333,7 +333,7 @@ function locationMapButton(placeName) {
 // Close the location map on a click anywhere except the map card itself, or on Escape
 document.addEventListener("click", (e) => {
   if (!locationPopup || locationDragged) return;
-  if (e.target.closest(".location-map-card") || e.target.closest(".location-map-btn") || e.target.closest(".party-member-portrait")) return;
+  if (e.target.closest(".location-map-card, .location-map-btn, .party-member-portrait, .encounter-pic")) return;
   closeLocationMap();
 });
 document.addEventListener("keydown", (e) => {
@@ -364,6 +364,7 @@ function applyRegionText(region) {
 // buttons, leader, and the description (other places it names become links)
 
 function getInfo(info, key) {
+  leaveSidebar();
   closeLocationMap();
   sidebarContent.innerHTML = "";
 
@@ -412,8 +413,9 @@ function openPicture(title, url) {
   locationPopup.dataset.picture = url;
 }
 
-// Show other things in the side panel (the party's members, party.js)
+// Show other things in the side panel (the party's members, party.js; encounters, encounters.js)
 function showInSidebar(...nodes) {
+  leaveSidebar();
   closeLocationMap();
   setPlaceInAddress(null);
   sidebarContent.innerHTML = "";
@@ -440,7 +442,18 @@ function setPlaceInAddress(key) {
   } catch { /* not important */ }
 }
 
+// Whoever last filled the side panel can ask to hear when something else replaces it or
+// it closes (encounters.js hides its markers then): onSidebarLeave(fn), called once.
+let sidebarLeave = null;
+function onSidebarLeave(fn) { sidebarLeave = fn; }
+function leaveSidebar() {
+  const fn = sidebarLeave;
+  sidebarLeave = null;
+  if (fn) fn();
+}
+
 function collapseSidebar() {
+  leaveSidebar();
   closeLocationMap();
   setPlaceInAddress(null);
   sidebarContainer.classList.add("collapsed");
@@ -507,7 +520,20 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
   // Distance measuring, if this map has a scale
   if (typeof MeasureTool !== 'undefined' && currentWorld) MeasureTool.add(map, REGIONS[currentWorld]);
   // The party's position and trail, if the DM has published them (party.js)
-  if (typeof PartyLayer !== 'undefined' && currentWorld) PartyLayer.add(map, REGIONS[currentWorld], { showInSidebar, openPicture });
+  // ...and the encounters along its trails, whose button goes under the party's (encounters.js)
+  if (typeof PartyLayer !== 'undefined' && currentWorld) {
+    const region = REGIONS[currentWorld];
+    PartyLayer.add(map, region, { showInSidebar, openPicture })
+      .catch((err) => console.warn('Party not shown:', err))
+      .then(() => {
+        if (typeof EncounterLog === 'undefined') return;
+        EncounterLog.add(map, region, {
+          showInSidebar, onSidebarLeave, openPicture,
+          openPhoto: (title, url) => openLocationMap(title, url, { alt: title }),
+          linkLore: (el) => linkPlaceNames(el, loreIndex, { regionKey: currentWorld, onOpen: openPlaceOnMap }),
+        });
+      });
+  }
 
   // Open a place: its details, zoomed to and briefly outlined
   loreIndex = placeNameIndex(placesInfo);

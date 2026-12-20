@@ -8,7 +8,8 @@
 // The mark is a fingerprint (SHA-256) of the data as the server will keep it, stored in
 // localStorage per file. Needs regions.js (normalisePlaces).
 //
-// PLANNED: the party and factions files (editor Party / Factions tabs) could use this too,
+// PLANNED: the party, factions and encounters files (editor Party / Factions / Encounters
+// tabs) could use this too,
 // so reopening the editor straight after publishing them shows the new version. That
 // needs the server to send back exactly what it saved, since it tidies those files.
 

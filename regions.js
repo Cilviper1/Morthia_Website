@@ -59,6 +59,7 @@ for (const [key, r] of Object.entries(REGION_DATA.regions)) {
     locations: `${folder}locations/`,
     party: `${folder}party.json`,
     factions: `${folder}factions.json`,
+    encounters: `${folder}encounters.json`,
     wordHistory: `${folder}History%20of%20${k}.docx`,
     home: `../world/index.html?region=${k}`,
   };
@@ -251,6 +252,19 @@ function linkPlaceNames(root, index, { regionKey, skipKey = null, onOpen = null 
   }
 }
 
+// ---------- Encounters ----------
+// The kinds of encounter on the party's trail (editor/encounters.js, world/encounters.js).
+// Keys are what encounters.json stores; netlify/functions/encounters.mjs keeps the same list.
+// Combat has enemies; every other kind has a photo instead.
+const ENCOUNTER_TYPES = {
+  combat: 'Combat',
+  social: 'Social',
+  exploration: 'Exploration / discovery',
+  hazard: 'Trap, puzzle or hazard',
+  rest: 'Rest, downtime or trade',
+  story: 'Story / quest milestone',
+};
+
 // ---------- Icons ----------
 // Small line icons drawn in the text's colour (white on the site's dark buttons), in the
 // same spirit as the ⛨ and ☰ symbols. icon('search') returns an <svg>; iconMarkup() the
@@ -270,6 +284,7 @@ const ICON_PATHS = {
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
   unlock: '<rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.8"/>',
   person: '<circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>',
+  swords: '<path d="M3.5 3.5 16 16M20.5 3.5 8 16"/><path d="M14 18l4-4M6 14l4 4"/><path d="M16 16l4 4M8 16l-4 4"/>',
 };
 
 function iconMarkup(name) {

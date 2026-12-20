@@ -8,7 +8,8 @@
 // toolbar button and the DM Notes box offer to try again. Notes are edited like any
 // other field (Save) and published with the places ("Publish to site", publish.js ->
 // upload-places.mjs). Hidden places join placesData with hidden: true while the editor
-// is open; secret factions go to the Factions tab (factions.js).
+// is open; secret factions go to the Factions tab (factions.js) and encounter notes to the
+// Encounters tab (encounters.js), which publish them themselves.
 // Uses the editor's REGION, REGION_KEY, placesData, editingKey, renderAllLayers(),
 // renderPlacesList() and toast().
 //
@@ -95,6 +96,7 @@
       const out = await DMAuth.post(READ_URL, { world: REGION_KEY });
       unlock(out.notes || {}, out.hidden || {});
       if (typeof FactionTool !== 'undefined') FactionTool.unlockHidden(out.factions || []);   // secret factions (factions.js)
+      if (typeof EncounterTool !== 'undefined') EncounterTool.unlockNotes(out.encounterNotes || {});   // encounter notes (encounters.js)
     } catch (err) {
       setButton('failed');
       toast(`Private data not loaded: ${err.message}`, 'error');

@@ -1,0 +1,496 @@
+// Map editor: the Encounters tab - events along the party's trails, in campaign order
+// (the first is encounter 1). Each has a type (ENCOUNTER_TYPES, regions.js), an optional
+// title, the group it happened to, a spot on that group's trail, the players involved and
+// a description including the outcome. Combat adds its enemies (name, description,
+// picture); the other types add a photo. Pictures are uploaded (shrunk here) or linked.
+// Every encounter can carry private DM notes, which load with the rest of the private data
+// (dm-notes.js calls EncounterTool.unlockNotes) and never reach the site.
+// "Publish encounters" saves them through netlify/functions/encounters.mjs; players see
+// them on the world map (world/encounters.js).
+// Placing: a new encounter starts where its group stands now; "Pick on the trail" then
+// takes the nearest point on the group's trail to a click (EncounterTool.active while
+// picking, so clicking a place doesn't open it). The numbered markers show while this
+// tab is open.
+// Uses the editor's map, REGION, REGION_KEY, toast() and PartyTool.state() / whereIs().
+
+const EncounterTool = (() => {
+  const SAVE_URL = '/.netlify/functions/encounters';
+  const PICTURE_SIZE = 1024;          // longest side of an uploaded picture, in pixels
+  const MAX_REQUEST = 5_000_000;      // characters sent in one publish (Netlify takes up to 6 MB)
+  const el = (id) => document.getElementById(id);
+  const h = makeEl;
+  const listBox = el('encList');
+  const status = el('encStatus');
+  const panel = el('tab-encounters');
+
+  let encounters = [];      // in campaign order
+  let published = '';       // snapshot of what the site has
+  let openId = null;        // the encounter whose form is open
+  let picking = false;      // the next map click places the open encounter
+  let notes = null;         // { id: text } once the private data has loaded
+  const uploads = {};       // "<encounter id>/<slot>" -> { data, ext, preview }, not yet published
+  let markers = [];
+
+  const newId = (prefix) => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  const round = (pt) => [Math.round(pt[0] * 100) / 100, Math.round(pt[1] * 100) / 100];
+  const party = () => (typeof PartyTool !== 'undefined' ? PartyTool.state() : { groups: [], characters: [] });
+  const groupById = (id) => party().groups.find((g) => g.id === id);
+  const byId = (id) => encounters.find((e) => e.id === id);
+  const button = (label, cls, fn) => {
+    const b = h('button', `btn ${cls || 'btn-secondary'} btn-small`, label);
+    b.type = 'button';
+    b.addEventListener('click', fn);
+    return b;
+  };
+
+  // ---------- What gets published ----------
+
+  function clean(e) {
+    const out = {
+      id: e.id, type: e.type, title: e.title.trim(), group: e.group, location: e.location,
+      players: e.players.slice(), description: e.description.trim(),
+    };
+    if (e.type === 'combat') {
+      out.enemies = e.enemies
+        .filter((x) => x.name.trim() || x.description.trim() || x.picture || uploads[`${e.id}/${x.id}`])
+        .map((x) => ({ id: x.id, name: x.name.trim(), description: x.description.trim(), picture: x.picture.trim() }));
+    } else {
+      out.picture = e.picture.trim();
+    }
+    return out;
+  }
+  const snapshot = () => JSON.stringify({
+    encounters: encounters.map(clean),
+    uploads: Object.keys(uploads).sort(),
+    notes: notes ? Object.fromEntries(Object.entries(notes).filter(([, v]) => v.trim()).map(([k, v]) => [k, v.replace(/\s+$/, '')]).sort()) : null,
+  });
+  const same = () => snapshot() === published;
+
+  // ---------- Map: numbered markers while this tab is open ----------
+
+  const onTab = () => panel.classList.contains('active');
+
+  function drawMap() {
+    markers.forEach((m) => map.removeLayer(m));
+    markers = [];
+    if (!onTab()) return;
+    encounters.forEach((e, i) => {
+      if (!e.location) return;
+      const on = e.id === openId;
+      const m = L.marker(e.location, {
+        icon: L.divIcon({ className: '', html: `<div class="encounter-marker${on ? ' current' : ''}">${i + 1}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] }),
+        keyboard: false, title: `${i + 1}. ${ENCOUNTER_TYPES[e.type]}`, zIndexOffset: on ? 1000 : 0,
+      });
+      m.on('click', () => { if (!picking) { openId = e.id; render(); } });
+      markers.push(m.addTo(map));
+    });
+  }
+
+  // The trail a group walked, as points (its earlier positions, then where it is or met another)
+  const trailOf = (g) => (g ? [...(g.route || []), ...(g.location ? [g.location] : [])] : []);
+
+  // The nearest point on a trail to a clicked point (map units), or the point itself
+  function snapToTrail(pt, trail) {
+    if (trail.length < 2) return trail.length ? trail[0] : pt;
+    let best = trail[0], bestD = Infinity;
+    for (let i = 1; i < trail.length; i++) {
+      const [ay, ax] = trail[i - 1], [by, bx] = trail[i];
+      const dx = bx - ax, dy = by - ay;
+      const len = dx * dx + dy * dy;
+      const t = len ? Math.max(0, Math.min(1, ((pt[1] - ax) * dx + (pt[0] - ay) * dy) / len)) : 0;
+      const q = [ay + t * dy, ax + t * dx];
+      const d = (q[0] - pt[0]) ** 2 + (q[1] - pt[1]) ** 2;
+      if (d < bestD) { bestD = d; best = q; }
+    }
+    return best;
+  }
+
+  function setPicking(on) {
+    picking = on && !!byId(openId);
+    map.getContainer().classList.toggle('measuring', picking);
+    if (map.doubleClickZoom) picking ? map.doubleClickZoom.disable() : map.doubleClickZoom.enable();
+  }
+  map.on('click', (ev) => {
+    if (!picking) return;
+    const e = byId(openId);
+    if (!e) return;
+    e.location = round(snapToTrail([ev.latlng.lat, ev.latlng.lng], trailOf(groupById(e.group))));
+    setPicking(false);
+    render();
+  });
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && picking) { setPicking(false); render(); } });
+  // the markers show only on this tab, and picking stops when you leave it
+  new MutationObserver(() => {
+    if (!onTab() && picking) setPicking(false);
+    drawMap();
+  }).observe(panel, { attributes: true, attributeFilter: ['class'] });
+
+  // ---------- Pictures ----------
+
+  // Shrunk in the browser to PICTURE_SIZE on the longest side (WebP, or JPEG)
+  async function shrink(file) {
+    const bmp = await createImageBitmap(file);
+    try {
+      const scale = Math.min(1, PICTURE_SIZE / Math.max(bmp.width, bmp.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(bmp.width * scale));
+      canvas.height = Math.max(1, Math.round(bmp.height * scale));
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      let blob = await new Promise((r) => canvas.toBlob(r, 'image/webp', 0.82));
+      if (!blob || blob.type !== 'image/webp') blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.82));
+      const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
+      const data = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1]);
+        reader.readAsDataURL(blob);
+      });
+      return { data, ext, preview: URL.createObjectURL(blob) };
+    } finally {
+      bmp.close();
+    }
+  }
+
+  const srcOf = (key, value) => (uploads[key] ? uploads[key].preview
+    : /^https:\/\//.test(value) ? value : value ? `${REGION.folder}${value}` : '');
+
+  // Upload / link / remove for one picture. get() and set(v) read and write its value.
+  function pictureField(label, key, get, set) {
+    const box = h('div', 'enc-picture');
+    const src = srcOf(key, get());
+    if (src) {
+      const img = h('img');
+      img.src = src;
+      img.alt = '';
+      img.addEventListener('error', () => img.replaceWith(h('span', 'party-hint', "This picture can't be shown yet (it may still be going live).")));
+      box.append(img);
+    }
+    const file = h('input');
+    file.type = 'file';
+    file.accept = 'image/png,image/jpeg,image/webp';
+    file.hidden = true;
+    file.addEventListener('change', async () => {
+      const f = file.files[0];
+      if (!f) return;
+      try {
+        const pic = await shrink(f);
+        if (uploads[key]) URL.revokeObjectURL(uploads[key].preview);
+        uploads[key] = pic;
+        const [encId, slot] = key.split('/');
+        set(`encounters/${encId}/${slot}.${pic.ext}`);
+        render();
+      } catch {
+        toast("That picture couldn't be read", 'error');
+      }
+    });
+    const row = h('div', 'party-actions');
+    row.append(button('Upload a picture', null, () => file.click()));
+    if (get() || uploads[key]) {
+      row.append(button('Remove', null, () => {
+        if (uploads[key]) { URL.revokeObjectURL(uploads[key].preview); delete uploads[key]; }
+        set('');
+        render();
+      }));
+    }
+    const link = h('input');
+    link.type = 'text';
+    link.maxLength = 500;
+    link.placeholder = 'or paste a picture link (https://…)';
+    link.value = /^https:\/\//.test(get()) ? get() : '';
+    link.addEventListener('input', () => {
+      if (uploads[key]) { URL.revokeObjectURL(uploads[key].preview); delete uploads[key]; }
+      set(link.value.trim());
+      showStatus();
+    });
+    link.addEventListener('change', render);
+    box.append(file, row, link);
+    return field(label, box);
+  }
+
+  // ---------- The form ----------
+
+  // A labelled field. One input, select or text box: a <label>, so clicking the name focuses
+  // it. Several controls (pictures, ticks, enemies): a plain box, so a click on its empty
+  // space doesn't press the first of them.
+  function field(label, input) {
+    const single = /^(INPUT|SELECT|TEXTAREA)$/.test(input.tagName);
+    const box = h(single ? 'label' : 'div', 'party-field');
+    box.append(h('span', 'party-field-label', label), input);
+    return box;
+  }
+  function textInput(value, max, placeholder, onInput) {
+    const i = h('input');
+    i.type = 'text';
+    i.maxLength = max;
+    i.value = value;
+    i.placeholder = placeholder;
+    i.addEventListener('input', () => { onInput(i.value); showStatus(); });
+    return i;
+  }
+  function textArea(value, max, rows, placeholder, onInput) {
+    const t = h('textarea');
+    t.rows = rows;
+    t.maxLength = max;
+    t.value = value;
+    t.placeholder = placeholder;
+    t.addEventListener('input', () => { onInput(t.value); showStatus(); });
+    return t;
+  }
+
+  function where(e) {
+    if (!e.location) return 'No spot yet';
+    const place = typeof PartyTool !== 'undefined' ? PartyTool.whereIs(e.location) : null;
+    return place ? `In ${place}` : `At ${Math.round(e.location[1])}, ${Math.round(e.location[0])}`;
+  }
+
+  function form(e, n) {
+    const f = h('div', 'party-char-form enc-form');
+
+    const type = h('select');
+    for (const [k, v] of Object.entries(ENCOUNTER_TYPES)) type.append(new Option(v, k));
+    type.value = e.type;
+    type.addEventListener('change', () => {
+      e.type = type.value;
+      if (e.type === 'combat' && !e.enemies.length) e.enemies.push(newEnemy());
+      render();
+    });
+    f.append(field('Type', type));
+    f.append(field('Title (optional)', textInput(e.title, 120, e.type === 'combat' ? 'e.g. Ambush at the ford' : 'e.g. Bargaining with the ferryman', (v) => { e.title = v; })));
+
+    const group = h('select');
+    const groups = party().groups;
+    for (const g of groups) group.append(new Option(g.mergedInto ? `${g.label} (rejoined ${groupById(g.mergedInto)?.label || 'another group'})` : g.label, g.id));
+    if (!groupById(e.group)) group.append(new Option('A group no longer on the map', e.group));
+    group.value = e.group;
+    group.addEventListener('change', () => { e.group = group.value; render(); });
+    f.append(field('Group', group));
+
+    const spot = h('div', 'enc-spot');
+    spot.append(h('span', null, where(e)));
+    const actions = h('div', 'party-actions');
+    const pick = button(picking ? 'Click the trail… (Esc to cancel)' : 'Pick on the trail', picking ? 'btn-primary' : null, () => { setPicking(!picking); render(); });
+    actions.append(pick, button("Group's spot now", null, () => {
+      const g = groupById(e.group);
+      if (!g || !g.location) { toast("That group isn't on the map", 'error'); return; }
+      e.location = round(g.location);
+      render();
+    }));
+    spot.append(actions);
+    f.append(field('Where it happened', spot));
+
+    const players = h('div', 'enc-players');
+    for (const c of party().characters) {
+      const lab = h('label', 'party-check');
+      const tick = h('input');
+      tick.type = 'checkbox';
+      tick.checked = e.players.includes(c.id);
+      tick.addEventListener('change', () => {
+        e.players = tick.checked ? [...e.players, c.id] : e.players.filter((p) => p !== c.id);
+        showStatus();
+      });
+      lab.append(tick, c.name || 'Unnamed character');
+      players.append(lab);
+    }
+    if (!party().characters.length) players.append(h('p', 'party-hint', 'Add characters in the Party tab to tick who was there.'));
+    f.append(field('Players involved', players));
+
+    if (e.type === 'combat') {
+      const box = h('div', 'enc-enemies');
+      e.enemies.forEach((x, i) => {
+        const card = h('div', 'enc-enemy');
+        card.append(h('div', 'enc-enemy-head', `Enemy ${i + 1}`));
+        card.append(field('Name', textInput(x.name, 80, 'e.g. Goblin chief', (v) => { x.name = v; })));
+        card.append(field('Description', textArea(x.description, 3000, 3, 'What it is, what it looks like', (v) => { x.description = v; })));
+        card.append(pictureField('Picture', `${e.id}/${x.id}`, () => x.picture, (v) => { x.picture = v; }));
+        if (e.enemies.length > 1) {
+          card.append(button('Remove this enemy', null, () => {
+            const key = `${e.id}/${x.id}`;
+            if (uploads[key]) { URL.revokeObjectURL(uploads[key].preview); delete uploads[key]; }
+            e.enemies = e.enemies.filter((y) => y !== x);
+            render();
+          }));
+        }
+        box.append(card);
+      });
+      box.append(button('+ Another enemy', null, () => { e.enemies.push(newEnemy()); render(); }));
+      f.append(field('Enemies', box));
+    }
+
+    f.append(field(e.type === 'combat' ? 'What happened, and how it ended' : 'What happened',
+      textArea(e.description, 20000, 5, 'A blank line starts a new paragraph', (v) => { e.description = v; })));
+    if (e.type !== 'combat') f.append(pictureField('Photo of the encounter', `${e.id}/photo`, () => e.picture, (v) => { e.picture = v; }));
+
+    const dm = notes
+      ? textArea(notes[e.id] || '', 20000, 3, "Private: secrets, consequences, what the players don't know", (v) => { notes[e.id] = v; })
+      : h('p', 'party-hint', 'Your DM notes load with your private data (toolbar).');
+    const dmLab = field('DM notes', dm);
+    dmLab.querySelector('.party-field-label').append(' ', h('span', 'dm-private', 'private'));
+    f.append(dmLab);
+
+    const del = button('Delete this encounter', null, () => {
+      if (!confirm(`Delete encounter ${n}? It stays on the site until you publish.`)) return;
+      for (const key of Object.keys(uploads)) if (key.startsWith(`${e.id}/`)) { URL.revokeObjectURL(uploads[key].preview); delete uploads[key]; }
+      encounters = encounters.filter((y) => y !== e);
+      if (notes) delete notes[e.id];
+      openId = null;
+      setPicking(false);
+      render();
+    });
+    del.classList.add('party-remove');
+    f.append(del);
+    return f;
+  }
+
+  const newEnemy = () => ({ id: newId('e'), name: '', description: '', picture: '' });
+
+  // ---------- List ----------
+
+  function row(e, i) {
+    const open = e.id === openId;
+    const item = h('div', `party-char enc-item${open ? ' open' : ''}`);
+    const top = h('div', 'party-char-top enc-top');
+    top.append(h('span', 'encounter-num', String(i + 1)));
+    const text = h('div', 'party-char-text');
+    const g = groupById(e.group);
+    const fallback = e.type === 'combat' && e.enemies.some((x) => x.name.trim())
+      ? `Fight with ${e.enemies.map((x) => x.name.trim()).filter(Boolean).join(', ')}` : ENCOUNTER_TYPES[e.type];
+    text.append(h('strong', null, e.title.trim() || fallback), h('span', null, `${ENCOUNTER_TYPES[e.type]} · ${g ? g.label : 'no group'}`));
+    top.append(text);
+    const move = (d) => {
+      const j = i + d;
+      if (j < 0 || j >= encounters.length) return;
+      [encounters[i], encounters[j]] = [encounters[j], encounters[i]];
+      render();
+    };
+    const up = button('↑', 'enc-move', (ev) => { ev.stopPropagation(); move(-1); });
+    up.disabled = i === 0;
+    up.title = 'Earlier';
+    up.setAttribute('aria-label', `Move encounter ${i + 1} earlier`);
+    const down = button('↓', 'enc-move', (ev) => { ev.stopPropagation(); move(1); });
+    down.disabled = i === encounters.length - 1;
+    down.title = 'Later';
+    down.setAttribute('aria-label', `Move encounter ${i + 1} later`);
+    top.append(up, down);
+    top.addEventListener('click', () => {
+      openId = open ? null : e.id;
+      setPicking(false);
+      render();
+      if (!open && e.location) map.flyTo(e.location, Math.max(map.getZoom(), -1), { duration: 0.6 });
+    });
+    item.append(top);
+    if (open) item.append(form(e, i + 1));
+    return item;
+  }
+
+  el('encAddBtn').addEventListener('click', () => {
+    const groups = party().groups.filter((g) => !g.mergedInto && g.location);
+    if (!groups.length) { toast('Put a group on the map first (Party tab)', 'error'); return; }
+    const last = byId(openId) || encounters[encounters.length - 1];
+    const g = (last && groups.find((x) => x.id === last.group)) || groups[0];
+    const e = {
+      id: newId('enc'), type: 'combat', title: '', group: g.id, location: round(g.location),
+      players: g.members.slice(), description: '', picture: '', enemies: [newEnemy()],
+    };
+    encounters.push(e);
+    openId = e.id;
+    setPicking(false);
+    render();
+    listBox.querySelector('.enc-item.open select')?.focus();
+  });
+
+  // ---------- Status, drawing, publishing ----------
+
+  function showStatus() {
+    status.replaceChildren(encounters.length
+      ? `${encounters.length} encounter${encounters.length === 1 ? '' : 's'}, in the order they happened.`
+      : 'No encounters yet. Add one where a group stands, then move it along the trail if it happened earlier.');
+    if (!same()) status.append(h('strong', 'party-unpublished', ' Not published yet.'));
+    el('encPublishBtn').disabled = same();
+  }
+
+  function render() {
+    const scroll = listBox.parentElement.scrollTop;
+    listBox.replaceChildren(...encounters.map(row));
+    listBox.parentElement.scrollTop = scroll;
+    showStatus();
+    drawMap();
+  }
+
+  const dialog = h('dialog', 'site-dialog');
+  document.body.append(dialog);
+  dialog.addEventListener('click', (ev) => { if (ev.target === dialog) dialog.close(); });
+
+  el('encPublishBtn').addEventListener('click', () => {
+    setPicking(false);
+    const noSpot = encounters.find((e) => !e.location);
+    if (noSpot) { openId = noSpot.id; render(); toast('Give every encounter a spot on the map', 'error'); return; }
+    const unnamed = encounters.find((e) => e.type === 'combat' && clean(e).enemies.some((x) => !x.name));
+    if (unnamed) { openId = unnamed.id; render(); toast('Give every enemy a name', 'error'); return; }
+    const pictures = Object.fromEntries(Object.entries(uploads).map(([k, u]) => [k, { data: u.data, ext: u.ext }]));
+    const body = { world: REGION_KEY, encounters: encounters.map(clean), pictures, privateIncluded: !!notes, notes: notes || undefined };
+    if (JSON.stringify(body).length > MAX_REQUEST) {
+      toast('Too many new pictures to send at once: publish a few, then the rest', 'error');
+      return;
+    }
+    dialog.replaceChildren();
+    const close = h('button', 'dialog-close', '×');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close');
+    close.addEventListener('click', () => dialog.close());
+    const { form: f, submit } = DMAuth.actionForm({
+      label: 'Publish',
+      action: () => DMAuth.post(SAVE_URL, body),
+      onDone: (out) => {
+        // uploaded pictures are on the site now; keep showing the previews until it's redeployed
+        for (const k of Object.keys(uploads)) delete uploads[k];
+        encounters.forEach((e) => { e.title = e.title.trim(); });
+        published = snapshot();
+        dialog.close();
+        render();
+        toast(out.unchanged ? 'The map already shows this' : 'Encounters published', 'success');
+      },
+    });
+    const n = encounters.length;
+    dialog.append(close, h('h2', 'dialog-title', `Publish encounters on ${REGION.name}'s map`),
+      h('p', 'dialog-text', `${n} encounter${n === 1 ? '' : 's'} players can read from the Encounters button on the world map, in a minute or two.${notes ? ' Your DM notes on them stay private.' : ''}`), f);
+    dialog.showModal();
+    setTimeout(() => submit.focus(), 0);
+  });
+
+  // ---------- Load ----------
+
+  const tidy = (e) => ({
+    id: String(e.id), type: ENCOUNTER_TYPES[e.type] ? e.type : 'social', title: String(e.title || ''), group: String(e.group || ''),
+    location: Array.isArray(e.location) ? e.location : null, players: Array.isArray(e.players) ? e.players.map(String) : [],
+    description: String(e.description || ''), picture: String(e.picture || ''),
+    enemies: Array.isArray(e.enemies) ? e.enemies.map((x) => ({ id: String(x.id), name: String(x.name || ''), description: String(x.description || ''), picture: String(x.picture || '') })) : [],
+  });
+
+  fetch(REGION.encounters, { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null)
+    .then((saved) => {
+      encounters = (saved && Array.isArray(saved.encounters) ? saved.encounters : []).filter((e) => e && e.id).map(tidy);
+      published = snapshot();
+      render();
+    });
+
+  // Called by dm-notes.js once the private data has loaded
+  function unlockNotes(loaded) {
+    const wasSame = same();
+    notes = { ...(loaded || {}) };
+    if (wasSame) published = snapshot();
+    render();
+  }
+
+  // group names may have changed in the Party tab
+  document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => { if (t.dataset.tab === 'encounters') render(); }));
+
+  render();
+  return {
+    get active() { return picking; },
+    unpublished: () => !same(),
+    unlockNotes,
+  };
+})();

@@ -174,6 +174,8 @@ export const notesPath = (world) => `Documents/${world}/dm-notes.json`;
 export const hiddenPath = (world) => `Documents/${world}/hidden-places.json`;
 // A world's hidden (secret) factions, kept out of the public factions.json
 export const hiddenFactionsPath = (world) => `Documents/${world}/hidden-factions.json`;
+// A world's private DM notes on encounters: { "<encounter id>": "note" }
+export const encounterNotesPath = (world) => `Documents/${world}/encounter-notes.json`;
 
 // The world must already exist in the repo: its folder has a places.json.
 // Returns an error Response, or null if it exists.

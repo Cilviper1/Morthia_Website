@@ -4,13 +4,14 @@
 //
 // POST JSON: { session, world }
 //   ->  { ok, notes: { "<place key>": "note", ... }, hidden: { "<place key>": place, ... },
-//         factions: [ hidden faction, ... ] }
+//         factions: [ hidden faction, ... ], encounterNotes: { "<encounter id>": "note", ... } }
 //
-// All three live in Documents/<World>/ (dm-notes.json, hidden-places.json, hidden-factions.json), which the site
+// All four live in Documents/<World>/ (dm-notes.json, hidden-places.json, hidden-factions.json,
+// encounter-notes.json), which the site
 // never serves (netlify.toml), so this DM check is the only way to read them.
 
 import {
-  json, missingSetup, checkAuth, readBody, validWorldName, checkWorldExists, readFile, notesPath, hiddenPath, hiddenFactionsPath,
+  json, missingSetup, checkAuth, readBody, validWorldName, checkWorldExists, readFile, notesPath, hiddenPath, hiddenFactionsPath, encounterNotesPath,
 } from '../lib/publish.mjs';
 
 export default async (req, context) => {
@@ -38,7 +39,8 @@ export default async (req, context) => {
     const hidden = await read(hiddenPath(world), 'hidden places');
     const secret = await read(hiddenFactionsPath(world), 'hidden factions');
     const factions = Array.isArray(secret.factions) ? secret.factions : [];
-    return json(200, { ok: true, notes, hidden, factions });
+    const encounterNotes = await read(encounterNotesPath(world), 'encounter notes');
+    return json(200, { ok: true, notes, hidden, factions, encounterNotes });
   } catch (err) {
     return json(502, { error: err.message });
   }

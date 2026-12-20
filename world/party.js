@@ -8,7 +8,8 @@
 //   groups shown and all in view    -> hide them (markers and trails)
 //   groups hidden                   -> show them again and fly to them
 // Used by renderMap.js: PartyLayer.add(map, region, { showInSidebar, openPicture }). PartyLayer.hidden()
-// and PartyLayer.groups() tell save-view.js what to draw in a saved picture.
+// and PartyLayer.groups() tell save-view.js what to draw in a saved picture; groups() and
+// characters() also give encounters.js the groups and who's who.
 // Older party.json files ({ label, location, route }) read as a single group.
 
 const PartyLayer = (() => {
@@ -25,7 +26,7 @@ const PartyLayer = (() => {
         groups: saved.groups.filter((g) => g && Array.isArray(g.location)).map((g) => ({
           id: String(g.id), label: g.label || 'The party', color: /^#[0-9a-f]{6}$/i.test(g.color || '') ? g.color : TRAIL, location: g.location,
           route: Array.isArray(g.route) ? g.route : [], members: Array.isArray(g.members) ? g.members.map(String) : [],
-          merged: !!g.mergedInto,
+          merged: !!g.mergedInto, mergedInto: g.mergedInto ? String(g.mergedInto) : null,
         })),
         characters: Array.isArray(saved.characters) ? saved.characters : [],
       };
@@ -199,6 +200,10 @@ const PartyLayer = (() => {
   return {
     add,
     hidden: () => hidden,
-    groups: () => groups.map((g) => ({ label: g.label, color: g.color, location: g.location, route: g.route, merged: g.merged })),
+    groups: () => groups.map((g) => ({
+      id: g.id, label: g.label, color: g.color, location: g.location, route: g.route, members: g.members.slice(),
+      merged: g.merged, mergedInto: g.mergedInto,
+    })),
+    characters: () => ({ ...characters }),   // id -> character (encounters.js)
   };
 })();

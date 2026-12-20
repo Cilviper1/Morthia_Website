@@ -58,6 +58,7 @@
       <button class="tab" data-tab="list">☰ All Places</button>
       <button class="tab" data-tab="party"><span data-icon="flag"></span> Party</button>
       <button class="tab" data-tab="factions">⛨ Factions</button>
+      <button class="tab" data-tab="encounters"><span data-icon="swords"></span> Encounters</button>
     </div>
 
     <!-- Edit Tab -->
@@ -213,6 +214,24 @@
       </div>
     </div>
 
+    <!-- Encounters Tab (encounters.js): events along the party's trails, in campaign order -->
+    <div class="tab-panel" id="tab-encounters">
+      <div class="draw-hint">
+        Each <strong>encounter</strong> happens to a group at a spot on its trail. Add one and it starts
+        where the group stands now; <strong>Pick on the trail</strong> moves it back to where it happened.
+        Use ↑ ↓ to keep them in the order they happened. Players read them from the Encounters button on
+        the world map once published; your DM notes on them stay private.
+      </div>
+      <div class="form-panel">
+        <p class="party-status" id="encStatus">Loading…</p>
+        <div class="party-characters enc-list" id="encList"></div>
+        <button type="button" class="btn btn-secondary btn-small" id="encAddBtn">+ Add an encounter</button>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" id="encPublishBtn" style="flex:1;">Publish encounters</button>
+      </div>
+    </div>
+
     <!-- Factions Tab (factions.js): areas of influence players can turn on and off on the world map -->
     <div class="tab-panel" id="tab-factions">
       <div class="draw-hint">
@@ -261,6 +280,7 @@
 <script src="./scale.js"></script>
 <script src="./party.js"></script>
 <script src="./factions.js"></script>
+<script src="./encounters.js"></script>
 <script src="./publish.js"></script>
 <script src="./location-images.js"></script>
   <!-- Who made this site: bottom-right of every page -->

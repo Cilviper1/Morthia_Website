@@ -586,5 +586,8 @@ const PartyTool = (() => {
     get active() { return moving; },
     unpublished: () => !same(),
     redraw: render,   // after the places load, to say which place each group is in
+    // the groups and characters as they stand in the editor (encounters.js reads them)
+    state: () => party,
+    whereIs,
   };
 })();

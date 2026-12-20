@@ -68,6 +68,15 @@ still work: the small pages in `Morthia/` and `Askeris/` forward to the pages ab
   in its colour. Click a group to see its members (portrait, name, race, classes and
   levels, description, character sheet link); click a portrait to see it larger. The
   button flies to the groups, then hides them, then shows them again.
+- **Encounters** (crossed swords, under the party's flag): every encounter in the order it
+  happened, numbered from 1, with a filter by group. A group's history includes the
+  encounters of groups that rejoined it. Numbered markers show where each happened while
+  the list is open. Choose one to zoom there and read it:
+  - who was involved;
+  - the enemies, with pictures (combat), or a photo (other types);
+  - what happened and how it ended.
+
+  Previous / Next step through the chain of events.
 - **Factions and kingdoms** (⛨): tick the ones to show as coloured areas. The choice
   is remembered in the visitor's browser.
 - **Save image** (camera, bottom right): saves the current view as a JPEG with any
@@ -89,6 +98,16 @@ Map buttons show only an icon; their name slides out beside them on hover.
 - **Party tab:** groups (each a marker with its own trail colour; *Move*, *Split…*,
   *Rejoin*) and characters (name, race, classes and levels, portrait uploaded or
   linked, description, character sheet link). *Publish party*.
+- **Encounters tab:** events along the party's trails, in campaign order (↑ ↓ to
+  reorder).
+  - **Types:** Combat, Social, Exploration / discovery, Trap, puzzle or hazard, Rest,
+    downtime or trade, and Story / quest milestone.
+  - **Fields:** an optional title, the group, the spot, the players involved and what
+    happened (including the outcome). Combat adds enemies (name, description, picture);
+    the other types add a photo. Pictures are uploaded or linked.
+  - **Placing:** a new encounter starts where its group stands; *Pick on the trail*
+    moves it to the nearest point of the trail you click.
+  - **DM notes** on each encounter stay private. *Publish encounters*.
 - **Factions tab:** factions and kingdoms with a colour, an edge (dashed or soft blur,
   with its own blur width) and one or more areas (draw one, or copy a place's
   outline). A faction can be hidden from players. *Publish factions*.
@@ -179,7 +198,7 @@ welcome/  credits/         Static pages
 world/                     The world map
   index.html                 page; calls renderMap()
   renderMap.js               map, places, side panel, location map pop-up
-  measure.js  search.js  party.js  factions.js  save-view.js    one tool each
+  measure.js  search.js  party.js  encounters.js  factions.js  save-view.js    one tool each
 explore/                   Explore page (explore.js, explore.css)
 history/                   History page
   history.js                 eras, events, linked lore
@@ -214,12 +233,15 @@ the bottom.
 | `worlds/<World>/history.json` | `{ title, world, eras: [ { id, name, span, summary, events: [ { id, year, title, body } ] } ] }`. `body` and `summary` hold a few safe HTML tags. |
 | `worlds/<World>/party.json` | `{ groups: [ { id, label, color, location, route, members, mergedInto? } ], characters: [ { id, name, race, classes: [ { name, level } ], description, link, portrait } ] }`. Older one-group files (`{ label, location, route }`) still read. |
 | `worlds/<World>/party/<id>.<ext>` | Uploaded portraits (at most 512 px on the long side). |
+| `worlds/<World>/encounters.json` | `{ encounters: [ { id, type, title, group, location, players: [character id], description, picture?, enemies?: [ { id, name, description, picture } ] } ] }` in campaign order (the first is encounter 1). `type` is a key of `ENCOUNTER_TYPES` (`regions.js`); combat has `enemies`, the rest a `picture`. |
+| `worlds/<World>/encounters/<encounter id>/<slot>.<ext>` | Uploaded encounter pictures (at most 1024 px): `photo`, or an enemy's id. |
 | `worlds/<World>/factions.json` | `{ factions: [ { id, name, color, edge?: "soft", blur?, areas: [ring,…] } ] }` |
 | `worlds/<World>/locations/<Place>.<ext>` | Location map pictures, named exactly like the place. |
 | `worlds/<World>/History of <World>.docx` | The Word history the History page was built from. |
 | `Documents/<World>/dm-notes.json` | `{ "<place key>": "note" }` (private) |
 | `Documents/<World>/hidden-places.json` | Same shape as places.json, for hidden places (private) |
 | `Documents/<World>/hidden-factions.json` | Same shape as factions.json, for secret factions (private) |
+| `Documents/<World>/encounter-notes.json` | `{ "<encounter id>": "note" }` (private) |
 
 ## Code reference
 
@@ -248,6 +270,7 @@ of them. Globals are listed with the file that defines them.
   filled in automatically.
 - `hoverLabel(button, text, side, anchor)`: the label that slides out beside a map
   button; returns `{ set(text) }`.
+- `ENCOUNTER_TYPES`: the kinds of encounter and their names.
 
 **`dm-login.js`**: the DM login corner and `window.DMAuth`.
 - `DMAuth.loggedIn()`, `DMAuth.login(text)`, `DMAuth.onChange(fn)`.
@@ -273,12 +296,20 @@ with a notice.
   - `collapseSidebar()`, `setPlaceInAddress(key)`, `flashPlace(layer)`;
   - the location map pop-up: `findLocationImage`, `openLocationMap(title, url, { picture })`,
     `fitLocationMap`, `zoomLocationMap`, `wireLocationZoom`, `closeLocationMap`;
-  - `openPicture(title, url)`: party portraits in a fixed 240×300 frame under the
-    search button.
+  - `openPicture(title, url)`: party portraits and enemy pictures in a fixed 240×300
+    frame under the search button;
+  - `onSidebarLeave(fn)`: whoever filled the side panel hears when it's replaced or
+    closed (the encounter markers hide then).
 - **`measure.js`**: `MeasureTool.add(map, region)`, `MeasureTool.active`.
 - **`search.js`**: `MapSearch.add(map, places, openPlace)`.
 - **`party.js`**: `PartyLayer.add(map, region, { showInSidebar, openPicture })`,
-  `PartyLayer.hidden()`, `PartyLayer.groups()`.
+  `PartyLayer.hidden()`, `PartyLayer.groups()`, `PartyLayer.characters()`.
+- **`encounters.js`**: `EncounterLog.add(map, region, { showInSidebar, onSidebarLeave,
+  openPicture, openPhoto, linkLore })`, called once the party has loaded.
+  - `openList()`: the list and its group filter;
+  - `openOne(e)`: one encounter, with Previous / Next;
+  - `lineOf(group)`: a group plus every group that rejoined it;
+  - `showMarkers()` / `hideMarkers()`.
 - **`factions.js`**: `FactionLayer.add(map, region, world)`, `FactionLayer.shown()`, and
   `blurWidth` / `blurRadius` (shared with save-view).
 - **`save-view.js`**: `SaveView.add(map, region, world, shownFactions)`,
@@ -318,6 +349,12 @@ with a notice.
   - `groupCard`, `splitPanel`, `charRow`, `charForm`, `drawMap`.
   - `shrink()`: portraits down to 512 px.
   - `fromFile()`: reads old and new party.json.
+- **`encounters.js`**: `EncounterTool` (`active` while picking a spot, `unpublished()`,
+  `unlockNotes(notes)`).
+  - `row`, `form`, `pictureField`, `drawMap`;
+  - `snapToTrail(point, trail)`: the nearest point on a group's trail;
+  - `shrink()`: pictures down to 1024 px.
+  - Reads the groups and characters from `PartyTool.state()`.
 - **`factions.js`**: `FactionTool` (`active`, `unpublished()`, `unlockHidden(list)`).
   - `card`, `drawMap`, `setDrawing`, `finishArea`.
 
@@ -349,18 +386,19 @@ except `dm-login` needs the DM's `session` (`checkAuth`). Shared code is in
 | Function | Body | What it does |
 |---|---|---|
 | `dm-login` | `{ password }` | → `{ session, expires }`. Wrong password: 5-minute lock. |
-| `dm-notes` | `{ world }` | → `{ notes, hidden, factions }`: the world's private data. |
+| `dm-notes` | `{ world }` | → `{ notes, hidden, factions, encounterNotes }`: the world's private data. |
 | `upload-places` | `{ world, places, dmNotes, privateIncluded }` | Checks every place; public ones → `places.json`, hidden ones → `hidden-places.json`, notes → `dm-notes.json`. Only changed files are committed. |
 | `location-image` | `{ world, place, action: "upload" \| "remove", image? }` | One place's location map picture. |
 | `party` | `{ world, party, portraits }` | `party.json` and uploaded portraits; unused portraits are removed. |
 | `factions` | `{ world, factions, privateIncluded }` | Public → `factions.json`, secret → `hidden-factions.json`. |
+| `encounters` | `{ world, encounters, pictures, notes, privateIncluded }` | `encounters.json`, uploaded pictures (unused ones removed) and `encounter-notes.json`. |
 | `upload-history` | `{ world, history, docxBase64? }` | `history.json` and the Word file. |
 | `manage-regions` | `{ action, … }` | `create`, `rename`, `map` (with `rescale`), `scale`, `delete`. |
 
 On `manage-regions`:
 - **rename** moves the world's folder and its private files;
-- **map with `rescale`** stretches places, hidden places, the party, factions and the
-  scale to the new map size;
+- **map with `rescale`** stretches places, hidden places, the party, encounters,
+  factions and the scale to the new map size;
 - **delete** keeps the Word history and archives the private data in
   `Documents/<World>/Deleted <date>/`, so a new world given the same name starts empty.
 
@@ -399,7 +437,7 @@ the Netlify Functions, so they only work on Netlify (or with `netlify dev`).
 
 - A hidden place's **location map** picture is a public file (anyone who guesses its
   address can open it). Add it when the place is revealed if the picture is a spoiler.
-- Right after publishing the **party** or **factions**, reopening the editor can show
+- Right after publishing the **party**, **factions** or **encounters**, reopening the editor can show
   the previous version for a minute or two, until Netlify has redeployed (places and
   history wait for the new version; these don't yet).
 - A world added in Manage regions has no Word history file until one is uploaded.
@@ -416,5 +454,6 @@ Marked `PLANNED:` in the code where they would go:
 | Party and factions wait for a fresh publish like places do | `freshness.js` |
 | Undo for Delete in the editor | `editor/editor.js` |
 | Separate logins (co-DMs) | `dm-login.js` |
+| A link to one encounter (`?encounter=3`) | `world/encounters.js` |
 | Integrity check for Leaflet.draw | `editor/index.html` |
 | The faint world-map picture behind the header (file missing) | `style.css` |
