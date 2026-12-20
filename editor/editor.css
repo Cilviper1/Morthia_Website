@@ -459,6 +459,11 @@
 .party-card-head { display: flex; gap: 6px; align-items: center; }
 .editor-page .party-card .party-name, .editor-page .party-split .party-name { flex: 1; min-width: 0; background: var(--navy-700); }
 .editor-page .party-x { flex: none; width: 32px; height: 32px; padding: 0; }
+.party-colour { flex: none; width: 32px; height: 32px; padding: 0; background: none; border: none; border-radius: var(--radius); cursor: pointer; }
+.party-colour::-webkit-color-swatch-wrapper { padding: 2px; }
+.party-colour::-webkit-color-swatch { border: 1px solid rgba(0, 0, 0, 0.4); border-radius: 4px; }
+.party-past-row .party-colour { width: 26px; height: 26px; }
+.party-past-row span { flex: 1; }
 .party-card-info { margin: 6px 0 0; font-size: 0.82rem; color: var(--text-dim); }
 .party-card.selected .party-actions { margin-top: 8px; }
 .editor-page .party-actions .party-rejoin { flex: 1; min-width: 120px; width: auto; padding: 5px 8px; font-size: 0.85rem; background: var(--navy-700); }

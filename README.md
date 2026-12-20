@@ -144,7 +144,8 @@ points along a route to see its length and the travel time at D&D 5e paces
 - **The party:** set in the editor's Party tab. **Characters** have a name, race, class(es)
   and levels, a portrait (an uploaded picture, stored in `worlds/<World>/party/`, or a link)
   and a short description and character sheet link (e.g. D&D Beyond). **Groups** are markers
-  on the map: choose one, turn on Move and click the map (each click extends its trail);
+  on the map, each with a trail colour (the swatch on its card): choose one, turn on Move
+  and click the map (each click extends its trail);
   "Split…" sends some members off from where the group stands, and "Rejoin" merges a group
   back into another (its trail stays). "Publish party" saves `worlds/<World>/party.json`.
   On the map, clicking a group lists its members; the Party button (flag) flies to the

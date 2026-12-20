@@ -88,7 +88,7 @@ const SaveView = (() => {
       if (trail.length > 1) {
         ctx.beginPath();
         trail.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
-        ctx.strokeStyle = '#ffd166';
+        ctx.strokeStyle = g.color || '#ffd166';
         ctx.globalAlpha = g.merged ? 0.6 : 0.9;
         ctx.lineWidth = 3;
         ctx.lineCap = 'round';

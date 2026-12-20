@@ -1,5 +1,5 @@
 // The party on a world map, from worlds/<World>/party.json (set in the editor's Party tab):
-// one ⚑ marker per group with its name, and each group's trail (dashed). Groups that split
+// one ⚑ marker per group with its name, and each group's trail (dashed, in the group's colour). Groups that split
 // off branch from where they left; groups that rejoined keep their trail, with no marker.
 // Clicking a group opens its members in the side panel: portrait, name, race, class(es)
 // and level, a short description and a link to their character sheet.
@@ -12,6 +12,7 @@
 // Older party.json files ({ label, location, route }) read as a single group.
 
 const PartyLayer = (() => {
+  const TRAIL = '#ffd166';   // a trail's colour unless the DM chose one (editor's Party tab)
   let hidden = false;
   let groups = [];        // the groups, as read (mergedInto: rejoined another, trail only)
   let characters = {};    // id -> character
@@ -20,7 +21,7 @@ const PartyLayer = (() => {
     if (saved && Array.isArray(saved.groups)) {
       return {
         groups: saved.groups.filter((g) => g && Array.isArray(g.location)).map((g) => ({
-          id: String(g.id), label: g.label || 'The party', location: g.location,
+          id: String(g.id), label: g.label || 'The party', color: /^#[0-9a-f]{6}$/i.test(g.color || '') ? g.color : TRAIL, location: g.location,
           route: Array.isArray(g.route) ? g.route : [], members: Array.isArray(g.members) ? g.members.map(String) : [],
           merged: !!g.mergedInto,
         })),
@@ -28,7 +29,7 @@ const PartyLayer = (() => {
       };
     }
     if (saved && Array.isArray(saved.location)) {
-      return { groups: [{ id: 'g-party', label: saved.label || 'The party', location: saved.location, route: Array.isArray(saved.route) ? saved.route : [], members: [], merged: false }], characters: [] };
+      return { groups: [{ id: 'g-party', label: saved.label || 'The party', color: TRAIL, location: saved.location, route: Array.isArray(saved.route) ? saved.route : [], members: [], merged: false }], characters: [] };
     }
     return { groups: [], characters: [] };
   }
@@ -112,7 +113,7 @@ const PartyLayer = (() => {
     for (const g of groups) {
       if (g.route.length) {
         layers.push(L.polyline([...g.route, g.location], {
-          color: '#ffd166', weight: 3, opacity: g.merged ? 0.6 : 0.9, dashArray: '2 8', lineCap: 'round', interactive: false,
+          color: g.color, weight: 3, opacity: g.merged ? 0.6 : 0.9, dashArray: '2 8', lineCap: 'round', interactive: false,
         }));
       }
       if (g.merged) continue;
@@ -193,6 +194,6 @@ const PartyLayer = (() => {
   return {
     add,
     hidden: () => hidden,
-    groups: () => groups.map((g) => ({ label: g.label, location: g.location, route: g.route, merged: g.merged })),
+    groups: () => groups.map((g) => ({ label: g.label, color: g.color, location: g.location, route: g.route, merged: g.merged })),
   };
 })();

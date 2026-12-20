@@ -4,8 +4,8 @@
 //
 // POST JSON: { password, world, party, portraits }
 //   party: {
-//     groups: [{ id, label, location: [lat, lng] | null, route: [[lat, lng], ...],
-//                members: [character id, ...], mergedInto?: group id }],
+//     groups: [{ id, label, color: "#rrggbb" (its trail), location: [lat, lng] | null,
+//                route: [[lat, lng], ...], members: [character id, ...], mergedInto?: group id }],
 //     characters: [{ id, name, race, classes: [{ name, level }], description,
 //                    link (https, e.g. D&D Beyond), portrait }],
 //   }
@@ -93,7 +93,9 @@ function cleanGroup(g, n) {
   if (route.some((x) => !x)) return `"${label}": its trail has a point that isn't a pair of numbers`;
   if (!Array.isArray(g.members || [])) return `"${label}": its members must be a list`;
   const members = [...new Set((g.members || []).map(String))];
-  const out = { id, label, location, route, members };
+  const color = g.color == null || g.color === '' ? null : String(g.color).toLowerCase();
+  if (color !== null && !/^#[0-9a-f]{6}$/.test(color)) return `"${label}": its trail colour must look like #ffd166`;
+  const out = { id, label, ...(color ? { color } : {}), location, route, members };
   if (g.mergedInto != null) out.mergedInto = String(g.mergedInto);
   return out;
 }

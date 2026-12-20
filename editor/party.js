@@ -1,5 +1,6 @@
 // Map editor: the Party tab - the party's characters and the groups they travel in.
-//   Groups: each is a marker on the map with its own trail. Choose a group and turn on
+//   Groups: each is a marker on the map with its own trail, in a colour you choose (kept
+//   when a group rejoins another). Choose a group and turn on
 //   "Move": each click on the map moves it there and extends its trail. "Split" sends some
 //   members off from where the group stands (their new trail starts there); "Rejoin"
 //   merges a group into another (its trail stays, ending where they met).
@@ -13,6 +14,10 @@
 
 const PartyTool = (() => {
   const SAVE_URL = '/.netlify/functions/party';
+  const TRAIL = '#ffd166';   // the first group's trail colour
+  // colours offered to new and split groups, so their trails are easy to tell apart
+  const TRAIL_COLOURS = ['#ffd166', '#ff7b72', '#7ee0a8', '#79c0ff', '#d2a8ff', '#ffa657', '#f778ba', '#e6edf3'];
+  const freeColour = () => TRAIL_COLOURS.find((c) => !party.groups.some((g) => !g.mergedInto && g.color === c)) || TRAIL_COLOURS[party.groups.length % TRAIL_COLOURS.length];
   const PORTRAIT_SIZE = 512;   // longest side of an uploaded portrait, in pixels
   const el = (id) => document.getElementById(id);
   const status = el('partyStatus');
@@ -55,7 +60,7 @@ const PartyTool = (() => {
   function snapshot() {
     return JSON.stringify({
       groups: party.groups.map((g) => ({
-        id: g.id, label: (g.label || '').trim() || 'The party', location: g.location, route: g.route, members: g.members,
+        id: g.id, label: (g.label || '').trim() || 'The party', color: g.color || TRAIL, location: g.location, route: g.route, members: g.members,
         ...(g.mergedInto ? { mergedInto: g.mergedInto } : {}),
       })),
       characters: party.characters.map((c) => ({
@@ -99,7 +104,7 @@ const PartyTool = (() => {
       const on = g.id === selected;
       if (pts.length > 1) {
         layers.push(L.polyline(pts, {
-          color: '#ffd166', weight: on ? 4 : 3, opacity: g.mergedInto ? 0.6 : 0.9, dashArray: '2 8', lineCap: 'round', interactive: false,
+          color: g.color || TRAIL, weight: on ? 4 : 3, opacity: g.mergedInto ? 0.6 : 0.9, dashArray: '2 8', lineCap: 'round', interactive: false,
         }).addTo(map));
       }
       if (g.location && !g.mergedInto) {
@@ -149,6 +154,7 @@ const PartyTool = (() => {
     name.setAttribute('aria-label', 'Group name');
     name.addEventListener('input', () => { g.label = name.value; drawMap(); showStatus(); });
     name.addEventListener('focus', () => { if (selected !== g.id) select(g.id, name); });
+    const colour = trailColour(g);
     const del = h('button', 'btn btn-secondary btn-small party-x', '✕');
     del.type = 'button';
     del.title = 'Remove this group (its members stay in the party)';
@@ -158,7 +164,7 @@ const PartyTool = (() => {
       if (selected === g.id) { selected = active()[0]?.id || null; setMoving(false); }
       render();
     });
-    head.append(name, del);
+    head.append(colour, name, del);
     card.append(head);
 
     const where = g.location ? whereIs(g.location) : null;
@@ -223,6 +229,17 @@ const PartyTool = (() => {
     return card;
   }
 
+  // A colour swatch that sets a group's trail colour
+  function trailColour(g) {
+    const input = h('input', 'party-colour');
+    input.type = 'color';
+    input.value = g.color || TRAIL;
+    input.title = 'Trail colour';
+    input.setAttribute('aria-label', `${g.label || 'Group'} trail colour`);
+    input.addEventListener('input', () => { g.color = input.value; drawMap(); showStatus(); });
+    return input;
+  }
+
   function splitPanel(g) {
     const box = h('div', 'party-split');
     box.append(h('p', 'party-hint', 'Who splits off? They start a new group here, with their own trail.'));
@@ -246,7 +263,7 @@ const PartyTool = (() => {
       const leaving = g.members.filter((m) => splitting.chosen.has(m));
       if (!leaving.length || leaving.length === g.members.length) return;
       const label = name.value.trim() || leaving.map((m) => charById(m)?.name).filter(Boolean).join(' & ').slice(0, 60) || 'Split group';
-      const fresh = { id: newId('g'), label, location: g.location, route: [], members: leaving };
+      const fresh = { id: newId('g'), label, color: freeColour(), location: g.location, route: [], members: leaving };
       g.members = g.members.filter((m) => !splitting.chosen.has(m));
       party.groups.push(fresh);
       splitting = null;
@@ -271,7 +288,7 @@ const PartyTool = (() => {
   }
 
   el('partyAddGroupBtn').addEventListener('click', () => {
-    const g = { id: newId('g'), label: active().length ? 'New group' : 'The party', location: null, route: [], members: [] };
+    const g = { id: newId('g'), label: active().length ? 'New group' : 'The party', color: freeColour(), location: null, route: [], members: [] };
     party.groups.push(g);
     selected = g.id;
     setMoving(true);
@@ -482,7 +499,7 @@ const PartyTool = (() => {
     el('partyPast').hidden = !past.length;
     el('partyPastList').replaceChildren(...past.map((g) => {
       const row = h('div', 'party-past-row');
-      row.append(h('span', null, `${g.label || 'A group'} → rejoined ${groupById(g.mergedInto)?.label || 'the party'}`));
+      row.append(trailColour(g), h('span', null, `${g.label || 'A group'} → rejoined ${groupById(g.mergedInto)?.label || 'the party'}`));
       const x = button('Remove trail', null, () => { party.groups = party.groups.filter((y) => y !== g); render(); });
       row.append(x);
       return row;
@@ -568,7 +585,7 @@ const PartyTool = (() => {
     if (saved && Array.isArray(saved.groups)) {
       return {
         groups: saved.groups.map((g) => ({
-          id: String(g.id), label: g.label || 'The party', location: g.location || null,
+          id: String(g.id), label: g.label || 'The party', color: /^#[0-9a-f]{6}$/i.test(g.color || '') ? g.color.toLowerCase() : TRAIL, location: g.location || null,
           route: Array.isArray(g.route) ? g.route : [], members: Array.isArray(g.members) ? g.members.map(String) : [],
           ...(g.mergedInto ? { mergedInto: String(g.mergedInto) } : {}),
         })),
@@ -580,7 +597,7 @@ const PartyTool = (() => {
       };
     }
     if (saved && (saved.location || (Array.isArray(saved.route) && saved.route.length))) {
-      return { groups: [{ id: 'g-party', label: saved.label || 'The party', location: saved.location || null, route: saved.route || [], members: [] }], characters: [] };
+      return { groups: [{ id: 'g-party', label: saved.label || 'The party', color: TRAIL, location: saved.location || null, route: saved.route || [], members: [] }], characters: [] };
     }
     return { groups: [], characters: [] };
   }
