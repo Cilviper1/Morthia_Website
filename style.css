@@ -982,6 +982,13 @@ body:not(.app-page) { padding-bottom: 36px; }
    top and right), with a full frame since it isn't against the side panel */
 .location-map-overlay.picture { align-items: flex-start; }
 .location-map-overlay.picture .location-map-card { border-right: 1px solid var(--line); border-radius: 6px; }
+/* exactly as wide as its 240px frame (+ border), so the bar is tightened to fit */
+.location-map-overlay.picture .location-map-card { width: 242px; }
+.location-map-overlay.picture .location-map-bar { gap: 4px; padding: 6px 4px 6px 10px; font-size: 1.15rem; }
+.location-map-overlay.picture .location-map-zoom { flex: 0 0 auto; gap: 0; font-size: 0.82rem; }
+.location-map-overlay.picture .location-map-tool { min-width: 24px; padding: 3px 4px; }
+.location-map-overlay.picture .location-map-level { min-width: 2.8em; }
+.location-map-overlay.picture .location-map-close { flex: 0 0 auto; padding: 4px 6px; }
 
 .location-map-close {
   font-size: 1.2rem;

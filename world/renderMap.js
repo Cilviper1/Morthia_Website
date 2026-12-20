@@ -65,10 +65,12 @@ function closeLocationMap() {
 // from fit (1x) up to 4x, or further if that's what it takes to see the picture's full detail.
 // Scroll wheel / pinch / double-click / the - + Fit buttons zoom; dragging moves it.
 const LOCATION_ZOOM_AT_LEAST = 4;
-// A character picture is shown no bigger than this (about the size of Blip-Blop's); bigger ones
-// are fitted inside it, keeping their shape, and zoom shows their detail
-const PORTRAIT_MAX = { w: 240, h: 300 };
-let locZoom = null;          // { zoomable, max, z, x, y, w, h } while a pop-up is open
+// A character picture always gets a frame this size. Bigger pictures are fitted inside it,
+// keeping their shape, smaller ones keep their own size; either way it's centred, and zoom
+// shows the detail.
+const PORTRAIT_FRAME = { w: 240, h: 300 };
+let locZoom = null;          // { zoomable, max, z, x, y, w, h, fw, fh } while a pop-up is open
+                             // (w, h: picture at 1x; fw, fh: its frame)
 let locationDragged = false; // a drag just ended, so the click it makes doesn't close the pop-up
 
 // Scale the image so the whole pop-up fits inside the map area, keeping its shape
@@ -80,16 +82,18 @@ function fitLocationMap() {
   if (!img.naturalWidth) return;
   placePicture();
   const portrait = locationPopup.classList.contains("picture");
-  const maxW = Math.min(locationPopup.clientWidth - 2, portrait ? PORTRAIT_MAX.w : Infinity);
-  const maxH = Math.min(locationPopup.clientHeight - bar.offsetHeight - 2, portrait ? PORTRAIT_MAX.h : Infinity);
+  const maxW = Math.min(locationPopup.clientWidth - 2, portrait ? PORTRAIT_FRAME.w : Infinity);
+  const maxH = Math.min(locationPopup.clientHeight - bar.offsetHeight - 2, portrait ? PORTRAIT_FRAME.h : Infinity);
   const scale = Math.min(1, maxW / img.naturalWidth, maxH / img.naturalHeight);
   const w = Math.floor(img.naturalWidth * scale);
   const h = Math.floor(img.naturalHeight * scale);
-  view.style.width = `${w}px`;
-  view.style.height = `${h}px`;
+  const fw = portrait ? Math.floor(maxW) : w;
+  const fh = portrait ? Math.floor(maxH) : h;
+  view.style.width = `${fw}px`;
+  view.style.height = `${fh}px`;
   // Only maps shown smaller than they really are can be zoomed; a portrait always can
   const zoomable = scale < 0.98 || portrait;
-  locZoom = { zoomable, max: zoomable ? Math.max(LOCATION_ZOOM_AT_LEAST, 1 / scale) : 1, z: 1, x: 0, y: 0, w, h };
+  locZoom = { zoomable, max: zoomable ? Math.max(LOCATION_ZOOM_AT_LEAST, 1 / scale) : 1, z: 1, x: 0, y: 0, w, h, fw, fh };
   locationPopup.querySelector(".location-map-card").classList.toggle("zoomable", zoomable);
   locationPopup.querySelector(".location-map-zoom").hidden = !zoomable;
   applyLocationZoom();
@@ -99,9 +103,11 @@ window.addEventListener("resize", fitLocationMap);
 function applyLocationZoom() {
   if (!locationPopup || !locZoom) return;
   const z = locZoom;
-  // keep the picture covering the whole frame
-  z.x = Math.min(0, Math.max(z.w - z.w * z.z, z.x));
-  z.y = Math.min(0, Math.max(z.h - z.h * z.z, z.y));
+  // keep the picture covering the frame; along a side where it's smaller than the frame
+  // (a portrait), keep it in the middle
+  const W = z.w * z.z, H = z.h * z.z;
+  z.x = W <= z.fw ? (z.fw - W) / 2 : Math.min(0, Math.max(z.fw - W, z.x));
+  z.y = H <= z.fh ? (z.fh - H) / 2 : Math.min(0, Math.max(z.fh - H, z.y));
   const img = locationPopup.querySelector("img");
   // drawn at the zoomed size (not stretched), so it stays sharp
   img.style.width = `${z.w * z.z}px`;
@@ -120,7 +126,7 @@ function zoomLocationMap(level, px, py) {
   const z = locZoom;
   if (!z || !z.zoomable) return;
   const next = Math.min(z.max, Math.max(1, level));
-  if (px === undefined) { px = z.w / 2; py = z.h / 2; }
+  if (px === undefined) { px = z.fw / 2; py = z.fh / 2; }
   z.x = px - ((px - z.x) * next) / z.z;
   z.y = py - ((py - z.y) * next) / z.z;
   z.z = next;
