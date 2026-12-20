@@ -82,6 +82,11 @@ const FactionLayer = (() => {
     const title = document.createElement('div');
     title.className = 'faction-panel-title';
     title.textContent = 'Factions & kingdoms';
+    // how many are on the map, beside the heading (the button keeps one width, so the list never moves)
+    const count = document.createElement('span');
+    count.className = 'faction-count';
+    title.append(count);
+    button.textContent = '⛨ Factions';
     const rows = document.createElement('div');
     rows.className = 'faction-rows';
     const checks = {};
@@ -141,7 +146,8 @@ const FactionLayer = (() => {
         if (!on && there) map.removeLayer(layer);
       }
       visible = list.filter((f) => shown.has(f.id));
-      button.textContent = visible.length ? `⛨ Factions (${visible.length})` : '⛨ Factions';
+      count.textContent = visible.length ? ` (${visible.length})` : '';
+      button.classList.toggle('has-shown', visible.length > 0);
       try { localStorage.setItem(storeKey, JSON.stringify([...shown])); } catch { /* not remembered */ }
     }
 
