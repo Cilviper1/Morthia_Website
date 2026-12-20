@@ -15747,6 +15747,74 @@
         2722.5
       ]
     ],
+    "holes": [
+      [
+        [
+          3489.40263311094,
+          2776
+        ],
+        [
+          3509.395241676996,
+          2838
+        ],
+        [
+          3497.399676537362,
+          2877.5
+        ],
+        [
+          3474.908176686398,
+          2925
+        ],
+        [
+          3464.412057189218,
+          2948.5
+        ],
+        [
+          3443.4198181948595,
+          2938
+        ],
+        [
+          3425.92628569956,
+          2927.5
+        ],
+        [
+          3401.4353402061415,
+          2910
+        ],
+        [
+          3405.933677133504,
+          2872.5
+        ],
+        [
+          3394.937742422173,
+          2854.5
+        ],
+        [
+          3409.9321988467154,
+          2818
+        ],
+        [
+          3419.928503129743,
+          2797
+        ],
+        [
+          3438.921481267497,
+          2762.5
+        ],
+        [
+          3449.9174159788276,
+          2742.5
+        ],
+        [
+          3454.9155681203415,
+          2734
+        ],
+        [
+          3468.910394116581,
+          2763.5
+        ]
+      ]
+    ],
     "type": "Forest",
     "region": "Morheim",
     "description": "A wide forest named for the old royal house, lying south-west of Korthal between Fort Arteron, to the west, and Lyric, to the south. Its timber feeds Lyric's lumber trade, and the old royal hunting lodges within it have long since fallen to ruin.\n\nElvene lies to the north-east.\n\nThe largest of the ruined lodges was the Mad King's favourite retreat, and stories say Arteron buried part of his treasury beneath it before his fall. Treasure hunters have dug the site bare for eight centuries, though some claim the real vault lies under a different lodge entirely."
@@ -39845,5 +39913,57 @@
     "type": "Island(s)",
     "region": "Yuntas-Mire",
     "description": "A small island group off the Fiery Coast, south of Mire'Seil, named for the red glow of its rocks at sunset."
+  },
+  "Mission Mountains": {
+    "place": "Mission Mountains",
+    "coords": [
+      [
+        3455.415383334493,
+        2725.5
+      ],
+      [
+        3470.409839759035,
+        2755
+      ],
+      [
+        3495.900415680757,
+        2773.5
+      ],
+      [
+        3510.894872105299,
+        2825.5
+      ],
+      [
+        3516.3928394609643,
+        2842.5
+      ],
+      [
+        3469.9100245448835,
+        2955.5
+      ],
+      [
+        3394.937742422173,
+        2917
+      ],
+      [
+        3398.436448921233,
+        2872.5
+      ],
+      [
+        3389.939590280659,
+        2849.5
+      ],
+      [
+        3406.4334923476554,
+        2809
+      ],
+      [
+        3431.924068269377,
+        2755
+      ]
+    ],
+    "type": "Mountain",
+    "region": "Morheim",
+    "description": "Nestled in the Arteron Woods, the Mission Mountains are a small range split in two by the Arteron River. The mountains are known to be rich in ore like iron and silver, however few have success in mining due to the abundance of trolls and goblins that inhabit the region.\n\nLocal historians say the mountains were named after Dexter Mission, a well-known explorer who went missing decades back. He's presumed dead."
   }
 }
