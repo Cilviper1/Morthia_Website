@@ -29393,26 +29393,82 @@
   },
   "Angel's Route": {
     "place": "Angel's Route",
-    "type": "Travel Route",
-    "region": "OAR",
     "coords": [
       [
-        2651,
-        6491
+        2628.401709181697,
+        6450.5
       ],
       [
-        2651,
-        6670
+        2629.901154824151,
+        6493
       ],
       [
-        2615,
-        6670
+        2636.8985678222707,
+        6566.5
       ],
       [
-        2615,
-        6491
+        2656.3913611741755,
+        6612.5
+      ],
+      [
+        2670.8860023845664,
+        6653.5
+      ],
+      [
+        2669.386556742112,
+        6667.5
+      ],
+      [
+        2650.89339381851,
+        6672.5
+      ],
+      [
+        2639.897459107179,
+        6676.5
+      ],
+      [
+        2633.399861323211,
+        6655.5
+      ],
+      [
+        2617.9055896845175,
+        6621.5
+      ],
+      [
+        2605.9100245448835,
+        6591.5
+      ],
+      [
+        2594.9140898335527,
+        6539
+      ],
+      [
+        2593.414644191099,
+        6511.5
+      ],
+      [
+        2591.915198548644,
+        6499
+      ],
+      [
+        2591.415383334493,
+        6467.5
+      ],
+      [
+        2597.41316590431,
+        6441
+      ],
+      [
+        2611.9078071147005,
+        6428.5
+      ],
+      [
+        2627.402078753394,
+        6430
       ]
     ],
+    "type": "Travel Route",
+    "region": "OAR",
     "description": "A sea route east of Meera, linking Angelfer Island, MesaPort and Far Water. Merchant ships favour it for its calm water.\n\nThe route is marked by white buoys and lighthouses kept by the Republic, and its waters are patrolled by the Meera Trading Company. A berth on a Company ship costs about ten silver from Angelfer Island to Far Water, and passengers are guaranteed safe passage or their fare back."
   },
   "The Meerilian Islands": {
