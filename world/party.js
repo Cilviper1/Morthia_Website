@@ -137,7 +137,6 @@ const PartyLayer = (() => {
     button.className = 'measure-btn icon-only party-btn';
     iconLabel(button, 'flag');   // icon only (the welcome page explains it); the name is its tooltip
     button.setAttribute('aria-label', 'Party');
-    const updated = saved && saved.updated ? ` (updated ${saved.updated})` : '';
 
     // In view: one group in the middle of the map (within a few pixels); several all on screen
     function inView() {
@@ -160,9 +159,8 @@ const PartyLayer = (() => {
     function describe() {
       button.classList.toggle('is-off', hidden);
       button.setAttribute('aria-pressed', String(!hidden));
-      button.title = hidden ? `Show ${label} again${updated}`
-        : inView() ? `Hide ${label}${updated}`
-          : `Go to ${label}${updated}`;
+      // the label beside the button says what a click does next
+      if (labelCtl) labelCtl.set(hidden ? `Show ${label} again` : inView() ? `Hide ${label}` : `Go to ${label}`);
     }
     // Glide over to them (a smooth fly, not a jump)
     function goTo() {
@@ -178,15 +176,11 @@ const PartyLayer = (() => {
     });
     map.on('moveend zoomend resize', describe);
     ['dblclick', 'mousedown', 'pointerdown'].forEach((t) => button.addEventListener(t, (e) => e.stopPropagation()));
-    const Control = L.Control.extend({
-      options: { position: 'topleft' },
-      onAdd: () => {
-        const box = document.createElement('div');
-        box.className = 'leaflet-bar measure-control';
-        box.append(button);
-        return box;
-      },
-    });
+    const box = document.createElement('div');
+    box.className = 'leaflet-bar measure-control';
+    box.append(button);
+    const labelCtl = hoverLabel(button, '', 'right', box);
+    const Control = L.Control.extend({ options: { position: 'topleft' }, onAdd: () => box });
     map.addControl(new Control());
     describe();
   }

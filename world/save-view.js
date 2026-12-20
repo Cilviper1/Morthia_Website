@@ -175,13 +175,11 @@ const SaveView = (() => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'measure-btn icon-only save-view-btn';
-    iconLabel(button, 'camera');   // icon only: the name is its tooltip
-    button.title = 'Save image: save what you see as a picture';
+    iconLabel(button, 'camera');   // icon only: its name flows out beside it on hover
     button.setAttribute('aria-label', 'Save image');
     button.addEventListener('click', async () => {
       button.disabled = true;
       button.textContent = '…';
-      button.title = 'Saving…';
       try {
         const canvas = await render(map, region, shownFactions());
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9));
@@ -195,17 +193,16 @@ const SaveView = (() => {
         link.remove();
         setTimeout(() => URL.revokeObjectURL(url), 10000);
         button.textContent = '✓';
-        button.title = 'Saved';
       } catch (err) {
         console.error(err);
         button.textContent = '✕';
-        button.title = "Couldn't save the picture";
       }
-      setTimeout(() => { iconLabel(button, 'camera'); button.title = 'Save image: save what you see as a picture'; button.disabled = false; }, 1800);
+      setTimeout(() => { iconLabel(button, 'camera'); button.disabled = false; }, 1800);
     });
     const box = document.createElement('div');
     box.className = 'leaflet-bar measure-control';
     box.append(button);
+    hoverLabel(button, 'Save image', 'left', box);
     ['click', 'dblclick', 'mousedown', 'pointerdown', 'wheel'].forEach((t) => box.addEventListener(t, (e) => e.stopPropagation()));
     const Control = L.Control.extend({ options: { position: 'bottomright' }, onAdd: () => box });
     map.addControl(new Control());

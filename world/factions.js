@@ -81,7 +81,6 @@ const FactionLayer = (() => {
     button.type = 'button';
     button.className = 'measure-btn icon-only faction-btn';
     button.setAttribute('aria-expanded', 'false');
-    button.title = 'Factions and kingdoms: show their areas of influence';
     const panel = document.createElement('div');
     panel.className = 'faction-panel';
     panel.hidden = true;
@@ -141,6 +140,7 @@ const FactionLayer = (() => {
     close.addEventListener('click', () => open(false));
     panel.append(close, title, rows, buttons);
     box.append(button, panel);
+    hoverLabel(button, 'Factions & kingdoms', 'right', box);   // hidden while the list is open
     // clicks inside shouldn't reach the map
     ['click', 'dblclick', 'mousedown', 'wheel', 'pointerdown', 'touchstart'].forEach((t) => box.addEventListener(t, (e) => e.stopPropagation()));
 

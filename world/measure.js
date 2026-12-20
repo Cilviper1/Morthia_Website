@@ -152,15 +152,15 @@ const MeasureTool = (() => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'measure-btn icon-only';
-    iconLabel(button, 'ruler');   // icon only: the name is its tooltip
+    iconLabel(button, 'ruler');   // icon only: its name flows out beside it on hover
     button.setAttribute('aria-label', 'Measure');
-    button.title = `Measure a distance (${sc.distance} ${unitShort} per ${format(sc.mapUnits)} map units)`;
     button.setAttribute('aria-pressed', 'false');
     button.addEventListener('click', (e) => { e.stopPropagation(); setActive(!active); });
     ['dblclick', 'mousedown', 'pointerdown'].forEach((t) => button.addEventListener(t, (e) => e.stopPropagation()));
     const box = document.createElement('div');
     box.className = 'leaflet-bar measure-control';
     box.append(button);
+    hoverLabel(button, 'Measure distance', 'right', box);
     const Control = L.Control.extend({ options: { position: 'topleft' }, onAdd: () => box });
     map.addControl(new Control());
     // Controls stack in the order they're added, and others may come first:

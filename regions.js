@@ -258,3 +258,27 @@ if (typeof document !== 'undefined') {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => fillIcons());
   else fillIcons();
 }
+
+// ---------- Map button labels ----------
+// A label that flows out of an icon-only map button on hover (or keyboard focus), styled
+// like the buttons: to the right for buttons on the left of the map, to the left for those
+// on the right. hoverLabel(button, 'Measure distance', 'right', box) puts it in box (the
+// button's container); it stays hidden while the button's own panel is open. Returns
+// { set(text) } for labels that change (the Party button's).
+function hoverLabel(button, text, side = 'right', anchor = button.parentElement) {
+  const label = document.createElement('span');
+  label.className = `map-btn-label to-${side}`;
+  label.setAttribute('aria-hidden', 'true');   // the button's aria-label already names it
+  label.textContent = text;
+  anchor.classList.add('has-map-label');
+  anchor.append(label);
+  const busy = () => button.classList.contains('is-active') || button.getAttribute('aria-expanded') === 'true' || anchor.classList.contains('open');
+  const show = (on) => label.classList.toggle('show', on && !busy());
+  button.addEventListener('mouseenter', () => show(true));
+  button.addEventListener('mouseleave', () => show(false));
+  button.addEventListener('focus', () => { if (button.matches(':focus-visible')) show(true); });
+  button.addEventListener('blur', () => show(false));
+  button.addEventListener('click', () => show(false));
+  button.removeAttribute('title');   // the label replaces the browser's own tooltip
+  return { set(t) { label.textContent = t; } };
+}

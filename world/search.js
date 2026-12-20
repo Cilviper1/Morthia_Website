@@ -46,7 +46,6 @@ const MapSearch = (() => {
     glass.className = 'map-search-icon';
     glass.append(icon('search'));
     toggle.append(glass);
-    toggle.title = 'Find a place (press /)';
     toggle.setAttribute('aria-label', 'Find a place');
     toggle.setAttribute('aria-expanded', 'false');
     const input = document.createElement('input');
@@ -65,6 +64,7 @@ const MapSearch = (() => {
     list.hidden = true;
     field.append(input, toggle);
     box.append(field, list);
+    hoverLabel(toggle, 'Find a place (press /)', 'left', box);   // flows out to the left on hover
     // keep clicks, scrolling and dragging in the box away from the map
     ['click', 'dblclick', 'mousedown', 'pointerdown', 'wheel', 'touchstart'].forEach((t) =>
       box.addEventListener(t, (e) => e.stopPropagation(), { passive: true }));
