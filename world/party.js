@@ -7,7 +7,7 @@
 //   groups shown, not all in view   -> fly to them (one group: centred on it)
 //   groups shown and all in view    -> hide them (markers and trails)
 //   groups hidden                   -> show them again and fly to them
-// Used by renderMap.js: PartyLayer.add(map, region, { showInSidebar }). PartyLayer.hidden()
+// Used by renderMap.js: PartyLayer.add(map, region, { showInSidebar, openPicture }). PartyLayer.hidden()
 // and PartyLayer.groups() tell save-view.js what to draw in a saved picture.
 // Older party.json files ({ label, location, route }) read as a single group.
 
@@ -16,6 +16,7 @@ const PartyLayer = (() => {
   let hidden = false;
   let groups = [];        // the groups, as read (mergedInto: rejoined another, trail only)
   let characters = {};    // id -> character
+  let openPicture = null; // shows a portrait full size (renderMap.js)
 
   function read(saved) {
     if (saved && Array.isArray(saved.groups)) {
@@ -58,15 +59,24 @@ const PartyLayer = (() => {
     if (!members.length) list.append(h('p', 'party-empty', 'No one is listed in this group yet.'));
     for (const c of members) {
       const card = h('article', 'party-member');
-      const pic = h('div', 'party-member-portrait');
       const src = /^https:\/\//.test(c.portrait || '') ? c.portrait : c.portrait ? `${region.folder}${c.portrait}` : '';
+      // A portrait opens full size in the same pop-up as the location maps
+      const pic = h(src && openPicture ? 'button' : 'div', 'party-member-portrait');
       if (src) {
         const img = h('img');
         img.src = src;
         img.alt = `Portrait of ${c.name}`;
         img.loading = 'lazy';
-        img.addEventListener('error', () => { pic.replaceChildren(icon('person')); });
+        img.addEventListener('error', () => {
+          pic.replaceChildren(icon('person'));
+          if (pic.tagName === 'BUTTON') { pic.disabled = true; pic.removeAttribute('aria-label'); }
+        });
         pic.append(img);
+        if (pic.tagName === 'BUTTON') {
+          pic.type = 'button';
+          pic.setAttribute('aria-label', `Show ${c.name}'s portrait`);
+          pic.addEventListener('click', () => openPicture(c.name, src));
+        }
       } else {
         pic.append(icon('person'));
       }
@@ -97,7 +107,8 @@ const PartyLayer = (() => {
     return [title, intro, list];
   }
 
-  async function add(map, region, { showInSidebar } = {}) {
+  async function add(map, region, { showInSidebar, openPicture: showPicture } = {}) {
+    openPicture = showPicture || null;
     let saved = null;
     try {
       const res = await fetch(region.party, { cache: 'no-cache' });

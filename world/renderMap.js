@@ -82,8 +82,8 @@ function fitLocationMap() {
   const h = Math.floor(img.naturalHeight * scale);
   view.style.width = `${w}px`;
   view.style.height = `${h}px`;
-  // Only pictures shown smaller than they really are can be zoomed
-  const zoomable = scale < 0.98;
+  // Only pictures shown smaller than they really are can be zoomed, and never a portrait
+  const zoomable = scale < 0.98 && !locationPopup.classList.contains("no-zoom");
   locZoom = { zoomable, max: zoomable ? Math.max(LOCATION_ZOOM_AT_LEAST, 1 / scale) : 1, z: 1, x: 0, y: 0, w, h };
   locationPopup.querySelector(".location-map-card").classList.toggle("zoomable", zoomable);
   locationPopup.querySelector(".location-map-zoom").hidden = !zoomable;
@@ -211,17 +211,20 @@ function wireLocationZoom(view) {
   view.addEventListener("pointercancel", end);
 }
 
-function openLocationMap(placeName, url) {
+// openLocationMap(title, url, { zoom: false, alt }) shows any picture the same way without
+// zooming: the party's portraits use it.
+function openLocationMap(placeName, url, { zoom: canZoom = true, alt = `Map of ${placeName}` } = {}) {
   closeLocationMap();
   const mapColumn = document.getElementById("map").parentElement;
 
   const overlay = document.createElement("div");
   overlay.className = "location-map-overlay";
+  if (!canZoom) overlay.classList.add("no-zoom");
 
   const card = document.createElement("figure");
   card.className = "location-map-card";
   card.setAttribute("role", "dialog");
-  card.setAttribute("aria-label", `Map of ${placeName}`);
+  card.setAttribute("aria-label", alt);
 
   const bar = document.createElement("figcaption");
   bar.className = "location-map-bar";
@@ -231,7 +234,7 @@ function openLocationMap(placeName, url) {
   const close = document.createElement("button");
   close.type = "button";
   close.className = "location-map-close";
-  close.setAttribute("aria-label", "Close map");
+  close.setAttribute("aria-label", canZoom ? "Close map" : "Close picture");
   close.textContent = "✕";
   close.addEventListener("click", closeLocationMap);
 
@@ -246,14 +249,14 @@ function openLocationMap(placeName, url) {
 
   const view = document.createElement("div");
   view.className = "location-map-view";
-  view.title = "Scroll, pinch or double-click to zoom. Drag to move.";
+  if (canZoom) view.title = "Scroll, pinch or double-click to zoom. Drag to move.";
   const img = document.createElement("img");
   img.draggable = false;
   img.addEventListener("load", fitLocationMap);
   img.src = url;
-  img.alt = `Map of ${placeName}`;
+  img.alt = alt;
   view.append(img);
-  wireLocationZoom(view);
+  if (canZoom) wireLocationZoom(view);
 
   card.append(bar, view);
   overlay.append(card);
@@ -295,7 +298,7 @@ function locationMapButton(placeName) {
 // Close the location map on a click anywhere except the map card itself, or on Escape
 document.addEventListener("click", (e) => {
   if (!locationPopup || locationDragged) return;
-  if (e.target.closest(".location-map-card") || e.target.closest(".location-map-btn")) return;
+  if (e.target.closest(".location-map-card") || e.target.closest(".location-map-btn") || e.target.closest(".party-member-portrait")) return;
   closeLocationMap();
 });
 document.addEventListener("keydown", (e) => {
@@ -367,6 +370,13 @@ function getInfo(info, key) {
 }
 
 // Show other things in the side panel (the party's members, party.js)
+// A party portrait, full size in the pop-up (no zooming). Clicking it again closes it.
+function openPicture(title, url) {
+  if (locationPopup && locationPopup.dataset.picture === url) { closeLocationMap(); return; }
+  openLocationMap(title, url, { zoom: false, alt: `Portrait of ${title}` });
+  locationPopup.dataset.picture = url;
+}
+
 function showInSidebar(...nodes) {
   closeLocationMap();
   setPlaceInAddress(null);
@@ -461,7 +471,7 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
   // Distance measuring, if this map has a scale
   if (typeof MeasureTool !== 'undefined' && currentWorld) MeasureTool.add(map, REGIONS[currentWorld]);
   // The party's position and trail, if the DM has published them (party.js)
-  if (typeof PartyLayer !== 'undefined' && currentWorld) PartyLayer.add(map, REGIONS[currentWorld], { showInSidebar });
+  if (typeof PartyLayer !== 'undefined' && currentWorld) PartyLayer.add(map, REGIONS[currentWorld], { showInSidebar, openPicture });
 
   // Open a place: its details, zoomed to and briefly outlined
   loreIndex = placeNameIndex(placesInfo);
