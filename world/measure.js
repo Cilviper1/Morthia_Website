@@ -160,7 +160,7 @@ const MeasureTool = (() => {
     const box = document.createElement('div');
     box.className = 'leaflet-bar measure-control';
     box.append(button);
-    hoverLabel(button, 'Measure distance', 'right', box);
+    hoverLabel(button, 'Measure', 'right', box);
     const Control = L.Control.extend({ options: { position: 'topleft' }, onAdd: () => box });
     map.addControl(new Control());
     // Controls stack in the order they're added, and others may come first:

@@ -160,7 +160,7 @@ const PartyLayer = (() => {
       button.classList.toggle('is-off', hidden);
       button.setAttribute('aria-pressed', String(!hidden));
       // the label beside the button says what a click does next
-      if (labelCtl) labelCtl.set(hidden ? `Show ${label} again` : inView() ? `Hide ${label}` : `Go to ${label}`);
+      if (labelCtl) labelCtl.set(hidden ? 'Show Party' : inView() ? 'Hide Party' : 'Go to Party');
     }
     // Glide over to them (a smooth fly, not a jump)
     function goTo() {

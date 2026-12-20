@@ -64,7 +64,7 @@ const MapSearch = (() => {
     list.hidden = true;
     field.append(input, toggle);
     box.append(field, list);
-    hoverLabel(toggle, 'Find a place (press /)', 'left', box);   // flows out to the left on hover
+    hoverLabel(toggle, 'Search ( / )', 'left', box);   // flows out to the left on hover
     // keep clicks, scrolling and dragging in the box away from the map
     ['click', 'dblclick', 'mousedown', 'pointerdown', 'wheel', 'touchstart'].forEach((t) =>
       box.addEventListener(t, (e) => e.stopPropagation(), { passive: true }));

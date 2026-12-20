@@ -140,7 +140,7 @@ const FactionLayer = (() => {
     close.addEventListener('click', () => open(false));
     panel.append(close, title, rows, buttons);
     box.append(button, panel);
-    hoverLabel(button, 'Factions & kingdoms', 'right', box);   // hidden while the list is open
+    hoverLabel(button, 'Factions & kingdoms', 'right', box);   // the open list covers it
     // clicks inside shouldn't reach the map
     ['click', 'dblclick', 'mousedown', 'wheel', 'pointerdown', 'touchstart'].forEach((t) => box.addEventListener(t, (e) => e.stopPropagation()));
 
