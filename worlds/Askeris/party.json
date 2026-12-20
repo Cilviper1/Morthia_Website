@@ -1,0 +1,49 @@
+{
+  "updated": "2026-12-20",
+  "groups": [
+    {
+      "id": "g-mxwf8pjkxelw",
+      "label": "Niles Mind",
+      "color": "#66ff72",
+      "location": [
+        4792.43,
+        4770.5
+      ],
+      "route": [],
+      "members": [
+        "c-mxwf931ll7q8",
+        "c-mxwf9beey3hv"
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "id": "c-mxwf931ll7q8",
+      "name": "Charles",
+      "race": "Human",
+      "classes": [
+        {
+          "name": "Human",
+          "level": 1
+        }
+      ],
+      "description": "",
+      "link": "",
+      "portrait": ""
+    },
+    {
+      "id": "c-mxwf9beey3hv",
+      "name": "Matteo",
+      "race": "Orc",
+      "classes": [
+        {
+          "name": "orc",
+          "level": 3
+        }
+      ],
+      "description": "",
+      "link": "",
+      "portrait": ""
+    }
+  ]
+}
