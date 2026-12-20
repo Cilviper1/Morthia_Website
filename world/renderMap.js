@@ -75,6 +75,7 @@ function fitLocationMap() {
   const view = locationPopup.querySelector(".location-map-view");
   const bar = locationPopup.querySelector(".location-map-bar");
   if (!img.naturalWidth) return;
+  placePicture();
   const maxW = locationPopup.clientWidth - 2;
   const maxH = locationPopup.clientHeight - bar.offsetHeight - 2;
   const scale = Math.min(1, maxW / img.naturalWidth, maxH / img.naturalHeight);
@@ -82,8 +83,8 @@ function fitLocationMap() {
   const h = Math.floor(img.naturalHeight * scale);
   view.style.width = `${w}px`;
   view.style.height = `${h}px`;
-  // Only pictures shown smaller than they really are can be zoomed, and never a portrait
-  const zoomable = scale < 0.98 && !locationPopup.classList.contains("no-zoom");
+  // Only maps shown smaller than they really are can be zoomed; a portrait always can
+  const zoomable = scale < 0.98 || locationPopup.classList.contains("picture");
   locZoom = { zoomable, max: zoomable ? Math.max(LOCATION_ZOOM_AT_LEAST, 1 / scale) : 1, z: 1, x: 0, y: 0, w, h };
   locationPopup.querySelector(".location-map-card").classList.toggle("zoomable", zoomable);
   locationPopup.querySelector(".location-map-zoom").hidden = !zoomable;
@@ -211,15 +212,27 @@ function wireLocationZoom(view) {
   view.addEventListener("pointercancel", end);
 }
 
-// openLocationMap(title, url, { zoom: false, alt }) shows any picture the same way without
-// zooming: the party's portraits use it.
-function openLocationMap(placeName, url, { zoom: canZoom = true, alt = `Map of ${placeName}` } = {}) {
+// A portrait's pop-up always opens in the same spot: its top right corner just below the
+// search button.
+function placePicture() {
+  if (!locationPopup || !locationPopup.classList.contains("picture")) return;
+  const search = document.querySelector(".map-search-field");
+  if (!search) return;
+  const column = locationPopup.parentElement.getBoundingClientRect();
+  const r = search.getBoundingClientRect();
+  locationPopup.style.top = `${Math.round(r.bottom - column.top + 8)}px`;
+  locationPopup.style.right = `${Math.round(column.right - r.right)}px`;
+}
+
+// openLocationMap(title, url, { picture: true, alt }) shows a party portrait the same way:
+// opened below the search button, and zoomable from 1x up even when shown at full size.
+function openLocationMap(placeName, url, { picture = false, alt = `Map of ${placeName}` } = {}) {
   closeLocationMap();
   const mapColumn = document.getElementById("map").parentElement;
 
   const overlay = document.createElement("div");
   overlay.className = "location-map-overlay";
-  if (!canZoom) overlay.classList.add("no-zoom");
+  if (picture) overlay.classList.add("picture");
 
   const card = document.createElement("figure");
   card.className = "location-map-card";
@@ -234,7 +247,7 @@ function openLocationMap(placeName, url, { zoom: canZoom = true, alt = `Map of $
   const close = document.createElement("button");
   close.type = "button";
   close.className = "location-map-close";
-  close.setAttribute("aria-label", canZoom ? "Close map" : "Close picture");
+  close.setAttribute("aria-label", picture ? "Close picture" : "Close map");
   close.textContent = "✕";
   close.addEventListener("click", closeLocationMap);
 
@@ -249,14 +262,14 @@ function openLocationMap(placeName, url, { zoom: canZoom = true, alt = `Map of $
 
   const view = document.createElement("div");
   view.className = "location-map-view";
-  if (canZoom) view.title = "Scroll, pinch or double-click to zoom. Drag to move.";
+  view.title = "Scroll, pinch or double-click to zoom. Drag to move.";
   const img = document.createElement("img");
   img.draggable = false;
   img.addEventListener("load", fitLocationMap);
   img.src = url;
   img.alt = alt;
   view.append(img);
-  if (canZoom) wireLocationZoom(view);
+  wireLocationZoom(view);
 
   card.append(bar, view);
   overlay.append(card);
@@ -370,10 +383,10 @@ function getInfo(info, key) {
 }
 
 // Show other things in the side panel (the party's members, party.js)
-// A party portrait, full size in the pop-up (no zooming). Clicking it again closes it.
+// A party portrait in the pop-up, below the search button. Clicking it again closes it.
 function openPicture(title, url) {
   if (locationPopup && locationPopup.dataset.picture === url) { closeLocationMap(); return; }
-  openLocationMap(title, url, { zoom: false, alt: `Portrait of ${title}` });
+  openLocationMap(title, url, { picture: true, alt: `Portrait of ${title}` });
   locationPopup.dataset.picture = url;
 }
 

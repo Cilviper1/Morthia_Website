@@ -978,6 +978,11 @@ body:not(.app-page) { padding-bottom: 36px; }
   border-bottom: 1px solid var(--line);
 }
 
+/* A party portrait: top right corner just below the search button (placePicture() sets
+   top and right), with a full frame since it isn't against the side panel */
+.location-map-overlay.picture { align-items: flex-start; }
+.location-map-overlay.picture .location-map-card { border-right: 1px solid var(--line); border-radius: 6px; }
+
 .location-map-close {
   font-size: 1.2rem;
   line-height: 1;
