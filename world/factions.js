@@ -19,6 +19,13 @@ const FactionLayer = (() => {
   const blurRadius = (units, pxPerUnit) => Math.min(150, Math.max(0.5, (units / 3) * pxPerUnit));
   const softPane = (f) => `faction-soft-${f.id}`;
 
+  // Leaflet only draws shapes for the area in view plus a margin, so zooming out used to
+  // leave the newly revealed edges empty until the zoom finished. A margin of 1.5 views on
+  // every side covers zooming out two levels at once. One renderer per layer (pane).
+  const PADDING = 1.5;
+  const renderers = {};
+  const rendererFor = (pane) => (renderers[pane] = renderers[pane] || (L.svg ? L.svg({ pane, padding: PADDING }) : undefined));
+
   // How a faction's areas are drawn. Soft ones get a layer (pane) of their own, blurred as a whole.
   function styleFor(f) {
     return f.edge === 'soft'
@@ -63,7 +70,8 @@ const FactionLayer = (() => {
 
     const layers = {};
     for (const f of list) {
-      layers[f.id] = L.polygon(f.areas.map((area) => [area]), { ...styleFor(f), interactive: false });   // one polygon per area
+      const style = styleFor(f);
+      layers[f.id] = L.polygon(f.areas.map((area) => [area]), { ...style, renderer: rendererFor(style.pane), interactive: false });   // one polygon per area
     }
 
     // ---------- Button and list ----------

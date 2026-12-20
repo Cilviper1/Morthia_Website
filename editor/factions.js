@@ -44,6 +44,10 @@ var FactionTool = (() => {
     return p;
   }
   pane('factions');
+  // Draw a wide margin around the view (1.5 views each side), so zooming out doesn't leave
+  // the edges empty until the zoom ends (as on the world map). One renderer per layer (pane).
+  const renderers = {};
+  const rendererFor = (name) => (renderers[name] = renderers[name] || (L.svg ? L.svg({ pane: name, padding: 1.5 }) : undefined));
   function reblur() {
     for (const f of factions) {
       if (f.edge !== 'soft') continue;
@@ -95,7 +99,7 @@ var FactionTool = (() => {
           ? { pane: `faction-soft-${f.id}`, stroke: false }
           : { pane: 'factions', weight: lit ? 4 : on ? 3 : 2, opacity: 0.95, dashArray: f.hidden ? '3 6' : '6 5' };
         group.addLayer(L.polygon(area, {
-          ...look, interactive: false, color: f.color, fillColor: f.color,
+          ...look, renderer: rendererFor(look.pane), interactive: false, color: f.color, fillColor: f.color,
           fillOpacity: lit ? 0.45 : on ? 0.32 : 0.18,
         }));
       });
