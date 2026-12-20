@@ -125,17 +125,17 @@
   "characters": [
     {
       "id": "c-mxwcl0lmf7un",
-      "name": "Aria",
-      "race": "Gnome",
+      "name": "Blip-Blop",
+      "race": "Mtn. Dwarf",
       "classes": [
         {
-          "name": "Wizard",
-          "level": 3
+          "name": "Druid",
+          "level": 5
         }
       ],
       "description": "",
-      "link": "https://www.dndbeyond.com/characters/47551949",
-      "portrait": ""
+      "link": "https://www.dndbeyond.com/characters/159968057",
+      "portrait": "party/c-mxwcl0lmf7un.webp"
     },
     {
       "id": "c-mxwcmdj3di3d",
@@ -147,7 +147,7 @@
           "level": 4
         },
         {
-          "name": "Fighter",
+          "name": "Cleric",
           "level": 1
         }
       ],
