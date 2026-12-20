@@ -1,15 +1,15 @@
 // Netlify Function: publish a world's history uploaded from its History page.
 //
 // POST /.netlify/functions/upload-history
-//   { world, password, history, docxBase64? }
+//   { world, session, history, docxBase64? }
 //
-// Checks the password, checks the history data again on the server, then commits
+// Checks it's the DM (session), checks the history data again on the server, then commits
 // worlds/<World>/history.json (and the original Word file) to GitHub in one commit.
 // Netlify redeploys from that commit, so everyone sees the new history.
 // Setup: see netlify/lib/publish.mjs for the environment variables.
 
 import {
-  json, missingSetup, checkPassword, readBody, validWorldName, checkWorldExists, commitFiles, branch, worldFolder,
+  json, missingSetup, checkAuth, readBody, validWorldName, checkWorldExists, commitFiles, branch, worldFolder,
 } from '../lib/publish.mjs';
 
 const ALLOWED_TAGS = new Set(['p', 'strong', 'em', 'b', 'i', 'br', 'ul', 'ol', 'li', 'h4']);
@@ -74,7 +74,7 @@ export default async (req, context) => {
   const { input, error } = await readBody(req, MAX_JSON_BYTES + MAX_DOCX_BYTES * 1.4);
   if (error) return error;
 
-  const wrong = await checkPassword(input.password, req, context);
+  const wrong = await checkAuth(input, req, context);
   if (wrong) return wrong;
 
   const world = String(input.world || '');

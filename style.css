@@ -85,10 +85,11 @@ header {
   align-items: center;
   height: 125px;
   background-color: var(--navy-800);
-  background-image: url("./images/WorldMapDark_Empty_opacity10.png");
-  background-repeat: no-repeat;
-  background-size: 175rem;
-  background-position: center;
+  /* PLANNED: a faint world-map picture behind the header. It was in the original design,
+     but its file (images/WorldMapDark_Empty_opacity10.png) isn't in the repo, so every
+     page asked for it and got "not found". Add the file and these lines to bring it back:
+       background-image: url("./images/WorldMapDark_Empty_opacity10.png");
+       background-repeat: no-repeat; background-size: 175rem; background-position: center; */
   border-bottom: 2px solid var(--line);
   flex: 0 0 auto;
 }
@@ -441,6 +442,7 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); opacity: 0.8
   border-radius: var(--radius);
 }
 .dialog-error[hidden] { display: none; }
+.btn[hidden] { display: none; }   /* .btn sets its own display, which would beat [hidden] */
 
 /* ---------- Landing page ---------- */
 #select-world-container {

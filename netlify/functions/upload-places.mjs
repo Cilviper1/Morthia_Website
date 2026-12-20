@@ -1,14 +1,14 @@
 // Netlify Function: publish a world's places.json from the map editor.
 //
 // POST /.netlify/functions/upload-places
-//   { world, password, places }
+//   { world, session, places, dmNotes, privateIncluded }
 //
-// Checks the password, checks every place on the server, then commits
+// Checks it's the DM (session), checks every place on the server, then commits
 // worlds/<World>/places.json to GitHub. Netlify redeploys, so everyone sees the new map.
 // Setup: see netlify/lib/publish.mjs for the environment variables.
 
 import {
-  json, missingSetup, checkPassword, readBody, validWorldName, checkWorldExists, commitFiles, readFile, branch, worldFolder, notesPath, hiddenPath,
+  json, missingSetup, checkAuth, readBody, validWorldName, checkWorldExists, commitFiles, readFile, branch, worldFolder, notesPath, hiddenPath,
 } from '../lib/publish.mjs';
 
 const MAX_BYTES = 8 * 1024 * 1024;
@@ -123,7 +123,7 @@ export default async (req, context) => {
   const { input, error } = await readBody(req, MAX_BYTES);
   if (error) return error;
 
-  const wrong = await checkPassword(input.password, req, context);
+  const wrong = await checkAuth(input, req, context);
   if (wrong) return wrong;
 
   const world = String(input.world || '');
@@ -137,12 +137,12 @@ export default async (req, context) => {
   } catch (err) {
     return json(400, { error: err.message });
   }
-  // privateIncluded: the editor had the private data (hidden places, notes) unlocked,
+  // privateIncluded: the editor had the private data (hidden places, notes) loaded,
   // so the hidden places it sends are the whole set
   const privateIncluded = input.privateIncluded === true;
   const { pub: places, hid } = splitHidden(all);
   if (Object.keys(hid).length && !privateIncluded) {
-    return json(400, { error: 'Unlock the private data in the editor before publishing hidden places' });
+    return json(400, { error: 'Your private data has to load in the editor before hidden places can be published' });
   }
 
   const missing = await checkWorldExists(world);

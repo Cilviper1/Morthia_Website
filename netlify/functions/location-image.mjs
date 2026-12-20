@@ -1,16 +1,20 @@
 // Location maps: add, replace or remove the map picture of one place.
 // Called by the editor (editor/location-images.js). Each change is one commit.
 //
-// POST JSON: { password, world, place, action, image }
+// POST JSON: { session, world, place, action, image }
 //   action "upload": image = { ext: "webp" | "jpg" | "png" | "gif", data (base64) }
 //   action "remove"
 //
 // Pictures are named exactly like the place (see worlds/README.md) and kept in
 // worlds/<World>/locations/, which only that world reads. A picture of the place
 // with another file type is removed at the same time.
+//
+// Known gap: worlds/ is public, so a hidden place's location map can be opened by anyone
+// who guesses its address. PLANNED: keep hidden places' pictures in Documents/<World>/
+// and move them into worlds/ when the place is revealed.
 
 import {
-  json, missingSetup, checkPassword, readBody, validWorldName, checkWorldExists, listFiles, commitFiles, worldFolder,
+  json, missingSetup, checkAuth, readBody, validWorldName, checkWorldExists, listFiles, commitFiles, worldFolder,
 } from '../lib/publish.mjs';
 
 const MAX_BODY = 6_000_000;   // Netlify refuses requests over 6 MB anyway
@@ -41,7 +45,7 @@ export default async (req, context) => {
 
   const { input, error } = await readBody(req, MAX_BODY);
   if (error) return error;
-  const denied = await checkPassword(input.password, req, context);
+  const denied = await checkAuth(input, req, context);
   if (denied) return denied;
 
   const { world, place, action } = input;

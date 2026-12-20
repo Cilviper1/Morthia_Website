@@ -2,7 +2,7 @@
 // Called by manage/index.html. Everything is published to GitHub in one commit,
 // and Netlify redeploys the site from there.
 //
-// POST JSON: { password, action, ... }
+// POST JSON: { session, action, ... }
 //   action "create":  { name, image, thumb }
 //   action "rename":  { from, to }
 //   action "map":     { name, image, thumb, rescale }   new map picture for a region
@@ -16,7 +16,7 @@
 // Uses the same Netlify environment variables as the other upload functions.
 
 import {
-  json, missingSetup, checkPassword, readBody, validWorldName, readFile, listFiles, commitFiles, worldFolder, hiddenFactionsPath,
+  json, missingSetup, checkAuth, readBody, validWorldName, readFile, listFiles, commitFiles, worldFolder, notesPath, hiddenPath, hiddenFactionsPath,
 } from '../lib/publish.mjs';
 
 const MAX_BODY = 6_000_000;   // Netlify refuses requests over 6 MB anyway
@@ -125,7 +125,7 @@ export default async (req, context) => {
 
   const { input, error } = await readBody(req, MAX_BODY);
   if (error) return error;
-  const denied = await checkPassword(input.password, req, context);
+  const denied = await checkAuth(input, req, context);
   if (denied) return denied;
 
   const regionsText = await readFile(REGIONS_FILE);
@@ -158,6 +158,8 @@ export default async (req, context) => {
       { path: `${worldFolder(name)}places.json`, content: '{}\n' },
       { path: `${worldFolder(name)}history.json`, content: JSON.stringify({ title: `History of ${name}`, world: name, eras: [] }, null, 2) + '\n' },
     ];
+    // PLANNED: a starter "History of <Region>.docx" (the Word template the History page
+    // reads), so a new region's DM can download it and fill it in
     message = `Add region ${name}`;
 
   } else if (input.action === 'rename') {
@@ -212,17 +214,24 @@ export default async (req, context) => {
     const region = { ...old, image: pics.imageName, thumb: pics.thumbName };
     changes = [...pics.files];
     if (input.rescale === true && (image.height !== old.height || image.width !== old.width)) {
-      // Stretch every place shape from the old map size to the new one
-      const text = await readFile(`${worldFolder(name)}places.json`);
-      let places;
-      try { places = JSON.parse(text); } catch { return json(502, { error: `Could not read ${name}'s places from GitHub` }); }
+      // Stretch every place shape from the old map size to the new one: the public
+      // places and the hidden (undiscovered) ones in Documents/<Region>/
       const sy = image.height / old.height;
       const sx = image.width / old.width;
-      for (const place of Object.values(places)) {
-        if (place && place.coords) place.coords = scalePoints(place.coords, sy, sx);
-        if (place && place.holes) place.holes = scalePoints(place.holes, sy, sx);
+      for (const [path, required] of [[`${worldFolder(name)}places.json`, true], [hiddenPath(name), false]]) {
+        const text = await readFile(path);
+        if (!text && !required) continue;   // no hidden places
+        let places = null;
+        try { places = JSON.parse(text); } catch { /* checked below */ }
+        if (!places || typeof places !== 'object' || Array.isArray(places)) {
+          return json(502, { error: `Could not read ${name}'s ${required ? 'places' : 'hidden places'} from GitHub` });
+        }
+        for (const place of Object.values(places)) {
+          if (place && place.coords) place.coords = scalePoints(place.coords, sy, sx);
+          if (place && place.holes) place.holes = scalePoints(place.holes, sy, sx);
+        }
+        changes.push({ path, content: JSON.stringify(places, null, 2) + '\n' });
       }
-      changes.push({ path: `${worldFolder(name)}places.json`, content: JSON.stringify(places, null, 2) + '\n' });
       // the party's position and trail move with the places
       const partyText = await readFile(`${worldFolder(name)}party.json`);
       if (partyText) {
@@ -282,12 +291,22 @@ export default async (req, context) => {
     if (input.confirm !== name) return json(400, { error: 'Type the region name exactly to confirm' });
     if (Object.keys(regions).length < 2) return json(400, { error: "The last region can't be deleted" });
     // The region's folder goes. Its Word history is kept in Documents/<Region>/,
-    // which the site doesn't serve (netlify.toml).
+    // which the site doesn't serve (netlify.toml). Its party portraits and location
+    // maps go with the folder (they're in the git history if ever needed).
     for (const f of filesUnder(worldFolder(name))) {
       changes.push({ path: f.path, delete: true, mode: f.mode });
       if (f.path === `${worldFolder(name)}History of ${name}.docx`) {
         changes.push({ path: `Documents/${name}/History of ${name}.docx`, sha: f.sha, mode: f.mode });
       }
+    }
+    // Its private data (DM notes, hidden places, secret factions) is archived in a dated
+    // folder, so a new region given the same name later starts with none of it
+    const archive = `Documents/${name}/Deleted ${new Date().toISOString().slice(0, 10)}/`;
+    for (const path of [notesPath(name), hiddenPath(name), hiddenFactionsPath(name)]) {
+      const f = allFiles.find((x) => x.path === path);
+      if (!f) continue;
+      changes.push({ path: f.path, delete: true, mode: f.mode });
+      changes.push({ path: archive + f.path.split('/').pop(), sha: f.sha, mode: f.mode });
     }
     next.regions = remap(regions, name, null);
     if (!next.regions[data.default]) next.default = Object.keys(next.regions)[0];

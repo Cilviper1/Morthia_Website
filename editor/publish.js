@@ -1,6 +1,8 @@
-// Map editor: publish this world's places to the live site (password-protected).
-// Compares with the live places.json first, so you see exactly what will change.
-// Publishing goes through netlify/functions/upload-places.mjs.
+// Map editor: "Publish to site" - send this world's places (and the DM's private data:
+// hidden places and DM notes) to the live site. Compares with the live places.json
+// first, so the DM sees exactly what will change, and asks for a tick before anything
+// is removed. Publishing goes through netlify/functions/upload-places.mjs as the
+// logged-in DM (DMAuth, dm-login.js).
 // Uses the editor's REGION_KEY, REGION, placesData, drawnPolygon and toast().
 
 (() => {
@@ -14,12 +16,7 @@
     if (e.target.id === 'fileInput' && e.target.files[0]) loadedFileName = e.target.files[0].name;
   }, true);
 
-  const h = (tag, cls, text) => {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
-  };
+  const h = makeEl;
 
   function button(label, cls, onClick) {
     const b = h('button', `btn ${cls || ''}`.trim(), label);
@@ -38,25 +35,10 @@
     if (!dialog.open) dialog.showModal();
   }
 
-  // Same shape the server keeps, so unchanged places compare as unchanged
-  function normalise(places) {
-    const out = {};
-    for (const [k, p] of Object.entries(places || {})) {
-      const c = {};
-      for (const [f, v] of Object.entries(p || {})) {
-        if (f === 'coords') c.coords = v;
-        else if (f === 'holes') { if (Array.isArray(v) && v.length) c.holes = v; }
-        else if (['place', 'type', 'region', 'leader', 'alias', 'description'].includes(f)) {
-          if (v != null && v !== '') c[f] = v;
-        }
-      }
-      out[k] = c;
-    }
-    return out;
-  }
-
+  // Which places were added, removed or changed, compared the way the server keeps them
+  // (normalisePlaces, regions.js), so unchanged places compare as unchanged
   function diff(live, mine) {
-    const a = normalise(live), b = normalise(mine);
+    const a = normalisePlaces(live), b = normalisePlaces(mine);
     const added = Object.keys(b).filter(k => !(k in a));
     const removed = Object.keys(a).filter(k => !(k in b));
     const changed = Object.keys(b).filter(k => k in a && JSON.stringify(a[k]) !== JSON.stringify(b[k]));
@@ -117,8 +99,8 @@
     if (drawnPolygon) add('warn', 'You have a shape open in the form. Only saved places are published — click Save first if you meant to keep it.');
     const notesChanged = window.DMNotes ? DMNotes.changed() : 0;
     if (notesChanged) add('detail', `Private DM notes changed for ${notesChanged} place${notesChanged === 1 ? '' : 's'} (kept off the site)`);
-    if (window.DMNotes && !DMNotes.unlocked() && DMNotes.pendingRenames()) {
-      add('warn', 'You renamed places with DM Notes hidden. Click "Show DM Notes" before publishing so their notes follow the new names.');
+    if (window.DMNotes && !unlocked) {
+      add('warn', "Your hidden places and DM notes aren't loaded, so they're left as they are on the site.");
     }
 
     const nothing = !d.added.length && !d.changed.length && !d.removed.length && !notesChanged
@@ -131,56 +113,26 @@
       return;
     }
 
-    // Password + (if removing) a confirmation tick box
-    const form = h('form', 'publish-form');
+    // (If removing) a confirmation tick box, then Publish as the logged-in DM
+    const fields = [];
     let confirm = null;
     if (removing) {
       const lab = h('label', 'confirm-remove');
       confirm = h('input');
       confirm.type = 'checkbox';
       lab.append(confirm, ` Yes, remove ${removing} place${removing === 1 ? '' : 's'} for good`);
-      form.append(lab);
+      fields.push(lab);
     }
-    const field = h('label', 'field');
-    field.append(h('span', null, 'Upload password'));
-    const pw = h('input');
-    pw.type = 'password';
-    pw.autocomplete = 'current-password';
-    pw.required = true;
-    field.append(pw);
-    const msg = h('p', 'dialog-error');
-    msg.hidden = true;
-    const submit = h('button', 'btn btn-primary', 'Publish');
-    submit.type = 'submit';
-    const actions = h('div', 'dialog-actions');
-    actions.append(submit, button('Cancel', 'btn-secondary', () => dialog.close()));
-    form.append(field, msg, actions);
-
-    const syncSubmit = () => { submit.disabled = confirm ? !confirm.checked : false; };
-    if (confirm) confirm.addEventListener('change', syncSubmit);
-    syncSubmit();
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (confirm && !confirm.checked) return;
-      submit.disabled = true;
-      submit.textContent = 'Publishing…';
-      msg.hidden = true;
-      try {
-        const res = await fetch(PUBLISH_URL, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({
-            world: REGION_KEY, password: pw.value, places: placesData,
-            dmNotes: window.DMNotes ? DMNotes.forPublish() : null, privateIncluded: unlocked,
-          }),
-        });
-        const out = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          throw new Error(out.error || (res.status === 404
-            ? 'Publishing isn\'t available here. It works on the Netlify site once uploads are set up.'
-            : `Publishing failed (${res.status}).`));
-        }
+    const { form, submit, refresh } = DMAuth.actionForm({
+      label: 'Publish',
+      fields,
+      onCancel: () => dialog.close(),
+      canSubmit: () => !confirm || confirm.checked,
+      action: () => DMAuth.post(PUBLISH_URL, {
+        world: REGION_KEY, places: placesData,
+        dmNotes: window.DMNotes ? DMNotes.forPublish() : null, privateIncluded: unlocked,
+      }),
+      onDone: async (out) => {
         loadedFileName = null;
         if (window.DMNotes) DMNotes.markPublished();
         await Freshness.markPublished(REGION.places, mine);
@@ -199,18 +151,13 @@
         act.append(button('Done', 'btn-primary', () => dialog.close()));
         openDialog(done, text, act);
         toast(out.unchanged ? 'Live site already up to date' : `${REGION.name} map published`, 'success');
-      } catch (err) {
-        msg.textContent = err.message;
-        msg.hidden = false;
-        submit.textContent = 'Publish';
-        syncSubmit();
-        pw.select();
-      }
+      },
     });
+    if (confirm) confirm.addEventListener('change', refresh);
 
     const note = h('p', 'dialog-text', `This replaces ${REGION.name}'s places on the live site for everyone.`);
     openDialog(title, note, list, form);
-    (confirm || pw).focus();
+    (confirm || submit).focus();
   }
 
   document.getElementById('publishBtn').addEventListener('click', start);

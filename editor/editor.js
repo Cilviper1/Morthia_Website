@@ -1,6 +1,22 @@
-// Map editor (editor/index.html): draw places on a region's map, fill in their
-// details, and save them to the page's working copy of places.json.
-// "Publish to site" is in publish.js; location map pictures are in location-images.js.
+// Map editor (editor/index.html, DM only): draw places on a world's map, fill in their
+// details, and save them to the page's working copy of places.json (placesData).
+// Nothing reaches the site until "Publish to site" (publish.js).
+//
+// The other editor tools, each in its own file:
+//   dm-notes.js         private data: DM notes, hidden places, secret factions
+//   publish.js          "Publish to site" (places, hidden places and DM notes)
+//   location-images.js  a place's location map picture (publishes straight away)
+//   scale.js            "Map scale", for the Measure tool on the world map
+//   party.js            Party tab: groups, trails and characters
+//   factions.js         Factions tab: areas of influence
+//
+// Globals the other tools use: REGION_KEY, REGION, map, placesData, editingKey,
+// drawnPolygon, renderAllLayers(), renderPlacesList(), pointInRing(), toast().
+// A place's key (its name in places.json) never changes once saved, even if the place
+// is renamed, so links to it (?place=) and its DM note keep working.
+//
+// PLANNED: undo for Delete (today it asks to confirm, and nothing changes on the site
+// until Publish, so reloading the editor brings a deleted place back).
 
 const REGION_KEY = pickRegionKey();
 const REGION     = REGIONS[REGION_KEY];
@@ -95,10 +111,10 @@ map.on(L.Draw.Event.DRAWSTOP, () => {
 
 map.on(L.Draw.Event.CREATED, (e) => {
 
-if (holeMode) {
-  holeMode = false;
-  addHole(e.layer.getLatLngs()[0].map(ll => [ll.lat, ll.lng]));
-  return;
+  if (holeMode) {
+    holeMode = false;
+    addHole(e.layer.getLatLngs()[0].map(ll => [ll.lat, ll.lng]));
+    return;
 }
 
 drawnPolygon = e.layer;
@@ -142,6 +158,8 @@ document.getElementById('fileInput').addEventListener('change', (e) => {
       if (holeDrawer) holeDrawer.disable();
       redrawMode = false;
       placesData = loaded;
+      // the hidden places stay, unless the file has its own copy (an export does)
+      if (window.DMNotes) DMNotes.mergeHidden();
       clearForm();
       renderAllLayers();
       renderPlacesList();
@@ -156,9 +174,9 @@ document.getElementById('fileInput').addEventListener('change', (e) => {
 });
 
 document.getElementById('redrawBtn').addEventListener('click', () => {
-if (!editingKey) {
-  toast('Select a place first', 'error');
-  return;
+  if (!editingKey) {
+    toast('Select a place first', 'error');
+    return;
 }
 
 redrawMode = true;
@@ -327,13 +345,8 @@ document.getElementById('saveBtn').addEventListener('click', () => {
   }
 
   const coords = drawnPolygon.getLatLngs()[0].map(ll => [ll.lat, ll.lng]);
-let key;
-
-if (redrawMode && editingKey) {
-key = editingKey; // force overwrite
-} else {
-key = editingKey || name;
-}
+  // A place keeps its key when renamed or redrawn; a new place is keyed by its name
+  const key = editingKey || name;
 
   const holes  = drawnPolygon.getLatLngs().slice(1)
     .map(ring => ring.map(ll => [ll.lat, ll.lng]))
@@ -353,11 +366,6 @@ key = editingKey || name;
   if (desc)   entry.description = desc;
   if (alias)  entry.alias       = alias;
   if (document.getElementById('fieldHidden').checked) entry.hidden = true;   // kept private when published
-
-  if (editingKey && editingKey !== name) {
-    delete placesData[editingKey];
-    if (allLayers[editingKey]) { map.removeLayer(allLayers[editingKey]); delete allLayers[editingKey]; }
-  }
 
   if (window.DMNotes) DMNotes.save(editingKey, key);   // the private note goes with the place
   placesData[key] = entry;
@@ -398,13 +406,14 @@ document.getElementById('clearPolygonBtn').addEventListener('click', () => {
 });
 
 function deletePlace(key) {
-  if (!confirm(`Delete "${placesData[key]?.place || key}"? This cannot be undone.`)) return;
+  const name = placesData[key]?.place || key;
+  if (!confirm(`Delete "${name}"? It stays on the site until you publish.`)) return;
   delete placesData[key];
   if (window.DMNotes) DMNotes.remove(key);
   if (allLayers[key]) { map.removeLayer(allLayers[key]); delete allLayers[key]; }
   if (editingKey === key) clearForm();
   renderPlacesList(document.getElementById('searchInput').value);
-  toast(`Deleted "${key}"`, 'success');
+  toast(`Deleted "${name}" — publish to remove it from the site`, 'success');
 }
 
 document.getElementById('exportBtn').addEventListener('click', () => {
@@ -413,8 +422,10 @@ document.getElementById('exportBtn').addEventListener('click', () => {
   const url  = URL.createObjectURL(blob);
   const a    = document.createElement('a');
   a.href = url; a.download = 'places.json';
+  document.body.append(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);   // some browsers cancel the download if it's released at once
   toast(`places.json exported — save it in the ${REGION.name} folder`, 'success');
 });
 
@@ -555,19 +566,19 @@ function toast(msg, type = '') {
 window.addEventListener('DOMContentLoaded', loadDefaultPlaces);
 
 function loadDefaultPlaces() {
-// Always a fresh copy; if you just published from this browser, wait until it's live
-Freshness.load(REGION.places)
-  .then(data => {
-    placesData = data;
-    renderAllLayers();
-    renderPlacesList();
-    populateRegionList();
-    if (window.DMNotes) DMNotes.mergeHidden();   // hidden places, if already unlocked
-    if (typeof PartyTool !== 'undefined') PartyTool.redraw();   // which place the party is in
-    toast(`Loaded ${Object.keys(placesData).length} ${REGION.name} places`, 'success');
-  })
-  .catch(err => {
-    console.warn('Auto-load failed:', err.message);
-    toast(`No places.json found for ${REGION.name}`, 'error');
-  });
+  // Always a fresh copy; if you just published from this browser, wait until it's live
+  Freshness.load(REGION.places)
+    .then(data => {
+      placesData = data;
+      renderAllLayers();
+      renderPlacesList();
+      populateRegionList();
+      if (window.DMNotes) DMNotes.mergeHidden();   // hidden places, if they loaded first
+      if (typeof PartyTool !== 'undefined') PartyTool.redraw();   // which place the party is in
+      toast(`Loaded ${Object.keys(placesData).length} ${REGION.name} places`, 'success');
+    })
+    .catch(err => {
+      console.warn('Auto-load failed:', err.message);
+      toast(`No places.json found for ${REGION.name}`, 'error');
+    });
 }

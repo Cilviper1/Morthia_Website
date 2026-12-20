@@ -1,5 +1,7 @@
-// Manage regions page: add, rename, re-map and delete regions.
-// Publishing goes through netlify/functions/manage-regions.mjs.
+// Manage regions page (DM only): add, rename, re-map and delete regions.
+// Every change publishes straight away through netlify/functions/manage-regions.mjs as
+// the logged-in DM (DMAuth, dm-login.js), then this page watches the live regions.js
+// until the change is on the site.
 
 (function () {
   const PUBLISH_URL = '/.netlify/functions/manage-regions';
@@ -15,7 +17,6 @@
   let busy = false;
 
   const els = {
-    password: document.getElementById('password'),
     status: document.getElementById('status'),
     list: document.getElementById('regionList'),
     template: document.getElementById('regionTemplate'),
@@ -121,7 +122,6 @@
     mapForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!picked) return showStatus('Choose a map picture first.', 'error');
-      if (needPassword()) return;
       const rescale = mapForm.elements.rescale.value === 'stretch';
       const pictures = await preparePictures(picked);
       if (!pictures) return;
@@ -142,13 +142,6 @@
     });
   }
 
-  function needPassword() {
-    if (els.password.value) return false;
-    showStatus('Enter the upload password first.', 'error');
-    els.password.focus();
-    return true;
-  }
-
   function nameProblem(name, except) {
     if (!NAME_RULE.test(name)) return 'Region names can only use letters, numbers, - and _ (no spaces), up to 60 characters.';
     if (name === except) return 'That is already its name.';
@@ -165,7 +158,6 @@
     if (problem) return showStatus(problem, 'error');
     const file = els.newMap.files[0];
     if (!file) return showStatus('Choose a map picture for the new region.', 'error');
-    if (needPassword()) return;
     const pictures = await preparePictures(file);
     if (!pictures) return;
     const done = await publish({ action: 'create', name, ...pictures }, `Added ${name}.`);
@@ -278,31 +270,18 @@
 
   async function publish(body, doneText) {
     if (busy) return false;
-    if (needPassword()) return false;
-    const password = els.password.value;
     setBusy(true);
     showStatus('Publishing…');
     try {
-      const res = await fetch(PUBLISH_URL, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ password, ...body }),
-      });
-      const result = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        const why = res.status === 413 ? 'The picture is too large to upload.'
-          : result.error || `Publishing failed (error ${res.status}).`;
-        showStatus(why, 'error');
-        return false;
-      }
+      const result = await DMAuth.post(PUBLISH_URL, body);
       regions = result.regions.regions;
       render();
       showStatus(`${doneText} The site is updating — this usually takes a minute or two…`, '',
         result.commit ? { href: result.commit, text: 'See the change on GitHub' } : null);
       waitUntilLive(result.regions, doneText);
       return true;
-    } catch {
-      showStatus("Couldn't reach the site to publish. Check your connection and try again.", 'error');
+    } catch (err) {
+      showStatus(err.message, 'error');
       return false;
     } finally {
       setBusy(false);

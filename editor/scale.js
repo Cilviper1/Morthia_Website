@@ -73,12 +73,7 @@ const ScaleTool = (() => {
   document.body.append(dialog);
   dialog.addEventListener('close', stop);
 
-  const h = (tag, cls, text) => {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
-  };
+  const h = makeEl;
 
   function ask(units) {
     dialog.replaceChildren();
@@ -87,7 +82,6 @@ const ScaleTool = (() => {
     close.setAttribute('aria-label', 'Close');
     close.addEventListener('click', () => dialog.close());
 
-    const form = h('form', 'publish-form');
     const row = h('div', 'scale-row');
     const distLab = h('label', 'field');
     distLab.append(h('span', null, 'Distance between the points'));
@@ -106,24 +100,26 @@ const ScaleTool = (() => {
     unitLab.append(unit);
     row.append(distLab, unitLab);
 
-    const pwLab = h('label', 'field');
-    pwLab.append(h('span', null, 'Upload password'));
-    const pw = h('input');
-    pw.type = 'password';
-    pw.autocomplete = 'current-password';
-    pw.required = true;
-    pwLab.append(pw);
-
-    const msg = h('p', 'dialog-error');
-    msg.hidden = true;
-    const submit = h('button', 'btn btn-primary', 'Save scale');
-    submit.type = 'submit';
-    const cancel = h('button', 'btn btn-secondary', 'Cancel');
-    cancel.type = 'button';
-    cancel.addEventListener('click', () => dialog.close());
-    const actions = h('div', 'dialog-actions');
-    actions.append(submit, cancel);
-    form.append(row, pwLab, msg, actions);
+    let scale = null;
+    const { form } = DMAuth.actionForm({
+      label: 'Save scale',
+      busyLabel: 'Saving…',
+      fields: [row],
+      onCancel: () => dialog.close(),
+      check: () => {
+        const distance = Number(dist.value);
+        if (!(distance > 0)) return 'Enter a distance above 0.';
+        scale = { distance, unit: unit.value, mapUnits: Math.round(units * 1000) / 1000 };
+        return null;
+      },
+      action: () => DMAuth.post(SAVE_URL, { action: 'scale', name: REGION_KEY, scale }),
+      onDone: () => {
+        REGION.scale = scale;
+        label();
+        dialog.close();
+        toast(`Scale saved: ${scale.distance} ${scale.unit}. The Measure button will be on the map in a minute or two.`, 'success');
+      },
+    });
 
     const now = REGION.scale
       ? ` Now: ${REGION.scale.distance} ${REGION.scale.unit} = ${fmt(REGION.scale.mapUnits)} map units.`
@@ -133,32 +129,6 @@ const ScaleTool = (() => {
         'Players then see a Measure button on the map. The change goes live straight away.'), form);
     dialog.showModal();
     setTimeout(() => dist.focus(), 0);
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const distance = Number(dist.value);
-      if (!(distance > 0)) { msg.textContent = 'Enter a distance above 0.'; msg.hidden = false; return; }
-      const scale = { distance, unit: unit.value, mapUnits: Math.round(units * 1000) / 1000 };
-      submit.disabled = true;
-      msg.hidden = true;
-      try {
-        const res = await fetch(SAVE_URL, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ password: pw.value, action: 'scale', name: REGION_KEY, scale }),
-        });
-        const out = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(out.error || `Saving failed (error ${res.status}).`);
-        REGION.scale = scale;
-        label();
-        dialog.close();
-        toast(`Scale saved: ${distance} ${scale.unit}. The Measure button will be on the map in a minute or two.`, 'success');
-      } catch (err) {
-        msg.textContent = err.message === 'Failed to fetch' ? "Couldn't reach the site. Check your connection and try again." : err.message;
-        msg.hidden = false;
-        submit.disabled = false;
-      }
-    });
   }
 
   label();

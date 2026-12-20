@@ -1,9 +1,16 @@
-// Upload a Word history document on a world's History page:
-// check it -> preview it on the page -> publish it for everyone (password-protected).
-// Publishing goes through the Netlify Function in netlify/functions/upload-history.mjs.
+// Upload a Word history document on a world's History page (DM only):
+// check it -> preview it on the page -> publish it for everyone.
+// The "Upload history document" button only shows while the DM is logged in (DMAuth,
+// dm-login.js). Publishing goes through netlify/functions/upload-history.mjs.
 
 (() => {
   if (!REGION) return; // the world chooser page has nothing to upload to
+
+  // Only the DM can publish, so only the DM sees the button
+  const bar = document.querySelector('.upload-bar');
+  const showBar = () => { if (bar) bar.hidden = !DMAuth.loggedIn(); };
+  showBar();
+  DMAuth.onChange(showBar);
 
   const PUBLISH_URL = '/.netlify/functions/upload-history';
   const TEMPLATE_URL = REGIONS[REGION_KEY].wordHistory;
@@ -13,12 +20,7 @@
   const main = document.querySelector('main.history');
   let pending = null; // { file, result }
 
-  const h = (tag, cls, text) => {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
-  };
+  const h = makeEl;
 
   function button(label, cls, onClick) {
     const b = h('button', `btn ${cls || ''}`.trim(), label);
@@ -166,44 +168,15 @@
     title.id = 'uploadTitle';
     const text = h('p', 'dialog-text', `This replaces the history everyone sees on ${REGION.name}'s History page. The Word file is saved to the site too.`);
 
-    const form = h('form', 'publish-form');
-    const label = h('label', 'field');
-    label.append(h('span', null, 'Upload password'));
-    const pw = h('input');
-    pw.type = 'password';
-    pw.autocomplete = 'current-password';
-    pw.required = true;
-    label.append(pw);
-    const msg = h('p', 'dialog-error');
-    msg.hidden = true;
-    const submit = h('button', 'btn btn-primary', 'Publish');
-    submit.type = 'submit';
-    const actions = h('div', 'dialog-actions');
-    actions.append(submit, button('Cancel', 'btn-secondary', () => dialog.close()));
-    form.append(label, msg, actions);
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      submit.disabled = true;
-      submit.textContent = 'Publishing…';
-      msg.hidden = true;
-      try {
-        const res = await fetch(PUBLISH_URL, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({
-            world: REGION_KEY,
-            password: pw.value,
-            history: pending.result.data,
-            docxBase64: await fileToBase64(pending.file),
-          }),
-        });
-        const out = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          throw new Error(out.error || (res.status === 404
-            ? 'Publishing isn\'t available here. It works on the Netlify site once uploads are set up.'
-            : `Publishing failed (${res.status}).`));
-        }
+    const { form, submit } = DMAuth.actionForm({
+      label: 'Publish',
+      onCancel: () => dialog.close(),
+      action: async () => DMAuth.post(PUBLISH_URL, {
+        world: REGION_KEY,
+        history: pending.result.data,
+        docxBase64: await fileToBase64(pending.file),
+      }),
+      onDone: async (out) => {
         publishedData = pending.result.data;
         await Freshness.markPublished(HISTORY_PATH, pending.result.data);
         pending = null;
@@ -219,17 +192,11 @@
           done.append(a);
         }
         setBanner('published', done, button('Dismiss', 'btn-secondary', hideBanner));
-      } catch (err) {
-        msg.textContent = err.message;
-        msg.hidden = false;
-        submit.disabled = false;
-        submit.textContent = 'Publish';
-        pw.select();
-      }
+      },
     });
 
     openDialog(title, text, form);
-    pw.focus();
+    submit.focus();
   }
 
   document.getElementById('uploadBtn').addEventListener('click', chooseStep);

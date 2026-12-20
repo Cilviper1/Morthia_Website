@@ -1,184 +1,420 @@
-# Morthia website
+# Cilviper's World Viewer (Morthia website)
 
-Interactive maps for the D&D worlds **Morthia** and **Askeris**: a clickable world
-map per region, a searchable list of places, a history timeline, and editing tools
-for the Dungeon Master. The worlds are completely separate and never share data.
+Interactive maps for the D&D worlds **Morthia** and **Askeris**: a clickable world map
+for each world, a searchable list of places, a history timeline, and editing tools for
+the Dungeon Master (DM). The worlds are completely separate and never share data.
 
-The site is plain HTML, CSS and JavaScript with no build step. Netlify serves it
-from the `main` branch, and a few small Netlify Functions let the editing pages
-publish changes back to this repo.
+The site is plain HTML, CSS and JavaScript with no build step. Netlify serves it from
+the `main` branch (https://cilviper-worldviewer.netlify.app/), and a few small Netlify
+Functions let the DM's pages publish changes back to this repository: each change is
+one commit, and Netlify redeploys the site from it within a minute or two.
+
+The site began as a fork of Matteo Miceli's
+[Pyre_Website](https://github.com/matteomiceli/Pyre_Website) (see `credits/`).
+
+**Contents:**
+[Pages](#pages) ·
+[Features](#features) ·
+[How it fits together](#how-it-fits-together) ·
+[DM login and security](#dm-login-and-security) ·
+[Folder layout](#folder-layout) ·
+[Data files](#data-files) ·
+[Code reference](#code-reference) ·
+[Netlify Functions](#netlify-functions) ·
+[Setup](#setup) ·
+[Working on the site](#working-on-the-site) ·
+[Known limitations](#known-limitations) ·
+[Planned features](#planned-features)
+
+---
 
 ## Pages
 
 | Address | What it is | Files |
 |---|---|---|
-| `/` | Landing page: pick a region | `index.html` |
-| `/welcome/` | What visitors can do on the site (linked from the landing page) | `welcome/` |
+| `/` | Landing page: pick a world | `index.html` |
+| `/welcome/` | What visitors can do on the site | `welcome/` |
 | `/credits/` | Credits and special thanks (the "Credits" link, bottom right of every page) | `credits/` |
-| `/world/?region=Morthia` | The world map. Click a place for its details and location map | `world/` |
+| `/world/?region=Morthia` | The world map | `world/` |
 | `/explore/?region=Morthia` | Search and filter every place | `explore/` |
-| `/history/?region=Morthia` | History timeline (eras and events); upload a new Word history | `history/` |
-| `/editor/?region=Morthia` | DM: draw and edit places, hidden places, private DM notes, location maps, and publish | `editor/` |
-| `/manage/` | DM: add, rename, re-map or delete regions | `manage/` |
+| `/history/?region=Morthia` | History timeline (eras and events) | `history/` |
+| `/editor/?region=Morthia` | **DM only:** places, hidden places, DM notes, location maps, map scale, party, factions | `editor/` |
+| `/manage/` | **DM only:** add, rename, re-map or delete worlds | `manage/` |
 
-Visitors don't see links to the DM pages. **DM login** (top right of every page)
-checks the password and then shows Editor / Manage regions links on that device
-until "Log out". Only "logged in" is remembered, never the password, and every DM
-page still asks for the password before changing anything.
+Every page's header reads *Home – Regions – Map | TITLE | Explore – History*. The **DM
+login** button sits in the top-right corner of every page (see [DM login and
+security](#dm-login-and-security)).
 
 Old addresses (`/Morthia/`, `/Askeris/`, `/Morthia/editor.html`, `/Morthia/history.html`)
-still work: they forward to the pages above.
+still work: the small pages in `Morthia/` and `Askeris/` forward to the pages above.
 
-## Layout
+## Features
+
+### For everyone
+
+- **World map:** click a place for its details (leader, description) in the side
+  panel. **Show Map** opens its location map, which can be zoomed (scroll, pinch,
+  double-click, or − + Fit). Clicking empty map closes the panel.
+- **Links to one place:** `world/index.html?region=Morthia&place=Carran` opens Carran.
+  The 🔗 button in the details panel (and on Explore) copies one, and the address bar
+  follows the open place.
+- **Search** (magnifying glass, top right, or press `/`): type part of a name or
+  alias. Accents don't matter ("aerduluk" finds "Aërduluk").
+- **Linked lore:** places named in a description or a history event become links.
+- **Measure** (ruler): click points along a route to see its length and travel time at
+  D&D 5e paces (slow 18, normal 24, fast 30 miles a day; a sailing ship 48). It
+  appears once the DM has set the map's scale.
+- **The party** (flag): each group's marker and its trail. The trail starts at a ring
+  in its colour. Click a group to see its members (portrait, name, race, classes and
+  levels, description, character sheet link); click a portrait to see it larger. The
+  button flies to the groups, then hides them, then shows them again.
+- **Factions and kingdoms** (⛨): tick the ones to show as coloured areas. The choice
+  is remembered in the visitor's browser.
+- **Save image** (camera, bottom right): saves the current view as a JPEG with any
+  factions shown (and a legend), the party and the world's name.
+- **Explore:** filter places by name, type and region; the map highlights the one
+  hovered or chosen.
+- **History:** eras and their events, with a search box.
+
+Map buttons show only an icon; their name slides out beside them on hover.
+
+### For the DM
+
+- **Editor, Edit / Add tab:** draw a place's shape (polygon or rectangle), cut holes
+  in it (draw one, or cut out another place), fill in its details and Save. A place
+  can be **hidden from players** (undiscovered) and can have **private DM notes**.
+  Its **location map** picture is added, replaced or removed from the same form, and
+  that change publishes straight away.
+- **All Places tab:** search the list; Edit, Fly to or Delete a place.
+- **Party tab:** groups (each a marker with its own trail colour; *Move*, *Split…*,
+  *Rejoin*) and characters (name, race, classes and levels, portrait uploaded or
+  linked, description, character sheet link). *Publish party*.
+- **Factions tab:** factions and kingdoms with a colour, an edge (dashed or soft blur,
+  with its own blur width) and one or more areas (draw one, or copy a place's
+  outline). A faction can be hidden from players. *Publish factions*.
+- **Map scale:** click two points a known distance apart and enter the distance;
+  this switches on Measure for players.
+- **Publish to site:** shows exactly what will change (added, changed, removed,
+  revealed, hidden, notes) and asks for a tick before anything is removed.
+- **Load / Export places.json:** a local backup of the editor's places (an export
+  includes hidden places, so keep it private).
+- **History page:** *Upload history document* (shown only to the DM): a Word file is
+  checked, previewed on the page, then published.
+- **Manage regions:** add a world (map picture and landing picture), rename it, give
+  it a new map (keeping or stretching every shape, the party and the factions to the
+  new size) or delete it.
+
+## How it fits together
 
 ```
-index.html, style.css     Landing page and the look shared by every page
-regions.js                The list of regions (see "Regions" below)
-freshness.js              Waits for a just-published change to go live before showing data
-dm-login.js               The "DM login" corner: shows the DM page links after the password
-
-world/ explore/ history/ editor/ manage/     One folder per page: its HTML, JS and CSS
-
-worlds/<World>/           Everything one world has (see worlds/README.md):
-  places.json               every place: shape, type, leader, description, ...
-  history.json              the history timeline
-  map and landing pictures  file names in regions.js
-  locations/                location maps, named exactly like the place
-  party.json                the party's position and trail (editor's Party tab)
-  factions.json             factions and kingdoms with their areas (editor's Factions tab)
-  History of <World>.docx   the Word history
-
-images/favicon.png        The site icon
-Documents/                Private: campaign notes, each world's DM notes, hidden places and
-                          secret factions (Documents/<World>/dm-notes.json, hidden-places.json,
-                          hidden-factions.json) and deleted
-                          regions' Word histories; never served by the site
-Morthia/, Askeris/        Old addresses only: they forward to the pages above
-
-netlify/functions/        Publishing (each change is one commit to this repo)
-  upload-places.mjs         Editor: "Publish to site"
-  upload-history.mjs        History: upload a Word history
-  location-image.mjs        Editor: add / replace / remove a location map
-  manage-regions.mjs        Manage regions page
-  dm-notes.mjs              Editor: show the private data - DM notes and hidden places (password)
-  dm-login.mjs              DM login: check the password
-  party.mjs                 Editor: publish the party's position and trail
-  factions.mjs              Editor: publish factions and kingdoms (secret ones kept private)
-netlify/lib/publish.mjs   Shared by the functions: password check, input checks, GitHub commits
-netlify.toml              Netlify settings (functions folder; keeps Documents/ off the site)
-package.json              The one package the functions need (@netlify/blobs)
-
-scripts/                  Offline helpers (Python), not used by the site
-  docx_to_history.py        Word history -> history.json, by hand
-  scale_coords.py           One-off conversion of old map coordinates
+ Browser (static pages, served by Netlify)              Netlify Functions            GitHub repo
+ ─────────────────────────────────────────              ─────────────────            ───────────
+ regions.js      world list + shared helpers
+ dm-login.js     DM login, DMAuth.post() ───────────►   dm-login.mjs (password ─► session)
+ world/ explore/ history/   read worlds/<World>/*.json from the site
+ editor/ manage/ history upload ──── DMAuth.post() ──►  upload-places, party,   ──► one commit ──► Netlify
+                                                        factions, location-image,                 redeploys
+                                                        manage-regions,                           (1–2 min)
+                                                        upload-history, dm-notes ◄── reads private
+                                                                                     Documents/<World>/
+ freshness.js    after a publish, waits until the live file matches
 ```
 
-## Regions
+- **Public data** lives in `worlds/<World>/` and is read straight from the site.
+- **Private data** (DM notes, hidden places, secret factions) lives in
+  `Documents/<World>/`, which the site never serves (`netlify.toml`). Only the
+  `dm-notes` function hands it to the logged-in DM.
+- Every function checks the DM's session, checks all the data again on the server
+  (it never trusts the page), then writes every file of a change in **one commit**
+  (`commitFiles`). If someone else published at the same moment, the commit is refused
+  and the DM is asked to publish again, so nothing is silently overwritten.
 
-`regions.js` holds the region list as a plain JSON block between the
-`BEGIN REGION DATA` and `END REGION DATA` lines: each region's map picture,
-landing-page picture and map size. Every page reads it, and everything else a
-region has is in its folder, `worlds/<Region>/`.
+## DM login and security
 
-Use the **Manage regions** page to change regions. It rewrites that block and
-creates, renames or deletes the region's folder in one commit, so there's no need
-to edit it by hand. Deleting a region keeps its Word history in
-`Documents/<Region>/`.
+**One login.** The DM enters the password once, in the **DM login** box. The server
+(`netlify/functions/dm-login.mjs`) checks it and returns a **signed session** valid for
+30 days. The browser keeps only that session (`localStorage` key `dm-session`), never
+the password. Every DM action (publishing, loading private data, Manage regions, the
+history upload) sends the session through `DMAuth.post()` in `dm-login.js`; no page
+asks for the password again. The editor loads the private data (hidden places, secret
+factions, DM notes) by itself when it opens.
 
-## Publishing and setup
+**How a session works.** A session is `dm.<expiry>.<signature>`: an HMAC-SHA256 of the
+expiry, keyed with `SESSION_SECRET` if set, otherwise with a key made from
+`UPLOAD_PASSWORD` and `GITHUB_TOKEN`. The server keeps no list of sessions; it checks
+the signature and the date. So:
+- a session can't be forged or have its date changed;
+- **changing the password** (or the token, or `SESSION_SECRET`) logs out every device;
+- **Log out** forgets the session in that browser.
 
-The editing pages publish through the Netlify Functions, which commit to GitHub;
-Netlify then redeploys the site, usually within a minute or two. Pages wait for
-the new data to go live before showing it.
+**Running out.** When a session runs out or is no longer accepted, the server answers
+with code `login-expired`. The page opens the login box again and then carries on with
+what the DM was doing, so no work is lost. DM pages opened without a session go to the
+world map (Editor) or the Regions page (Manage regions).
 
-The functions need these environment variables in Netlify
-(Site configuration → Environment variables):
+**Wrong passwords.** After a wrong password, that visitor (their IP address) can't try
+again for 5 minutes (`checkPassword`). Other visitors, including the DM elsewhere,
+aren't affected. The times are kept in Netlify Blobs, hashed, and need no setup. A
+password still works in place of a session for scripts, with the same lock.
+
+**What's private.** `Documents/` is never served by the site (`netlify.toml` answers
+"Page not found"). Everything under `worlds/` is public. Anyone who can see this
+repository on GitHub can read every file, including `Documents/` and its history, so
+**keep the repository private**.
+
+**Input safety.** Every text from the data files is shown as text, never as HTML
+(`makeEl`, `textContent`). The server refuses `< > " \`` in names and `< >` in
+descriptions, and history HTML is limited to a few tags (`upload-history.mjs`).
+Leaflet loads with an integrity check, so a tampered copy from the CDN is refused.
+
+## Folder layout
+
+```
+index.html, style.css      Landing page, and the look shared by every page
+regions.js                 The world list (BEGIN/END REGION DATA block) and shared helpers
+dm-login.js                DM login corner + DMAuth (every DM action goes through it)
+freshness.js               After a publish, waits for the live file to match
+welcome/  credits/         Static pages
+
+world/                     The world map
+  index.html                 page; calls renderMap()
+  renderMap.js               map, places, side panel, location map pop-up
+  measure.js  search.js  party.js  factions.js  save-view.js    one tool each
+explore/                   Explore page (explore.js, explore.css)
+history/                   History page
+  history.js                 eras, events, linked lore
+  docx-reader.js             reads a Word history in the browser
+  upload.js                  DM upload: check → preview → publish
+editor/                    DM: map editor (see Code reference)
+manage/                    DM: Manage regions
+
+worlds/<World>/            Everything one world has (public; see worlds/README.md)
+Documents/                 Private: campaign notes, Documents/<World>/ private data,
+                           Word histories and archived data of deleted worlds
+images/                    favicon.png, share-preview.jpg (link preview card)
+Morthia/, Askeris/         Old addresses: forward to the pages above
+
+netlify/functions/         One file per DM action (see Netlify Functions)
+netlify/lib/publish.mjs    Shared by the functions: login, checks, GitHub commits
+netlify.toml               Netlify settings: functions folder; Documents/ kept off the site
+package.json               The one package the functions need (@netlify/blobs)
+scripts/docx_to_history.py Offline: Word history → history.json (the upload does this in the browser)
+```
+
+## Data files
+
+All coordinates are `[lat, lng]` in **map units**: Leaflet's `CRS.Simple`, where the map
+picture spans `[0, 0]` to `[height, width]` from `regions.js` and `lat` counts up from
+the bottom.
+
+| File | Shape |
+|---|---|
+| `regions.js` (REGION DATA block) | `{ "default": "Morthia", "regions": { "<World>": { image, thumb, height, width, scale? } } }`. `scale`: `{ distance, unit: "miles" \| "km", mapUnits }` means *distance* is *mapUnits* apart on the map. |
+| `worlds/<World>/places.json` | `{ "<key>": { place, coords: [[lat,lng],…], holes?: [ring,…], type?, region?, leader?, alias?, description? } }`. The key is the place's first name and never changes, so links keep working when it's renamed. |
+| `worlds/<World>/history.json` | `{ title, world, eras: [ { id, name, span, summary, events: [ { id, year, title, body } ] } ] }`. `body` and `summary` hold a few safe HTML tags. |
+| `worlds/<World>/party.json` | `{ groups: [ { id, label, color, location, route, members, mergedInto? } ], characters: [ { id, name, race, classes: [ { name, level } ], description, link, portrait } ] }`. Older one-group files (`{ label, location, route }`) still read. |
+| `worlds/<World>/party/<id>.<ext>` | Uploaded portraits (at most 512 px on the long side). |
+| `worlds/<World>/factions.json` | `{ factions: [ { id, name, color, edge?: "soft", blur?, areas: [ring,…] } ] }` |
+| `worlds/<World>/locations/<Place>.<ext>` | Location map pictures, named exactly like the place. |
+| `worlds/<World>/History of <World>.docx` | The Word history the History page was built from. |
+| `Documents/<World>/dm-notes.json` | `{ "<place key>": "note" }` (private) |
+| `Documents/<World>/hidden-places.json` | Same shape as places.json, for hidden places (private) |
+| `Documents/<World>/hidden-factions.json` | Same shape as factions.json, for secret factions (private) |
+
+## Code reference
+
+Every file starts with a comment saying what it does and what it uses; this is the map
+of them. Globals are listed with the file that defines them.
+
+### Shared (every page)
+
+**`regions.js`**: the world list and small helpers every page uses.
+- `REGION_DATA`, `REGIONS[key]`: each world's paths (`folder`, `image`, `thumb`,
+  `places`, `history`, `locations`, `party`, `factions`, `wordHistory`, `home`), size
+  and `scale`. `DEFAULT_REGION` is the default world.
+- `pickRegionKey(fallback)`: the page's world from `?region=`, then the page the
+  visitor came from, then `fallback`.
+- `makeEl(tag, cls, text)`: a new element with a class and text (never HTML).
+- `PLACE_FIELDS`, `normalisePlaces(places, { skipHidden })`: places as the server
+  keeps them, used to tell whether anything really changed.
+- `placeRings(info)`: a place's outline plus holes, for `L.polygon`.
+- `descriptionParagraphs(text)`: blank lines → paragraphs, as text.
+- `placeLink(world, key)`, `copyText(text)`, `copyLinkButton(world, key, cls, { iconOnly })`:
+  links to one place.
+- `placeNameIndex(places)`, `linkPlaceNames(root, index, { regionKey, skipKey, onOpen })`:
+  linked lore (first mention of each place becomes a link).
+- `ICON_PATHS`, `iconMarkup(name)`, `icon(name)`, `iconLabel(el, name, text)`,
+  `fillIcons(root)`: the white line icons; `<span data-icon="ruler">` in HTML is
+  filled in automatically.
+- `hoverLabel(button, text, side, anchor)`: the label that slides out beside a map
+  button; returns `{ set(text) }`.
+
+**`dm-login.js`**: the DM login corner and `window.DMAuth`.
+- `DMAuth.loggedIn()`, `DMAuth.login(text)`, `DMAuth.onChange(fn)`.
+- `DMAuth.post(url, body)`: sends `body` + the session to a function; resolves with
+  its reply or throws an `Error` whose message is ready to show. On `login-expired`
+  it opens the login box and retries once.
+- `DMAuth.actionForm({ label, busyLabel, fields, onCancel, check, canSubmit, action, onDone })`:
+  the standard form in every DM dialog (fields, error line, submit, optional Cancel).
+- `window.editorHasUnpublished()`: on the editor, whether anything isn't published
+  yet (asked before Log out and before switching worlds).
+
+**`freshness.js`**: `Freshness.markPublished(url, data)` right after a publish, and
+`Freshness.load(url)` instead of `fetch`. A page in the same browser then waits until
+the live file matches what was published (a SHA-256 fingerprint), up to 10 minutes,
+with a notice.
+
+### World map (`world/`)
+
+- **`renderMap.js`**: `renderMap(image, height, width, placesPath)` builds the page:
+  - the map and the places' shapes;
+  - `getInfo(info, key)`: the details panel;
+  - `showInSidebar(...nodes)` (used by the party);
+  - `collapseSidebar()`, `setPlaceInAddress(key)`, `flashPlace(layer)`;
+  - the location map pop-up: `findLocationImage`, `openLocationMap(title, url, { picture })`,
+    `fitLocationMap`, `zoomLocationMap`, `wireLocationZoom`, `closeLocationMap`;
+  - `openPicture(title, url)`: party portraits in a fixed 240×300 frame under the
+    search button.
+- **`measure.js`**: `MeasureTool.add(map, region)`, `MeasureTool.active`.
+- **`search.js`**: `MapSearch.add(map, places, openPlace)`.
+- **`party.js`**: `PartyLayer.add(map, region, { showInSidebar, openPicture })`,
+  `PartyLayer.hidden()`, `PartyLayer.groups()`.
+- **`factions.js`**: `FactionLayer.add(map, region, world)`, `FactionLayer.shown()`, and
+  `blurWidth` / `blurRadius` (shared with save-view).
+- **`save-view.js`**: `SaveView.add(map, region, world, shownFactions)`,
+  `SaveView.render(...)`.
+
+### Explore and History
+
+- **`explore/explore.js`**: loads the places (`loadPlaces`, `buildPlaces`), filters them
+  (`buildFilters`, `matches`, `render`), styles the map (`restyleLayers`, `setHover`)
+  and shows one (`selectPlace`, `showDetails`). `syncUrl` keeps `?place=` in step.
+- **`history/history.js`**: `showWorldChooser()` when no world is given;
+  `showHistoryData(data)`, `renderEras`, `renderList`, `renderText`, `select`;
+  `loadLoreIndex()` for linked lore; `safeFragment(html)` keeps only safe tags.
+- **`history/docx-reader.js`**: `DocxHistory.read(file)` unzips a `.docx` and converts
+  it the same way as `scripts/docx_to_history.py`: Title → title, Heading 1 → era,
+  Heading 2 → event.
+- **`history/upload.js`**: DM only: `chooseStep` → `checkStep` → `previewStep` →
+  `publishStep`.
+
+### Editor (`editor/`)
+
+- **`editor.js`**: the map and the Edit / All Places tabs.
+  - Globals: `REGION_KEY`, `REGION`, `map`, `placesData`, `editingKey`,
+    `drawnPolygon`.
+  - Rendering: `renderAllLayers`, `renderPlacesList`.
+  - Editing: `loadPlaceForEditing`, Save, `clearForm`, `deletePlace`.
+  - Holes: `addHole`, `setPickMode`, `pointInRing`.
+  - `toast(message, type)`, and `loadDefaultPlaces()` on load.
+- **`dm-notes.js`**: loads the private data on open. `window.DMNotes`: `show`,
+  `save`, `remove`, `changed`, `unlocked`, `forPublish`, `markPublished`,
+  `hiddenPublished`, `mergeHidden`.
+- **`publish.js`**: "Publish to site": `diff(live, mine)`, then the confirm dialog.
+- **`location-images.js`**: `window.LocationImages.show(key)`. `prepare()` shrinks a
+  picture to fit the upload limit.
+- **`scale.js`**: `ScaleTool` (`active`): pick two points, then `ask(units)`.
+- **`party.js`**: `PartyTool` (`active`, `unpublished()`, `redraw()`).
+  - `groupCard`, `splitPanel`, `charRow`, `charForm`, `drawMap`.
+  - `shrink()`: portraits down to 512 px.
+  - `fromFile()`: reads old and new party.json.
+- **`factions.js`**: `FactionTool` (`active`, `unpublished()`, `unlockHidden(list)`).
+  - `card`, `drawMap`, `setDrawing`, `finishArea`.
+
+### Manage regions (`manage/manage.js`)
+
+- `render` / `wireCard`: one card per world, with forms for rename, new map and
+  delete.
+- `preparePictures(file)`: the map (kept under 3.9 MB) and a 1200 px landing
+  picture.
+- `publish(body, doneText)`, then `waitUntilLive` watches the live `regions.js`.
+
+### Scripts
+
+- **`scripts/docx_to_history.py`**: offline converter:
+  `python scripts/docx_to_history.py "worlds/Morthia/History of Morthia.docx" worlds/Morthia/history.json`.
+  It refuses to write one world's history into another world's folder.
+
+## Netlify Functions
+
+All take `POST` with a JSON body and answer JSON (`{ error }` on failure). Every one
+except `dm-login` needs the DM's `session` (`checkAuth`). Shared code is in
+`netlify/lib/publish.mjs`:
+- `json`, `readBody`, `missingSetup`;
+- `checkPassword`, `createSession`, `validSession`, `checkAuth`;
+- `github`, `readFile`, `listFiles`, `commitFiles`;
+- `validWorldName`, `checkWorldExists`;
+- `worldFolder`, `notesPath`, `hiddenPath`, `hiddenFactionsPath`.
+
+| Function | Body | What it does |
+|---|---|---|
+| `dm-login` | `{ password }` | → `{ session, expires }`. Wrong password: 5-minute lock. |
+| `dm-notes` | `{ world }` | → `{ notes, hidden, factions }`: the world's private data. |
+| `upload-places` | `{ world, places, dmNotes, privateIncluded }` | Checks every place; public ones → `places.json`, hidden ones → `hidden-places.json`, notes → `dm-notes.json`. Only changed files are committed. |
+| `location-image` | `{ world, place, action: "upload" \| "remove", image? }` | One place's location map picture. |
+| `party` | `{ world, party, portraits }` | `party.json` and uploaded portraits; unused portraits are removed. |
+| `factions` | `{ world, factions, privateIncluded }` | Public → `factions.json`, secret → `hidden-factions.json`. |
+| `upload-history` | `{ world, history, docxBase64? }` | `history.json` and the Word file. |
+| `manage-regions` | `{ action, … }` | `create`, `rename`, `map` (with `rescale`), `scale`, `delete`. |
+
+On `manage-regions`:
+- **rename** moves the world's folder and its private files;
+- **map with `rescale`** stretches places, hidden places, the party, factions and the
+  scale to the new map size;
+- **delete** keeps the Word history and archives the private data in
+  `Documents/<World>/Deleted <date>/`, so a new world given the same name starts empty.
+
+## Setup
+
+Netlify → Site configuration → Environment variables:
 
 | Variable | Value |
 |---|---|
-| `UPLOAD_PASSWORD` | The password typed on the publishing pages |
+| `UPLOAD_PASSWORD` | The DM's password (DM login) |
 | `GITHUB_TOKEN` | A fine-grained GitHub token for this repo with **Contents: read and write** |
 | `GITHUB_REPO` | `Cilviper1/Morthia_Website` |
-| `GITHUB_BRANCH` | `main` (optional; `main` is the default) |
+| `GITHUB_BRANCH` | `main` (optional; the default) |
+| `SESSION_SECRET` | Optional: any long random text, used to sign DM sessions. Change it to log every device out without changing the password. |
 
-After a wrong password, that visitor (their IP address) can't try again for
-5 minutes; other visitors, including the DM, aren't affected
-(`checkPassword` in `netlify/lib/publish.mjs`). The time of each wrong guess is
-kept in Netlify Blobs, which needs no setup on Netlify.
-
-Netlify Functions accept requests up to 6 MB, so pictures are made smaller in
-the browser (to about 4 MB) before they're uploaded.
-
-## Private files
-
-`Documents/` holds private files: the campaign notes (`1. Notes.docx`,
-`1. Data.xlsx`), each world's DM notes (`Documents/<World>/dm-notes.json`, written
-by the editor's private DM Notes box), its hidden places
-(`Documents/<World>/hidden-places.json`) and the Word histories of deleted regions.
-
-**Hidden places.** In the editor, "Unlock private data" (password) shows the hidden
-places, and "Hidden from players" hides or reveals a place. On "Publish to site",
-hidden places go to the private file and every other place to the public
-`places.json`, so visitors' pages never receive hidden ones. A hidden place's
-location map picture is still a public file, so give it one only when revealed if
-the picture itself is a spoiler. `netlify.toml` stops
-the live site from serving anything in it. Everything under `worlds/` is public
-(players can open it), so keep private notes out of there. Anyone who can see this
-repo on GitHub can read every file, so keep the repo private.
-
-## Measuring distances
-
-Each map can have a scale (`scale` in `regions.js`). In the editor, "📏 Map scale":
-click two points a known distance apart (e.g. across one hex) and enter that
-distance in miles or km. The world map then has a Measure button (ruler icon): click
-points along a route to see its length and the travel time at D&D 5e paces
-(slow 18, normal 24, fast 30 miles a day; sailing ship 48). Replacing a map with
-"stretch shapes" adjusts the scale to match.
-
-## On the world map
-
-- **Links to one place:** `world/index.html?region=Morthia&place=Carran` opens Carran.
-  "🔗 Copy link" (map details panel and Explore) copies one.
-- **Search:** "Find a place" (top right; press /).
-- **Linked lore:** other places a description or history mentions link to them.
-- **The party:** set in the editor's Party tab. **Characters** have a name, race, class(es)
-  and levels, a portrait (an uploaded picture, stored in `worlds/<World>/party/`, or a link)
-  and a short description and character sheet link (e.g. D&D Beyond). **Groups** are markers
-  on the map, each with a trail colour (the swatch on its card): choose one, turn on Move
-  and click the map (each click extends its trail);
-  "Split…" sends some members off from where the group stands, and "Rejoin" merges a group
-  back into another (its trail stays). "Publish party" saves `worlds/<World>/party.json`.
-  On the map, clicking a group lists its members; the Party button (flag) flies to the
-  groups, then hides them, then shows them again.
-- **Factions and kingdoms:** set in the editor's ⛨ Factions tab. Add a faction, pick a
-  colour, then "Draw an area" (click around its border; Enter finishes) or copy a
-  place's outline; "Publish factions". On the map, the Factions button (⛨, below the buttons on
-  the left) lists them with their colours; visitors tick the ones they want to see, and
-  the choice is remembered in their browser. A faction marked "Hidden from players"
-  goes to `Documents/<World>/hidden-factions.json` instead (unlock the private data
-  first). Each faction's "Edge" is a dashed border or a soft blur; a soft edge has its
-  own "Blur width", which covers the same ground at any zoom. Replacing a map with
-  "stretch shapes" stretches the areas too.
-- **Save the view as an image:** the camera button (bottom right) saves what's on screen
-  as a JPEG: the map, any factions turned on (with a legend), the party, and the
-  world's name. Only what visitors can already see goes in.
-
-## Icons
-
-Buttons use small white line icons from `regions.js` (`icon('search')`, or
-`<span data-icon="search"></span>` in a page's HTML), drawn in the text colour, plus the
-plain ⛨ and ☰ symbols. Avoid colour emoji so the icons stay consistent.
-
-## Link previews
-
-The public pages have preview tags (title, description and `images/share-preview.jpg`)
-so a shared link shows a card in Discord and other apps. The picture's address
-includes the site's domain (`https://cilviper-worldviewer.netlify.app/...`); if the site's
-address changes, update `og:image` in `index.html`, `world/`, `explore/` and `history/`.
+Netlify Functions accept requests up to 6 MB, so pictures are made smaller in the
+browser first. If the site's address changes, update `og:image` in `index.html`,
+`world/`, `explore/` and `history/` (the link preview picture).
 
 ## Working on the site
 
-Open the files with any local web server, for example
-`python3 -m http.server` in this folder, then visit `http://localhost:8000/`.
-The map pages work locally; publishing only works on Netlify, where the
-functions and their settings live.
+Serve the folder with any local web server, e.g. `python3 -m http.server`, and open
+`http://localhost:8000/`. The public pages work locally. DM login and publishing need
+the Netlify Functions, so they only work on Netlify (or with `netlify dev`).
+
+**Conventions** (so the code stays consistent):
+- Every file starts with a comment saying what it is, what it uses and what it
+  provides; public functions have a comment above them.
+- Text from data files is set with `textContent` / `makeEl`, never `innerHTML`.
+- Every DM action goes through `DMAuth.post` and `DMAuth.actionForm`; every function
+  starts with `checkAuth` and checks its input again.
+- Map buttons are icon-only (white line icons from `regions.js`) with a `hoverLabel`.
+- Future work is marked `PLANNED:` in the code, listed below.
+
+## Known limitations
+
+- A hidden place's **location map** picture is a public file (anyone who guesses its
+  address can open it). Add it when the place is revealed if the picture is a spoiler.
+- Right after publishing the **party** or **factions**, reopening the editor can show
+  the previous version for a minute or two, until Netlify has redeployed (places and
+  history wait for the new version; these don't yet).
+- A world added in Manage regions has no Word history file until one is uploaded.
+
+## Planned features
+
+Marked `PLANNED:` in the code where they would go:
+
+| Idea | Where |
+|---|---|
+| Keep hidden places' location maps private until revealed | `netlify/functions/location-image.mjs` |
+| One index of location map pictures instead of trying each file type | `world/renderMap.js` |
+| A starter Word history for a new world | `netlify/functions/manage-regions.mjs` |
+| Party and factions wait for a fresh publish like places do | `freshness.js` |
+| Undo for Delete in the editor | `editor/editor.js` |
+| Separate logins (co-DMs) | `dm-login.js` |
+| Integrity check for Leaflet.draw | `editor/index.html` |
+| The faint world-map picture behind the header (file missing) | `style.css` |

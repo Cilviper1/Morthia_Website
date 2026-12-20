@@ -36,12 +36,7 @@ const PartyLayer = (() => {
     return { groups: [], characters: [] };
   }
 
-  const h = (tag, cls, txt) => {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (txt != null) n.textContent = txt;
-    return n;
-  };
+  const h = makeEl;
 
   // "Half-elf · Fighter 5 / Wizard 2 · Level 7"
   function summary(c) {
@@ -148,12 +143,15 @@ const PartyLayer = (() => {
     }
     layers.forEach((l) => l.addTo(map));
 
-    const label = onMap.length === 1 ? onMap[0].label : 'the party';
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'measure-btn icon-only party-btn';
-    iconLabel(button, 'flag');   // icon only (the welcome page explains it); the name is its tooltip
+    iconLabel(button, 'flag');   // icon only (the welcome page explains it); its label flows out on hover
     button.setAttribute('aria-label', 'Party');
+    const box = document.createElement('div');
+    box.className = 'leaflet-bar measure-control';
+    box.append(button);
+    const labelCtl = hoverLabel(button, '', 'right', box);
 
     // In view: one group in the middle of the map (within a few pixels); several all on screen
     function inView() {
@@ -177,7 +175,7 @@ const PartyLayer = (() => {
       button.classList.toggle('is-off', hidden);
       button.setAttribute('aria-pressed', String(!hidden));
       // the label beside the button says what a click does next
-      if (labelCtl) labelCtl.set(hidden ? 'Show Party' : inView() ? 'Hide Party' : 'Go to Party');
+      labelCtl.set(hidden ? 'Show Party' : inView() ? 'Hide Party' : 'Go to Party');
     }
     // Glide over to them (a smooth fly, not a jump)
     function goTo() {
@@ -193,10 +191,6 @@ const PartyLayer = (() => {
     });
     map.on('moveend zoomend resize', describe);
     ['dblclick', 'mousedown', 'pointerdown'].forEach((t) => button.addEventListener(t, (e) => e.stopPropagation()));
-    const box = document.createElement('div');
-    box.className = 'leaflet-bar measure-control';
-    box.append(button);
-    const labelCtl = hoverLabel(button, '', 'right', box);
     const Control = L.Control.extend({ options: { position: 'topleft' }, onAdd: () => box });
     map.addControl(new Control());
     describe();

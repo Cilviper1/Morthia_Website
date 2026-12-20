@@ -1,3 +1,15 @@
+// The world map page (world/index.html?region=Morthia): the map picture with every
+// public place as an invisible, clickable shape. Clicking one opens the side panel with
+// its details; "Show Map" opens its location map in a pop-up that can be zoomed.
+// renderMap() (called by world/index.html) builds the map, then adds the other tools,
+// each in its own file: Measure (measure.js), the party (party.js), search (search.js),
+// factions (factions.js) and Save image (save-view.js).
+// A link with ?place=Carran opens that place; the address follows the open place.
+//
+// PLANNED: location map pictures are found by trying each picture type in turn (up to
+// nine requests per place). A small index file written when a picture is published
+// (location-image.mjs) would let the page ask once.
+
 // PAGE ELEMENTS
 const closeBtn = document.querySelector(".close-btn");
 const sidebarContainer = document.querySelector(".sidebar-container");
@@ -348,7 +360,8 @@ function applyRegionText(region) {
   if (greeting) greeting.textContent = `Click a place on the map to begin exploring ${name}!`
 }
 
-// Opens sidebar and populates it with place info
+// Opens the side panel with a place's details: name, copy-link and location map
+// buttons, leader, and the description (other places it names become links)
 
 function getInfo(info, key) {
   closeLocationMap();
@@ -392,7 +405,6 @@ function getInfo(info, key) {
   wrapper.classList.add("sidebar-open");
 }
 
-// Show other things in the side panel (the party's members, party.js)
 // A party portrait in the pop-up, below the search button. Clicking it again closes it.
 function openPicture(title, url) {
   if (locationPopup && locationPopup.dataset.picture === url) { closeLocationMap(); return; }
@@ -400,6 +412,7 @@ function openPicture(title, url) {
   locationPopup.dataset.picture = url;
 }
 
+// Show other things in the side panel (the party's members, party.js)
 function showInSidebar(...nodes) {
   closeLocationMap();
   setPlaceInAddress(null);

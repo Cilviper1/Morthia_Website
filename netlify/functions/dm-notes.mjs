@@ -1,16 +1,16 @@
 // Private DM data: hand a world's DM notes and hidden (undiscovered) places to the
-// editor, for the right password only. Called by editor/dm-notes.js when the DM
-// unlocks them. Saving goes through upload-places.mjs ("Publish to site").
+// editor, for the logged-in DM only. Called by editor/dm-notes.js when the editor
+// opens. Saving goes through upload-places.mjs ("Publish to site").
 //
-// POST JSON: { password, world }
+// POST JSON: { session, world }
 //   ->  { ok, notes: { "<place key>": "note", ... }, hidden: { "<place key>": place, ... },
 //         factions: [ hidden faction, ... ] }
 //
 // All three live in Documents/<World>/ (dm-notes.json, hidden-places.json, hidden-factions.json), which the site
-// never serves (netlify.toml), so this password check is the only way to read them.
+// never serves (netlify.toml), so this DM check is the only way to read them.
 
 import {
-  json, missingSetup, checkPassword, readBody, validWorldName, checkWorldExists, readFile, notesPath, hiddenPath, hiddenFactionsPath,
+  json, missingSetup, checkAuth, readBody, validWorldName, checkWorldExists, readFile, notesPath, hiddenPath, hiddenFactionsPath,
 } from '../lib/publish.mjs';
 
 export default async (req, context) => {
@@ -20,7 +20,7 @@ export default async (req, context) => {
 
   const { input, error } = await readBody(req, 10_000);
   if (error) return error;
-  const denied = await checkPassword(input.password, req, context);
+  const denied = await checkAuth(input, req, context);
   if (denied) return denied;
 
   const world = String(input.world || '');

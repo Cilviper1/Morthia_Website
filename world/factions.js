@@ -1,6 +1,6 @@
 // Factions and kingdoms on a world map: coloured areas of influence that visitors turn
 // on and off, from worlds/<World>/factions.json (set in the editor's Factions tab).
-// A "⛨ Factions" button at the bottom of the left-hand buttons opens a list with a checkbox and colour
+// A ⛨ button at the bottom of the left-hand buttons opens a list with a checkbox and colour
 // for each one; it doubles as the legend. Which ones are on is remembered per world in
 // this browser. Nothing shows until a visitor turns one on.
 // Each faction's edge is a dashed border, or a soft blur ("edge": "soft", set per faction in
@@ -93,7 +93,7 @@ const FactionLayer = (() => {
     const count = document.createElement('span');
     count.className = 'faction-count';
     title.append(count);
-    // icon only: the ⛨ the welcome page uses for factions; the name is its tooltip
+    // icon only: the ⛨ the welcome page uses for factions; its label flows out on hover
     button.textContent = '⛨';
     button.setAttribute('aria-label', 'Factions and kingdoms');
     const rows = document.createElement('div');

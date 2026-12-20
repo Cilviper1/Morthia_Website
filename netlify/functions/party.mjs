@@ -2,7 +2,7 @@
 // with a position and the trail it has travelled. Groups can split from a spot and
 // merge back. Called by the editor's Party tab (editor/party.js). Public: players see it.
 //
-// POST JSON: { password, world, party, portraits }
+// POST JSON: { session, world, party, portraits }
 //   party: {
 //     groups: [{ id, label, color: "#rrggbb" (its trail), location: [lat, lng] | null,
 //                route: [[lat, lng], ...], members: [character id, ...], mergedInto?: group id }],
@@ -17,7 +17,7 @@
 // and removes portrait files no character uses any more.
 
 import {
-  json, missingSetup, checkPassword, readBody, validWorldName, checkWorldExists, readFile, commitFiles, worldFolder, listFiles,
+  json, missingSetup, checkAuth, readBody, validWorldName, checkWorldExists, readFile, commitFiles, worldFolder, listFiles,
 } from '../lib/publish.mjs';
 
 const MAX_POINTS = 5000;        // across every group's trail
@@ -107,7 +107,7 @@ export default async (req, context) => {
 
   const { input, error } = await readBody(req, 5_000_000);
   if (error) return error;
-  const denied = await checkPassword(input.password, req, context);
+  const denied = await checkAuth(input, req, context);
   if (denied) return denied;
 
   const world = String(input.world || '');

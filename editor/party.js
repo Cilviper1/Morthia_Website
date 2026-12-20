@@ -34,12 +34,7 @@ const PartyTool = (() => {
   const previews = {};     // character id -> object URL of a portrait just published (the site takes a minute to show it)
   let layers = [];
 
-  const h = (tag, cls, txt) => {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (txt != null) n.textContent = txt;
-    return n;
-  };
+  const h = makeEl;
   const button = (label, cls, fn, icon) => {
     const b = h('button', `btn ${cls || 'btn-secondary'} btn-small`);
     b.type = 'button';
@@ -525,44 +520,15 @@ const PartyTool = (() => {
     close.type = 'button';
     close.setAttribute('aria-label', 'Close');
     close.addEventListener('click', () => dialog.close());
-    const form = h('form', 'publish-form');
-    const lab = h('label', 'field');
-    lab.append(h('span', null, 'Upload password'));
-    const pw = h('input');
-    pw.type = 'password';
-    pw.autocomplete = 'current-password';
-    pw.required = true;
-    lab.append(pw);
-    const msg = h('p', 'dialog-error');
-    msg.hidden = true;
-    const submit = h('button', 'btn btn-primary', 'Publish');
-    submit.type = 'submit';
-    const actions = h('div', 'dialog-actions');
-    actions.append(submit);
-    form.append(lab, msg, actions);
-    const groups = active().filter((g) => g.location).length;
-    dialog.append(close, h('h2', 'dialog-title', `Publish the party on ${REGION.name}'s map`),
-      h('p', 'dialog-text', groups
-        ? `Players will see ${groups === 1 ? 'the party' : `${groups} groups`} and their trails on the world map in a minute or two, and who's in each group when they click it.`
-        : 'This takes the party off the world map.'), form);
-    dialog.showModal();
-    setTimeout(() => pw.focus(), 0);
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      submit.disabled = true;
-      msg.hidden = true;
-      try {
+    const { form, submit } = DMAuth.actionForm({
+      label: 'Publish',
+      action: () => {
         const body = JSON.parse(snapshot());
         delete body.uploads;
         const portraits = Object.fromEntries(Object.entries(uploads).map(([id, u]) => [id, { data: u.data, ext: u.ext }]));
-        const res = await fetch(SAVE_URL, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ password: pw.value, world: REGION_KEY, party: body, portraits }),
-        });
-        const out = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(out.error || `Publishing failed (error ${res.status}).`);
+        return DMAuth.post(SAVE_URL, { world: REGION_KEY, party: body, portraits });
+      },
+      onDone: (out) => {
         // uploaded portraits are on the site now (their previews stay until the page reloads)
         for (const id of Object.keys(uploads)) { previews[id] = uploads[id].preview; delete uploads[id]; }
         party.characters.forEach((c) => { c.name = c.name.trim(); });
@@ -570,12 +536,15 @@ const PartyTool = (() => {
         dialog.close();
         render();
         toast(out.unchanged ? 'The map already shows this' : 'Party published', 'success');
-      } catch (err) {
-        msg.textContent = err.message === 'Failed to fetch' ? "Couldn't reach the site. Check your connection and try again." : err.message;
-        msg.hidden = false;
-        submit.disabled = false;
-      }
+      },
     });
+    const groups = active().filter((g) => g.location).length;
+    dialog.append(close, h('h2', 'dialog-title', `Publish the party on ${REGION.name}'s map`),
+      h('p', 'dialog-text', groups
+        ? `Players will see ${groups === 1 ? 'the party' : `${groups} groups`} and their trails on the world map in a minute or two, and who's in each group when they click it.`
+        : 'This takes the party off the world map.'), form);
+    dialog.showModal();
+    setTimeout(() => submit.focus(), 0);
   });
 
   // ---------- Load what the map shows now ----------

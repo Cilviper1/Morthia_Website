@@ -169,12 +169,7 @@
 
   // ---------- Dialog ----------
 
-  const h = (tag, cls, text) => {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
-  };
+  const h = makeEl;
 
   function openDialog(...children) {
     dialog.innerHTML = '';
@@ -187,51 +182,15 @@
   }
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
 
-  // Password form that sends one change; onDone runs after it's published
-  function passwordForm(label, body, onDone) {
-    const form = h('form', 'publish-form');
-    const field = h('label', 'field');
-    field.append(h('span', null, 'Upload password'));
-    const pw = h('input');
-    pw.type = 'password';
-    pw.autocomplete = 'current-password';
-    pw.required = true;
-    field.append(pw);
-    const msg = h('p', 'dialog-error');
-    msg.hidden = true;
-    const submit = h('button', 'btn btn-primary', label);
-    submit.type = 'submit';
-    const cancel = h('button', 'btn btn-secondary', 'Cancel');
-    cancel.type = 'button';
-    cancel.addEventListener('click', () => dialog.close());
-    const actions = h('div', 'dialog-actions');
-    actions.append(submit, cancel);
-    form.append(field, msg, actions);
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      submit.disabled = true;
-      msg.hidden = true;
-      const was = submit.textContent;
-      submit.textContent = 'Publishing…';
-      try {
-        const res = await fetch(PUBLISH_URL, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ password: pw.value, world: REGION_KEY, ...(await body()) }),
-        });
-        const out = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(res.status === 413 ? 'The picture is too large to upload.' : out.error || `Publishing failed (error ${res.status}).`);
-        dialog.close();
-        onDone();
-      } catch (err) {
-        msg.textContent = err.message === 'Failed to fetch' ? "Couldn't reach the site. Check your connection and try again." : err.message;
-        msg.hidden = false;
-        submit.disabled = false;
-        submit.textContent = was;
-      }
+  // The form that publishes one change as the logged-in DM; onDone runs after it's live
+  function publishForm(label, body, onDone) {
+    const { form, submit } = DMAuth.actionForm({
+      label,
+      onCancel: () => dialog.close(),
+      action: async () => DMAuth.post(PUBLISH_URL, { world: REGION_KEY, ...(await body()) }),
+      onDone: () => { dialog.close(); onDone(); },
     });
-    setTimeout(() => pw.focus(), 0);
+    setTimeout(() => submit.focus(), 0);
     return form;
   }
 
@@ -270,7 +229,7 @@
     const text = `This publishes the picture to the live site straight away, as ${name}'s map in ${REGION.name}.`;
 
     openDialog(title, preview, h('p', 'dialog-text', text),
-      passwordForm(replacing ? 'Replace' : 'Add', async () => ({
+      publishForm(replacing ? 'Replace' : 'Add', async () => ({
         place: name, action: 'upload', image: { ext: pic.ext, data: await base64(pic.blob) },
       }), () => {
         published.set(name, { url });
@@ -284,7 +243,7 @@
     const name = place;
     const text = `This removes ${name}'s map picture from the live site straight away. It stays in the GitHub history.`;
     openDialog(h('h2', 'dialog-title', `Remove the map for ${name}?`), h('p', 'dialog-text', text),
-      passwordForm('Remove', async () => ({ place: name, action: 'remove' }), () => {
+      publishForm('Remove', async () => ({ place: name, action: 'remove' }), () => {
         published.set(name, { url: null });
         toast(`Map for "${name}" removed`, 'success');
         if (place === name) { found = null; render(); }

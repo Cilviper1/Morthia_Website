@@ -4,8 +4,9 @@
 // players can then turn each one on and off on the world map (world/factions.js).
 // Each faction's edge is a dashed border or a soft blur ("Edge") with its own "Blur width"
 // (map units, shown in miles or km when the map has a scale), saved with it.
-// A faction marked hidden stays secret (Documents/<World>/hidden-factions.json) and
-// needs the private data unlocked (dm-notes.js calls FactionTool.unlockHidden).
+// A faction marked hidden stays secret (Documents/<World>/hidden-factions.json). Secret
+// factions arrive with the rest of the private data when the editor opens (dm-notes.js
+// calls FactionTool.unlockHidden); until then none can be hidden or changed.
 // While drawing, FactionTool.active is true and clicking a place doesn't open it.
 // The areas only show on the map while this tab is open.
 // Uses the editor's map, REGION, REGION_KEY, placesData and toast().
@@ -20,7 +21,7 @@ var FactionTool = (() => {
 
   let factions = [];          // [{ id, name, color, hidden, areas }]
   let published = '[]';
-  let unlocked = false;       // hidden factions loaded (private data unlocked)
+  let unlocked = false;       // secret factions loaded (with the private data)
   let selected = null;        // id of the faction being edited
   let drawing = null;         // { id, points: [[lat, lng], ...] } while drawing an area
   let onTab = false;
@@ -75,12 +76,7 @@ var FactionTool = (() => {
     })));
   }
   const newId = () => `f-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-  const h = (tag, cls, text) => {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
-  };
+  const h = makeEl;
 
   // ---------- Map ----------
 
@@ -278,7 +274,7 @@ var FactionTool = (() => {
     tick.addEventListener('change', () => { f.hidden = tick.checked; render(); });
     hid.append(tick, ' Hidden from players (secret)');
     box.append(hid);
-    if (!unlocked) box.append(h('p', 'faction-hint', 'Unlock the private data (toolbar) to hide a faction.'));
+    if (!unlocked) box.append(h('p', 'faction-hint', 'Hiding a faction needs your private data, which is still loading or didn\'t load (toolbar).'));
     return box;
   }
 
@@ -287,8 +283,8 @@ var FactionTool = (() => {
     const n = factions.length;
     status.append(n ? `${n} faction${n === 1 ? '' : 's'} on ${REGION.name}'s map.` : `No factions on ${REGION.name}'s map yet.`);
     if (!unlocked) {
-      status.append(' Secret factions aren\'t shown. ');
-      const b = h('button', 'link-btn', 'Unlock private data');
+      status.append(' Secret factions aren\'t loaded. ');
+      const b = h('button', 'link-btn', 'Load private data');
       b.type = 'button';
       b.addEventListener('click', () => el('unlockPrivateBtn').click());
       status.append(b);
@@ -338,39 +334,10 @@ var FactionTool = (() => {
     close.type = 'button';
     close.setAttribute('aria-label', 'Close');
     close.addEventListener('click', () => dialog.close());
-    const form = h('form', 'publish-form');
-    const lab = h('label', 'field');
-    lab.append(h('span', null, 'Upload password'));
-    const pw = h('input');
-    pw.type = 'password';
-    pw.autocomplete = 'current-password';
-    pw.required = true;
-    lab.append(pw);
-    const msg = h('p', 'dialog-error');
-    msg.hidden = true;
-    const submit = h('button', 'btn btn-primary', 'Publish');
-    submit.type = 'submit';
-    const actions = h('div', 'dialog-actions');
-    actions.append(submit);
-    form.append(lab, msg, actions);
-    const shown = factions.filter((f) => !f.hidden).length, secret = factions.length - shown;
-    dialog.append(close, h('h2', 'dialog-title', `Publish factions on ${REGION.name}'s map`),
-      h('p', 'dialog-text', `${shown} faction${shown === 1 ? '' : 's'} players can turn on and off${secret ? `, ${secret} kept secret` : ''}. The map updates in a minute or two.`), form);
-    dialog.showModal();
-    setTimeout(() => pw.focus(), 0);
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      submit.disabled = true;
-      msg.hidden = true;
-      try {
-        const res = await fetch(SAVE_URL, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ password: pw.value, world: REGION_KEY, factions: JSON.parse(snapshot()), privateIncluded: unlocked }),
-        });
-        const out = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(out.error || `Publishing failed (error ${res.status}).`);
+    const { form, submit } = DMAuth.actionForm({
+      label: 'Publish',
+      action: () => DMAuth.post(SAVE_URL, { world: REGION_KEY, factions: JSON.parse(snapshot()), privateIncluded: unlocked }),
+      onDone: (out) => {
         factions.forEach((f) => { f.name = f.name.trim(); });
         const copy = (f) => ({ ...f, areas: f.areas.map((a) => a.slice()) });
         sitePublic = factions.filter((f) => !f.hidden).map(copy);
@@ -379,12 +346,13 @@ var FactionTool = (() => {
         dialog.close();
         render();
         toast(out.unchanged ? 'The map already shows this' : 'Factions published', 'success');
-      } catch (err) {
-        msg.textContent = err.message === 'Failed to fetch' ? "Couldn't reach the site. Check your connection and try again." : err.message;
-        msg.hidden = false;
-        submit.disabled = false;
-      }
+      },
     });
+    const shown = factions.filter((f) => !f.hidden).length, secret = factions.length - shown;
+    dialog.append(close, h('h2', 'dialog-title', `Publish factions on ${REGION.name}'s map`),
+      h('p', 'dialog-text', `${shown} faction${shown === 1 ? '' : 's'} players can turn on and off${secret ? `, ${secret} kept secret` : ''}. The map updates in a minute or two.`), form);
+    dialog.showModal();
+    setTimeout(() => submit.focus(), 0);
   });
 
   // ---------- Load ----------
@@ -393,7 +361,7 @@ var FactionTool = (() => {
     id: String(f.id), name: String(f.name || ''), color: f.color || COLOURS[0],
     edge: f.edge === 'soft' ? 'soft' : 'dashed', blur: Number(f.blur) || DEFAULT_BLUR, hidden: !!f.hidden, areas: Array.isArray(f.areas) ? f.areas : [],
   });
-  // What the site has: the public factions, then the secret ones (once unlocked)
+  // What the site has: the public factions, then the secret ones (once loaded)
   let sitePublic = [], siteSecret = [];
   const resetPublished = () => { published = snapshotOf([...sitePublic, ...siteSecret]); };
 
@@ -410,7 +378,7 @@ var FactionTool = (() => {
       render();
     });
 
-  // Called by dm-notes.js once the private data is unlocked
+  // Called by dm-notes.js once the private data has loaded
   function unlockHidden(secret) {
     unlocked = true;
     const have = new Set(factions.map((f) => f.id));

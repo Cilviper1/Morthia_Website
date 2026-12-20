@@ -1,16 +1,16 @@
 // Factions and kingdoms: coloured areas of influence that players can turn on and off
 // on a world map (world/factions.js). Called by the editor's Factions tab (editor/factions.js).
 //
-// POST JSON: { password, world, factions: [faction, ...], privateIncluded }
+// POST JSON: { session, world, factions: [faction, ...], privateIncluded }
 //   faction: { id, name, color: "#rrggbb", edge: "dashed" | "soft", hidden, areas: [ [[lat, lng], ...], ... ] }
 //   (edge: a dashed border, or a soft blur; saved only when soft, with blur: its width in map units)
-//   privateIncluded: the editor had the private data unlocked, so the hidden
+//   privateIncluded: the editor had the private data loaded, so the hidden
 //   factions it sends are the whole set. Otherwise the secret ones already saved are kept.
 // Public factions go to worlds/<World>/factions.json; hidden (secret) ones to
 // Documents/<World>/hidden-factions.json, which the site never serves (netlify.toml).
 
 import {
-  json, missingSetup, checkPassword, readBody, validWorldName, checkWorldExists, readFile, commitFiles,
+  json, missingSetup, checkAuth, readBody, validWorldName, checkWorldExists, readFile, commitFiles,
   worldFolder, hiddenFactionsPath,
 } from '../lib/publish.mjs';
 
@@ -69,7 +69,7 @@ export default async (req, context) => {
 
   const { input, error } = await readBody(req, 4_000_000);
   if (error) return error;
-  const denied = await checkPassword(input.password, req, context);
+  const denied = await checkAuth(input, req, context);
   if (denied) return denied;
 
   const world = String(input.world || '');
@@ -87,7 +87,7 @@ export default async (req, context) => {
   }
   const privateIncluded = input.privateIncluded === true;
   if (hid.length && !privateIncluded) {
-    return json(400, { error: 'Unlock the private data in the editor before publishing hidden factions' });
+    return json(400, { error: 'Your private data has to load in the editor before secret factions can be published' });
   }
 
   const missing = await checkWorldExists(world);

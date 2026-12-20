@@ -5,9 +5,13 @@
 
 // Each world is separate: this page only ever shows the world it was opened for.
 // No world in the link (and none from the page you came from) = ask which world.
+
+// A new element with a class and text (makeEl, regions.js)
+const el = makeEl;
+
 const REGION_KEY = pickRegionKey(null);
 const REGION = REGION_KEY ? REGIONS[REGION_KEY] : null;
-const HISTORY_PATH = REGION ? (REGION.history || `../${REGION_KEY}/history.json`) : null;
+const HISTORY_PATH = REGION ? REGION.history : null;
 
 const els = {
   eras: document.getElementById('eraBar'),
@@ -56,12 +60,6 @@ function safeFragment(html) {
   return out;
 }
 
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text != null) node.textContent = text;
-  return node;
-}
 
 // ---------- Rendering ----------
 

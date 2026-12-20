@@ -1,49 +1,60 @@
-// Map editor: the DM's private data - DM notes for each place, and hidden
-// (undiscovered) places. Both live in Documents/<World>/ (dm-notes.json,
-// hidden-places.json), which the site never serves. They're read through
-// netlify/functions/dm-notes.mjs once the DM unlocks them with the upload password
-// ("Unlock private data" or "Show DM Notes"), edited like any other field (Save),
-// and published with the places ("Publish to site", publish.js -> upload-places.mjs).
-// Hidden places join placesData with hidden: true while the editor is open.
-// Uses the editor's REGION_KEY, placesData, renderAllLayers(), renderPlacesList() and toast().
+// Map editor: the DM's private data - DM notes for each place, hidden (undiscovered)
+// places and secret factions. They live in Documents/<World>/ (dm-notes.json,
+// hidden-places.json, hidden-factions.json), which the site never serves.
+//
+// They load by themselves when the editor opens: only the logged-in DM can be on this
+// page, and netlify/functions/dm-notes.mjs hands them over for the DM's session
+// (DMAuth, dm-login.js). If that fails (offline, or a local copy of the site), the
+// toolbar button and the DM Notes box offer to try again. Notes are edited like any
+// other field (Save) and published with the places ("Publish to site", publish.js ->
+// upload-places.mjs). Hidden places join placesData with hidden: true while the editor
+// is open; secret factions go to the Factions tab (factions.js).
+// Uses the editor's REGION, REGION_KEY, placesData, editingKey, renderAllLayers(),
+// renderPlacesList() and toast().
+//
+// window.DMNotes:
+//   show(key)            put a place's note in the form (null: empty)
+//   save(oldKey, key)    keep the form's note for a place being saved
+//   remove(key)          drop a deleted or overwritten place's note
+//   changed()            how many places' notes differ from the site
+//   unlocked()           the private data is loaded
+//   forPublish()         every note, for Publish (null until loaded)
+//   markPublished()      after a publish: what's here is now what the site has
+//   hiddenPublished()    the hidden places as the site has them
+//   mergeHidden()        put the hidden places into placesData (after places (re)load)
 
 (() => {
   const READ_URL = '/.netlify/functions/dm-notes';
   const el = (id) => document.getElementById(id);
   const locked = el('dmNotesLocked');
+  const lockedText = el('dmNotesLockedText');
   const open = el('dmNotesOpen');
   const field = el('fieldDmNotes');
-  const dialog = el('dmNotesDialog');
+  const toolbarBtn = el('unlockPrivateBtn');
+  const retryBtn = el('dmNotesUnlockBtn');
 
-  let notes = null;      // { key: text } once unlocked
+  let notes = null;      // { key: text } once loaded
   let published = {};    // what the site has, to count changes
   let hiddenLoaded = {}; // the hidden places as published: { key: place }
-  // Places renamed before the notes were unlocked: old key -> new key.
-  // Applied when the notes are unlocked, so a note follows its place.
-  const renames = new Map();
+  let loading = false;
 
   function show(key) {
     if (!notes) return;
     field.value = key != null ? notes[key] || '' : '';
   }
 
-  // Called by the editor's Save: the note goes with the place, under its (new) key
-  function save(oldKey, newKey) {
-    if (oldKey != null && oldKey !== newKey) {
-      if (notes) {
-        if (notes[oldKey] != null) notes[newKey] = notes[oldKey];
-        delete notes[oldKey];
-      } else {
-        // follow earlier renames of the same place
-        const from = [...renames].find(([, to]) => to === oldKey)?.[0] ?? oldKey;
-        renames.delete(from);
-        if (from !== newKey) renames.set(from, newKey);
-      }
-    }
+  // Called by the editor's Save: the note goes with the place. A place keeps its key when
+  // it's renamed (so links to it keep working), so oldKey and key differ only for a new
+  // place (oldKey null).
+  function save(oldKey, key) {
     if (!notes) return;
+    if (oldKey != null && oldKey !== key) {
+      if (notes[oldKey] != null) notes[key] = notes[oldKey];
+      delete notes[oldKey];
+    }
     const text = field.value;
-    if (text.trim()) notes[newKey] = text;
-    else delete notes[newKey];
+    if (text.trim()) notes[key] = text;
+    else delete notes[key];
   }
 
   // Called when places are deleted or overwritten
@@ -58,67 +69,41 @@
     return [...keys].filter((k) => norm(published[k]) !== norm(notes[k])).length;
   }
 
-  // ---------- Unlocking ----------
+  // ---------- Loading ----------
 
-  const h = (tag, cls, text) => {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
-  };
-
-  function openUnlock() {
-    if (notes) return;
-    dialog.innerHTML = '';
-    const close = h('button', 'dialog-close', '×');
-    close.type = 'button';
-    close.setAttribute('aria-label', 'Close');
-    close.addEventListener('click', () => dialog.close());
-    const form = h('form', 'publish-form');
-    const lab = h('label', 'field');
-    lab.append(h('span', null, 'Upload password'));
-    const pw = h('input');
-    pw.type = 'password';
-    pw.autocomplete = 'current-password';
-    pw.required = true;
-    lab.append(pw);
-    const msg = h('p', 'dialog-error');
-    msg.hidden = true;
-    const submit = h('button', 'btn btn-primary', 'Show DM Notes');
-    submit.type = 'submit';
-    const actions = h('div', 'dialog-actions');
-    actions.append(submit);
-    form.append(lab, msg, actions);
-    dialog.append(close, h('h2', 'dialog-title', `${REGION.name}'s private data`),
-      h('p', 'dialog-text', 'Enter the upload password to show your hidden places and DM notes in the editor.'), form);
-    dialog.showModal();
-    setTimeout(() => pw.focus(), 0);
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      submit.disabled = true;
-      msg.hidden = true;
-      try {
-        const res = await fetch(READ_URL, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ password: pw.value, world: REGION_KEY }),
-        });
-        const out = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(out.error || `Couldn't open the private data (error ${res.status}).`);
-        unlock(out.notes || {}, out.hidden || {});
-        if (typeof FactionTool !== 'undefined') FactionTool.unlockHidden(out.factions || []);   // secret factions (factions.js)
-        dialog.close();
-      } catch (err) {
-        msg.textContent = err.message === 'Failed to fetch' ? "Couldn't reach the site. Check your connection and try again." : err.message;
-        msg.hidden = false;
-        submit.disabled = false;
-      }
-    });
+  // The toolbar button says where things stand: loading, loaded, or "try again"
+  function setButton(state) {
+    toolbarBtn.classList.toggle('unlocked', state === 'loaded');
+    toolbarBtn.disabled = state !== 'failed';
+    if (state === 'loading') iconLabel(toolbarBtn, 'lock', 'Loading private data…');
+    else if (state === 'loaded') iconLabel(toolbarBtn, 'unlock', 'Private data shown');
+    else iconLabel(toolbarBtn, 'lock', 'Load private data');
+    toolbarBtn.title = state === 'failed'
+      ? "Your hidden places and DM notes couldn't be loaded. Click to try again."
+      : 'Hidden places, secret factions and DM notes: only you can see these';
+    retryBtn.hidden = state !== 'failed';
+    lockedText.textContent = state === 'failed'
+      ? "Your DM notes couldn't be loaded, so they can't be changed right now."
+      : 'Loading your DM notes…';
   }
-  el('dmNotesUnlockBtn').addEventListener('click', openUnlock);
-  el('unlockPrivateBtn').addEventListener('click', openUnlock);
-  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+
+  async function load() {
+    if (notes || loading) return;
+    loading = true;
+    setButton('loading');
+    try {
+      const out = await DMAuth.post(READ_URL, { world: REGION_KEY });
+      unlock(out.notes || {}, out.hidden || {});
+      if (typeof FactionTool !== 'undefined') FactionTool.unlockHidden(out.factions || []);   // secret factions (factions.js)
+    } catch (err) {
+      setButton('failed');
+      toast(`Private data not loaded: ${err.message}`, 'error');
+    } finally {
+      loading = false;
+    }
+  }
+  toolbarBtn.addEventListener('click', load);
+  retryBtn.addEventListener('click', load);
 
   // Put the hidden places into the editor (again after the places reload)
   function mergeHidden() {
@@ -127,35 +112,27 @@
       if (!(k in placesData)) placesData[k] = { ...p, hidden: true };
     }
     renderAllLayers();
-    renderPlacesList(document.getElementById('searchInput').value);
+    renderPlacesList(el('searchInput').value);
   }
 
   function unlock(loaded, hidden) {
     published = { ...loaded };
     notes = { ...loaded };
     hiddenLoaded = JSON.parse(JSON.stringify(hidden));
-    for (const [from, to] of renames) {
-      if (notes[from] != null) { notes[to] = notes[from]; delete notes[from]; }
-    }
-    renames.clear();
     locked.hidden = true;
     open.hidden = false;
     el('fieldHidden').disabled = false;
     el('fieldHiddenHint').hidden = true;
-    const btn = el('unlockPrivateBtn');
-    iconLabel(btn, 'unlock', 'Private data shown');
-    btn.classList.add('unlocked');
-    btn.disabled = true;
+    setButton('loaded');
+    const n = Object.keys(notes).length, hc = Object.keys(hiddenLoaded).length;
+    toolbarBtn.title = `${hc} hidden place${hc === 1 ? '' : 's'}, ${n} with DM notes: only you can see these`;
     mergeHidden();
     show(editingKey);
-    const n = Object.keys(notes).length, hc = Object.keys(hiddenLoaded).length;
-    toast(`Private data shown: ${hc} hidden place${hc === 1 ? '' : 's'}, ${n} with DM notes`, 'success');
   }
 
   window.DMNotes = {
     show, save, remove, changed,
     unlocked: () => !!notes,
-    pendingRenames: () => renames.size,
     forPublish: () => (notes ? { ...notes } : null),
     markPublished: () => {
       if (!notes) return;
@@ -168,4 +145,9 @@
     hiddenPublished: () => JSON.parse(JSON.stringify(hiddenLoaded)),
     mergeHidden,
   };
+
+  // Load as soon as the editor opens (after the other tools have set themselves up)
+  setButton('loading');
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(load, 0));
+  else setTimeout(load, 0);
 })();

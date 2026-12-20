@@ -9,7 +9,14 @@ share files: a page for Morthia only ever reads `worlds/Morthia/`.
       <map picture>               the world map (file name in regions.js, "image")
       <landing picture>           the small picture on the landing page ("thumb")
       locations/                  location maps (below)
+      party.json                  the party's groups, trails and characters (editor's Party tab)
+      party/                      uploaded character portraits
+      factions.json               factions and kingdoms players can turn on (editor's Factions tab)
       History of Morthia.docx     the Word history the History page was built from
+
+Everything here is public. A world's private data (DM notes, hidden places, secret
+factions) is in `Documents/<World>/` instead, which the site never serves. The
+shape of each file is in the main README ("Data files").
 
 The Manage regions page creates, renames and deletes these folders, and the
 editing pages publish into them, so there's rarely a reason to edit them by hand.

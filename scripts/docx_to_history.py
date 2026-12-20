@@ -219,8 +219,10 @@ def convert(docx_path):
 
 
 def known_worlds():
-    """World folders: folders in the site root that have a places.json."""
-    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    """World folders: folders in worlds/ that have a places.json."""
+    root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "worlds")
+    if not os.path.isdir(root):
+        return []
     return sorted(d for d in os.listdir(root)
                   if os.path.isfile(os.path.join(root, d, "places.json")))
 
@@ -231,7 +233,7 @@ def check_world(title, dest):
     target = os.path.basename(os.path.dirname(os.path.abspath(dest)))
     if target not in worlds:
         sys.exit(f"Stopped: {dest} is not inside a world folder ({', '.join(worlds)}).\n"
-                 f"Write it to e.g. {worlds[0] if worlds else 'Morthia'}/history.json")
+                 f"Write it to e.g. worlds/{worlds[0] if worlds else 'Morthia'}/history.json")
     named = [w for w in worlds if re.search(rf"\b{re.escape(w)}\b", title, re.I)]
     if not title or not named:
         sys.exit(f"Stopped: the document's Title doesn't name a world.\n"
@@ -239,7 +241,7 @@ def check_world(title, dest):
     if target not in named:
         sys.exit(f"Stopped: this document is the history of {', '.join(named)}, "
                  f"but you asked to write it to {target}'s folder ({dest}).\n"
-                 f"Use {named[0]}/history.json instead.")
+                 f"Use worlds/{named[0]}/history.json instead.")
     return target
 
 

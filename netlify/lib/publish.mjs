@@ -1,13 +1,20 @@
-// Shared by the upload functions in netlify/functions:
-// password check, GitHub API calls and one-commit publishing.
+// Shared by the Netlify Functions in netlify/functions: the DM's login (password and
+// session), GitHub API calls and one-commit publishing.
 //
 // Netlify environment variables (Site configuration › Environment variables):
-//   UPLOAD_PASSWORD  password asked for when publishing
+//   UPLOAD_PASSWORD  the DM's password (DM login)
 //   GITHUB_TOKEN     fine-grained token with "Contents: Read and write" on the repo
 //   GITHUB_REPO      e.g. Cilviper1/Morthia_Website
 //   GITHUB_BRANCH    the branch Netlify deploys (default: main)
+//   SESSION_SECRET   optional: signs DM login sessions. Without it, sessions are signed
+//                    with a key made from UPLOAD_PASSWORD and GITHUB_TOKEN.
+//
+// How the DM is recognised: DM login (dm-login.mjs) checks the password once and hands
+// back a signed session that lasts SESSION_DAYS. Every other function takes that session
+// (checkAuth). Sessions are never stored on the server: the signature proves the server
+// made one, and changing UPLOAD_PASSWORD, GITHUB_TOKEN or SESSION_SECRET ends them all.
 
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 
 export const json = (status, body) => new Response(JSON.stringify(body), {
@@ -63,7 +70,7 @@ export async function checkPassword(given, req, context) {
     if (wait > 0) {
       // Locked: the password isn't even checked, so guessing gains nothing
       return new Response(JSON.stringify({
-        error: `A wrong upload password was entered from here recently. Please try again in ${minutes(wait)}.`,
+        error: `A wrong password was entered from here recently. Please try again in ${minutes(wait)}.`,
       }), {
         status: 429,
         headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'retry-after': String(Math.ceil(wait / 1000)) },
@@ -81,13 +88,60 @@ export async function checkPassword(given, req, context) {
     catch (e) { console.warn('Password lock unavailable:', e.message); }
   }
   await sleep(1000);
-  return json(401, { error: locked ? `Wrong upload password. You can try again in ${minutes(LOCK_MS)}.` : 'Wrong upload password' });
+  return json(401, { error: locked ? `Wrong password. You can try again in ${minutes(LOCK_MS)}.` : 'Wrong password' });
+}
+
+// ---------- DM sessions ----------
+
+export const SESSION_DAYS = 30;
+
+// The signing key. Made from secrets an outsider can't know, so a session can't be forged,
+// and a copied session can't be used to guess the password offline.
+function sessionKey() {
+  const secret = process.env.SESSION_SECRET
+    || `${process.env.UPLOAD_PASSWORD}\n${process.env.GITHUB_TOKEN}`;
+  return createHash('sha256').update(`dm-session\n${secret}`).digest();
+}
+
+const sign = (payload) => createHmac('sha256', sessionKey()).update(payload).digest('base64url');
+
+// A new session: "dm.<expiry time in ms>.<signature>". Returns { session, expires }.
+export function createSession(now = Date.now()) {
+  const expires = now + SESSION_DAYS * 24 * 60 * 60 * 1000;
+  const payload = `dm.${expires}`;
+  return { session: `${payload}.${sign(payload)}`, expires };
+}
+
+// Is this a session the server made, still in date?
+export function validSession(session, now = Date.now()) {
+  const m = typeof session === 'string' && session.length < 200 && session.match(/^(dm\.(\d{13}))\.([A-Za-z0-9_-]{43})$/);
+  if (!m) return false;
+  const a = Buffer.from(sign(m[1])), b = Buffer.from(m[3]);
+  return a.length === b.length && timingSafeEqual(a, b) && Number(m[2]) > now;
+}
+
+// Every DM-only function starts with this. input is the request's JSON: a valid
+// input.session lets the DM in. (A password still works too, with the same 5-minute lock
+// as DM login, for scripts.) Returns an error Response, or null if it's the DM.
+// An out-of-date or unrecognised session gets code "login-expired", so the page can
+// ask the DM to log in again and carry on (dm-login.js).
+export async function checkAuth(input, req, context) {
+  if (input && input.session != null) {
+    if (validSession(input.session)) return null;
+    return json(401, { error: 'Your DM login has run out. Please log in again.', code: 'login-expired' });
+  }
+  if (input && input.password != null) return checkPassword(input.password, req, context);
+  return json(401, { error: 'Please log in as the DM first.', code: 'login-expired' });
 }
 
 export async function readBody(req, maxBytes) {
   const raw = await req.text();
   if (raw.length > maxBytes) return { error: json(413, { error: 'The upload is too large' }) };
-  try { return { input: JSON.parse(raw) }; } catch { return { error: json(400, { error: 'Bad request' }) }; }
+  let input;
+  try { input = JSON.parse(raw); } catch { return { error: json(400, { error: 'Bad request' }) }; }
+  // every function expects an object (so input.world and the like can be read safely)
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return { error: json(400, { error: 'Bad request' }) };
+  return { input };
 }
 
 export async function github(path, { method = 'GET', body, raw = false } = {}) {

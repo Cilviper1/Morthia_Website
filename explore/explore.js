@@ -2,6 +2,9 @@
 // Which region: ?region=Askeris in the link, then the page you came from, then the default.
 
 const REGION_KEY = pickRegionKey();
+
+// A new element with a class and text (makeEl, regions.js)
+const el = makeEl;
 const REGION = REGIONS[REGION_KEY];
 
 const NO_TYPE = 'Unspecified';
@@ -23,8 +26,8 @@ const els = {
   details: document.getElementById('details'),
 };
 
-let places = [];
-let loreIndex = null;       // place names that descriptions link to (built on first use)          // [{ key, info, layer, type, region }]
+let places = [];            // [{ key, info, layer, type, region }]
+let loreIndex = null;       // place names that descriptions link to (built on first use)
 let selectedKey = null;
 let hoverKey = null;
 let map;
@@ -231,12 +234,6 @@ function selectPlace(key, { fly }) {
   syncUrl();
 }
 
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text != null) node.textContent = text;
-  return node;
-}
 
 function showDetails(p) {
   const d = els.details;

@@ -80,6 +80,41 @@ function pickRegionKey(fallback = DEFAULT_REGION) {
   return fallback;
 }
 
+// ---------- Small shared helpers ----------
+
+// makeEl('p', 'note', 'Hello') -> <p class="note">Hello</p>. Text is always set as text,
+// never as HTML, so names from the data files can't inject anything.
+function makeEl(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+// The fields the server keeps for a place, in the order it writes them
+// (netlify/functions/upload-places.mjs drops anything else, and empty values).
+const PLACE_FIELDS = ['place', 'coords', 'holes', 'type', 'region', 'leader', 'alias', 'description'];
+
+// Places in the shape the server keeps them: known fields only, empty ones dropped, keys
+// sorted. Two sets of places that normalise the same publish the same. Used to tell
+// whether anything has really changed (the editor's Publish, Log out, Freshness).
+// skipHidden: leave out hidden places (the public map never has them).
+function normalisePlaces(places, { skipHidden = false } = {}) {
+  const out = {};
+  for (const key of Object.keys(places || {}).sort()) {
+    const p = places[key] || {};
+    if (skipHidden && p.hidden) continue;
+    const c = {};
+    for (const f of PLACE_FIELDS) {
+      const v = p[f];
+      if (v == null || v === '' || (Array.isArray(v) && !v.length)) continue;
+      c[f] = v;
+    }
+    out[key] = c;
+  }
+  return out;
+}
+
 // A place's shape for L.polygon(): the outline, plus any cut-out holes.
 // Places store holes separately ("holes": [[[lat, lng], ...], ...]) so
 // anything that only reads "coords" keeps working.

@@ -4,6 +4,13 @@
 //
 //   await Freshness.markPublished(url, data)   // right after a successful publish
 //   const data = await Freshness.load(url)     // instead of fetch(url) + res.json()
+//
+// The mark is a fingerprint (SHA-256) of the data as the server will keep it, stored in
+// localStorage per file. Needs regions.js (normalisePlaces).
+//
+// PLANNED: the party and factions files (editor Party / Factions tabs) could use this too,
+// so reopening the editor straight after publishing them shows the new version. That
+// needs the server to send back exactly what it saved, since it tidies those files.
 
 const Freshness = (() => {
   const PREFIX = 'morthia-published:';
@@ -12,23 +19,11 @@ const Freshness = (() => {
 
   const keyFor = (url) => PREFIX + new URL(url, location.href).pathname;
 
-  // Fields the server keeps for a place (it drops anything else and empty values)
-  const PLACE_FIELDS = ['place', 'coords', 'holes', 'type', 'region', 'leader', 'alias', 'description'];
-
+  // What the server keeps of the data, so a fingerprint matches the live file
   function normalise(data) {
     // places.json: { key: { place, coords, ... } } -> drop empty / unknown fields
     if (data && typeof data === 'object' && !Array.isArray(data) && !('eras' in data)) {
-      const out = {};
-      for (const [k, p] of Object.entries(data)) {
-        const c = {};
-        for (const f of PLACE_FIELDS) {
-          const v = p && p[f];
-          if (v == null || v === '' || (Array.isArray(v) && !v.length)) continue;
-          c[f] = v;
-        }
-        out[k] = c;
-      }
-      return out;
+      return normalisePlaces(data);
     }
     // history.json: keep only what the server keeps
     if (data && Array.isArray(data.eras)) {
