@@ -16,6 +16,7 @@ const PartyLayer = (() => {
   let hidden = false;
   let groups = [];        // the groups, as read (mergedInto: rejoined another, trail only)
   let characters = {};    // id -> character
+  const START_FILL = '#0f2027';   // inside of the ring where a trail begins
   let openPicture = null; // shows a portrait full size (renderMap.js)
 
   function read(saved) {
@@ -125,6 +126,11 @@ const PartyLayer = (() => {
       if (g.route.length) {
         layers.push(L.polyline([...g.route, g.location], {
           color: g.color, weight: 3, opacity: g.merged ? 0.6 : 0.9, dashArray: '2 8', lineCap: 'round', interactive: false,
+        }));
+        // where the trail begins: a ring in the trail's colour
+        layers.push(L.circleMarker(g.route[0], {
+          radius: 6, color: g.color, weight: 3, opacity: g.merged ? 0.6 : 1,
+          fillColor: START_FILL, fillOpacity: g.merged ? 0.6 : 1, interactive: false,
         }));
       }
       if (g.merged) continue;

@@ -95,6 +95,13 @@ const SaveView = (() => {
         ctx.setLineDash([2, 8]);
         ctx.stroke();
         ctx.setLineDash([]);
+        // where the trail begins: a ring in the trail's colour, as on the map
+        ctx.beginPath();
+        ctx.arc(trail[0].x, trail[0].y, 6, 0, Math.PI * 2);
+        ctx.globalAlpha = g.merged ? 0.6 : 1;
+        ctx.fillStyle = '#0f2027';
+        ctx.fill();
+        ctx.stroke();
         ctx.globalAlpha = 1;
       }
     }
