@@ -89,7 +89,9 @@ Map buttons show only an icon; their name slides out beside them on hover.
 
 ### For the DM
 
-Each editor tab's instructions wait behind the **!** at the end of the tab bar.
+Each editor tab's instructions wait behind the **!** at the end of the tab bar. The world
+being edited is picked in the header's top-left corner; Map scale, Load / Export
+places.json (and Load private data, if it didn't load) are in the ⋯ menu on the map.
 
 - **Editor, Edit / Add tab:** draw a place's shape (polygon or rectangle), cut holes
   in it (draw one, or cut out another place), fill in its details and Save. A place
@@ -124,7 +126,7 @@ Each editor tab's instructions wait behind the **!** at the end of the tab bar.
   with its own blur width) and one or more areas (draw one, or copy a place's
   outline). A faction can be hidden from players. Drag a faction by its ⠿ handle (or
   use the arrow keys on it) to change the order players see. *Publish factions*.
-- **Map scale** (in the toolbar's ⋯ menu; a dot on ⋯ means the map has none yet): click two points a known distance apart and enter the distance;
+- **Map scale** (in the ⋯ menu at the map's top right; a dot on ⋯ means the map has none yet): click two points a known distance apart and enter the distance;
   this switches on Measure for players.
 - **Publish places** (bottom of the Edit / Add and All Places tabs): shows exactly what will change (added, changed, removed,
   revealed, hidden, notes) and asks for a tick before anything is removed.

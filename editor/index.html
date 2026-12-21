@@ -16,6 +16,11 @@
 <body class="app-page editor-page">
 
 <header>
+  <!-- The world being edited, in the header's top-left corner (the DM links sit top right) -->
+  <div class="region-picker region-corner">
+    <label class="region-switch-label" for="regionSwitch">Editing</label>
+    <span class="region-switch"><select id="regionSwitch"></select></span>
+  </div>
   <div class="header-content">
     <!-- Home - Regions - Map | title, centred on the page | Explore - History -->
     <nav class="nav-side nav-left" aria-label="Site">
@@ -31,29 +36,22 @@
   </div>
 </header>
 
-<!-- Toolbar strip, styled like the History page's era bar -->
-<div class="editor-toolbar">
-  <div class="toolbar-left">
-    <div class="region-picker">
-      <label class="region-switch-label" for="regionSwitch">Editing</label>
-      <span class="region-switch"><select id="regionSwitch"></select></span>
-    </div>
-  </div>
-  <div class="toolbar-actions">
+<!-- A plain bar between the header and the editor. The world picker is in the header's
+     top-left corner; the ⋯ menu is a button on the map (editor.js). -->
+<div class="editor-toolbar" aria-hidden="true"></div>
+
+<!-- The ⋯ menu: things used now and then. editor.js puts it on the map, top right. -->
+<div class="toolbar-more" id="moreBox">
+  <button class="measure-btn icon-only toolbar-more-btn" id="moreBtn" aria-label="More" aria-haspopup="menu" aria-expanded="false" aria-controls="moreMenu">⋯</button>
+  <div class="toolbar-menu" id="moreMenu" role="menu" hidden>
+    <button class="toolbar-menu-item" role="menuitem" id="scaleBtn"><span data-icon="ruler"></span> Map scale</button>
+    <button class="toolbar-menu-item" role="menuitem" id="loadJsonBtn">Load places.json</button>
+    <button class="toolbar-menu-item" role="menuitem" id="exportBtn">⬇ Export places.json</button>
     <!-- Hidden places, secret factions and DM notes load by themselves (dm-notes.js); this
          only shows if that failed, to try again -->
-    <button class="toolbar-btn" id="unlockPrivateBtn" disabled hidden><span data-icon="lock"></span> Loading private data…</button>
-    <!-- Things used now and then, in a small menu (editor.js) -->
-    <div class="toolbar-more">
-      <button class="toolbar-btn toolbar-more-btn" id="moreBtn" aria-label="More" title="More" aria-haspopup="menu" aria-expanded="false" aria-controls="moreMenu">⋯</button>
-      <div class="toolbar-menu" id="moreMenu" role="menu" hidden>
-        <button class="toolbar-menu-item" role="menuitem" id="scaleBtn"><span data-icon="ruler"></span> Map scale</button>
-        <button class="toolbar-menu-item" role="menuitem" id="loadJsonBtn">Load places.json</button>
-        <button class="toolbar-menu-item" role="menuitem" id="exportBtn">⬇ Export places.json</button>
-      </div>
-      <input type="file" id="fileInput" accept=".json" style="display:none" />
-    </div>
+    <button class="toolbar-menu-item" role="menuitem" id="unlockPrivateBtn" disabled hidden><span data-icon="lock"></span> Loading private data…</button>
   </div>
+  <input type="file" id="fileInput" accept=".json" style="display:none" />
 </div>
 
 <main class="workspace">

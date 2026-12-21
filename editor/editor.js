@@ -144,12 +144,26 @@ function activateTab(name) {
   TabHelp.update(name);
 }
 
-// ---------- The toolbar's ⋯ menu: Map scale, Load and Export places.json ----------
-// The items are the tools' own buttons (scale.js, Load / Export below), so they work as
-// before; choosing one closes the menu. A dot on ⋯ means the map has no scale yet.
+// ---------- The ⋯ menu, top right of the map: Map scale, Load and Export places.json ----------
+// The items are the tools' own buttons (scale.js, Load / Export below, and "Load private
+// data" from dm-notes.js when it failed), so they work as before; choosing one closes the
+// menu. A dot on ⋯ means something needs a look: no map scale yet, or private data not loaded.
 (() => {
+  const box = document.getElementById('moreBox');
   const btn = document.getElementById('moreBtn');
   const menu = document.getElementById('moreMenu');
+  // a square map button, like the world map's search; its label flows out to the left on hover
+  const MoreControl = L.Control.extend({
+    options: { position: 'topright' },
+    onAdd() {
+      box.classList.add('leaflet-bar', 'measure-control');
+      L.DomEvent.disableClickPropagation(box);
+      L.DomEvent.disableScrollPropagation(box);
+      return box;
+    },
+  });
+  map.addControl(new MoreControl());
+  hoverLabel(btn, 'More', 'left', box);
   const show = (open) => {
     menu.hidden = !open;
     btn.setAttribute('aria-expanded', String(open));

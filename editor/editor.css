@@ -1,33 +1,28 @@
 /* Map editor layout. Colours, fonts and buttons come from ../style.css. */
 
 /* ---------- Toolbar strip (like the History page's era bar) ---------- */
+/* A plain bar between the header and the editor (no buttons: the world picker is in the
+   header's corner, the ⋯ menu on the map) */
 .editor-toolbar {
   flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 7px 18px;
+  height: 14px;
   background: #3a5d65;
   border-bottom: 1px solid var(--line);
 }
 
-.toolbar-left,
-.toolbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
+/* "Editing [Morthia ▾]", on one line in the header's top-left corner */
+.region-corner {
+  position: absolute;
+  top: 8px;
+  left: 16px;
+  z-index: 5;
 }
-
-/* "Editing [Morthia ▾]" world switcher: label above the dropdown, in a sea-blue box
-   (the same blue as "Publish to site"). ".editor-page" so it wins over the form fields' select style. */
+.region-corner .region-switch-label { padding-top: 2px; }   /* centred on the world's name */
 .region-picker {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  padding: 4px 7px 5px;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 4px 3px 9px;
   background: var(--sea);
   border-radius: 6px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
@@ -73,31 +68,13 @@
 .editor-page .region-switch select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .editor-page .region-switch select option { background: var(--navy-700); color: var(--text); }
 
-/* Same look as the History era tabs */
-.toolbar-btn {
-  padding: 9px 16px;
-  font-family: var(--font-body);
-  font-size: 0.95rem;
-  color: var(--text);
-  background: var(--navy-700);
-  border: none;
-  border-radius: var(--radius);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-  cursor: pointer;
-  transition: background 150ms;
-}
-.toolbar-btn:hover { background: var(--navy-600); }
-.toolbar-btn.primary { background: var(--sea); }
-.toolbar-btn.primary:hover { background: var(--sea-light); }
-.toolbar-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.toolbar-btn[hidden] { display: none; }
 
-/* The ⋯ menu (editor.js): Map scale, Load and Export places.json */
+/* The ⋯ menu on the map (editor.js): Map scale, Load and Export places.json, Load private data */
 .toolbar-more { position: relative; }
-.toolbar-more-btn { position: relative; min-width: 42px; padding: 9px 12px; font-size: 1.1rem; line-height: 1; letter-spacing: 0.05em; }
-.toolbar-more-btn.open { background: var(--navy-600); }
+.measure-btn.toolbar-more-btn { font-size: 1.2rem; line-height: 1; letter-spacing: 0.04em; }
+.measure-btn.toolbar-more-btn.open { background: var(--navy-600); }
 /* the map has no scale yet (scale.js marks its button) */
-.toolbar-more:has(.needs-attention) .toolbar-more-btn::after {
+.toolbar-more:has(.toolbar-menu-item.needs-attention:not([hidden])) .toolbar-more-btn::after {
   content: '';
   position: absolute;
   top: 5px;
@@ -111,7 +88,7 @@
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
-  z-index: 1100;
+  z-index: 1000;
   display: flex;
   flex-direction: column;
   min-width: 210px;

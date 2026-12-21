@@ -4,8 +4,9 @@
 //
 // They load by themselves when the editor opens: only the logged-in DM can be on this
 // page, and netlify/functions/dm-notes.mjs hands them over for the DM's session
-// (DMAuth, dm-login.js). If that fails (offline, or a local copy of the site), a
-// "Load private data" button appears in the toolbar, and the DM Notes box offers to try again. Notes are edited like any
+// (DMAuth, dm-login.js). If that fails (offline, or a local copy of the site), "Load
+// private data" appears in the map's ⋯ menu (with a dot on ⋯), and the DM Notes box offers
+// to try again. Notes are edited like any
 // other field (Save) and published with the places ("Publish places", publish.js ->
 // upload-places.mjs). Hidden places join placesData with hidden: true while the editor
 // is open; secret factions go to the Factions tab (factions.js) and encounter notes to the
@@ -75,6 +76,7 @@
   // The toolbar button says where things stand: loading, loaded, or "try again"
   function setButton(state) {
     toolbarBtn.hidden = state !== 'failed';   // shown only to try again
+    toolbarBtn.classList.toggle('needs-attention', state === 'failed');   // the dot on ⋯
     toolbarBtn.classList.toggle('unlocked', state === 'loaded');
     toolbarBtn.disabled = state !== 'failed';
     if (state === 'loading') iconLabel(toolbarBtn, 'lock', 'Loading private data…');
