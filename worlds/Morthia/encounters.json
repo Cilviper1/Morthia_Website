@@ -31,6 +31,21 @@
       ],
       "description": "",
       "picture": ""
+    },
+    {
+      "id": "enc-mxwnvagwbdw5",
+      "type": "story",
+      "title": "Split the Party!",
+      "group": "g-mxwcyl2i0jcc",
+      "location": [
+        2297.85,
+        1743
+      ],
+      "players": [
+        "c-mxwcmdj3di3d"
+      ],
+      "description": "",
+      "picture": ""
     }
   ]
 }
