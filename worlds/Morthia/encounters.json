@@ -1,0 +1,20 @@
+{
+  "encounters": [
+    {
+      "id": "enc-mxwkr51wdk91",
+      "type": "rest",
+      "title": "test",
+      "group": "g-mxwcyl2i0jcc",
+      "location": [
+        2764.57,
+        1489.41
+      ],
+      "players": [
+        "c-mxwcl0lmf7un",
+        "c-mxwcmdj3di3d"
+      ],
+      "description": "test",
+      "picture": ""
+    }
+  ]
+}
