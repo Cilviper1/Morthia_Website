@@ -8,8 +8,9 @@
 // players involved, the enemies (combat) or a photo (the other kinds), and the
 // description, with Previous / Next through the chain of events.
 // DM notes on encounters are private: they're only in the editor.
+// Clicking the button again while they're open closes the side panel.
 // Used by renderMap.js once the party has loaded: EncounterLog.add(map, region, { showInSidebar,
-// onSidebarLeave, openPicture, openPhoto, linkLore }). Group and character names come
+// onSidebarLeave, closeSidebar, openPicture, openPhoto, linkLore }). Group and character names come
 // from the party (PartyLayer.groups(), PartyLayer.characters()).
 //
 // PLANNED: a link to one encounter (?encounter=3), like the links to one place.
@@ -73,6 +74,10 @@ const EncounterLog = (() => {
         return m.addTo(map);
       });
     }
+    // The side panel shows the encounters (list or one) until something replaces it or it closes
+    let showing = false;
+    function leave() { showing = false; hideMarkers(); }
+
     function hideMarkers() {
       markers.forEach((m) => map.removeLayer(m));
       markers = [];
@@ -144,7 +149,8 @@ const EncounterLog = (() => {
       if (!shownList.length) list.append(h('li', 'encounter-none', 'No encounters for this group yet.'));
       nodes.push(list);
       opts.showInSidebar(...nodes);
-      opts.onSidebarLeave(hideMarkers);
+      opts.onSidebarLeave(leave);
+      showing = true;
       showMarkers();
     }
 
@@ -227,7 +233,8 @@ const EncounterLog = (() => {
       }
 
       opts.showInSidebar(...nodes);
-      opts.onSidebarLeave(hideMarkers);
+      opts.onSidebarLeave(leave);
+      showing = true;
       showMarkers();
       // wait for the side panel to open, so the map knows its new size, then glide there
       setTimeout(() => {
@@ -245,7 +252,8 @@ const EncounterLog = (() => {
     const box = h('div', 'leaflet-bar measure-control');
     box.append(button);
     hoverLabel(button, 'Encounters', 'right', box);
-    button.addEventListener('click', (e) => { e.stopPropagation(); openList(); });
+    // opens the list; when the encounters are already open, closes the side panel
+    button.addEventListener('click', (e) => { e.stopPropagation(); if (showing) opts.closeSidebar(); else openList(); });
     ['dblclick', 'mousedown', 'pointerdown'].forEach((t) => button.addEventListener(t, (e) => e.stopPropagation()));
     const Control = L.Control.extend({ options: { position: 'topleft' }, onAdd: () => box });
     map.addControl(new Control());

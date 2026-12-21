@@ -528,7 +528,7 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
       .then(() => {
         if (typeof EncounterLog === 'undefined') return;
         EncounterLog.add(map, region, {
-          showInSidebar, onSidebarLeave, openPicture,
+          showInSidebar, onSidebarLeave, closeSidebar: collapseSidebar, openPicture,
           openPhoto: (title, url) => openLocationMap(title, url, { alt: title }),
           linkLore: (el) => linkPlaceNames(el, loreIndex, { regionKey: currentWorld, onOpen: openPlaceOnMap }),
         });
