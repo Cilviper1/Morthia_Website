@@ -4,7 +4,7 @@
 //
 // POST JSON: { session, world, party, portraits }
 //   party: {
-//     groups: [{ id, label, color: "#rrggbb" (its trail), location: [lat, lng] | null,
+//     groups: [{ id, label, partyName?, nameFrom?, color: "#rrggbb" (its trail), location: [lat, lng] | null,
 //                route: [[lat, lng], ...], members: [character id, ...], mergedInto?: group id }],
 //     characters: [{ id, name, race, classes: [{ name, level }], description,
 //                    link (https, e.g. D&D Beyond), portrait }],
@@ -80,6 +80,10 @@ function cleanCharacter(c, n, uploads) {
   return { id, name, race, classes, description, link, portrait };
 }
 
+// Where a group's name comes from: the party's own name, its one member's name, its
+// members' names joined, or a name the DM typed
+const NAME_FROM = ['party', 'solo', 'members', 'custom'];
+
 function cleanGroup(g, n) {
   if (!g || typeof g !== 'object') return `Group ${n} isn't valid`;
   const id = String(g.id ?? '');
@@ -97,6 +101,15 @@ function cleanGroup(g, n) {
   if (color !== null && !/^#[0-9a-f]{6}$/.test(color)) return `"${label}": its trail colour must look like #ffd166`;
   const out = { id, label, ...(color ? { color } : {}), location, route, members };
   if (g.mergedInto != null) out.mergedInto = String(g.mergedInto);
+  // How the editor names the group (see editor/party.js): the original party's name, kept
+  // for when they rejoin, and where the label comes from. Saved only when they differ from
+  // the defaults (the label itself, and "party").
+  const partyName = text(g.partyName, 60);
+  if (partyName && !plainName(partyName)) return `"${label}": party names can't contain < > " or \``;
+  if (partyName && partyName !== label) out.partyName = partyName;
+  const nameFrom = String(g.nameFrom ?? 'party');
+  if (!NAME_FROM.includes(nameFrom)) return `"${label}": unknown kind of group name`;
+  if (nameFrom !== 'party') out.nameFrom = nameFrom;
   return out;
 }
 

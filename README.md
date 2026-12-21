@@ -100,6 +100,10 @@ Each editor tab's instructions wait behind the **!** at the end of the tab bar.
 - **Party tab:** groups (each a marker with its own trail colour; *Move*, *Split…*,
   *Rejoin*) and characters (name, race, classes and levels, portrait uploaded or
   linked, description, character sheet link). *Publish party*.
+  - **Group names:** every group remembers its party's original name. A split that
+    leaves a group with one character names it after them (and follows that character's
+    name). Rejoining sets the group back to the party's original name, unless you typed
+    a name for it. Renaming the party itself renames it everywhere it's remembered.
 - **Encounters tab:** events along the party's trails, in campaign order (↑ ↓ to
   reorder).
   - **Types:** Combat, Social, Exploration / discovery, Trap, puzzle or hazard, Rest,
@@ -240,7 +244,7 @@ the bottom.
 | `regions.js` (REGION DATA block) | `{ "default": "Morthia", "regions": { "<World>": { image, thumb, height, width, scale? } } }`. `scale`: `{ distance, unit: "miles" \| "km", mapUnits }` means *distance* is *mapUnits* apart on the map. |
 | `worlds/<World>/places.json` | `{ "<key>": { place, coords: [[lat,lng],…], holes?: [ring,…], type?, region?, leader?, alias?, description? } }`. The key is the place's first name and never changes, so links keep working when it's renamed. |
 | `worlds/<World>/history.json` | `{ title, world, eras: [ { id, name, span, summary, events: [ { id, year, title, body } ] } ] }`. `body` and `summary` hold a few safe HTML tags. |
-| `worlds/<World>/party.json` | `{ groups: [ { id, label, color, location, route, members, mergedInto? } ], characters: [ { id, name, race, classes: [ { name, level } ], description, link, portrait } ] }`. Older one-group files (`{ label, location, route }`) still read. |
+| `worlds/<World>/party.json` | `{ groups: [ { id, label, partyName?, nameFrom?, color, location, route, members, mergedInto? } ], characters: [ { id, name, race, classes: [ { name, level } ], description, link, portrait } ] }`. Older one-group files (`{ label, location, route }`) still read. |
 | `worlds/<World>/party/<id>.<ext>` | Uploaded portraits (at most 512 px on the long side). |
 | `worlds/<World>/encounters.json` | `{ encounters: [ { id, type, title, group, location, players: [character id], description, picture?, enemies?: [ { id, name, description, picture } ] } ] }` in campaign order (the first is encounter 1). `type` is a key of `ENCOUNTER_TYPES` (`regions.js`); combat has `enemies`, the rest a `picture`. |
 | `worlds/<World>/encounters/<encounter id>/<slot>.<ext>` | Uploaded encounter pictures (at most 1024 px): `photo`, or an enemy's id. |

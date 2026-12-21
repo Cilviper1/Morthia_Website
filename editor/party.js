@@ -49,6 +49,36 @@ const PartyTool = (() => {
   const charById = (id) => party.characters.find((c) => c.id === id);
   const groupOf = (charId) => active().find((g) => g.members.includes(charId));
   const memberNames = (g) => g.members.map((m) => charById(m)?.name).filter(Boolean);
+
+  // ---------- Group names ----------
+  // Every group remembers its party's original name (partyName) and where its label comes
+  // from (nameFrom): "party" (the party's name), "solo" (its one member's name, which it
+  // follows if the character is renamed), "members" (its members' names joined, given
+  // when a group splits off unnamed) or "custom" (a name the DM typed, which is kept).
+  // A split that leaves a group with one character names it after them; rejoining sets
+  // the group back to the party's original name, unless the DM typed a name for it.
+  function applyName(g) {
+    if (g.nameFrom !== 'solo') return;
+    if (g.members.length === 1) {
+      const c = charById(g.members[0]);
+      if (c && c.name.trim()) g.label = c.name.trim().slice(0, 60);
+    } else {
+      g.nameFrom = 'party';
+      g.label = g.partyName || g.label;
+    }
+  }
+  // The DM types a group name: renaming the party itself renames it everywhere it's
+  // remembered; any other typed name is the group's own
+  function typedName(g, value) {
+    if (g.nameFrom === 'party' && g.label === g.partyName) {
+      const old = g.partyName;
+      party.groups.forEach((x) => { if (x.partyName === old) x.partyName = value; });
+      g.partyName = value;
+    } else {
+      g.nameFrom = 'custom';
+    }
+    g.label = value;
+  }
   const totalLevel = (c) => c.classes.reduce((s, k) => s + (Number(k.level) || 0), 0);
 
   // What gets published (and compared with what the map shows)
@@ -57,6 +87,9 @@ const PartyTool = (() => {
       groups: party.groups.map((g) => ({
         id: g.id, label: (g.label || '').trim() || 'The party', color: g.color || TRAIL, location: g.location, route: g.route, members: g.members,
         ...(g.mergedInto ? { mergedInto: g.mergedInto } : {}),
+        // kept only when they say something the label doesn't (as the server saves them)
+        ...((g.partyName || '').trim() && g.partyName.trim() !== ((g.label || '').trim() || 'The party') ? { partyName: g.partyName.trim() } : {}),
+        ...(g.nameFrom && g.nameFrom !== 'party' ? { nameFrom: g.nameFrom } : {}),
       })),
       characters: party.characters.map((c) => ({
         id: c.id, name: c.name.trim(), race: c.race.trim(),
@@ -147,7 +180,7 @@ const PartyTool = (() => {
     name.value = g.label;
     name.placeholder = 'Group name, shown on the map';
     name.setAttribute('aria-label', 'Group name');
-    name.addEventListener('input', () => { g.label = name.value; drawMap(); showStatus(); });
+    name.addEventListener('input', () => { typedName(g, name.value); drawMap(); showStatus(); });
     name.addEventListener('focus', () => { if (selected !== g.id) select(g.id, name); });
     const colour = trailColour(g);
     const del = h('button', 'btn btn-secondary btn-small party-x', '✕');
@@ -205,6 +238,13 @@ const PartyTool = (() => {
       if (!target) return;
       if (!confirm(`${g.label || 'This group'} rejoins ${target.label || 'the party'}? Its members move to ${target.label || 'that group'}, and its trail stays on the map${g.location && target.location ? ', ending where they meet' : ''}.`)) { rejoin.value = ''; return; }
       target.members = [...new Set([...target.members, ...g.members])];
+      // back together: the party's original name, unless the DM typed one for this group
+      if (target.nameFrom !== 'custom') {
+        target.partyName = target.partyName || g.partyName || target.label;
+        target.nameFrom = target.members.length === 1 ? 'solo' : 'party';
+        target.label = target.partyName;
+        applyName(target);
+      }
       if (g.location && target.location) {
         if (g.location[0] !== target.location[0] || g.location[1] !== target.location[1]) g.route = [...g.route, g.location];
         g.location = target.location;
@@ -252,14 +292,23 @@ const PartyTool = (() => {
     const name = h('input', 'party-name');
     name.type = 'text';
     name.maxLength = 60;
-    name.placeholder = 'New group name (optional)';
+    name.placeholder = "New group's name (optional: else its members' names)";
     name.setAttribute('aria-label', 'New group name');
     const go = button('Split off', 'btn-primary', () => {
       const leaving = g.members.filter((m) => splitting.chosen.has(m));
       if (!leaving.length || leaving.length === g.members.length) return;
-      const label = name.value.trim() || leaving.map((m) => charById(m)?.name).filter(Boolean).join(' & ').slice(0, 60) || 'Split group';
-      const fresh = { id: newId('g'), label, color: freeColour(), location: g.location, route: [], members: leaving };
+      const typed = name.value.trim();
+      const label = typed || leaving.map((m) => charById(m)?.name).filter(Boolean).join(' & ').slice(0, 60) || 'Split group';
+      g.partyName = g.partyName || g.label;   // remembered for when they rejoin
+      const fresh = {
+        id: newId('g'), label, color: freeColour(), location: g.location, route: [], members: leaving,
+        partyName: g.partyName, nameFrom: typed ? 'custom' : leaving.length === 1 ? 'solo' : 'members',
+      };
       g.members = g.members.filter((m) => !splitting.chosen.has(m));
+      // one character left behind: the group takes their name (unless the DM named it)
+      if (g.members.length === 1 && g.nameFrom !== 'custom') g.nameFrom = 'solo';
+      applyName(g);
+      applyName(fresh);
       party.groups.push(fresh);
       splitting = null;
       selected = fresh.id;
@@ -283,7 +332,8 @@ const PartyTool = (() => {
   }
 
   el('partyAddGroupBtn').addEventListener('click', () => {
-    const g = { id: newId('g'), label: active().length ? 'New group' : 'The party', color: freeColour(), location: null, route: [], members: [] };
+    const label = active().length ? 'New group' : 'The party';
+    const g = { id: newId('g'), label, partyName: label, nameFrom: 'party', color: freeColour(), location: null, route: [], members: [] };
     party.groups.push(g);
     selected = g.id;
     setMoving(true);
@@ -487,6 +537,7 @@ const PartyTool = (() => {
 
   function render() {
     if (selected && !active().some((g) => g.id === selected)) selected = active()[0]?.id || null;
+    active().forEach(applyName);   // a one-member group follows its character's name
     groupsBox.replaceChildren(...active().map(groupCard));
     charsBox.replaceChildren(...party.characters.map(charRow));
     if (!party.characters.length) charsBox.append(h('p', 'party-hint', 'No characters yet.'));
@@ -591,6 +642,8 @@ const PartyTool = (() => {
           id: String(g.id), label: g.label || 'The party', color: /^#[0-9a-f]{6}$/i.test(g.color || '') ? g.color.toLowerCase() : TRAIL, location: g.location || null,
           route: Array.isArray(g.route) ? g.route : [], members: Array.isArray(g.members) ? g.members.map(String) : [],
           ...(g.mergedInto ? { mergedInto: String(g.mergedInto) } : {}),
+          partyName: g.partyName || g.label || 'The party',
+          nameFrom: ['solo', 'members', 'custom'].includes(g.nameFrom) ? g.nameFrom : 'party',
         })),
         characters: (Array.isArray(saved.characters) ? saved.characters : []).map((c) => ({
           id: String(c.id), name: c.name || '', race: c.race || '',
@@ -600,7 +653,8 @@ const PartyTool = (() => {
       };
     }
     if (saved && (saved.location || (Array.isArray(saved.route) && saved.route.length))) {
-      return { groups: [{ id: 'g-party', label: saved.label || 'The party', color: TRAIL, location: saved.location || null, route: saved.route || [], members: [] }], characters: [] };
+      const label = saved.label || 'The party';
+      return { groups: [{ id: 'g-party', label, partyName: label, nameFrom: 'party', color: TRAIL, location: saved.location || null, route: saved.route || [], members: [] }], characters: [] };
     }
     return { groups: [], characters: [] };
   }
