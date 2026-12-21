@@ -35,6 +35,7 @@ The site began as a fork of Matteo Miceli's
 | `/` | Landing page: pick a world | `index.html` |
 | `/welcome/` | What visitors can do on the site | `welcome/` |
 | `/credits/` | Credits and special thanks (the "Credits" link, bottom right of every page) | `credits/` |
+| `/make-your-own/` | How to make your own copy from the starter template (GitHub + Netlify), linked as "Make my own" under DM login | `make-your-own/` |
 | `/world/?region=Morthia` | The world map | `world/` |
 | `/explore/?region=Morthia` | Search and filter every place | `explore/` |
 | `/history/?region=Morthia` | History timeline (eras and events) | `history/` |
@@ -208,7 +209,7 @@ index.html, style.css      Landing page, and the look shared by every page
 regions.js                 The world list (BEGIN/END REGION DATA block) and shared helpers
 dm-login.js                DM login corner + DMAuth (every DM action goes through it)
 freshness.js               After a publish, waits for the live file to match
-welcome/  credits/         Static pages
+welcome/  credits/  make-your-own/    Static pages
 
 world/                     The world map
   index.html                 page; calls renderMap()

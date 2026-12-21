@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="../images/favicon.png" />
+  <!-- Link previews (Discord, chats, social). The picture needs the site's full address. -->
+  <meta name="description" content="Make your own world viewer for your D&amp;D worlds: copy the free template on GitHub and put it online with Netlify, step by step." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Make my own · Cilviper's World Viewer" />
+  <meta property="og:description" content="Make your own world viewer for your D&amp;D worlds: copy the free template on GitHub and put it online with Netlify, step by step." />
+  <meta property="og:image" content="https://cilviper-worldviewer.netlify.app/images/share-preview.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <title>Make my own</title>
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Metamorphous&family=Overlock:wght@400;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+
+<!-- How to make your own copy of this site from the starter template (GitHub + Netlify).
+     Linked from "Make my own" under DM login (dm-login.js). The same steps are in the
+     template's README. -->
+<body class="welcome-page">
+  <header>
+    <div class="header-content">
+      <!-- Home - Regions - Map | title, centred on the page | Explore - History -->
+      <nav class="nav-side nav-left" aria-label="Site">
+        <ul class="nav-menu"><li class="nav-item"><a href="../welcome/index.html">Home</a></li></ul>
+        <ul class="nav-menu"><li class="nav-item"><a href="../index.html">Regions</a></li></ul>
+      </nav>
+      <h1 class="title"><a href="./index.html"><span class="title1">M</span><u>ake my own</u></a></h1>
+      <nav class="nav-side nav-right" aria-label="This world">
+      </nav>
+    </div>
+  </header>
+
+  <main class="welcome">
+    <section class="welcome-intro">
+      <h2>A world viewer for your own worlds</h2>
+      <p>
+        This site is built from a free template. Copy it, put it online and fill it with your own maps,
+        places and history: no coding needed. You'll need free <strong>GitHub</strong> and
+        <strong>Netlify</strong> accounts, and about 15 minutes.
+      </p>
+      <div class="setup-links">
+        <a class="btn btn-primary welcome-start" href="https://github.com/Cilviper1/Cilviper-worldviewer-template" target="_blank" rel="noopener">
+          <span data-icon="link"></span> The template on GitHub
+        </a>
+        <a class="btn btn-secondary welcome-start" href="https://app.netlify.com/" target="_blank" rel="noopener">
+          <span data-icon="link"></span> Netlify
+        </a>
+      </div>
+    </section>
+
+    <section aria-labelledby="stepsHeading">
+      <h3 class="welcome-heading" id="stepsHeading">Step by step</h3>
+      <ol class="setup-steps">
+        <li class="welcome-card">
+          <h4>Copy the template on GitHub</h4>
+          <p>
+            Sign in to <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a> (or make a free account),
+            open the <a href="https://github.com/Cilviper1/Cilviper-worldviewer-template" target="_blank" rel="noopener">template</a>
+            and click <strong>Use this template → Create a new repository</strong>. Give it a name and choose
+            <strong>Private</strong>.
+          </p>
+          <p class="setup-note">
+            Keep it private: your hidden places, secret factions and DM notes are stored in it, and anyone who can
+            see the repository on GitHub can read them. The website itself never shows them.
+          </p>
+        </li>
+        <li class="welcome-card">
+          <h4>Make a token for the editor</h4>
+          <p>The editor saves your changes to your copy with a token. On GitHub:</p>
+          <ul>
+            <li>Go to <strong>Settings → Developer settings → Personal access tokens → Fine-grained tokens →
+              Generate new token</strong> (or open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub's new token page</a>).</li>
+            <li>Under <strong>Repository access</strong>, choose <strong>Only select repositories</strong> and pick your copy.</li>
+            <li>Under <strong>Permissions</strong>, set <strong>Contents</strong> to <strong>Read and write</strong>.</li>
+            <li>Generate it and copy it. You'll paste it into Netlify next, and nowhere else.</li>
+          </ul>
+          <p class="setup-note">Tokens can expire. If publishing stops working one day with a GitHub error, make a new one and replace the old one in Netlify.</p>
+        </li>
+        <li class="welcome-card">
+          <h4>Put it online with Netlify</h4>
+          <p>
+            Sign in to <a href="https://app.netlify.com/" target="_blank" rel="noopener">Netlify</a> (signing in with GitHub is easiest),
+            then choose <strong>Add new project → Import an existing project → GitHub</strong> and pick your copy.
+            Leave the build settings as they are: they come with the template.
+          </p>
+        </li>
+        <li class="welcome-card">
+          <h4>Add your settings</h4>
+          <p>Before deploying (or afterwards, under <strong>Project configuration → Environment variables</strong>), add these:</p>
+          <div class="setup-table-wrap">
+            <table class="setup-table">
+              <thead><tr><th>Setting</th><th>What to put</th></tr></thead>
+              <tbody>
+                <tr><td><code>SITE_NAME</code></td><td>Your site's name, shown on the welcome page and in link previews</td></tr>
+                <tr><td><code>UPLOAD_PASSWORD</code></td><td>Your DM password for the editor. Choose a long one</td></tr>
+                <tr><td><code>GITHUB_TOKEN</code></td><td>The token from step 2</td></tr>
+                <tr><td><code>GITHUB_REPO</code></td><td>Your copy, as <code>owner/name</code>, for example <code>your-name/my-world-viewer</code></td></tr>
+                <tr><td><code>GITHUB_BRANCH</code></td><td>Optional: only if your branch isn't called <code>main</code></td></tr>
+                <tr><td><code>SESSION_SECRET</code></td><td>Optional: any long random text. Change it to log every device out</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="setup-note">Changed a setting later? Deploy again for it to take effect: <strong>Deploys → Trigger deploy</strong>.</p>
+        </li>
+        <li class="welcome-card">
+          <h4>Deploy, and give it a name</h4>
+          <p>
+            Click <strong>Deploy</strong>. In a minute or two your site is live at an address ending in
+            <strong>netlify.app</strong>. To choose a nicer one, go to <strong>Project configuration → General → Project details →
+            Manage project name and cover image</strong>.
+          </p>
+        </li>
+        <li class="welcome-card">
+          <h4>Make it yours</h4>
+          <ul>
+            <li>Open your site and click <strong>DM login</strong> (top right). Enter your password.</li>
+            <li><strong>Manage regions:</strong> add your world with its map picture and a small picture for the landing page.
+              World names use letters, numbers, - and _ only (no spaces).</li>
+            <li><strong>Editor:</strong> set the map's scale (⋯ on the map), draw your places and publish them.</li>
+            <li>When you're ready, delete the sample world, <strong>Eldmere</strong>, in Manage regions.</li>
+          </ul>
+        </li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="moreHeading">
+      <h3 class="welcome-heading" id="moreHeading">Good to know</h3>
+      <div class="welcome-grid">
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true" data-icon="book"></span>Everything is explained</h4>
+          <p>The template's README covers every feature and file, for anyone who wants to change how it works.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true" data-icon="lock"></span>Your secrets stay yours</h4>
+          <p>Only you can log in as the DM. Hidden places, secret factions and DM notes are never shown on the site.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true" data-icon="link"></span>Free to use</h4>
+          <p>The template is free to copy and change under the MIT License: just keep its LICENSE file in your copy.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <a class="credits-link" href="../credits/index.html">Credits</a>
+
+  <script src="../regions.js"></script>
+  <script src="../dm-login.js"></script>
+</body>
+
+</html>
