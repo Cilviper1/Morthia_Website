@@ -254,11 +254,11 @@
     },
     {
       "id": "g-mxwnt3kvvxcf",
-      "label": "Example Party",
+      "label": "Greighgh",
       "color": "#ffd166",
       "location": [
-        2401.37,
-        2428
+        2692.79,
+        2392
       ],
       "route": [
         [
@@ -324,12 +324,98 @@
         [
           2443.35,
           2054.5
+        ],
+        [
+          2401.37,
+          2428
+        ],
+        [
+          2436.38,
+          2397.5
+        ],
+        [
+          2480.87,
+          2397.5
+        ],
+        [
+          2509.36,
+          2376.5
+        ],
+        [
+          2588.33,
+          2369
+        ],
+        [
+          2639.81,
+          2368.5
         ]
       ],
       "members": [
-        "c-mxwcl0lmf7un",
         "c-mxwcmdj3di3d"
-      ]
+      ],
+      "partyName": "Example Party",
+      "nameFrom": "solo"
+    },
+    {
+      "id": "g-mxwo72cvnnem",
+      "label": "Blip-Blop",
+      "color": "#ff7b72",
+      "location": [
+        2401.37,
+        2428
+      ],
+      "route": [
+        [
+          2401.37,
+          2428
+        ],
+        [
+          2434.89,
+          2386.5
+        ],
+        [
+          2472.88,
+          2380.5
+        ]
+      ],
+      "members": [
+        "c-mxwcl0lmf7un"
+      ],
+      "mergedInto": "g-mxwnt3kvvxcf",
+      "partyName": "Example Party",
+      "nameFrom": "solo"
+    },
+    {
+      "id": "g-mxwo7s3s2edi",
+      "label": "Blip-Blop",
+      "color": "#ff7b72",
+      "location": [
+        2264.95,
+        2417.5
+      ],
+      "route": [
+        [
+          2401.37,
+          2428
+        ],
+        [
+          2366.91,
+          2388
+        ],
+        [
+          2322.43,
+          2384
+        ],
+        [
+          2295.94,
+          2419.5
+        ]
+      ],
+      "members": [
+        "c-mxwcl0lmf7un"
+      ],
+      "partyName": "Example Party",
+      "nameFrom": "solo"
     }
   ],
   "characters": [
