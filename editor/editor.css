@@ -109,16 +109,18 @@
   border-right: 1px solid var(--line);
 }
 
+/* The tabs share one line when they fit and wrap onto a second when they don't
+   (the label font's width varies by device), never squeezing into each other */
 .sidebar-tabs {
   display: flex;
+  flex-wrap: wrap;
   flex-shrink: 0;
   border-bottom: 1px solid var(--line);
 }
 
 .tab {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 12px 2px;   /* five tabs fit on one line in the 320px sidebar */
+  flex: 1 1 auto;      /* never narrower than its label */
+  padding: 12px 4px;
   font-family: var(--font-label);
   font-size: 0.72rem;
   letter-spacing: 0;
