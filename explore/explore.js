@@ -312,9 +312,9 @@ els.clear.addEventListener('click', () => {
   // The DM's fog covers the map here too, and places under it aren't listed (regions.js, world/fog.js)
   // (fog areas the DM turned off on the world map stay off here, in that browser)
   const dm = fogDMView();
-  const off = typeof FogLayer !== 'undefined' ? fogs.filter((f) => !FogLayer.activeFogs(fogs, REGION_KEY).includes(f)).map((f) => f.id) : [];
-  if (fogs.length && typeof FogLayer !== 'undefined') FogLayer.draw(map, fogs, { dm, off: new Set(off) });
-  const hidden = dm ? new Set() : foggedPlaceKeys(all, fogs.filter((f) => !off.includes(f.id)));
+  const FL = typeof FogLayer !== 'undefined' ? FogLayer : null;
+  if (fogs.length && FL) FL.draw(map, fogs, { dm, off: FL.offIds(REGION_KEY) });
+  const hidden = dm ? new Set() : foggedPlaceKeys(all, FL ? FL.activeFogs(fogs, REGION_KEY) : fogs);
   const data = Object.fromEntries(Object.entries(all).filter(([k]) => !hidden.has(k)));
   buildPlaces(data);
   buildFilters();

@@ -10,11 +10,12 @@
 // For the logged-in DM there's a cloud button (bottom right, above Save image; just the icon,
 // lit in the DM's view) that switches between the DM's view (the fog faint, outlined with a
 // red dashed line) and the players' view, e.g. to cast or share the map to players.
-// The DM can also hover a fog area (gold outline) and click it to turn just that one off or
-// on again, in this browser only (localStorage "fog-off:<World>"); the published fog doesn't change.
+// The DM can also hover one area of a fog (gold outline) and click it to turn just that area off
+// or on again, in this browser only (localStorage "fog-off:<World>", see areaKey); the published
+// fog doesn't change.
 // Used by renderMap.js: FogLayer.add(map, fogs, { world, onChange(dmView, activeFogs) }), and
 // by the Explore page and the editor's Fog tab: FogLayer.draw(map, fogs, { dm, off }) -> { set, remove }.
-// FogLayer.activeFogs(fogs, world): the ones the DM hasn't turned off. FogLayer.fogs() lists
+// FogLayer.activeFogs(fogs, world): the fogs with only the areas the DM hasn't turned off. FogLayer.fogs() lists
 // the fog drawn (Save image always draws it as players see it).
 
 const FogLayer = (() => {
@@ -212,11 +213,24 @@ const FogLayer = (() => {
   const PAD = 1;
   let clickHandler = null;   // the world map's: FogLayer.click(latlng)
 
+  // ---------- Areas turned off ----------
+  // The DM turns single areas off. An area is known by its fog's id, its first point and its
+  // number of points (not its place in the list), so removing or reordering a fog's other areas
+  // in the editor doesn't turn the wrong one off. An entry that's just a fog's id (saved before
+  // areas could be turned off one at a time) means all its areas.
+  const areaKey = (f, ring) => `${f.id}|${ring[0][0]},${ring[0][1]}|${ring.length}`;
+  const areaOff = (off, f, ring) => off.has(f.id) || off.has(areaKey(f, ring));
+  // f with only its areas that are on, or null if they're all off
+  function liveFog(f, off) {
+    const areas = f.areas.filter((ring) => !areaOff(off, f, ring));
+    return !areas.length ? null : areas.length === f.areas.length ? f : { ...f, areas };
+  }
+
   // Draw the fog on a map. Returns { set({ dm, off, interactive }), remove() }.
   //   dm:          the DM's view (the fog faint, outlined with a red dashed line)
-  //   off:         ids of fog areas the DM has turned off (not drawn, as if lifted)
-  //   interactive: the logged-in DM: hovering a fog area outlines it in gold, and a click on it
-  //                (FogLayer.click, from renderMap.js) calls onToggle(fog). An area that's off
+  //   off:         the areas the DM has turned off (areaKey; not drawn, as if lifted)
+  //   interactive: the logged-in DM: hovering a fog's area outlines it in gold, and a click on it
+  //                (FogLayer.click, from renderMap.js) calls onToggle(fog, area). An area that's off
   //                can still be found and clicked back on (in the DM's view its red outline is
   //                dotted; in the players' view it's invisible until hovered).
   function draw(map, fogs, { dm = false, off = new Set(), interactive = false, onToggle = null } = {}) {
@@ -232,15 +246,18 @@ const FogLayer = (() => {
     let origin = null, zoom0 = 0, center0 = null, w = 0, h = 0;
     let hovered = null, redrawTimer = 0;
 
-    // Fog area under a point (the topmost, i.e. the last in the list), or null
+    // The area under a point, { f, ring } (the topmost: the last fog, its last area), or null
     function hit(latlng) {
       const pt = [latlng.lat, latlng.lng];
-      for (let i = fogs.length - 1; i >= 0; i--) if (fogs[i].areas.some((ring) => inRing(pt, ring))) return fogs[i];
+      for (let i = fogs.length - 1; i >= 0; i--) {
+        const f = fogs[i];
+        for (let j = f.areas.length - 1; j >= 0; j--) if (inRing(pt, f.areas[j])) return { f, ring: f.areas[j] };
+      }
       return null;
     }
 
     function paint() {
-      drawn = fogs.filter((f) => !state.off.has(f.id));
+      drawn = fogs.map((f) => liveFog(f, state.off)).filter(Boolean);   // only the areas that are on
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -340,24 +357,26 @@ const FogLayer = (() => {
       outlines.clearLayers();
       if (!state.dm) return;
       for (const f of fogs) {
-        const isOff = state.off.has(f.id);
-        outlines.addLayer(L.polygon(f.areas.map((a) => [a]), {
-          pane: 'fog-outline', renderer: rendererFor('fog-outline'), interactive: false, fill: false,
-          color: OUTLINE, weight: 2, opacity: isOff ? 0.7 : 0.95, dashArray: isOff ? '2 7' : '8 6',
-        }));
+        for (const ring of f.areas) {
+          const isOff = areaOff(state.off, f, ring);
+          outlines.addLayer(L.polygon(ring, {
+            pane: 'fog-outline', renderer: rendererFor('fog-outline'), interactive: false, fill: false,
+            color: OUTLINE, weight: 2, opacity: isOff ? 0.7 : 0.95, dashArray: isOff ? '2 7' : '8 6',
+          }));
+        }
       }
     }
 
-    // the hovered fog area, outlined in gold, with a pointer
-    function hover(f) {
-      if (hovered === f) return;
-      hovered = f;
+    // the hovered area ({ f, ring }), outlined in gold, with a pointer
+    function hover(target) {
+      if ((hovered && hovered.ring) === (target && target.ring)) return;
+      hovered = target;
       lit.clearLayers();
-      map.getContainer().style.cursor = f ? 'pointer' : '';
-      if (!f) return;
-      lit.addLayer(L.polygon(f.areas.map((a) => [a]), {
+      map.getContainer().style.cursor = target ? 'pointer' : '';
+      if (!target) return;
+      lit.addLayer(L.polygon(target.ring, {
         pane: 'fog-outline', renderer: rendererFor('fog-outline'), interactive: false,
-        color: HOVER, weight: 3, opacity: 1, fill: true, fillColor: HOVER, fillOpacity: state.off.has(f.id) ? 0.12 : 0.08,
+        color: HOVER, weight: 3, opacity: 1, fill: true, fillColor: HOVER, fillOpacity: areaOff(state.off, target.f, target.ring) ? 0.12 : 0.08,
       }));
     }
     const onMouseMove = (e) => {
@@ -369,9 +388,9 @@ const FogLayer = (() => {
     function click(latlng) {
       if (!state.interactive || !onToggle) return false;
       if (typeof MeasureTool !== 'undefined' && MeasureTool.active) return false;   // a point on the route instead
-      const f = hit(latlng);
-      if (!f) return false;
-      onToggle(f);
+      const target = hit(latlng);
+      if (!target) return false;
+      onToggle(target.f, target.ring);
       return true;
     }
     if (interactive || onToggle) clickHandler = click;
@@ -417,10 +436,10 @@ const FogLayer = (() => {
       return new Set(JSON.parse(localStorage.getItem(offKey(world)) || '[]'));
     } catch { return new Set(); }
   }
-  const activeFogs = (fogs, world) => { const off = offIds(world); return fogs.filter((f) => !off.has(f.id)); };
+  const activeFogs = (fogs, world) => { const off = offIds(world); return fogs.map((f) => liveFog(f, off)).filter(Boolean); };
 
   // The world map: draw the fog, and give the logged-in DM the button to switch views, and
-  // hover-and-click on each fog area to turn it off or on (remembered in this browser only;
+  // hover-and-click on each area of a fog to turn just that area off or on (remembered in this browser only;
   // the published fog doesn't change, so it's for showing players a map you cast or share).
   // onChange(dmView, activeFogs) runs when either changes (renderMap.js shows or hides the
   // places under fog).
@@ -456,11 +475,18 @@ const FogLayer = (() => {
       show();
       if (!changed) return;
       fog.set({ dm: dmView, off, interactive: dm });
-      if (onChange) onChange(dmView, fogs.filter((f) => !off.has(f.id)));
+      if (onChange) onChange(dmView, fogs.map((f) => liveFog(f, off)).filter(Boolean));
     }
-    function toggle(f) {
+    function toggle(f, ring) {
       const next = new Set(off);
-      next.has(f.id) ? next.delete(f.id) : next.add(f.id);
+      if (next.has(f.id)) {
+        // an old whole-fog entry: keep its other areas off, turn this one back on
+        next.delete(f.id);
+        f.areas.forEach((r) => { if (r !== ring) next.add(areaKey(f, r)); });
+      } else {
+        const key = areaKey(f, ring);
+        next.has(key) ? next.delete(key) : next.add(key);
+      }
       try { localStorage.setItem(offKey(world), JSON.stringify([...next])); } catch { /* this visit only */ }
       update();
     }
@@ -479,5 +505,5 @@ const FogLayer = (() => {
   // isn't also a click on the place underneath or on empty map
   const click = (latlng) => (clickHandler ? clickHandler(latlng) : false);
 
-  return { add, draw, click, activeFogs, fogs: () => drawn.slice(), blurPx, darker, textureTile, fadeIn, dashedBorder };
+  return { add, draw, click, activeFogs, offIds, fogs: () => drawn.slice(), blurPx, darker, textureTile, fadeIn, dashedBorder };
 })();
