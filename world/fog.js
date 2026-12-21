@@ -47,39 +47,59 @@ const FogLayer = (() => {
   }
 
   // ---------- Texture ----------
-  // Fog isn't one flat colour: a tile of fractal value noise (Perlin-style: smooth random
-  // values on a grid, several octaves added up) lightens and darkens the colour by up to
-  // TEXTURE_DEPTH, so it reads as billowing cloud. The tile wraps seamlessly and repeats in
-  // screen pixels; it's drawn once per colour and used as the fill pattern of every fog shape
-  // (and by Save image). A live SVG noise filter would look the same but redraw on every pan.
+  // Fog isn't one flat colour. Three layers of Perlin noise, at 1x, 2x and 4x the size
+  // (each with a finer octave for detail), are multiplied together; the product, stretched
+  // back to 0..1, lightens and darkens the colour by up to TEXTURE_DEPTH. Multiplying
+  // (rather than adding) makes the layers carve into each other: where any layer is low the
+  // fog goes darker, so it gathers into billows with shadowed gaps between them.
+  // The tile wraps seamlessly and repeats in screen pixels; it's drawn once per colour and
+  // used as the fill pattern of every fog shape (and by Save image). A live SVG noise
+  // filter would look much the same but redraw on every pan.
   const TILE = 512;
   const TEXTURE_DEPTH = 0.34;
-  // [cells across the tile, weight]: broad billows (about 170 px) down to fine wisps
-  const OCTAVES = [[3, 0.42], [6, 0.27], [12, 0.16], [24, 0.1], [48, 0.05]];
+  const BASE_CELLS = 16;                 // the 1x layer: 16 cells across the tile (32 px features)
+  const LAYERS = [1, 2, 4];              // sizes: 1x, 2x and 4x (cells = BASE_CELLS / size)
+  const DETAIL = 0.35;                   // each layer's finer octave (twice the cells), this strong
   const tiles = {};
 
-  // A seamless noise field, 0..1, TILE x TILE
+  // One octave of seamless Perlin (gradient) noise, about -0.7..0.7, TILE x TILE
+  function perlin(cells, rand) {
+    const grads = Array.from({ length: cells * cells }, () => { const a = rand() * Math.PI * 2; return [Math.cos(a), Math.sin(a)]; });
+    const g = (x, y) => grads[(y % cells) * cells + (x % cells)];   // wraps, so the tile is seamless
+    const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+    const out = new Float32Array(TILE * TILE);
+    const step = TILE / cells;
+    for (let y = 0; y < TILE; y++) {
+      const gy = Math.floor(y / step), fy = (y % step) / step, v = fade(fy);
+      for (let x = 0; x < TILE; x++) {
+        const gx = Math.floor(x / step), fx = (x % step) / step, u = fade(fx);
+        const dot = (ix, iy) => { const d = g(gx + ix, gy + iy); return d[0] * (fx - ix) + d[1] * (fy - iy); };
+        const top = dot(0, 0) + (dot(1, 0) - dot(0, 0)) * u;
+        const bottom = dot(0, 1) + (dot(1, 1) - dot(0, 1)) * u;
+        out[y * TILE + x] = top + (bottom - top) * v;
+      }
+    }
+    return out;
+  }
+
+  // The three layers multiplied, stretched to 0..1
   let field = null;
   function noiseField() {
     if (field) return field;
     let seed = 7;
     const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    const smooth = (t) => t * t * (3 - 2 * t);
-    field = new Float32Array(TILE * TILE);
-    for (const [cells, weight] of OCTAVES) {
-      const grid = Array.from({ length: cells * cells }, rand);
-      const at = (gx, gy) => grid[((gy % cells) * cells) + (gx % cells)];   // wraps, so the tile is seamless
-      const step = TILE / cells;
-      for (let y = 0; y < TILE; y++) {
-        const gy = Math.floor(y / step), ty = smooth((y % step) / step);
-        for (let x = 0; x < TILE; x++) {
-          const gx = Math.floor(x / step), tx = smooth((x % step) / step);
-          const top = at(gx, gy) + (at(gx + 1, gy) - at(gx, gy)) * tx;
-          const bottom = at(gx, gy + 1) + (at(gx + 1, gy + 1) - at(gx, gy + 1)) * tx;
-          field[y * TILE + x] += (top + (bottom - top) * ty) * weight;
-        }
+    field = new Float32Array(TILE * TILE).fill(1);
+    for (const size of LAYERS) {
+      const cells = Math.max(1, Math.round(BASE_CELLS / size));
+      const main = perlin(cells, rand), fine = perlin(cells * 2, rand);
+      for (let i = 0; i < field.length; i++) {
+        const n = (main[i] + fine[i] * DETAIL) / (1 + DETAIL);           // about -0.7..0.7
+        field[i] *= Math.min(1, Math.max(0, n / 1.4 + 0.5));               // this layer, 0..1
       }
     }
+    let lo = Infinity, hi = -Infinity;
+    for (const v of field) { if (v < lo) lo = v; if (v > hi) hi = v; }
+    for (let i = 0; i < field.length; i++) field[i] = Math.sqrt((field[i] - lo) / (hi - lo || 1));   // sqrt: the product leans dark
     return field;
   }
 

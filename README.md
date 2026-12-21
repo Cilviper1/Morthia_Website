@@ -82,8 +82,8 @@ still work: the small pages in `Morthia/` and `Askeris/` forward to the pages ab
   is remembered in the visitor's browser.
 - **Save image** (camera, bottom right): saves the current view as a JPEG with any
   factions shown (and a legend), the DM's fog (as players see it), the party and the world's name.
-- **DM fog:** areas the DM has covered show as fog, given a cloudy texture (fractal noise in
-  the fog's colour, `world/fog.js`); places under it can't be clicked,
+- **DM fog:** areas the DM has covered show as fog, given a cloudy texture (three layers of Perlin
+  noise at 1x, 2x and 4x size, multiplied together, shading the fog's colour; `world/fog.js`); places under it can't be clicked,
   searched, opened by a link or found on Explore, and History doesn't link them.
   The logged-in DM gets a cloud button (bottom right, above Save image; icon only, no
   hover label, lit in the DM's view) that switches
