@@ -3,11 +3,11 @@
     {
       "id": "enc-mxwkr51wdk91",
       "type": "rest",
-      "title": "test",
+      "title": "Test #1",
       "group": "g-mxwcyl2i0jcc",
       "location": [
-        2764.57,
-        1489.41
+        2498.46,
+        1015.45
       ],
       "players": [
         "c-mxwcl0lmf7un",
@@ -17,27 +17,20 @@
       "picture": ""
     },
     {
-      "id": "enc-mxwl5nbjoodk",
-      "type": "combat",
-      "title": "",
+      "id": "enc-mxwmv3am5stb",
+      "type": "exploration",
+      "title": "Test #2",
       "group": "g-mxwcyl2i0jcc",
       "location": [
-        2712.56,
-        1361.63
+        2403.09,
+        1464.41
       ],
       "players": [
         "c-mxwcl0lmf7un",
         "c-mxwcmdj3di3d"
       ],
-      "description": "The goblins ambushed the player as they rested, but were alerted due to a horse whining.\n\nThe team blew up the cannon and wiped out the goblins in quick success.ion.",
-      "enemies": [
-        {
-          "id": "e-mxwl5nbjd3sp",
-          "name": "Goblin Chief",
-          "description": "A hoard of goblins and their chief, equipped with war horses and a cannon on a cart.",
-          "picture": ""
-        }
-      ]
+      "description": "",
+      "picture": ""
     }
   ]
 }
