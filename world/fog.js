@@ -6,8 +6,9 @@
 //   soft:   the area blurred, like a soft-edged faction ("size" is the blur width)
 //   dashed: the area with a dashed border in a darker shade of its colour
 // The fog sits above the factions (z-index 410) and below the markers (600).
-// For the logged-in DM there's a cloud button (bottom right, above Save image) that switches
-// between the DM's view (the fog faint, outlined with a red dashed line) and the players'.
+// For the logged-in DM there's a cloud button (bottom right, above Save image; just the icon,
+// lit in the DM's view) that switches between the DM's view (the fog faint, outlined with a
+// red dashed line) and the players' view, e.g. to cast or share the map to players.
 // Used by renderMap.js: FogLayer.add(map, fogs, { onViewChange(dmView) }), and by the
 // Explore page and the editor's Fog tab: FogLayer.draw(map, fogs, { dm }) -> { setView, remove }. FogLayer.fogs() lists the fog drawn
 // (Save image always draws it as players see it).
@@ -115,7 +116,6 @@ const FogLayer = (() => {
     button.className = 'measure-btn icon-only fog-btn';
     button.append(icon('cloud'));
     box.append(button);
-    const label = hoverLabel(button, '', 'left', box);
     ['click', 'dblclick', 'mousedown', 'pointerdown', 'wheel'].forEach((t) => box.addEventListener(t, (e) => e.stopPropagation()));
 
     function show() {
@@ -124,9 +124,8 @@ const FogLayer = (() => {
       // lit while the DM sees through the fog
       button.classList.toggle('is-active', dmView);
       button.setAttribute('aria-pressed', String(dmView));
-      const text = dmView ? 'Fog: DM view' : 'Fog: player view';
-      button.setAttribute('aria-label', `${text} (click to switch)`);
-      label.set(text);
+      // just the cloud, no words (the DM asked for none); screen readers still hear which view it is
+      button.setAttribute('aria-label', `Fog: ${dmView ? 'DM view' : 'player view'} (click to switch)`);
     }
     function update() {
       const now = fogDMView();

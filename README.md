@@ -84,14 +84,15 @@ still work: the small pages in `Morthia/` and `Askeris/` forward to the pages ab
   factions shown (and a legend), the DM's fog (as players see it), the party and the world's name.
 - **DM fog:** areas the DM has covered show as fog; places under it can't be clicked,
   searched, opened by a link or found on Explore, and History doesn't link them.
-  The logged-in DM gets a cloud button (bottom right, above Save image) that switches
+  The logged-in DM gets a cloud button (bottom right, above Save image; icon only, no
+  hover label, lit in the DM's view) that switches
   between the DM's view (the fog faint, outlined with a red dashed line, every place
   usable) and the players' view. Explore follows the same choice.
 - **Explore:** filter places by name, type and region; the map highlights the one
   hovered or chosen.
 - **History:** eras and their events, with a search box.
 
-Map buttons show only an icon; their name slides out beside them on hover.
+Map buttons show only an icon; their name slides out beside them on hover (except the DM's fog button, which is just the cloud).
 
 ### For the DM
 
