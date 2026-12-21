@@ -14,6 +14,7 @@ share files: a page for Morthia only ever reads `worlds/Morthia/`.
       encounters.json             encounters along the party's trails (editor's Encounters tab)
       encounters/                 their uploaded pictures
       factions.json               factions and kingdoms players can turn on (editor's Factions tab)
+      fog.json                    areas covered in fog for players (editor's Fog tab)
       History of Morthia.docx     the Word history the History page was built from
 
 Everything here is public. A world's private data (DM notes, hidden places, secret
