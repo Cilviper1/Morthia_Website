@@ -1,7 +1,8 @@
 // DM fog on a world map: areas the DM covers so players can't see them yet
 // (worlds/<World>/fog.json, set in the editor's Fog tab; shared helpers in regions.js).
-// Each fog area is drawn in a layer (pane) of its own, filled solid and then faded as a
-// whole to its opacity, so overlapping shapes and puffs never show darker seams:
+// Each fog area is drawn in a layer (pane) of its own, filled with its colour textured with
+// noise (see Texture) and then faded as a whole to its opacity, so overlapping shapes and
+// puffs never show darker seams:
 //   cloud:  the area plus puffs along its border, softened a little (fogPuffs)
 //   soft:   the area blurred, like a soft-edged faction ("size" is the blur width)
 //   dashed: the area with a dashed border in a darker shade of its colour
@@ -43,6 +44,96 @@ const FogLayer = (() => {
     if (f.edge === 'soft') return Math.min(150, Math.max(0.5, (fogSize(f) / 3) * ppu));
     if (f.edge === 'cloud') return Math.min(25, Math.max(0.5, (fogSize(f) / 12) * ppu));
     return 0;
+  }
+
+  // ---------- Texture ----------
+  // Fog isn't one flat colour: a tile of fractal value noise (Perlin-style: smooth random
+  // values on a grid, several octaves added up) lightens and darkens the colour by up to
+  // TEXTURE_DEPTH, so it reads as billowing cloud. The tile wraps seamlessly and repeats in
+  // screen pixels; it's drawn once per colour and used as the fill pattern of every fog shape
+  // (and by Save image). A live SVG noise filter would look the same but redraw on every pan.
+  const TILE = 512;
+  const TEXTURE_DEPTH = 0.34;
+  // [cells across the tile, weight]: broad billows (about 170 px) down to fine wisps
+  const OCTAVES = [[3, 0.42], [6, 0.27], [12, 0.16], [24, 0.1], [48, 0.05]];
+  const tiles = {};
+
+  // A seamless noise field, 0..1, TILE x TILE
+  let field = null;
+  function noiseField() {
+    if (field) return field;
+    let seed = 7;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const smooth = (t) => t * t * (3 - 2 * t);
+    field = new Float32Array(TILE * TILE);
+    for (const [cells, weight] of OCTAVES) {
+      const grid = Array.from({ length: cells * cells }, rand);
+      const at = (gx, gy) => grid[((gy % cells) * cells) + (gx % cells)];   // wraps, so the tile is seamless
+      const step = TILE / cells;
+      for (let y = 0; y < TILE; y++) {
+        const gy = Math.floor(y / step), ty = smooth((y % step) / step);
+        for (let x = 0; x < TILE; x++) {
+          const gx = Math.floor(x / step), tx = smooth((x % step) / step);
+          const top = at(gx, gy) + (at(gx + 1, gy) - at(gx, gy)) * tx;
+          const bottom = at(gx, gy + 1) + (at(gx + 1, gy + 1) - at(gx, gy + 1)) * tx;
+          field[y * TILE + x] += (top + (bottom - top) * ty) * weight;
+        }
+      }
+    }
+    return field;
+  }
+
+  // The colour's texture tile (a canvas), or null where canvas isn't available
+  function textureTile(hex) {
+    if (tiles[hex] !== undefined) return tiles[hex];
+    let canvas = null;
+    try {
+      const n = parseInt(String(hex).slice(1), 16);
+      const rgb = [n >> 16, (n >> 8) & 255, n & 255];
+      canvas = document.createElement('canvas');
+      canvas.width = canvas.height = TILE;
+      const ctx = canvas.getContext('2d');
+      const img = ctx.createImageData(TILE, TILE);
+      const f = noiseField();
+      for (let i = 0; i < f.length; i++) {
+        const shade = (f[i] - 0.5) * 2 * TEXTURE_DEPTH;   // -depth..+depth
+        for (let c = 0; c < 3; c++) {
+          const v = rgb[c];
+          img.data[i * 4 + c] = Math.round(shade > 0 ? v + (255 - v) * shade : v * (1 + shade));
+        }
+        img.data[i * 4 + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+    } catch { canvas = null; }
+    tiles[hex] = canvas;
+    return canvas;
+  }
+
+  // An SVG pattern of the colour's tile in a renderer's <svg>; returns the fill to use
+  // (the plain colour if the pattern can't be made)
+  const patternUrls = {};
+  function textureFill(renderer, hex) {
+    const svg = renderer && renderer._container;
+    const tile = textureTile(hex);
+    if (!svg || !tile) return hex;
+    const id = `fog-texture-${hex.slice(1)}`;
+    if (!svg.querySelector(`#${id}`)) {
+      const NS = 'http://www.w3.org/2000/svg';
+      let defs = svg.querySelector('defs');
+      if (!defs) { defs = document.createElementNS(NS, 'defs'); svg.prepend(defs); }
+      const pattern = document.createElementNS(NS, 'pattern');
+      pattern.id = id;
+      pattern.setAttribute('patternUnits', 'userSpaceOnUse');
+      pattern.setAttribute('width', TILE);
+      pattern.setAttribute('height', TILE);
+      const image = document.createElementNS(NS, 'image');
+      image.setAttribute('width', TILE);
+      image.setAttribute('height', TILE);
+      image.setAttribute('href', patternUrls[hex] = patternUrls[hex] || tile.toDataURL());
+      pattern.append(image);
+      defs.append(pattern);
+    }
+    return `url(#${id})`;
   }
 
   // #rrggbb, 35% darker: the dashed border
@@ -117,15 +208,19 @@ const FogLayer = (() => {
         const rings = f.areas.map((a) => [a]);   // one polygon per area
         const isOff = state.off.has(f.id);
         if (!isOff) {
-          group.addLayer(hook(L.polygon(rings, {
+          const shapes = [L.polygon(rings, {
             pane: name, renderer, interactive: live, fillColor: f.color, fillOpacity: 1,
             stroke: f.edge === 'dashed', color: darker(f.color), weight: 2, opacity: 1, dashArray: '6 5',
-          }), f));
+          })];
           if (f.edge === 'cloud') {
             for (const q of fogPuffs(f)) {
-              group.addLayer(hook(L.circle(q.center, { radius: q.r, pane: name, renderer, interactive: live, stroke: false, fillColor: f.color, fillOpacity: 1 }), f));
+              shapes.push(L.circle(q.center, { radius: q.r, pane: name, renderer, interactive: live, stroke: false, fillColor: f.color, fillOpacity: 1 }));
             }
           }
+          shapes.forEach((l) => group.addLayer(hook(l, f)));
+          // now the renderer's <svg> exists: fill them with the textured colour
+          const fill = textureFill(renderer, f.color);
+          if (fill !== f.color) shapes.forEach((l) => l._path && l._path.setAttribute('fill', fill));
         }
         // the DM's view: the red dashed border (dotted for an area that's off). An area that's
         // off is also a see-through shape the DM can hover and click to turn it back on.
@@ -218,5 +313,5 @@ const FogLayer = (() => {
     show();
   }
 
-  return { add, draw, activeFogs, fogs: () => drawn.slice(), blurPx, darker };
+  return { add, draw, activeFogs, fogs: () => drawn.slice(), blurPx, darker, textureTile };
 })();

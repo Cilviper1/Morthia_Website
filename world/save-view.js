@@ -92,7 +92,8 @@ const SaveView = (() => {
       lc.scale(scale, scale);
       const blur = FG.blurPx(f, pxPerUnit);
       if (blur && 'filter' in lc) lc.filter = `blur(${blur * scale}px)`;   // canvas pixels
-      lc.fillStyle = f.color;
+      const tile = FG.textureTile && FG.textureTile(f.color);   // the cloudy texture, as on screen
+      lc.fillStyle = (tile && lc.createPattern(tile, 'repeat')) || f.color;
       lc.beginPath();
       for (const area of f.areas) {
         area.forEach((p, i) => { const q = pt(p); i ? lc.lineTo(q.x, q.y) : lc.moveTo(q.x, q.y); });
