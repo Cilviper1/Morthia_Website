@@ -386,7 +386,7 @@ const EncounterTool = (() => {
       setPicking(false);
       render();
     });
-    del.classList.add('party-remove');
+    del.classList.add('party-remove', 'enc-delete');
     f.append(del);
     return f;
   }

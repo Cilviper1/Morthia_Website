@@ -578,6 +578,11 @@ body:has(.faction-card.dragging) { cursor: grabbing; user-select: none; }
 .enc-picture { display: flex; flex-direction: column; gap: 6px; }
 .enc-off-trail { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 6px 8px; color: #ffd166; background: rgba(255, 209, 102, 0.08); border-radius: var(--radius); }
 .enc-off-trail-tag { color: #ffd166 !important; }
+/* "Delete this encounter": the brown-orange of the "private" tag, on a dark brown fill
+   so it stands out from the form (text contrast about 6.8:1) */
+.editor-page .btn.enc-delete { color: var(--gold-light); background: #2a1f0d; border: 1px solid var(--gold); }
+.editor-page .btn.enc-delete:hover { color: #e0b04a; background: #3a2a10; border-color: var(--gold-light); }
+.editor-page .btn.enc-delete:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
 .enc-picture img { max-width: 100%; max-height: 150px; align-self: flex-start; border: 1px solid var(--line); border-radius: 4px; }
 .party-past { display: flex; flex-direction: column; gap: 6px; }
 .party-past-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.85rem; color: var(--text-dim); }
