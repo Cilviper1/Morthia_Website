@@ -52,6 +52,7 @@ function initMap() {
   const bounds = [[0, 0], [REGION.height, REGION.width]];
   L.imageOverlay(REGION.image, bounds).addTo(map);
   map.fitBounds(bounds);
+  keepMapInView(map, bounds);   // the picture can't be dragged right off the screen (regions.js)
   // Fit again once the grid layout has its final size
   requestAnimationFrame(() => { map.invalidateSize(); map.fitBounds(bounds); });
 }

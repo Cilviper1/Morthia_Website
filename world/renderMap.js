@@ -497,6 +497,7 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
 
   var image = L.imageOverlay(imgPath, bounds).addTo(map);
   map.fitBounds(bounds);
+  keepMapInView(map, bounds);   // the picture can't be dragged right off the screen (regions.js)
   image.getElement().style.boxSizing = "border-box";
 
   const layers = {};

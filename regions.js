@@ -442,6 +442,40 @@ if (typeof document !== 'undefined') {
   else fillIcons();
 }
 
+// ---------- Keeping the map in view ----------
+// However far a map is dragged or zoomed, at least `minPx` screen pixels of its picture
+// (bounds: [[0, 0], [height, width]]) stay in view, so it can't be lost off the edge.
+// Dragging stops firmly at that point (Leaflet's maxBounds, padded by the view's size and
+// worked out again after each zoom and resize). Leaflet's own limit only fits the zoom it was
+// worked out for, so the map's _limitCenter (which Leaflet asks before every move and zoom)
+// is replaced with one that works it out for the zoom being moved to.
+function keepMapInView(map, bounds, minPx = 1) {
+  if (!map || typeof L === 'undefined') return;
+  const img = L.latLngBounds(bounds);
+  // the picture's corners in pixels at a zoom
+  const box = (zoom) => {
+    const a = map.project(img.getSouthWest(), zoom), b = map.project(img.getNorthEast(), zoom);
+    return { minX: Math.min(a.x, b.x), maxX: Math.max(a.x, b.x), minY: Math.min(a.y, b.y), maxY: Math.max(a.y, b.y) };
+  };
+  map._limitCenter = function (center, zoom) {
+    const half = this.getSize().divideBy(2), c = this.project(center, zoom), p = box(zoom);
+    const x = Math.min(p.maxX + half.x - minPx, Math.max(p.minX - half.x + minPx, c.x));
+    const y = Math.min(p.maxY + half.y - minPx, Math.max(p.minY - half.y + minPx, c.y));
+    return x === c.x && y === c.y ? center : this.unproject(L.point(x, y), zoom);
+  };
+  function limit() {
+    const z = map.getZoom(), size = map.getSize(), p = box(z);
+    const padX = size.x - minPx, padY = size.y - minPx;
+    map.setMaxBounds(L.latLngBounds(
+      map.unproject(L.point(p.minX - padX, p.maxY + padY), z),
+      map.unproject(L.point(p.maxX + padX, p.minY - padY), z),
+    ));
+  }
+  map.options.maxBoundsViscosity = 1;   // a firm stop while dragging
+  map.on('zoomend resize', limit);
+  limit();
+}
+
 // ---------- Map button labels ----------
 // A label that flows out of an icon-only map button on hover (or keyboard focus), styled
 // like the buttons: to the right for buttons on the left of the map, to the left for those

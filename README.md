@@ -297,6 +297,8 @@ of them. Globals are listed with the file that defines them.
 - `descriptionParagraphs(text)`: blank lines → paragraphs, as text.
 - `placeLink(world, key)`, `copyText(text)`, `copyLinkButton(world, key, cls, { iconOnly })`:
   links to one place.
+- `keepMapInView(map, bounds, minPx = 1)`: however far a map is dragged or zoomed, at least
+  `minPx` pixels of its picture stay on screen (world map, Explore and the editor).
 - `placeNameIndex(places)`, `linkPlaceNames(root, index, { regionKey, skipKey, onOpen })`:
   linked lore (first mention of each place becomes a link).
 - DM fog: `FOG_DEFAULTS`, `fogSize(f)`, `fogFade(f)`, `fogOpacity(f)`, `fogPuffs(f)` (the cloud edge: puffs
