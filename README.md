@@ -352,8 +352,11 @@ with a notice.
   `SaveView.render(...)`.
 - **`fog.js`**: `FogLayer.add(map, fogs, { world, onChange })` (the world map, with the DM's
   view button and click-to-toggle), `FogLayer.draw(map, fogs, { dm, off, interactive, onToggle })`
-  → `{ set, remove }` (also Explore and the editor), `FogLayer.activeFogs(fogs, world)`,
-  `FogLayer.fogs()`, `blurPx`, `darker`.
+  → `{ set, remove }` (also Explore and the editor), `FogLayer.click(latlng)` (renderMap.js
+  asks it first on any map or place click), `FogLayer.activeFogs(fogs, world)`,
+  `FogLayer.fogs()`, `blurPx`, `darker`, `textureTile`. All fog is painted onto one
+  half-resolution canvas that's only stretched during a zoom and repainted when it ends,
+  so zooming stays smooth.
 
 ### Explore and History
 

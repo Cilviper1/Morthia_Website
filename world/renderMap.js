@@ -504,10 +504,12 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
   for (const [key, placeInfo] of Object.entries(placesInfo)) {
     if (placeInfo.coords) {
       layers[key] = L.polygon(placeRings(placeInfo), { color: 'transparent', fillOpacity: 0 })
-        .on('click', () => {
+        .on('click', (e) => {
           placeClicked = true;
           // while measuring, a click on a place adds a point to the route instead (measure.js)
           if (typeof MeasureTool !== 'undefined' && MeasureTool.active) return;
+          // the logged-in DM clicking a fog area over the place turns the fog off or on (fog.js)
+          if (typeof FogLayer !== 'undefined' && FogLayer.click(e.latlng)) return;
           getInfo(placeInfo, key);
         })
       if (placeShown(key)) layers[key].addTo(map)
@@ -515,11 +517,12 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
   }
 
   // A click on empty map (no place there) closes the description panel
-  map.on('click', () => {
+  map.on('click', (e) => {
     const wasPlace = placeClicked;
     placeClicked = false;
     if (wasPlace) return;
     if (typeof MeasureTool !== 'undefined' && MeasureTool.active) return;   // that click adds a point to the route
+    if (typeof FogLayer !== 'undefined' && FogLayer.click(e.latlng)) return;   // the DM toggled a fog area (fog.js)
     if (!sidebarContainer.classList.contains('collapsed')) collapseSidebar();
   });
 

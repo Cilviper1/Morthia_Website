@@ -99,14 +99,17 @@ const SaveView = (() => {
         area.forEach((p, i) => { const q = pt(p); i ? lc.lineTo(q.x, q.y) : lc.moveTo(q.x, q.y); });
         lc.closePath();
       }
+      lc.fill('nonzero');
+      // the puffs on their own (in one path with the area they could cancel out where they overlap)
       if (f.edge === 'cloud') {
+        lc.beginPath();
         for (const puff of fogPuffs(f)) {
           const c = pt(puff.center);
           lc.moveTo(c.x + puff.r * pxPerUnit, c.y);
           lc.arc(c.x, c.y, puff.r * pxPerUnit, 0, Math.PI * 2);
         }
+        lc.fill('nonzero');
       }
-      lc.fill('nonzero');
       if (f.edge === 'dashed') {
         lc.beginPath();
         for (const area of f.areas) {
