@@ -3,7 +3,7 @@
     {
       "id": "fog-mxxrb5m375f2",
       "name": "Far Lands",
-      "color": "#d6dbe0",
+      "color": "#c9c9c9",
       "opacity": 1,
       "edge": "soft",
       "size": 130,
@@ -211,10 +211,11 @@
     {
       "id": "fog-mxxrdakk4qcl",
       "name": "Creatus 1",
-      "color": "#55af45",
+      "color": "#bfbfbf",
       "opacity": 1,
       "edge": "cloud",
-      "size": 80,
+      "size": 120,
+      "fade": 130,
       "areas": [
         [
           [
