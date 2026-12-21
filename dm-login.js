@@ -247,6 +247,7 @@
     if (typeof PartyTool !== 'undefined' && PartyTool.unpublished()) return true;
     if (typeof FactionTool !== 'undefined' && FactionTool.unpublished()) return true;
     if (typeof EncounterTool !== 'undefined' && EncounterTool.unpublished()) return true;
+    if (typeof FogTool !== 'undefined' && FogTool.unpublished()) return true;
     const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     if (window.DMNotes && DMNotes.unlocked()) {
       const now = {};

@@ -11,6 +11,7 @@
 //   party.js            Party tab: groups, trails and characters
 //   factions.js         Factions tab: areas of influence
 //   encounters.js       Encounters tab: events along the party's trails
+//   fog.js              Fog tab: areas covered so players can't see them (drawn with ../world/fog.js)
 //
 // Globals the other tools use: REGION_KEY, REGION, map, placesData, editingKey,
 // drawnPolygon, renderAllLayers(), renderPlacesList(), pointInRing(), toast().
@@ -595,6 +596,7 @@ function onPlaceLayerClick(key) {
   if (typeof PartyTool !== 'undefined' && PartyTool.active) return;   // moving the party (party.js)
   if (typeof FactionTool !== 'undefined' && FactionTool.active) return;   // drawing a faction's area (factions.js)
   if (typeof EncounterTool !== 'undefined' && EncounterTool.active) return;   // placing an encounter (encounters.js)
+  if (typeof FogTool !== 'undefined' && FogTool.active) return;   // drawing a fog area (fog.js)
   if (!pickMode) { loadPlaceForEditing(key); return; }
   setPickMode(false);
   if (key === editingKey) { toast("A place can't be cut out of itself", 'error'); return; }

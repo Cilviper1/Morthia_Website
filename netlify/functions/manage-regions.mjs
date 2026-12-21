@@ -267,6 +267,17 @@ export default async (req, context) => {
           changes.push({ path, content: JSON.stringify(doc, null, 2) + '\n' });
         } catch { /* leave it */ }
       }
+      // and the DM's fog
+      const fogText = await readFile(`${worldFolder(name)}fog.json`);
+      if (fogText) {
+        try {
+          const doc = JSON.parse(fogText);
+          if (Array.isArray(doc.fogs)) {
+            for (const f of doc.fogs) if (Array.isArray(f.areas)) f.areas = scalePoints(f.areas, sy, sx);
+            changes.push({ path: `${worldFolder(name)}fog.json`, content: JSON.stringify(doc, null, 2) + '\n' });
+          }
+        } catch { /* leave it */ }
+      }
       region.height = image.height;
       region.width = image.width;
       // the scale is in map units, which just changed size

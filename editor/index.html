@@ -64,6 +64,7 @@
       <span class="tab-break" aria-hidden="true"></span><!-- the party's tabs start the second line -->
       <button class="tab" data-tab="party"><span data-icon="flag"></span> Party</button>
       <button class="tab" data-tab="encounters"><span data-icon="swords"></span> Encounters</button>
+      <button class="tab" data-tab="fog"><span data-icon="cloud"></span> Fog</button>
       <!-- The open tab's instructions, in a small pop-up (editor.js): each tab's .draw-hint moves there -->
       <button type="button" class="tab-help" id="tabHelpBtn" aria-label="How this tab works" aria-expanded="false" aria-controls="tabHelpPop">!</button>
     </div>
@@ -265,6 +266,26 @@
       </div>
     </div>
 
+    <!-- Fog Tab (fog.js): areas of the world map covered so players can't see them yet -->
+    <div class="tab-panel" id="tab-fog">
+      <div class="draw-hint">
+        Cover parts of the map players haven't discovered. Add a fog area, then <strong>draw an area</strong>
+        by clicking around its border, or copy a place's outline. Set its colour, opacity and edge.
+        Places under the fog can't be opened or searched by players. On the world map, a cloud button
+        (only you see it) switches between your view and the players'.
+        Fog only hides things on screen: the map picture is still a public file.
+      </div>
+      <div class="form-panel">
+        <div class="form-section-title">DM fog</div>
+        <p class="party-status" id="fogStatus">Loading…</p>
+        <div class="faction-list" id="fogList"></div>
+        <button type="button" class="btn btn-secondary btn-small" id="fogAddBtn">+ Add a fog area</button>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" id="fogPublishBtn" style="flex:1;">Publish fog</button>
+      </div>
+    </div>
+
     <!-- List Tab -->
     <div class="tab-panel" id="tab-list">
       <div class="search-box">
@@ -300,6 +321,8 @@
 <script src="./party.js"></script>
 <script src="./factions.js"></script>
 <script src="./encounters.js"></script>
+<script src="../world/fog.js"></script>
+<script src="./fog.js"></script>
 <script src="./publish.js"></script>
 <script src="./location-images.js"></script>
   <!-- Who made this site: bottom-right of every page -->

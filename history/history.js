@@ -238,7 +238,8 @@ let loreIndex = null;
 async function loadLoreIndex() {
   try {
     const res = await fetch(REGION.places, { cache: 'no-cache' });
-    if (res.ok) loreIndex = placeNameIndex(await res.json());
+    // places under the DM's fog aren't linked for players (regions.js)
+    if (res.ok) loreIndex = placeNameIndex(await placesOutsideFog(await res.json(), REGION));
   } catch { /* no links, then */ }
 }
 

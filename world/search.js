@@ -2,14 +2,15 @@
 // and the map opens it (details, zoom, outline). It starts as a square 🔍 button that
 // slides open into a text box when clicked (or when / is pressed), and closes again
 // after a place is picked, on Esc, or when left empty.
-// Used by renderMap.js: MapSearch.add(map, placesInfo, openPlace).
+// Used by renderMap.js: MapSearch.add(map, placesInfo, openPlace, isShown), where isShown(key),
+// if given, says whether a place can be found right now (places under the DM's fog can't).
 
 const MapSearch = (() => {
   const MAX = 8;
   // lower case, without accents, so "aerduluk" finds "Aërduluk"
   const fold = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
-  function add(map, placesInfo, openPlace) {
+  function add(map, placesInfo, openPlace, isShown = () => true) {
     const entries = Object.entries(placesInfo).map(([key, p]) => ({
       key,
       name: p.place || key,
@@ -29,7 +30,7 @@ const MapSearch = (() => {
         if (e.fAlias && e.fAlias.includes(f)) return 3;
         return 9;
       };
-      return entries.map((e) => [rank(e), e]).filter(([r]) => r < 9)
+      return entries.filter((e) => isShown(e.key)).map((e) => [rank(e), e]).filter(([r]) => r < 9)
         .sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name))
         .slice(0, MAX).map(([, e]) => e);
     }

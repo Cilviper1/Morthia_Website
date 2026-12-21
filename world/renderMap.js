@@ -3,7 +3,8 @@
 // its details; "Show Map" opens its location map in a pop-up that can be zoomed.
 // renderMap() (called by world/index.html) builds the map, then adds the other tools,
 // each in its own file: Measure (measure.js), the party (party.js), encounters
-// (encounters.js), search (search.js), factions (factions.js) and Save image (save-view.js).
+// (encounters.js), search (search.js), factions (factions.js), Save image (save-view.js)
+// and the DM's fog (fog.js). Places under fog are left out for players (regions.js).
 // A link with ?place=Carran opens that place; the address follows the open place.
 //
 // PLANNED: location map pictures are found by trying each picture type in turn (up to
@@ -473,7 +474,11 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
   currentWorld = Object.keys(typeof REGIONS === 'object' ? REGIONS : {})
     .find((key) => REGIONS[key].places === placesPath) || null
   if (currentWorld) applyRegionText(REGIONS[currentWorld])
-  const placesInfo = await loadPlaceInfo(placesPath)
+  const [placesInfo, fogs] = await Promise.all([loadPlaceInfo(placesPath), currentWorld ? loadFog(REGIONS[currentWorld]) : []])
+  // Places under the DM's fog: players can't click, search, follow links to or open them
+  const fogged = foggedPlaceKeys(placesInfo, fogs)
+  let seeThroughFog = fogDMView()
+  const placeShown = (key) => seeThroughFog || !fogged.has(key)
 
   var map = L.map("map", {
     crs: L.CRS.Simple,
@@ -504,7 +509,7 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
           if (typeof MeasureTool !== 'undefined' && MeasureTool.active) return;
           getInfo(placeInfo, key);
         })
-        .addTo(map)
+      if (placeShown(key)) layers[key].addTo(map)
     }
   }
 
@@ -536,9 +541,10 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
   }
 
   // Open a place: its details, zoomed to and briefly outlined
-  loreIndex = placeNameIndex(placesInfo);
+  const shownPlaces = () => Object.fromEntries(Object.entries(placesInfo).filter(([k]) => placeShown(k)));
+  loreIndex = placeNameIndex(shownPlaces());
   openPlaceOnMap = (key) => {
-    if (!placesInfo[key]) return;
+    if (!placesInfo[key] || !placeShown(key)) return;
     getInfo(placesInfo[key], key);
     const layer = layers[key];
     if (!layer) return;
@@ -551,12 +557,29 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
   };
 
   // Search box: find a place by name and open it (search.js)
-  if (typeof MapSearch !== 'undefined') MapSearch.add(map, placesInfo, openPlaceOnMap);
+  if (typeof MapSearch !== 'undefined') MapSearch.add(map, placesInfo, openPlaceOnMap, placeShown);
   // Factions and kingdoms visitors can turn on and off, below the left-hand buttons (factions.js)
   if (typeof FactionLayer !== 'undefined' && currentWorld) FactionLayer.add(map, REGIONS[currentWorld], currentWorld);
   // Save the view as a picture, bottom right (save-view.js)
   if (typeof SaveView !== 'undefined' && currentWorld) {
     SaveView.add(map, REGIONS[currentWorld], currentWorld, () => (typeof FactionLayer !== 'undefined' ? FactionLayer.shown() : []));
+  }
+  // The DM's fog, and (for the DM) the button above Save image that switches views (fog.js)
+  if (typeof FogLayer !== 'undefined') {
+    FogLayer.add(map, fogs, {
+      onViewChange: (dm) => {
+        seeThroughFog = dm;
+        for (const key of fogged) {
+          const layer = layers[key];
+          if (!layer) continue;
+          if (dm) layer.addTo(map); else map.removeLayer(layer);
+        }
+        loreIndex = placeNameIndex(shownPlaces());
+        // a place now under fog that's open in the side panel closes
+        const open = new URLSearchParams(location.search).get("place");
+        if (!dm && open != null && fogged.has(open)) collapseSidebar();
+      },
+    });
   }
 
   // A link to one place (?place=Carran): open it
@@ -567,7 +590,7 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
       (k) => k === wanted,
       (k) => placesInfo[k].place === wanted,
       (k) => k.toLowerCase() === lower || String(placesInfo[k].place || '').toLowerCase() === lower,
-    ].reduce((found, test) => found ?? Object.keys(placesInfo).find(test), undefined);
+    ].reduce((found, test) => found ?? Object.keys(placesInfo).filter(placeShown).find(test), undefined);
     if (key == null) {
       const p = document.createElement("p");
       p.className = "placeholder";

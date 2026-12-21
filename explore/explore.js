@@ -304,11 +304,16 @@ els.clear.addEventListener('click', () => {
 
 (async function start() {
   initMap();
-  const data = await loadPlaces();
-  if (!data) {
+  const [all, fogs] = await Promise.all([loadPlaces(), loadFog(REGION)]);
+  if (!all) {
     els.count.textContent = `Couldn't load ${REGION.name}'s places`;
     return;
   }
+  // The DM's fog covers the map here too, and places under it aren't listed (regions.js, world/fog.js)
+  const dm = fogDMView();
+  if (fogs.length && typeof FogLayer !== 'undefined') FogLayer.draw(map, fogs, { dm });
+  const hidden = dm ? new Set() : foggedPlaceKeys(all, fogs);
+  const data = Object.fromEntries(Object.entries(all).filter(([k]) => !hidden.has(k)));
   buildPlaces(data);
   buildFilters();
   render();

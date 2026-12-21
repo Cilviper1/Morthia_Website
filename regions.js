@@ -60,6 +60,7 @@ for (const [key, r] of Object.entries(REGION_DATA.regions)) {
     party: `${folder}party.json`,
     factions: `${folder}factions.json`,
     encounters: `${folder}encounters.json`,
+    fog: `${folder}fog.json`,
     wordHistory: `${folder}History%20of%20${k}.docx`,
     home: `../world/index.html?region=${k}`,
   };
@@ -252,6 +253,120 @@ function linkPlaceNames(root, index, { regionKey, skipKey = null, onOpen = null 
   }
 }
 
+// ---------- DM fog ----------
+// Areas of a world map the DM covers so players can't see them yet (worlds/<World>/fog.json,
+// set in the editor's Fog tab, drawn by world/fog.js). Each fog area has a colour, an
+// opacity and an edge: "cloud" (puffs along the border), "soft" (blurred) or "dashed".
+// "size" is the cloud puffs' size or the blur's width, in map units.
+// Places under fog (their middle inside a fog area) are left out for players: not
+// clickable, searchable, linked or listed on Explore. The DM, logged in, sees through the
+// fog unless they switch to the players' view (fogDMView / setFogDMView).
+// Note: fog only hides on screen. The map picture and places.json are still public files,
+// so anything truly secret belongs in a hidden place.
+const FOG_DEFAULTS = { color: '#d6dbe0', opacity: 0.9, edge: 'cloud', size: 80 };
+const fogSize = (f) => Math.min(2000, Math.max(5, Number(f && f.size) || FOG_DEFAULTS.size));
+function fogOpacity(f) {
+  const o = Number(f && f.opacity);
+  return Number.isFinite(o) && o > 0 ? Math.min(1, Math.max(0.1, o)) : FOG_DEFAULTS.opacity;
+}
+
+// Puffs along every border of a cloud-edged fog: [{ center: [lat, lng], r }] in map units.
+// Sizes vary a little (always the same way for the same fog), so the edge looks billowy.
+// Very long borders get bigger gaps, so there are never more than 600 puffs per fog.
+function fogPuffs(f) {
+  const puffs = [];
+  const want = fogSize(f);
+  let n = 0;
+  for (const ring of (f && f.areas) || []) {
+    if (!Array.isArray(ring) || ring.length < 3) continue;
+    let length = 0;
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i], b = ring[(i + 1) % ring.length];
+      length += Math.hypot(b[0] - a[0], b[1] - a[1]);
+    }
+    const step = Math.max(want, length / 600);
+    let carry = 0;   // distance along the border to the next puff
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i], b = ring[(i + 1) % ring.length];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      let d = carry;
+      while (d < len) {
+        const t = d / len;
+        const wobble = Math.abs(Math.sin(++n * 12.9898) * 43758.5453) % 1;   // 0..1, fixed per puff
+        puffs.push({ center: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], r: step * (0.5 + 0.35 * wobble) });
+        d += step;
+      }
+      carry = d - len;
+    }
+  }
+  return puffs;
+}
+
+// Is [lat, lng] inside the ring? (even-odd ray test)
+function inRing(pt, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [yi, xi] = ring[i], [yj, xj] = ring[j];
+    if ((yi > pt[0]) !== (yj > pt[0]) && pt[1] < ((xj - xi) * (pt[0] - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+const fogCovers = (fogs, pt) => fogs.some((f) => (f.areas || []).some((ring) => inRing(pt, ring)));
+
+// A place's middle: the centre of its outline's area (the plain average for odd shapes)
+function placeAnchor(info) {
+  const c = info && info.coords;
+  if (!Array.isArray(c) || !c.length) return null;
+  let a = 0, y = 0, x = 0;
+  for (let i = 0, j = c.length - 1; i < c.length; j = i++) {
+    const k = c[j][1] * c[i][0] - c[i][1] * c[j][0];
+    a += k; x += (c[j][1] + c[i][1]) * k; y += (c[j][0] + c[i][0]) * k;
+  }
+  if (Math.abs(a) > 1e-9) return [y / (3 * a), x / (3 * a)];
+  return [c.reduce((s, p) => s + p[0], 0) / c.length, c.reduce((s, p) => s + p[1], 0) / c.length];
+}
+
+// The keys of the places under fog
+function foggedPlaceKeys(places, fogs) {
+  const out = new Set();
+  if (!fogs || !fogs.length) return out;
+  for (const [key, p] of Object.entries(places || {})) {
+    const pt = placeAnchor(p);
+    if (pt && fogCovers(fogs, pt)) out.add(key);
+  }
+  return out;
+}
+
+// A world's fog areas ([] if there are none or the file is missing)
+async function loadFog(region) {
+  if (!region || !region.fog) return [];
+  try {
+    const res = await fetch(region.fog, { cache: 'no-cache' });
+    if (!res.ok) return [];
+    const doc = await res.json();
+    return (Array.isArray(doc.fogs) ? doc.fogs : []).filter((f) => f && f.id && Array.isArray(f.areas) && f.areas.length);
+  } catch { return []; }
+}
+
+// Does this browser see through the fog? Only the logged-in DM, unless they chose the players' view.
+function fogDMView() {
+  try {
+    if (typeof DMAuth === 'undefined' || !DMAuth.loggedIn()) return false;
+    return localStorage.getItem('fog-view') !== 'player';
+  } catch { return false; }
+}
+function setFogDMView(on) {
+  try { on ? localStorage.removeItem('fog-view') : localStorage.setItem('fog-view', 'player'); } catch { /* not remembered */ }
+}
+
+// places without the ones under fog (all of them for the DM's view)
+async function placesOutsideFog(places, region) {
+  if (fogDMView()) return places;
+  const hidden = foggedPlaceKeys(places, await loadFog(region));
+  if (!hidden.size) return places;
+  return Object.fromEntries(Object.entries(places || {}).filter(([k]) => !hidden.has(k)));
+}
+
 // ---------- Encounters ----------
 // The kinds of encounter on the party's trail (editor/encounters.js, world/encounters.js).
 // Keys are what encounters.json stores; netlify/functions/encounters.mjs keeps the same list.
@@ -285,6 +400,7 @@ const ICON_PATHS = {
   unlock: '<rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.8"/>',
   person: '<circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>',
   swords: '<path d="M3.5 3.5 16 16M20.5 3.5 8 16"/><path d="M14 18l4-4M6 14l4 4"/><path d="M16 16l4 4M8 16l-4 4"/>',
+  cloud: '<path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.1 4.75 4.75 0 0 0 7 18.5z"/>',
 };
 
 function iconMarkup(name) {

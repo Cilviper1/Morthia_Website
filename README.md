@@ -39,7 +39,7 @@ The site began as a fork of Matteo Miceli's
 | `/world/?region=Morthia` | The world map | `world/` |
 | `/explore/?region=Morthia` | Search and filter every place | `explore/` |
 | `/history/?region=Morthia` | History timeline (eras and events) | `history/` |
-| `/editor/?region=Morthia` | **DM only:** places, hidden places, DM notes, location maps, map scale, party, factions | `editor/` |
+| `/editor/?region=Morthia` | **DM only:** places, hidden places, DM notes, location maps, map scale, party, factions, encounters, fog | `editor/` |
 | `/manage/` | **DM only:** add, rename, re-map or delete worlds | `manage/` |
 
 Every page's header reads *Home – Regions – Map | TITLE | Explore – History*. The **DM
@@ -81,7 +81,12 @@ still work: the small pages in `Morthia/` and `Askeris/` forward to the pages ab
 - **Factions and kingdoms** (⛨): tick the ones to show as coloured areas. The choice
   is remembered in the visitor's browser.
 - **Save image** (camera, bottom right): saves the current view as a JPEG with any
-  factions shown (and a legend), the party and the world's name.
+  factions shown (and a legend), the DM's fog (as players see it), the party and the world's name.
+- **DM fog:** areas the DM has covered show as fog; places under it can't be clicked,
+  searched, opened by a link or found on Explore, and History doesn't link them.
+  The logged-in DM gets a cloud button (bottom right, above Save image) that switches
+  between the DM's view (the fog faint, outlined with a red dashed line, every place
+  usable) and the players' view. Explore follows the same choice.
 - **Explore:** filter places by name, type and region; the map highlights the one
   hovered or chosen.
 - **History:** eras and their events, with a search box.
@@ -127,6 +132,10 @@ places.json (and Load private data, if it didn't load) are in the ⋯ menu on th
   with its own blur width) and one or more areas (draw one, or copy a place's
   outline). A faction can be hidden from players. Drag a faction by its ⠿ handle (or
   use the arrow keys on it) to change the order players see. *Publish factions*.
+- **Fog tab:** cover parts of the map players haven't discovered. Each fog area has a
+  name (only the DM sees it), a colour, an opacity, an edge (cloud border, soft blur or
+  dashed border, with its cloud size or blur width) and one or more areas (draw one, or
+  copy a place's outline). The card says how many places it hides. *Publish fog*.
 - **Map scale** (in the ⋯ menu at the map's top right; a dot on ⋯ means the map has none yet): click two points a known distance apart and enter the distance;
   this switches on Measure for players.
 - **Publish places** (bottom of the Edit / Add and All Places tabs): shows exactly what will change (added, changed, removed,
@@ -214,7 +223,7 @@ welcome/  credits/  make-your-own/    Static pages
 world/                     The world map
   index.html                 page; calls renderMap()
   renderMap.js               map, places, side panel, location map pop-up
-  measure.js  search.js  party.js  encounters.js  factions.js  save-view.js    one tool each
+  measure.js  search.js  party.js  encounters.js  factions.js  save-view.js  fog.js    one tool each
 explore/                   Explore page (explore.js, explore.css)
 history/                   History page
   history.js                 eras, events, linked lore
@@ -252,6 +261,7 @@ the bottom.
 | `worlds/<World>/encounters.json` | `{ encounters: [ { id, type, title, group, location, players: [character id], description, picture?, enemies?: [ { id, name, description, picture } ] } ] }` in campaign order (the first is encounter 1). `type` is a key of `ENCOUNTER_TYPES` (`regions.js`); combat has `enemies`, the rest a `picture`. |
 | `worlds/<World>/encounters/<encounter id>/<slot>.<ext>` | Uploaded encounter pictures (at most 1024 px): `photo`, or an enemy's id. |
 | `worlds/<World>/factions.json` | `{ factions: [ { id, name, color, edge?: "soft", blur?, areas: [ring,…] } ] }` |
+| `worlds/<World>/fog.json` | `{ fogs: [ { id, name, color, opacity, edge: "cloud" \| "soft" \| "dashed", size, areas: [ring,…] } ] }` (public: players' browsers draw it) |
 | `worlds/<World>/locations/<Place>.<ext>` | Location map pictures, named exactly like the place. |
 | `worlds/<World>/History of <World>.docx` | The Word history the History page was built from. |
 | `Documents/<World>/dm-notes.json` | `{ "<place key>": "note" }` (private) |
@@ -268,7 +278,7 @@ of them. Globals are listed with the file that defines them.
 
 **`regions.js`**: the world list and small helpers every page uses.
 - `REGION_DATA`, `REGIONS[key]`: each world's paths (`folder`, `image`, `thumb`,
-  `places`, `history`, `locations`, `party`, `factions`, `wordHistory`, `home`), size
+  `places`, `history`, `locations`, `party`, `factions`, `encounters`, `fog`, `wordHistory`, `home`), size
   and `scale`. `DEFAULT_REGION` is the default world.
 - `pickRegionKey(fallback)`: the page's world from `?region=`, then the page the
   visitor came from, then `fallback`.
@@ -281,6 +291,9 @@ of them. Globals are listed with the file that defines them.
   links to one place.
 - `placeNameIndex(places)`, `linkPlaceNames(root, index, { regionKey, skipKey, onOpen })`:
   linked lore (first mention of each place becomes a link).
+- DM fog: `FOG_DEFAULTS`, `fogSize(f)`, `fogOpacity(f)`, `fogPuffs(f)` (the cloud edge),
+  `inRing`, `fogCovers`, `placeAnchor(info)` (a place's middle), `foggedPlaceKeys(places, fogs)`,
+  `loadFog(region)`, `fogDMView()` / `setFogDMView(on)`, `placesOutsideFog(places, region)`.
 - `ICON_PATHS`, `iconMarkup(name)`, `icon(name)`, `iconLabel(el, name, text)`,
   `fillIcons(root)`: the white line icons; `<span data-icon="ruler">` in HTML is
   filled in automatically.
@@ -330,6 +343,9 @@ with a notice.
   `blurWidth` / `blurRadius` (shared with save-view).
 - **`save-view.js`**: `SaveView.add(map, region, world, shownFactions)`,
   `SaveView.render(...)`.
+- **`fog.js`**: `FogLayer.add(map, fogs, { onViewChange })` (the world map, with the DM's
+  view button), `FogLayer.draw(map, fogs, { dm })` → `{ setView, remove }` (also Explore
+  and the editor), `FogLayer.fogs()`, `blurPx`, `darker`.
 
 ### Explore and History
 
@@ -376,6 +392,7 @@ with a notice.
   - Reads the groups and characters from `PartyTool.state()`.
 - **`factions.js`**: `FactionTool` (`active`, `unpublished()`, `unlockHidden(list)`).
   - `card`, `drawMap`, `setDrawing`, `finishArea`.
+- **`fog.js`**: `FogTool` (`active`, `unpublished()`). Its preview uses `../world/fog.js`.
 
 ### Manage regions (`manage/manage.js`)
 
@@ -410,6 +427,7 @@ except `dm-login` needs the DM's `session` (`checkAuth`). Shared code is in
 | `location-image` | `{ world, place, action: "upload" \| "remove", image? }` | One place's location map picture. |
 | `party` | `{ world, party, portraits }` | `party.json` and uploaded portraits; unused portraits are removed. |
 | `factions` | `{ world, factions, privateIncluded }` | Public → `factions.json`, secret → `hidden-factions.json`. |
+| `fog` | `{ world, fogs }` | `fog.json`. |
 | `encounters` | `{ world, encounters, pictures, notes, privateIncluded }` | `encounters.json`, uploaded pictures (unused ones removed) and `encounter-notes.json`. |
 | `upload-history` | `{ world, history, docxBase64? }` | `history.json` and the Word file. |
 | `manage-regions` | `{ action, … }` | `create`, `rename`, `map` (with `rescale`), `scale`, `delete`. |
@@ -417,7 +435,7 @@ except `dm-login` needs the DM's `session` (`checkAuth`). Shared code is in
 On `manage-regions`:
 - **rename** moves the world's folder and its private files;
 - **map with `rescale`** stretches places, hidden places, the party, encounters,
-  factions and the scale to the new map size;
+  factions, fog and the scale to the new map size;
 - **delete** keeps the Word history and archives the private data in
   `Documents/<World>/Deleted <date>/`, so a new world given the same name starts empty.
 
@@ -456,7 +474,9 @@ the Netlify Functions, so they only work on Netlify (or with `netlify dev`).
 
 - A hidden place's **location map** picture is a public file (anyone who guesses its
   address can open it). Add it when the place is revealed if the picture is a spoiler.
-- Right after publishing the **party**, **factions** or **encounters**, reopening the editor can show
+- **Fog** only hides things on screen. The map picture and `places.json` are public
+  files, so anything truly secret belongs in a hidden place.
+- Right after publishing the **party**, **factions**, **encounters** or **fog**, reopening the editor can show
   the previous version for a minute or two, until Netlify has redeployed (places and
   history wait for the new version; these don't yet).
 - A world added in Manage regions has no Word history file until one is uploaded.

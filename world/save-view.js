@@ -1,7 +1,8 @@
 // Save what's on screen as a picture, for player handouts or Discord.
 // A camera button ("Save image") in the map's bottom-right corner draws the current view
 // into a JPEG: the map art, any factions the visitor has turned on (with a small
-// legend), the party's groups and trails unless hidden, and the world's name.
+// legend), the DM's fog (always as players see it), the party's groups and trails unless
+// hidden, and the world's name.
 // Only what visitors can already see goes in. Used by renderMap.js:
 // SaveView.add(map, region, worldKey, shownFactions), where shownFactions() lists
 // the factions currently on the map (FactionLayer.shown).
@@ -77,6 +78,49 @@ const SaveView = (() => {
         ctx.setLineDash([6, 5]);
         ctx.stroke();
       }
+      ctx.restore();
+    }
+
+    // The DM's fog, as players see it, so a saved picture never shows what's under it.
+    // Each fog area is drawn solid on a canvas of its own, then laid on at its opacity (as on screen).
+    const FG = typeof FogLayer !== 'undefined' ? FogLayer : null;
+    for (const f of FG ? FG.fogs() : []) {
+      const layer = document.createElement('canvas');
+      layer.width = canvas.width;
+      layer.height = canvas.height;
+      const lc = layer.getContext('2d');
+      lc.scale(scale, scale);
+      const blur = FG.blurPx(f, pxPerUnit);
+      if (blur && 'filter' in lc) lc.filter = `blur(${blur * scale}px)`;   // canvas pixels
+      lc.fillStyle = f.color;
+      lc.beginPath();
+      for (const area of f.areas) {
+        area.forEach((p, i) => { const q = pt(p); i ? lc.lineTo(q.x, q.y) : lc.moveTo(q.x, q.y); });
+        lc.closePath();
+      }
+      if (f.edge === 'cloud') {
+        for (const puff of fogPuffs(f)) {
+          const c = pt(puff.center);
+          lc.moveTo(c.x + puff.r * pxPerUnit, c.y);
+          lc.arc(c.x, c.y, puff.r * pxPerUnit, 0, Math.PI * 2);
+        }
+      }
+      lc.fill('nonzero');
+      if (f.edge === 'dashed') {
+        lc.beginPath();
+        for (const area of f.areas) {
+          area.forEach((p, i) => { const q = pt(p); i ? lc.lineTo(q.x, q.y) : lc.moveTo(q.x, q.y); });
+          lc.closePath();
+        }
+        lc.strokeStyle = FG.darker(f.color);
+        lc.lineWidth = 2;
+        lc.setLineDash([6, 5]);
+        lc.stroke();
+      }
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = fogOpacity(f);
+      ctx.drawImage(layer, 0, 0);
       ctx.restore();
     }
 
