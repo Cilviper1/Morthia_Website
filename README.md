@@ -109,6 +109,12 @@ Each editor tab's instructions wait behind the **!** at the end of the tab bar.
     the other types add a photo. Pictures are uploaded or linked.
   - **Placing:** a new encounter starts where its group stands; *Pick on the trail*
     moves it to the nearest point of the trail you click.
+  - **Following the trail:** when a group's trail changes in the Party tab, its
+    encounters left off the new trail move onto its nearest point. Any encounter off
+    its group's trail is flagged, with *Move onto the trail*.
+  - **Publishing together:** *Publish encounters* offers to publish the party's
+    unpublished changes too, and *Publish party* does the same for encounters, so the
+    encounters and the trails they sit on go live together.
   - **DM notes** on each encounter stay private. *Publish encounters*.
 - **Factions tab:** factions and kingdoms with a colour, an edge (dashed or soft blur,
   with its own blur width) and one or more areas (draw one, or copy a place's
@@ -356,6 +362,9 @@ with a notice.
   `unlockNotes(notes)`).
   - `row`, `form`, `pictureField`, `drawMap`;
   - `snapToTrail(point, trail)`: the nearest point on a group's trail;
+  - `offTrail(e)`, `partyChanged()`: flag encounters off their trail, and move them
+    when a trail changes;
+  - `readyToPublish()`, `publishNow()`: also used by the Party tab;
   - `shrink()`: pictures down to 1024 px.
   - Reads the groups and characters from `PartyTool.state()`.
 - **`factions.js`**: `FactionTool` (`active`, `unpublished()`, `unlockHidden(list)`).

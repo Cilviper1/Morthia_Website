@@ -576,6 +576,8 @@ body:has(.faction-card.dragging) { cursor: grabbing; user-select: none; }
 .editor-page .enc-enemy input, .editor-page .enc-enemy textarea { background: var(--navy-600); }
 .enc-enemy-head { font-family: var(--font-label); font-size: 0.78rem; color: #ffd166; }
 .enc-picture { display: flex; flex-direction: column; gap: 6px; }
+.enc-off-trail { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 6px 8px; color: #ffd166; background: rgba(255, 209, 102, 0.08); border-radius: var(--radius); }
+.enc-off-trail-tag { color: #ffd166 !important; }
 .enc-picture img { max-width: 100%; max-height: 150px; align-self: flex-start; border: 1px solid var(--line); border-radius: 4px; }
 .party-past { display: flex; flex-direction: column; gap: 6px; }
 .party-past-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.85rem; color: var(--text-dim); }

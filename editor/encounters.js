@@ -11,6 +11,11 @@
 // takes the nearest point on the group's trail to a click (EncounterTool.active while
 // picking, so clicking a place doesn't open it). The numbered markers show while this
 // tab is open.
+// Following the trail: when a group's trail changes in the Party tab (party.js calls
+// partyChanged), its encounters left off the new trail move to the nearest point of it.
+// An encounter off its group's trail for any other reason is flagged, with a button
+// to move it on. Publishing offers to publish the party's changes too, so the
+// encounters and the trails they sit on go live together.
 // Uses the editor's map, REGION, REGION_KEY, toast() and PartyTool.state() / whereIs().
 
 const EncounterTool = (() => {
@@ -103,6 +108,44 @@ const EncounterTool = (() => {
       if (d < bestD) { bestD = d; best = q; }
     }
     return best;
+  }
+
+  // How far an encounter can be from its group's trail and still count as on it (map units)
+  const ON_TRAIL = 1.5;
+  // Is this encounter away from its group's trail? (false when the group or its trail is gone)
+  function offTrail(e) {
+    const trail = trailOf(groupById(e.group));
+    if (!e.location || !trail.length) return false;
+    const q = snapToTrail(e.location, trail);
+    return Math.hypot(q[0] - e.location[0], q[1] - e.location[1]) > ON_TRAIL;
+  }
+  function moveOntoTrail(e) {
+    e.location = round(snapToTrail(e.location, trailOf(groupById(e.group))));
+  }
+
+  // Called by party.js whenever the party changes. A group whose trail is different from
+  // last time takes its encounters with it: any now off the trail move onto its nearest point.
+  const trailsSeen = new Map();   // group id -> its trail last time, as text
+  let loaded = false;
+  function partyChanged() {
+    if (!loaded) return;
+    let moved = 0;
+    for (const g of party().groups) {
+      const now = JSON.stringify(trailOf(g));
+      const was = trailsSeen.get(g.id);
+      trailsSeen.set(g.id, now);
+      if (was === undefined || was === now || !trailOf(g).length) continue;
+      for (const e of encounters) {
+        if (e.group === g.id && offTrail(e)) { moveOntoTrail(e); moved++; }
+      }
+    }
+    if (moved) {
+      render();
+      toast(`${moved} encounter${moved === 1 ? '' : 's'} moved onto the changed trail. Check ${moved === 1 ? 'it' : 'them'} in the Encounters tab.`, 'success');
+    }
+  }
+  function rememberTrails() {
+    for (const g of party().groups) trailsSeen.set(g.id, JSON.stringify(trailOf(g)));
   }
 
   function setPicking(on) {
@@ -268,6 +311,12 @@ const EncounterTool = (() => {
 
     const spot = h('div', 'enc-spot');
     spot.append(h('span', null, where(e)));
+    if (offTrail(e)) {
+      const warn = h('div', 'enc-off-trail');
+      warn.append(h('span', null, "⚠ This spot isn't on the group's trail."));
+      warn.append(button('Move onto the trail', null, () => { moveOntoTrail(e); render(); }));
+      spot.append(warn);
+    }
     const actions = h('div', 'party-actions');
     const pick = button(picking ? 'Click the trail… (Esc to cancel)' : 'Pick on the trail', picking ? 'btn-primary' : null, () => { setPicking(!picking); render(); });
     actions.append(pick, button("Group's spot now", null, () => {
@@ -356,6 +405,7 @@ const EncounterTool = (() => {
     const fallback = e.type === 'combat' && e.enemies.some((x) => x.name.trim())
       ? `Fight with ${e.enemies.map((x) => x.name.trim()).filter(Boolean).join(', ')}` : ENCOUNTER_TYPES[e.type];
     text.append(h('strong', null, e.title.trim() || fallback), h('span', null, `${ENCOUNTER_TYPES[e.type]} · ${g ? g.label : 'no group'}`));
+    if (offTrail(e)) text.append(h('span', 'enc-off-trail-tag', '⚠ off the trail'));
     top.append(text);
     const move = (d) => {
       const j = i + d;
@@ -421,17 +471,49 @@ const EncounterTool = (() => {
   document.body.append(dialog);
   dialog.addEventListener('click', (ev) => { if (ev.target === dialog) dialog.close(); });
 
-  el('encPublishBtn').addEventListener('click', () => {
+  const body = () => ({
+    world: REGION_KEY, encounters: encounters.map(clean), privateIncluded: !!notes, notes: notes || undefined,
+    pictures: Object.fromEntries(Object.entries(uploads).map(([k, u]) => [k, { data: u.data, ext: u.ext }])),
+  });
+
+  // Can the encounters be published as they are? If not, shows what to fix and says no.
+  function readyToPublish() {
     setPicking(false);
     const noSpot = encounters.find((e) => !e.location);
-    if (noSpot) { openId = noSpot.id; render(); toast('Give every encounter a spot on the map', 'error'); return; }
+    if (noSpot) { openId = noSpot.id; render(); toast('Give every encounter a spot on the map', 'error'); return false; }
     const unnamed = encounters.find((e) => e.type === 'combat' && clean(e).enemies.some((x) => !x.name));
-    if (unnamed) { openId = unnamed.id; render(); toast('Give every enemy a name', 'error'); return; }
-    const pictures = Object.fromEntries(Object.entries(uploads).map(([k, u]) => [k, { data: u.data, ext: u.ext }]));
-    const body = { world: REGION_KEY, encounters: encounters.map(clean), pictures, privateIncluded: !!notes, notes: notes || undefined };
-    if (JSON.stringify(body).length > MAX_REQUEST) {
+    if (unnamed) { openId = unnamed.id; render(); toast('Give every enemy a name', 'error'); return false; }
+    if (JSON.stringify(body()).length > MAX_REQUEST) {
       toast('Too many new pictures to send at once: publish a few, then the rest', 'error');
-      return;
+      return false;
+    }
+    return true;
+  }
+
+  // Publish the encounters now (also used by the Party tab, to publish both together)
+  async function publishNow() {
+    const out = await DMAuth.post(SAVE_URL, body());
+    // uploaded pictures are on the site now; keep showing the previews until it's redeployed
+    for (const k of Object.keys(uploads)) delete uploads[k];
+    encounters.forEach((e) => { e.title = e.title.trim(); });
+    published = snapshot();
+    render();
+    return out;
+  }
+
+  el('encPublishBtn').addEventListener('click', () => {
+    if (!readyToPublish()) return;
+    // The encounters sit on the party's trails: offer to publish the party's changes too
+    const partyPending = typeof PartyTool !== 'undefined' && PartyTool.unpublished();
+    let both = null;
+    const fields = [];
+    if (partyPending) {
+      const lab = h('label', 'confirm-remove');
+      both = h('input');
+      both.type = 'checkbox';
+      both.checked = true;
+      lab.append(both, " Publish the party's changes too (its trails and groups), so the encounters sit on the trails players see");
+      fields.push(lab);
     }
     dialog.replaceChildren();
     const close = h('button', 'dialog-close', '×');
@@ -440,15 +522,21 @@ const EncounterTool = (() => {
     close.addEventListener('click', () => dialog.close());
     const { form: f, submit } = DMAuth.actionForm({
       label: 'Publish',
-      action: () => DMAuth.post(SAVE_URL, body),
+      fields,
+      check: () => (both && both.checked && !PartyTool.readyToPublish() ? 'Fix what the Party tab shows first, or untick publishing the party.' : null),
+      action: async () => {
+        // the party first, so its trails are live when the encounters on them are
+        if (both && both.checked) await PartyTool.publishNow();
+        try {
+          return same() ? { unchanged: true } : await publishNow();
+        } catch (err) {
+          if (both && both.checked) throw new Error(`The party was published, but the encounters weren't: ${err.message}`);
+          throw err;
+        }
+      },
       onDone: (out) => {
-        // uploaded pictures are on the site now; keep showing the previews until it's redeployed
-        for (const k of Object.keys(uploads)) delete uploads[k];
-        encounters.forEach((e) => { e.title = e.title.trim(); });
-        published = snapshot();
         dialog.close();
-        render();
-        toast(out.unchanged ? 'The map already shows this' : 'Encounters published', 'success');
+        toast(both && both.checked ? 'Party and encounters published' : out.unchanged ? 'The map already shows this' : 'Encounters published', 'success');
       },
     });
     const n = encounters.length;
@@ -473,6 +561,8 @@ const EncounterTool = (() => {
     .then((saved) => {
       encounters = (saved && Array.isArray(saved.encounters) ? saved.encounters : []).filter((e) => e && e.id).map(tidy);
       published = snapshot();
+      loaded = true;
+      rememberTrails();   // the trails as they are now; only later changes move encounters
       render();
     });
 
@@ -492,5 +582,8 @@ const EncounterTool = (() => {
     get active() { return picking; },
     unpublished: () => !same(),
     unlockNotes,
+    partyChanged,
+    readyToPublish,
+    publishNow,
   };
 })();

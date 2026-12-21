@@ -501,6 +501,8 @@ const PartyTool = (() => {
     }));
     showStatus();
     drawMap();
+    // a trail may have changed: encounters left off it move onto it (encounters.js)
+    try { EncounterTool.partyChanged(); } catch { /* the Encounters tab isn't set up yet */ }
   }
 
   // ---------- Publish ----------
@@ -509,12 +511,44 @@ const PartyTool = (() => {
   dialog.className = 'site-dialog';
   document.body.append(dialog);
 
-  el('partyPublishBtn').addEventListener('click', () => {
+  // Can the party be published as it is? If not, shows what to fix and says no.
+  function readyToPublish() {
     setMoving(false);
     const unnamed = party.characters.find((c) => !c.name.trim());
-    if (unnamed) { editingChar = unnamed.id; render(); toast('Give every character a name first', 'error'); return; }
+    if (unnamed) { editingChar = unnamed.id; render(); toast('Give every character a name first', 'error'); return false; }
     const badLink = party.characters.find((c) => (c.link.trim() && !/^https:\/\//.test(c.link.trim())) || (c.portrait && !uploads[c.id] && !/^https:\/\/|^party\//.test(c.portrait)));
-    if (badLink) { editingChar = badLink.id; render(); toast('Links must start with https://', 'error'); return; }
+    if (badLink) { editingChar = badLink.id; render(); toast('Links must start with https://', 'error'); return false; }
+    return true;
+  }
+
+  // Publish the party now (also used by the Encounters tab, to publish both together)
+  async function publishNow() {
+    const body = JSON.parse(snapshot());
+    delete body.uploads;
+    const portraits = Object.fromEntries(Object.entries(uploads).map(([id, u]) => [id, { data: u.data, ext: u.ext }]));
+    const out = await DMAuth.post(SAVE_URL, { world: REGION_KEY, party: body, portraits });
+    // uploaded portraits are on the site now (their previews stay until the page reloads)
+    for (const id of Object.keys(uploads)) { previews[id] = uploads[id].preview; delete uploads[id]; }
+    party.characters.forEach((c) => { c.name = c.name.trim(); });
+    published = snapshot();
+    render();
+    return out;
+  }
+
+  el('partyPublishBtn').addEventListener('click', () => {
+    if (!readyToPublish()) return;
+    // Encounters sit on the trails: offer to publish their changes too, so the two match
+    const enc = typeof EncounterTool !== 'undefined' && EncounterTool.unpublished();
+    let both = null;
+    const fields = [];
+    if (enc) {
+      const lab = h('label', 'confirm-remove');
+      both = h('input');
+      both.type = 'checkbox';
+      both.checked = true;
+      lab.append(both, " Publish the encounters' changes too, so they match the trails");
+      fields.push(lab);
+    }
     dialog.replaceChildren();
     const close = h('button', 'dialog-close', '×');
     close.type = 'button';
@@ -522,20 +556,20 @@ const PartyTool = (() => {
     close.addEventListener('click', () => dialog.close());
     const { form, submit } = DMAuth.actionForm({
       label: 'Publish',
-      action: () => {
-        const body = JSON.parse(snapshot());
-        delete body.uploads;
-        const portraits = Object.fromEntries(Object.entries(uploads).map(([id, u]) => [id, { data: u.data, ext: u.ext }]));
-        return DMAuth.post(SAVE_URL, { world: REGION_KEY, party: body, portraits });
+      fields,
+      check: () => (both && both.checked && !EncounterTool.readyToPublish() ? 'Fix the encounter shown in the Encounters tab first, or untick publishing them.' : null),
+      action: async () => {
+        const out = same() ? { unchanged: true } : await publishNow();
+        if (both && both.checked) {
+          try { await EncounterTool.publishNow(); } catch (err) {
+            throw new Error(`The party was published, but the encounters weren't: ${err.message}`);
+          }
+        }
+        return out;
       },
       onDone: (out) => {
-        // uploaded portraits are on the site now (their previews stay until the page reloads)
-        for (const id of Object.keys(uploads)) { previews[id] = uploads[id].preview; delete uploads[id]; }
-        party.characters.forEach((c) => { c.name = c.name.trim(); });
-        published = snapshot();
         dialog.close();
-        render();
-        toast(out.unchanged ? 'The map already shows this' : 'Party published', 'success');
+        toast(both && both.checked ? 'Party and encounters published' : out.unchanged ? 'The map already shows this' : 'Party published', 'success');
       },
     });
     const groups = active().filter((g) => g.location).length;
@@ -589,5 +623,7 @@ const PartyTool = (() => {
     // the groups and characters as they stand in the editor (encounters.js reads them)
     state: () => party,
     whereIs,
+    readyToPublish,
+    publishNow,
   };
 })();
