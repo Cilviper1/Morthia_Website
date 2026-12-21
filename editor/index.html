@@ -60,6 +60,15 @@
       <span class="tab-break" aria-hidden="true"></span><!-- the party's tabs start the second line -->
       <button class="tab" data-tab="party"><span data-icon="flag"></span> Party</button>
       <button class="tab" data-tab="encounters"><span data-icon="swords"></span> Encounters</button>
+      <!-- The open tab's instructions, in a small pop-up (editor.js): each tab's .draw-hint moves there -->
+      <button type="button" class="tab-help" id="tabHelpBtn" aria-label="How this tab works" aria-expanded="false" aria-controls="tabHelpPop">!</button>
+    </div>
+    <div class="tab-help-pop" id="tabHelpPop" role="dialog" aria-labelledby="tabHelpTitle" hidden>
+      <div class="tab-help-head">
+        <strong id="tabHelpTitle"></strong>
+        <button type="button" class="tab-help-close" id="tabHelpClose" aria-label="Close">×</button>
+      </div>
+      <div class="tab-help-body" id="tabHelpBody"></div>
     </div>
 
     <!-- Edit Tab -->

@@ -140,7 +140,51 @@ document.querySelectorAll('.tab').forEach(tab => {
 function activateTab(name) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${name}`));
+  TabHelp.update(name);
 }
+
+// ---------- Instructions behind the "!" button ----------
+// The tabs explain themselves, so each tab's instructions (the .draw-hint at the top of
+// its panel) wait behind the "!" at the end of the tab bar: it opens a small pop-up with
+// the open tab's instructions. A tab without any (All Places) hides the button.
+// The pop-up closes with its ×, Escape, a click elsewhere, or a change of tab.
+const TabHelp = (() => {
+  const btn = document.getElementById('tabHelpBtn');
+  const pop = document.getElementById('tabHelpPop');
+  const title = document.getElementById('tabHelpTitle');
+  const body = document.getElementById('tabHelpBody');
+  const hints = {};   // tab name -> its instructions
+  document.querySelectorAll('.tab-panel > .draw-hint').forEach(hint => {
+    hints[hint.parentElement.id.replace(/^tab-/, '')] = hint;
+    hint.remove();
+  });
+  let current = null;
+
+  function show(open) {
+    // just under the tab bar, however many lines its tabs take
+    const bar = btn.parentElement;
+    pop.style.top = `${bar.offsetTop + bar.offsetHeight + 6}px`;
+    pop.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    btn.classList.toggle('open', open);
+    if (!open || !hints[current]) return;
+    const tab = document.querySelector(`.tab[data-tab="${current}"]`);
+    title.textContent = tab ? tab.textContent.trim().replace(/^[^A-Za-z]+/, '') : '';
+    body.replaceChildren(...[...hints[current].childNodes].map(n => n.cloneNode(true)));
+  }
+  function update(name) {
+    current = name;
+    btn.hidden = !hints[name];
+    show(false);
+  }
+
+  btn.addEventListener('click', (e) => { e.stopPropagation(); show(pop.hidden); });
+  document.getElementById('tabHelpClose').addEventListener('click', () => { show(false); btn.focus(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) show(false); });
+  document.addEventListener('click', (e) => { if (!pop.hidden && !pop.contains(e.target)) show(false); });
+  update(document.querySelector('.tab.active')?.dataset.tab || 'edit');
+  return { update };
+})();
 
 document.getElementById('loadJsonBtn').addEventListener('click', () => {
   document.getElementById('fileInput').click();

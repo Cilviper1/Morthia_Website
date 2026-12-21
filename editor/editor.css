@@ -102,6 +102,7 @@
 
 /* ---------- Sidebar ---------- */
 .sidebar {
+  position: relative;   /* for the tabs' instructions pop-up */
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -138,6 +139,50 @@
 .tab.active { color: var(--text); border-bottom-color: var(--gold); }
 
 .tab .icon { width: 13px; height: 13px; vertical-align: -2px; }
+
+/* The "!" at the end of the tab bar, and the open tab's instructions it shows (editor.js) */
+.tab-help {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: 22px;
+  height: 22px;
+  margin: 0 12px 0 auto;
+  padding: 0;
+  font-family: var(--font-label);
+  font-size: 0.8rem;
+  font-weight: bold;
+  line-height: 1;
+  color: var(--text-dim);
+  background: transparent;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.tab-help:hover, .tab-help.open { color: var(--text); }
+.tab-help:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.tab-help[hidden] { display: none; }
+.tab-help-pop {
+  position: absolute;
+  right: 10px;
+  left: 10px;
+  z-index: 20;
+  padding: 10px 14px 12px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-dim);
+  background: var(--navy-800);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.tab-help-pop[hidden] { display: none; }
+.tab-help-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 6px; }
+.tab-help-head strong { font-family: var(--font-label); font-size: 0.8rem; font-weight: normal; color: var(--text); }
+.tab-help-close { padding: 0 2px; font-size: 1.3rem; line-height: 1; color: var(--text-dim); background: none; border: none; cursor: pointer; }
+.tab-help-close:hover { color: var(--text); }
+.tab-help-body strong { color: var(--text); }
 .tab-panel { display: none; flex-direction: column; flex: 1; overflow: hidden; }
 .tab-panel.active { display: flex; }
 
