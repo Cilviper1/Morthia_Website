@@ -15,6 +15,29 @@
       ],
       "description": "test",
       "picture": ""
+    },
+    {
+      "id": "enc-mxwl5nbjoodk",
+      "type": "combat",
+      "title": "",
+      "group": "g-mxwcyl2i0jcc",
+      "location": [
+        2712.56,
+        1361.63
+      ],
+      "players": [
+        "c-mxwcl0lmf7un",
+        "c-mxwcmdj3di3d"
+      ],
+      "description": "The goblins ambushed the player as they rested, but were alerted due to a horse whining.\n\nThe team blew up the cannon and wiped out the goblins in quick success.ion.",
+      "enemies": [
+        {
+          "id": "e-mxwl5nbjd3sp",
+          "name": "Goblin Chief",
+          "description": "A hoard of goblins and their chief, equipped with war horses and a cannon on a cart.",
+          "picture": ""
+        }
+      ]
     }
   ]
 }
