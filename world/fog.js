@@ -9,12 +9,16 @@
 // For the logged-in DM there's a cloud button (bottom right, above Save image; just the icon,
 // lit in the DM's view) that switches between the DM's view (the fog faint, outlined with a
 // red dashed line) and the players' view, e.g. to cast or share the map to players.
-// Used by renderMap.js: FogLayer.add(map, fogs, { onViewChange(dmView) }), and by the
-// Explore page and the editor's Fog tab: FogLayer.draw(map, fogs, { dm }) -> { setView, remove }. FogLayer.fogs() lists the fog drawn
-// (Save image always draws it as players see it).
+// The DM can also hover a fog area (gold outline) and click it to turn just that one off or
+// on again, in this browser only (localStorage "fog-off:<World>"); the published fog doesn't change.
+// Used by renderMap.js: FogLayer.add(map, fogs, { world, onChange(dmView, activeFogs) }), and
+// by the Explore page and the editor's Fog tab: FogLayer.draw(map, fogs, { dm, off }) -> { set, remove }.
+// FogLayer.activeFogs(fogs, world): the ones the DM hasn't turned off. FogLayer.fogs() lists
+// the fog drawn (Save image always draws it as players see it).
 
 const FogLayer = (() => {
   const OUTLINE = '#e03131';   // the DM's view: the fog's border
+  const HOVER = '#ffd166';     // the DM hovering a fog area (the gold places flash in)
   const DM_OPACITY = 0.2;      // the DM's view: the fog this faint at most
   let drawn = [];
 
@@ -49,45 +53,88 @@ const FogLayer = (() => {
     return `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
   }
 
-  // Draw the fog on a map. Returns { setView(dm) } to switch between the DM's and the players' view.
-  function draw(map, fogs, { dm = false } = {}) {
-    drawn = fogs.slice();
+  // Draw the fog on a map. Returns { set({ dm, off, interactive }), remove() }.
+  //   dm:          the DM's view (the fog faint, outlined with a red dashed line)
+  //   off:         ids of fog areas the DM has turned off (not drawn, as if lifted)
+  //   interactive: the logged-in DM: hovering a fog area outlines it in gold, clicking it
+  //                calls onToggle(fog). An area that's off can still be found and clicked
+  //                back on (in the DM's view its red outline is dotted; in the players'
+  //                view it's invisible until hovered).
+  function draw(map, fogs, { dm = false, off = new Set(), interactive = false, onToggle = null } = {}) {
     const group = (L.layerGroup ? L.layerGroup() : L.featureGroup()).addTo(map);
+    const lit = (L.layerGroup ? L.layerGroup() : L.featureGroup()).addTo(map);
     pane(map, 'fog-outline', 455);
-    let dmView = dm;
+    let state = { dm, off: new Set(off), interactive };
+    let hovered = null, leaveTimer = 0;
 
     function look() {
       const ppu = Math.pow(2, map.getZoom());   // CRS.Simple: one map unit is 2^zoom pixels
       for (const f of fogs) {
         const p = map.getPane && map.getPane(`fog-${f.id}`);
         if (!p) continue;
-        p.style.opacity = String(dmView ? Math.min(DM_OPACITY, fogOpacity(f)) : fogOpacity(f));
+        p.style.opacity = String(state.dm ? Math.min(DM_OPACITY, fogOpacity(f)) : fogOpacity(f));
         const b = blurPx(f, ppu);
         p.style.filter = b ? `blur(${b.toFixed(1)}px)` : '';
       }
     }
 
+    // the hovered fog area, outlined in gold (puffs and shapes touch, so leaving one for the
+    // next shouldn't make the outline blink: it waits a moment before going)
+    function hover(f) {
+      clearTimeout(leaveTimer);
+      if (!f) { leaveTimer = setTimeout(() => { hovered = null; lit.clearLayers(); }, 40); return; }
+      if (hovered === f) return;
+      hovered = f;
+      lit.clearLayers();
+      lit.addLayer(L.polygon(f.areas.map((a) => [a]), {
+        pane: 'fog-outline', renderer: rendererFor('fog-outline'), interactive: false,
+        color: HOVER, weight: 3, opacity: 1, fill: true, fillColor: HOVER, fillOpacity: state.off.has(f.id) ? 0.12 : 0.08,
+      }));
+    }
+    function hook(layer, f) {
+      if (!state.interactive) return layer;
+      layer.on('mouseover', () => hover(f));
+      layer.on('mouseout', () => hover(null));
+      layer.on('click', (e) => {
+        // while measuring, the click is a point on the route (measure.js), not a toggle
+        if (typeof MeasureTool !== 'undefined' && MeasureTool.active) return;
+        L.DomEvent.stopPropagation(e);   // not a click on empty map (that closes the side panel)
+        if (onToggle) onToggle(f);
+      });
+      return layer;
+    }
+
     function paint() {
       group.clearLayers();
+      lit.clearLayers();
+      hovered = null;
+      const live = state.interactive;
+      drawn = fogs.filter((f) => !state.off.has(f.id));
       for (const f of fogs) {
         const name = `fog-${f.id}`;
         pane(map, name, 450);
         const renderer = rendererFor(name);
         const rings = f.areas.map((a) => [a]);   // one polygon per area
-        group.addLayer(L.polygon(rings, {
-          pane: name, renderer, interactive: false, fillColor: f.color, fillOpacity: 1,
-          stroke: f.edge === 'dashed', color: darker(f.color), weight: 2, opacity: 1, dashArray: '6 5',
-        }));
-        if (f.edge === 'cloud') {
-          for (const q of fogPuffs(f)) {
-            group.addLayer(L.circle(q.center, { radius: q.r, pane: name, renderer, interactive: false, stroke: false, fillColor: f.color, fillOpacity: 1 }));
+        const isOff = state.off.has(f.id);
+        if (!isOff) {
+          group.addLayer(hook(L.polygon(rings, {
+            pane: name, renderer, interactive: live, fillColor: f.color, fillOpacity: 1,
+            stroke: f.edge === 'dashed', color: darker(f.color), weight: 2, opacity: 1, dashArray: '6 5',
+          }), f));
+          if (f.edge === 'cloud') {
+            for (const q of fogPuffs(f)) {
+              group.addLayer(hook(L.circle(q.center, { radius: q.r, pane: name, renderer, interactive: live, stroke: false, fillColor: f.color, fillOpacity: 1 }), f));
+            }
           }
         }
-        if (dmView) {
-          group.addLayer(L.polygon(rings, {
-            pane: 'fog-outline', renderer: rendererFor('fog-outline'), interactive: false,
-            fill: false, color: OUTLINE, weight: 2, opacity: 0.95, dashArray: '8 6',
-          }));
+        // the DM's view: the red dashed border (dotted for an area that's off). An area that's
+        // off is also a see-through shape the DM can hover and click to turn it back on.
+        if (state.dm || (isOff && live)) {
+          group.addLayer(hook(L.polygon(rings, {
+            pane: 'fog-outline', renderer: rendererFor('fog-outline'), interactive: live && isOff,
+            stroke: state.dm, color: OUTLINE, weight: 2, opacity: isOff ? 0.7 : 0.95, dashArray: isOff ? '2 7' : '8 6',
+            fill: isOff && live, fillOpacity: 0,
+          }), f));
         }
       }
       look();
@@ -96,18 +143,37 @@ const FogLayer = (() => {
     map.on('zoomend', look);
     paint();
     return {
-      setView(on) { if (dmView !== on) { dmView = on; paint(); } },
+      set(next) {
+        state = { ...state, ...next, off: new Set(next.off || state.off) };
+        paint();
+      },
       // take it off the map (the editor redraws its preview after every change)
-      remove() { map.off('zoomend', look); map.removeLayer(group); },
+      remove() { map.off('zoomend', look); map.removeLayer(group); map.removeLayer(lit); },
     };
   }
 
-  // The world map: draw the fog, and give the logged-in DM the button to switch views.
-  // onViewChange(dmView) runs when the view changes (renderMap.js shows or hides the places under fog).
-  function add(map, fogs, { onViewChange } = {}) {
+  // The fog areas the DM hasn't turned off on this world's map (all of them for anyone else)
+  const offKey = (world) => `fog-off:${world}`;
+  function offIds(world) {
+    try {
+      if (!world || typeof DMAuth === 'undefined' || !DMAuth.loggedIn()) return new Set();
+      return new Set(JSON.parse(localStorage.getItem(offKey(world)) || '[]'));
+    } catch { return new Set(); }
+  }
+  const activeFogs = (fogs, world) => { const off = offIds(world); return fogs.filter((f) => !off.has(f.id)); };
+
+  // The world map: draw the fog, and give the logged-in DM the button to switch views, and
+  // hover-and-click on each fog area to turn it off or on (remembered in this browser only;
+  // the published fog doesn't change, so it's for showing players a map you cast or share).
+  // onChange(dmView, activeFogs) runs when either changes (renderMap.js shows or hides the
+  // places under fog).
+  function add(map, fogs, { world = null, onChange } = {}) {
     if (!fogs.length) return;
+    const isDM = () => typeof DMAuth !== 'undefined' && DMAuth.loggedIn();
     let dmView = fogDMView();
-    const fog = draw(map, fogs, { dm: dmView });
+    let off = offIds(world);
+    let wasDM = isDM();
+    const fog = draw(map, fogs, { dm: dmView, off, interactive: wasDM, onToggle: toggle });
 
     const box = document.createElement('div');
     box.className = 'leaflet-bar measure-control fog-control';
@@ -119,8 +185,7 @@ const FogLayer = (() => {
     ['click', 'dblclick', 'mousedown', 'pointerdown', 'wheel'].forEach((t) => box.addEventListener(t, (e) => e.stopPropagation()));
 
     function show() {
-      const dm = typeof DMAuth !== 'undefined' && DMAuth.loggedIn();
-      box.hidden = !dm;
+      box.hidden = !isDM();
       // lit while the DM sees through the fog
       button.classList.toggle('is-active', dmView);
       button.setAttribute('aria-pressed', String(dmView));
@@ -128,18 +193,24 @@ const FogLayer = (() => {
       button.setAttribute('aria-label', `Fog: ${dmView ? 'DM view' : 'player view'} (click to switch)`);
     }
     function update() {
-      const now = fogDMView();
-      const changed = now !== dmView;
-      dmView = now;
+      const now = fogDMView(), nowOff = offIds(world), dm = isDM();
+      const changed = now !== dmView || dm !== wasDM || [...nowOff].join() !== [...off].join();
+      dmView = now; off = nowOff; wasDM = dm;
       show();
       if (!changed) return;
-      fog.setView(dmView);
-      if (onViewChange) onViewChange(dmView);
+      fog.set({ dm: dmView, off, interactive: dm });
+      if (onChange) onChange(dmView, fogs.filter((f) => !off.has(f.id)));
+    }
+    function toggle(f) {
+      const next = new Set(off);
+      next.has(f.id) ? next.delete(f.id) : next.add(f.id);
+      try { localStorage.setItem(offKey(world), JSON.stringify([...next])); } catch { /* this visit only */ }
+      update();
     }
     button.addEventListener('click', () => { setFogDMView(!dmView); update(); });
     // logging in or out (in this tab or another) changes who sees through it
     if (typeof DMAuth !== 'undefined') DMAuth.onChange(update);
-    window.addEventListener('storage', (e) => { if (e.key === 'fog-view') update(); });
+    window.addEventListener('storage', (e) => { if (e.key === 'fog-view' || e.key === offKey(world)) update(); });
 
     // above Save image (renderMap adds this after it; a bottom corner stacks newer controls on top)
     const Control = L.Control.extend({ options: { position: 'bottomright' }, onAdd: () => box });
@@ -147,5 +218,5 @@ const FogLayer = (() => {
     show();
   }
 
-  return { add, draw, fogs: () => drawn.slice(), blurPx, darker };
+  return { add, draw, activeFogs, fogs: () => drawn.slice(), blurPx, darker };
 })();

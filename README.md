@@ -88,6 +88,11 @@ still work: the small pages in `Morthia/` and `Askeris/` forward to the pages ab
   hover label, lit in the DM's view) that switches
   between the DM's view (the fog faint, outlined with a red dashed line, every place
   usable) and the players' view. Explore follows the same choice.
+  The DM can also hover a fog area (it's outlined in gold) and click it to turn just
+  that one off, e.g. to reveal it on a cast or shared screen; click it again to bring it
+  back. This is remembered in that browser only (`fog-off:<World>`); the published fog
+  doesn't change, so other players still see it until it's removed in the editor. While
+  the DM is logged in, a click on fog toggles it rather than opening a place under it.
 - **Explore:** filter places by name, type and region; the map highlights the one
   hovered or chosen.
 - **History:** eras and their events, with a search box.
@@ -344,9 +349,10 @@ with a notice.
   `blurWidth` / `blurRadius` (shared with save-view).
 - **`save-view.js`**: `SaveView.add(map, region, world, shownFactions)`,
   `SaveView.render(...)`.
-- **`fog.js`**: `FogLayer.add(map, fogs, { onViewChange })` (the world map, with the DM's
-  view button), `FogLayer.draw(map, fogs, { dm })` → `{ setView, remove }` (also Explore
-  and the editor), `FogLayer.fogs()`, `blurPx`, `darker`.
+- **`fog.js`**: `FogLayer.add(map, fogs, { world, onChange })` (the world map, with the DM's
+  view button and click-to-toggle), `FogLayer.draw(map, fogs, { dm, off, interactive, onToggle })`
+  → `{ set, remove }` (also Explore and the editor), `FogLayer.activeFogs(fogs, world)`,
+  `FogLayer.fogs()`, `blurPx`, `darker`.
 
 ### Explore and History
 

@@ -476,7 +476,8 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
   if (currentWorld) applyRegionText(REGIONS[currentWorld])
   const [placesInfo, fogs] = await Promise.all([loadPlaceInfo(placesPath), currentWorld ? loadFog(REGIONS[currentWorld]) : []])
   // Places under the DM's fog: players can't click, search, follow links to or open them
-  const fogged = foggedPlaceKeys(placesInfo, fogs)
+  // (fog areas the DM has turned off on this map, FogLayer.activeFogs, don't count)
+  let fogged = foggedPlaceKeys(placesInfo, typeof FogLayer !== 'undefined' ? FogLayer.activeFogs(fogs, currentWorld) : fogs)
   let seeThroughFog = fogDMView()
   const placeShown = (key) => seeThroughFog || !fogged.has(key)
 
@@ -564,15 +565,19 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
   if (typeof SaveView !== 'undefined' && currentWorld) {
     SaveView.add(map, REGIONS[currentWorld], currentWorld, () => (typeof FactionLayer !== 'undefined' ? FactionLayer.shown() : []));
   }
-  // The DM's fog, and (for the DM) the button above Save image that switches views (fog.js)
+  // The DM's fog, and (for the DM) the button above Save image that switches views and
+  // clicking a fog area to turn it off or on (fog.js)
   if (typeof FogLayer !== 'undefined') {
     FogLayer.add(map, fogs, {
-      onViewChange: (dm) => {
+      world: currentWorld,
+      onChange: (dm, active) => {
+        const before = new Set(Object.keys(layers).filter(placeShown));
         seeThroughFog = dm;
-        for (const key of fogged) {
-          const layer = layers[key];
-          if (!layer) continue;
-          if (dm) layer.addTo(map); else map.removeLayer(layer);
+        fogged = foggedPlaceKeys(placesInfo, active);
+        for (const [key, layer] of Object.entries(layers)) {
+          const now = placeShown(key);
+          if (now && !before.has(key)) layer.addTo(map);
+          else if (!now && before.has(key)) map.removeLayer(layer);
         }
         loreIndex = placeNameIndex(shownPlaces());
         // a place now under fog that's open in the side panel closes
