@@ -257,7 +257,8 @@ function linkPlaceNames(root, index, { regionKey, skipKey = null, onOpen = null 
 // Areas of a world map the DM covers so players can't see them yet (worlds/<World>/fog.json,
 // set in the editor's Fog tab, drawn by world/fog.js). Each fog area has a colour, an
 // opacity and an edge: "cloud" (puffs along the border), "soft" (blurred) or "dashed".
-// "size" is the cloud puffs' size or the blur's width, in map units.
+// "size" is the cloud puffs' size or the blur's width, in map units. "fade" (map units, 0 = none)
+// fades any edge in: the fog is see-through at its border and reaches its full opacity that far inside.
 // Places under fog (their middle inside a fog area) are left out for players: not
 // clickable, searchable, linked or listed on Explore. The DM, logged in, sees through the
 // fog unless they switch to the players' view (fogDMView / setFogDMView).
@@ -265,6 +266,7 @@ function linkPlaceNames(root, index, { regionKey, skipKey = null, onOpen = null 
 // so anything truly secret belongs in a hidden place.
 const FOG_DEFAULTS = { color: '#d6dbe0', opacity: 0.9, edge: 'cloud', size: 80 };
 const fogSize = (f) => Math.min(2000, Math.max(5, Number(f && f.size) || FOG_DEFAULTS.size));
+const fogFade = (f) => Math.min(2000, Math.max(0, Math.round(Number(f && f.fade) || 0)));
 function fogOpacity(f) {
   const o = Number(f && f.opacity);
   return Number.isFinite(o) && o > 0 ? Math.min(1, Math.max(0.1, o)) : FOG_DEFAULTS.opacity;
@@ -272,28 +274,43 @@ function fogOpacity(f) {
 
 // Puffs along every border of a cloud-edged fog: [{ center: [lat, lng], r }] in map units.
 // Sizes vary a little (always the same way for the same fog), so the edge looks billowy.
+// Each puff sits a little inside the border (PUFF_INSET of its radius), so only about a
+// third of it shows past the border, whatever the cloud size.
 // Very long borders get bigger gaps, so there are never more than 600 puffs per fog.
+const PUFF_INSET = 0.65;
 function fogPuffs(f) {
   const puffs = [];
   const want = fogSize(f);
   let n = 0;
   for (const ring of (f && f.areas) || []) {
     if (!Array.isArray(ring) || ring.length < 3) continue;
-    let length = 0;
+    let length = 0, twiceArea = 0;
     for (let i = 0; i < ring.length; i++) {
       const a = ring[i], b = ring[(i + 1) % ring.length];
       length += Math.hypot(b[0] - a[0], b[1] - a[1]);
+      twiceArea += a[1] * b[0] - b[1] * a[0];   // x = lng, y = lat
     }
+    const inward = twiceArea > 0 ? 1 : -1;   // the inside is on the left of a counter-clockwise ring
+    // each edge's unit normal pointing inside, as [lat, lng]: the edge (dx, dy) turned left is (-dy, dx)
+    const normals = ring.map((a, i) => {
+      const b = ring[(i + 1) % ring.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      return len ? [((b[1] - a[1]) / len) * inward, (-(b[0] - a[0]) / len) * inward] : [0, 0];
+    });
+    // near a corner, move in along the corner's bisector instead, so corner puffs don't stick out
+    const blend = (m, k) => { const y = m[0] + k[0], x = m[1] + k[1], l = Math.hypot(y, x); return l ? [y / l, x / l] : m; };
     const step = Math.max(want, length / 600);
     let carry = 0;   // distance along the border to the next puff
     for (let i = 0; i < ring.length; i++) {
       const a = ring[i], b = ring[(i + 1) % ring.length];
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const here = normals[i], before = normals[(i - 1 + ring.length) % ring.length], after = normals[(i + 1) % ring.length];
       let d = carry;
       while (d < len) {
         const t = d / len;
         const wobble = Math.abs(Math.sin(++n * 12.9898) * 43758.5453) % 1;   // 0..1, fixed per puff
-        puffs.push({ center: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], r: step * (0.5 + 0.35 * wobble) });
+        const r = step * (0.5 + 0.35 * wobble);
+        const [nLat, nLng] = d < r ? blend(here, before) : len - d < r ? blend(here, after) : here;
+        puffs.push({ center: [a[0] + (b[0] - a[0]) * t + nLat * r * PUFF_INSET, a[1] + (b[1] - a[1]) * t + nLng * r * PUFF_INSET], r });
         d += step;
       }
       carry = d - len;

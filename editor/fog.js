@@ -1,6 +1,7 @@
 // Map editor: the Fog tab - areas of the world map the DM covers so players can't see
 // them yet. Each fog area has a name (a label for the DM; players never see it), a colour,
-// an opacity, an edge (cloud puffs, a soft blur or a dashed border) with its size, and one
+// an opacity, an edge (cloud puffs, a soft blur or a dashed border) with its size, a fade
+// (how far in from its border it takes to reach full strength), and one
 // or more areas, drawn by clicking around the border or copied from a place's outline.
 // "Publish fog" saves them through netlify/functions/fog.mjs to worlds/<World>/fog.json;
 // the world map then covers them (world/fog.js), and leaves out the places underneath
@@ -31,7 +32,7 @@ var FogTool = (() => {
   const tidy = (f) => ({
     id: String(f.id), name: String(f.name || ''), color: /^#[0-9a-f]{6}$/i.test(f.color) ? f.color : FOG_DEFAULTS.color,
     opacity: fogOpacity(f), edge: ['cloud', 'soft', 'dashed'].includes(f.edge) ? f.edge : FOG_DEFAULTS.edge,
-    size: Math.round(fogSize(f)), areas: Array.isArray(f.areas) ? f.areas.map((a) => a.slice()) : [],
+    size: Math.round(fogSize(f)), fade: fogFade(f), areas: Array.isArray(f.areas) ? f.areas.map((a) => a.slice()) : [],
   });
   const snapshotOf = (list) => JSON.stringify(list.map((f) => ({ ...tidy(f), name: f.name.trim() })));
   const snapshot = () => snapshotOf(fogs);
@@ -174,7 +175,7 @@ var FogTool = (() => {
     const under = placesUnder(f);
     const edges = { cloud: 'cloud edge', soft: 'soft edge', dashed: 'dashed edge' };
     const summary = h('div', 'faction-summary',
-      `${f.areas.length} area${f.areas.length === 1 ? '' : 's'} · ${Math.round(f.opacity * 100)}% · ${edges[f.edge]}${under ? ` · hides ${under} place${under === 1 ? '' : 's'}` : ''}`);
+      `${f.areas.length} area${f.areas.length === 1 ? '' : 's'} · ${Math.round(f.opacity * 100)}% · ${edges[f.edge]}${fogFade(f) ? ' · fades in' : ''}${under ? ` · hides ${under} place${under === 1 ? '' : 's'}` : ''}`);
     if (!on) {
       summary.addEventListener('click', () => { selected = f.id; render(); });
       box.append(summary);
@@ -243,6 +244,8 @@ var FogTool = (() => {
     if (f.edge !== 'dashed') {
       box.append(slider(f.edge === 'cloud' ? 'Cloud size' : 'Blur width', 10, 600, 10, Math.min(600, Math.max(10, f.size)), ground, (v) => { f.size = v; }));
     }
+    // see-through at the border, full strength this far inside (0: off)
+    box.append(slider('Fade in', 0, 600, 10, Math.min(600, fogFade(f)), (v) => (v ? ground(v) : 'off'), (v) => { f.fade = v; }));
     if (under) box.append(h('p', 'faction-hint', `Players can't open, search or find the ${under === 1 ? 'place' : `${under} places`} under it.`));
     return box;
   }

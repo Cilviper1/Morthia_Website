@@ -141,7 +141,8 @@ places.json (and Load private data, if it didn't load) are in the ⋯ menu on th
   use the arrow keys on it) to change the order players see. *Publish factions*.
 - **Fog tab:** cover parts of the map players haven't discovered. Each fog area has a
   name (only the DM sees it), a colour, an opacity, an edge (cloud border, soft blur or
-  dashed border, with its cloud size or blur width) and one or more areas (draw one, or
+  dashed border, with its cloud size or blur width), a fade (see-through at the border,
+  full strength that far inside; off by default) and one or more areas (draw one, or
   copy a place's outline). The card says how many places it hides. *Publish fog*.
 - **Map scale** (in the ⋯ menu at the map's top right; a dot on ⋯ means the map has none yet): click two points a known distance apart and enter the distance;
   this switches on Measure for players.
@@ -268,7 +269,7 @@ the bottom.
 | `worlds/<World>/encounters.json` | `{ encounters: [ { id, type, title, group, location, players: [character id], description, picture?, enemies?: [ { id, name, description, picture } ] } ] }` in campaign order (the first is encounter 1). `type` is a key of `ENCOUNTER_TYPES` (`regions.js`); combat has `enemies`, the rest a `picture`. |
 | `worlds/<World>/encounters/<encounter id>/<slot>.<ext>` | Uploaded encounter pictures (at most 1024 px): `photo`, or an enemy's id. |
 | `worlds/<World>/factions.json` | `{ factions: [ { id, name, color, edge?: "soft", blur?, areas: [ring,…] } ] }` |
-| `worlds/<World>/fog.json` | `{ fogs: [ { id, name, color, opacity, edge: "cloud" \| "soft" \| "dashed", size, areas: [ring,…] } ] }` (public: players' browsers draw it) |
+| `worlds/<World>/fog.json` | `{ fogs: [ { id, name, color, opacity, edge: "cloud" \| "soft" \| "dashed", size, fade?, areas: [ring,…] } ] }` (public: players' browsers draw it) |
 | `worlds/<World>/locations/<Place>.<ext>` | Location map pictures, named exactly like the place. |
 | `worlds/<World>/History of <World>.docx` | The Word history the History page was built from. |
 | `Documents/<World>/dm-notes.json` | `{ "<place key>": "note" }` (private) |
@@ -298,7 +299,8 @@ of them. Globals are listed with the file that defines them.
   links to one place.
 - `placeNameIndex(places)`, `linkPlaceNames(root, index, { regionKey, skipKey, onOpen })`:
   linked lore (first mention of each place becomes a link).
-- DM fog: `FOG_DEFAULTS`, `fogSize(f)`, `fogOpacity(f)`, `fogPuffs(f)` (the cloud edge),
+- DM fog: `FOG_DEFAULTS`, `fogSize(f)`, `fogFade(f)`, `fogOpacity(f)`, `fogPuffs(f)` (the cloud edge: puffs
+  set a little inside the border, so about a third of each shows past it),
   `inRing`, `fogCovers`, `placeAnchor(info)` (a place's middle), `foggedPlaceKeys(places, fogs)`,
   `loadFog(region)`, `fogDMView()` / `setFogDMView(on)`, `placesOutsideFog(places, region)`.
 - `ICON_PATHS`, `iconMarkup(name)`, `icon(name)`, `iconLabel(el, name, text)`,
@@ -354,7 +356,7 @@ with a notice.
   view button and click-to-toggle), `FogLayer.draw(map, fogs, { dm, off, interactive, onToggle })`
   → `{ set, remove }` (also Explore and the editor), `FogLayer.click(latlng)` (renderMap.js
   asks it first on any map or place click), `FogLayer.activeFogs(fogs, world)`,
-  `FogLayer.fogs()`, `blurPx`, `darker`, `textureTile`. All fog is painted onto one
+  `FogLayer.fogs()`, `blurPx`, `darker`, `textureTile`, `fadeIn` (the fade, also used by Save image). All fog is painted onto one
   half-resolution canvas that's only stretched during a zoom and repainted when it ends,
   so zooming stays smooth.
 

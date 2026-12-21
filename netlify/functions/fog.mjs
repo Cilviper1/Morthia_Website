@@ -3,7 +3,9 @@
 //
 // POST JSON: { session, world, fogs: [fog, ...] }
 //   fog: { id, name, color: "#rrggbb", opacity: 0.1-1, edge: "cloud" | "soft" | "dashed",
-//          size: map units (the cloud puffs' size or the blur width), areas: [ [[lat, lng], ...], ... ] }
+//          size: map units (the cloud puffs' size or the blur width),
+//          fade?: map units over which it fades in from its border (left out when 0),
+//          areas: [ [[lat, lng], ...], ... ] }
 // Saved to worlds/<World>/fog.json. It has to be public, since players' browsers draw
 // the fog; the names are only labels for the DM and never show on the map.
 
@@ -36,6 +38,8 @@ function clean(f, n) {
   if (!EDGES.includes(edge)) return `"${name}": the edge must be cloud, soft or dashed`;
   const size = Number(f.size);
   if (!Number.isFinite(size) || size < 5 || size > 2000) return `"${name}": the edge size must be between 5 and 2000 map units`;
+  const fade = f.fade == null ? 0 : Number(f.fade);
+  if (!Number.isFinite(fade) || fade < 0 || fade > 2000) return `"${name}": the fade must be between 0 and 2000 map units`;
   if (!Array.isArray(f.areas)) return `"${name}": its areas must be a list`;
   const areas = [];
   for (const ring of f.areas) {
@@ -44,7 +48,7 @@ function clean(f, n) {
     if (pts.some((p) => !p)) return `"${name}" has a point that isn't a pair of numbers`;
     areas.push(pts);
   }
-  return { id, name, color, opacity: Math.round(opacity * 100) / 100, edge, size: Math.round(size), areas };
+  return { id, name, color, opacity: Math.round(opacity * 100) / 100, edge, size: Math.round(size), ...(Math.round(fade) ? { fade: Math.round(fade) } : {}), areas };
 }
 
 export default async (req, context) => {

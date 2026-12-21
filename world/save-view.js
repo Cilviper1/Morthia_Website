@@ -58,7 +58,9 @@ const SaveView = (() => {
     // Factions the visitor has turned on
     // (a soft-edged faction is blurred like on screen; browsers without canvas blur get a plain edge)
     const FL = typeof FactionLayer !== 'undefined' ? FactionLayer : null;
-    const pxPerUnit = Math.abs(pt([0, 1]).x - pt([0, 0]).x);
+    // screen pixels per map unit, from the zoom (two map points' screen positions are rounded
+    // to whole pixels, so their difference is 0 when zoomed out)
+    const pxPerUnit = map.options.crs.scale(map.getZoom());
     for (const f of factions) {
       const soft = f.edge === 'soft';
       ctx.beginPath();
@@ -94,22 +96,27 @@ const SaveView = (() => {
       if (blur && 'filter' in lc) lc.filter = `blur(${blur * scale}px)`;   // canvas pixels
       const tile = FG.textureTile && FG.textureTile(f.color);   // the cloudy texture, as on screen
       lc.fillStyle = (tile && lc.createPattern(tile, 'repeat')) || f.color;
-      lc.beginPath();
-      for (const area of f.areas) {
-        area.forEach((p, i) => { const q = pt(p); i ? lc.lineTo(q.x, q.y) : lc.moveTo(q.x, q.y); });
-        lc.closePath();
-      }
-      lc.fill('nonzero');
-      // the puffs on their own (in one path with the area they could cancel out where they overlap)
-      if (f.edge === 'cloud') {
-        lc.beginPath();
-        for (const puff of fogPuffs(f)) {
-          const c = pt(puff.center);
-          lc.moveTo(c.x + puff.r * pxPerUnit, c.y);
-          lc.arc(c.x, c.y, puff.r * pxPerUnit, 0, Math.PI * 2);
+      // the fog's shape: its areas, then (cloud edge) the puffs on their own (in one path with
+      // the area they could cancel out where they overlap)
+      const puffs = f.edge === 'cloud' ? fogPuffs(f) : [];
+      const shape = (c) => {
+        c.beginPath();
+        for (const area of f.areas) {
+          area.forEach((p, i) => { const q = pt(p); i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y); });
+          c.closePath();
         }
-        lc.fill('nonzero');
-      }
+        c.fill('nonzero');
+        if (!puffs.length) return;
+        c.beginPath();
+        for (const puff of puffs) {
+          const q = pt(puff.center);
+          c.moveTo(q.x + puff.r * pxPerUnit, q.y);
+          c.arc(q.x, q.y, puff.r * pxPerUnit, 0, Math.PI * 2);
+        }
+        c.fill('nonzero');
+      };
+      shape(lc);
+      if (fogFade(f) && FG.fadeIn) FG.fadeIn(layer, fogFade(f) * pxPerUnit * scale, shape, [scale, 0, 0, scale, 0, 0]);   // canvas pixels
       if (f.edge === 'dashed') {
         lc.beginPath();
         for (const area of f.areas) {

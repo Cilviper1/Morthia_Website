@@ -5,6 +5,7 @@
 //   cloud:  the area plus puffs along its border, softened a little (fogPuffs)
 //   soft:   the area blurred, like a soft-edged faction ("size" is the blur width)
 //   dashed: the area with a dashed border in a darker shade of its colour
+// Any of them can also fade in from the border ("fade", see Fade).
 // The fog sits above the factions (z-index 410) and below the markers (600).
 // For the logged-in DM there's a cloud button (bottom right, above Save image; just the icon,
 // lit in the DM's view) that switches between the DM's view (the fog faint, outlined with a
@@ -136,6 +137,39 @@ const FogLayer = (() => {
     return `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
   }
 
+  // ---------- Fade ----------
+  // Fade a fog's picture (on the canvas `target`) in from its edge: see-through at the border,
+  // full strength `px` pixels inside. shape(ctx) fills the fog's shape. A blurred copy of the
+  // shape is about half opaque on the border and fully opaque two blur radii inside; stretching
+  // its alpha from 0.5..1 to 0..1 gives a mask that goes from nothing at the border to full at
+  // about `px` in, which the picture is then cut to. (Where canvas blur isn't supported, no fade.)
+  const maskCanvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
+  function fadeIn(target, px, shape, transform = [1, 0, 0, 1, 0, 0]) {
+    if (!maskCanvas || !(px > 0.5)) return;
+    const m = maskCanvas;
+    m.width = target.width;   // also clears it
+    m.height = target.height;
+    const mc = m.getContext('2d');
+    if (!mc || !('filter' in mc)) return;
+    mc.setTransform(...transform);
+    mc.filter = `blur(${Math.min(100, px / 2).toFixed(1)}px)`;
+    mc.fillStyle = '#000';
+    shape(mc);
+    mc.setTransform(1, 0, 0, 1, 0, 0);
+    mc.filter = 'none';
+    const img = mc.getImageData(0, 0, m.width, m.height);
+    const d = img.data;
+    for (let i = 3; i < d.length; i += 4) d[i] = d[i] <= 128 ? 0 : Math.min(255, (d[i] - 128) * 2);
+    mc.putImageData(img, 0, 0);
+    const tc = target.getContext('2d');
+    tc.save();
+    tc.setTransform(1, 0, 0, 1, 0, 0);
+    tc.filter = 'none';
+    tc.globalCompositeOperation = 'destination-in';
+    tc.drawImage(m, 0, 0);
+    tc.restore();
+  }
+
   // ---------- Drawing ----------
   // All the fog is painted onto one canvas, at half resolution (RES: it's soft and textured,
   // so the detail isn't missed) and covering the view plus PAD views on every side. During a
@@ -197,24 +231,29 @@ const FogLayer = (() => {
           fill = sctx.createPattern(tile, 'repeat');
           if (fill.setTransform && typeof DOMMatrix !== 'undefined') fill.setTransform(new DOMMatrix([RES, 0, 0, RES, -origin.x * RES, -origin.y * RES]));
         }
-        sctx.fillStyle = fill;
-        sctx.beginPath();
-        for (const ring of f.areas) {
-          ring.forEach((p, i) => { const [x, y] = at(p); i ? sctx.lineTo(x, y) : sctx.moveTo(x, y); });
-          sctx.closePath();
-        }
-        sctx.fill('nonzero');
-        // the puffs on their own: in one path with an area drawn the other way round, their
-        // overlap would cancel out and leave gaps along the border
-        if (f.edge === 'cloud') {
-          sctx.beginPath();
-          for (const q of fogPuffs(f)) {
-            const [x, y] = at(q.center), r = q.r * ppu * RES;
-            sctx.moveTo(x + r, y);
-            sctx.arc(x, y, r, 0, Math.PI * 2);
+        const puffs = f.edge === 'cloud' ? fogPuffs(f) : [];
+        // the fog's shape, filled: its areas, then (cloud edge) the puffs on their own: in one
+        // path with an area drawn the other way round, their overlap would cancel out and
+        // leave gaps along the border
+        const shape = (c) => {
+          c.beginPath();
+          for (const ring of f.areas) {
+            ring.forEach((p, i) => { const [x, y] = at(p); i ? c.lineTo(x, y) : c.moveTo(x, y); });
+            c.closePath();
           }
-          sctx.fill('nonzero');
-        }
+          c.fill('nonzero');
+          if (!puffs.length) return;
+          c.beginPath();
+          for (const q of puffs) {
+            const [x, y] = at(q.center), r = q.r * ppu * RES;
+            c.moveTo(x + r, y);
+            c.arc(x, y, r, 0, Math.PI * 2);
+          }
+          c.fill('nonzero');
+        };
+        sctx.fillStyle = fill;
+        shape(sctx);
+        if (fogFade(f)) fadeIn(scratch, fogFade(f) * ppu * RES, shape);   // before a dashed border, which stays crisp
         if (f.edge === 'dashed') {
           sctx.filter = 'none';
           sctx.beginPath();
@@ -417,5 +456,5 @@ const FogLayer = (() => {
   // isn't also a click on the place underneath or on empty map
   const click = (latlng) => (clickHandler ? clickHandler(latlng) : false);
 
-  return { add, draw, click, activeFogs, fogs: () => drawn.slice(), blurPx, darker, textureTile };
+  return { add, draw, click, activeFogs, fogs: () => drawn.slice(), blurPx, darker, textureTile, fadeIn };
 })();
