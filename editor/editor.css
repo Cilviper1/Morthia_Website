@@ -109,8 +109,8 @@
   border-right: 1px solid var(--line);
 }
 
-/* Two lines of tabs, left-aligned: the places (Edit / Add, All Places), then the
-   party's (Party, Factions, Encounters). A tab is never narrower than its label; if a
+/* Two lines of tabs, left-aligned: Edit / Add, All Places and Factions, then the
+   party's (Party, Encounters). A tab is never narrower than its label; if a
    line still doesn't fit (the label font's width varies by device), it wraps again. */
 .sidebar-tabs {
   display: flex;
