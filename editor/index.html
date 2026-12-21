@@ -40,13 +40,19 @@
     </div>
   </div>
   <div class="toolbar-actions">
-    <button class="toolbar-btn" id="scaleBtn"><span data-icon="ruler"></span> Map scale</button>
-    <!-- Hidden places, secret factions and DM notes load by themselves (dm-notes.js); this says how that went, and retries -->
-    <button class="toolbar-btn" id="unlockPrivateBtn" disabled><span data-icon="lock"></span> Loading private data…</button>
-    <button class="toolbar-btn" id="loadJsonBtn">Load places.json</button>
-    <input type="file" id="fileInput" accept=".json" style="display:none" />
-    <button class="toolbar-btn" id="exportBtn">⬇ Export places.json</button>
-    <button class="toolbar-btn primary" id="publishBtn">⬆ Publish to site</button>
+    <!-- Hidden places, secret factions and DM notes load by themselves (dm-notes.js); this
+         only shows if that failed, to try again -->
+    <button class="toolbar-btn" id="unlockPrivateBtn" disabled hidden><span data-icon="lock"></span> Loading private data…</button>
+    <!-- Things used now and then, in a small menu (editor.js) -->
+    <div class="toolbar-more">
+      <button class="toolbar-btn toolbar-more-btn" id="moreBtn" aria-label="More" title="More" aria-haspopup="menu" aria-expanded="false" aria-controls="moreMenu">⋯</button>
+      <div class="toolbar-menu" id="moreMenu" role="menu" hidden>
+        <button class="toolbar-menu-item" role="menuitem" id="scaleBtn"><span data-icon="ruler"></span> Map scale</button>
+        <button class="toolbar-menu-item" role="menuitem" id="loadJsonBtn">Load places.json</button>
+        <button class="toolbar-menu-item" role="menuitem" id="exportBtn">⬇ Export places.json</button>
+      </div>
+      <input type="file" id="fileInput" accept=".json" style="display:none" />
+    </div>
   </div>
 </div>
 
@@ -165,7 +171,7 @@
           </div>
           <div class="form-group" id="dmNotesOpen" hidden>
             <textarea id="fieldDmNotes" placeholder="Secrets, plot hooks, what the players don't know yet..."></textarea>
-            <p class="loc-img-hint">Only you can see these: they're never shown on the site. Saved with Save and published with Publish to site, like the other fields.</p>
+            <p class="loc-img-hint">Only you can see these: they're never shown on the site. Saved with Save and published with Publish places, like the other fields.</p>
           </div>
         </div>
 
@@ -189,9 +195,11 @@
         </div>
       </div>
 
-      <div class="form-actions">
+      <div class="form-actions form-actions-wrap">
         <button class="btn btn-primary" id="saveBtn" style="flex:1;">Save</button>
         <button class="btn btn-secondary" id="clearFormBtn">Clear</button>
+        <!-- places, hidden places and DM notes to the site (publish.js) -->
+        <button class="btn btn-primary publish-places-btn" id="publishBtn">Publish places</button>
       </div>
     </div>
 
@@ -266,6 +274,9 @@
       </div>
       <div class="list-count" id="listCount">Load a places.json to begin</div>
       <div class="places-list" id="placesList"></div>
+      <div class="form-actions">
+        <button class="btn btn-primary publish-places-btn" style="flex:1;">Publish places</button>
+      </div>
     </div>
   </div>
 

@@ -1,10 +1,11 @@
 // Map editor (editor/index.html, DM only): draw places on a world's map, fill in their
 // details, and save them to the page's working copy of places.json (placesData).
-// Nothing reaches the site until "Publish to site" (publish.js).
+// Nothing reaches the site until "Publish places" (publish.js), at the bottom of the
+// Edit / Add and All Places tabs.
 //
 // The other editor tools, each in its own file:
 //   dm-notes.js         private data: DM notes, hidden places, secret factions
-//   publish.js          "Publish to site" (places, hidden places and DM notes)
+//   publish.js          "Publish places" (places, hidden places and DM notes)
 //   location-images.js  a place's location map picture (publishes straight away)
 //   scale.js            "Map scale", for the Measure tool on the world map
 //   party.js            Party tab: groups, trails and characters
@@ -142,6 +143,33 @@ function activateTab(name) {
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${name}`));
   TabHelp.update(name);
 }
+
+// ---------- The toolbar's ⋯ menu: Map scale, Load and Export places.json ----------
+// The items are the tools' own buttons (scale.js, Load / Export below), so they work as
+// before; choosing one closes the menu. A dot on ⋯ means the map has no scale yet.
+(() => {
+  const btn = document.getElementById('moreBtn');
+  const menu = document.getElementById('moreMenu');
+  const show = (open) => {
+    menu.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    btn.classList.toggle('open', open);
+    if (open) menu.querySelector('button')?.focus();
+  };
+  btn.addEventListener('click', (e) => { e.stopPropagation(); show(menu.hidden); });
+  menu.addEventListener('click', (e) => { if (e.target.closest('button')) show(false); });
+  document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target)) show(false); });
+  document.addEventListener('keydown', (e) => {
+    if (menu.hidden) return;
+    if (e.key === 'Escape') { show(false); btn.focus(); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const items = [...menu.querySelectorAll('button')];
+      const i = items.indexOf(document.activeElement);
+      items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+    }
+  });
+})();
 
 // ---------- Instructions behind the "!" button ----------
 // The tabs explain themselves, so each tab's instructions (the .draw-hint at the top of

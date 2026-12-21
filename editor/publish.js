@@ -1,4 +1,4 @@
-// Map editor: "Publish to site" - send this world's places (and the DM's private data:
+// Map editor: "Publish places" (Edit / Add and All Places tabs) - send this world's places (and the DM's private data:
 // hidden places and DM notes) to the live site. Compares with the live places.json
 // first, so the DM sees exactly what will change, and asks for a tick before anything
 // is removed. Publishing goes through netlify/functions/upload-places.mjs as the
@@ -160,6 +160,7 @@
     (confirm || submit).focus();
   }
 
-  document.getElementById('publishBtn').addEventListener('click', start);
+  // "Publish places" at the bottom of the Edit / Add and All Places tabs
+  document.querySelectorAll('.publish-places-btn').forEach((b) => b.addEventListener('click', start));
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
 })();

@@ -90,6 +90,55 @@
 .toolbar-btn.primary { background: var(--sea); }
 .toolbar-btn.primary:hover { background: var(--sea-light); }
 .toolbar-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.toolbar-btn[hidden] { display: none; }
+
+/* The ⋯ menu (editor.js): Map scale, Load and Export places.json */
+.toolbar-more { position: relative; }
+.toolbar-more-btn { position: relative; min-width: 42px; padding: 9px 12px; font-size: 1.1rem; line-height: 1; letter-spacing: 0.05em; }
+.toolbar-more-btn.open { background: var(--navy-600); }
+/* the map has no scale yet (scale.js marks its button) */
+.toolbar-more:has(.needs-attention) .toolbar-more-btn::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  background: var(--gold-light);
+  border-radius: 50%;
+}
+.toolbar-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  min-width: 210px;
+  padding: 4px;
+  background: var(--navy-800);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.toolbar-menu[hidden] { display: none; }
+.toolbar-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--text);
+  background: none;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.toolbar-menu-item:hover, .toolbar-menu-item:focus-visible { background: var(--navy-600); outline: none; }
+.toolbar-menu-item.needs-attention { color: var(--gold-light); }
 
 /* ---------- Layout ---------- */
 .workspace {
@@ -279,6 +328,9 @@
   padding: 12px 18px;
   border-top: 1px solid var(--line);
 }
+/* Edit / Add: Save and Clear, then Publish places on its own line */
+.form-actions-wrap { flex-wrap: wrap; }
+.form-actions-wrap .publish-places-btn { flex: 1 1 100%; }
 
 .draw-hint {
   flex-shrink: 0;

@@ -124,11 +124,11 @@ Each editor tab's instructions wait behind the **!** at the end of the tab bar.
   with its own blur width) and one or more areas (draw one, or copy a place's
   outline). A faction can be hidden from players. Drag a faction by its ⠿ handle (or
   use the arrow keys on it) to change the order players see. *Publish factions*.
-- **Map scale:** click two points a known distance apart and enter the distance;
+- **Map scale** (in the toolbar's ⋯ menu; a dot on ⋯ means the map has none yet): click two points a known distance apart and enter the distance;
   this switches on Measure for players.
-- **Publish to site:** shows exactly what will change (added, changed, removed,
+- **Publish places** (bottom of the Edit / Add and All Places tabs): shows exactly what will change (added, changed, removed,
   revealed, hidden, notes) and asks for a tick before anything is removed.
-- **Load / Export places.json:** a local backup of the editor's places (an export
+- **Load / Export places.json** (in the ⋯ menu): a local backup of the editor's places (an export
   includes hidden places, so keep it private).
 - **History page:** *Upload history document* (shown only to the DM): a Word file is
   checked, previewed on the page, then published.
@@ -354,7 +354,7 @@ with a notice.
 - **`dm-notes.js`**: loads the private data on open. `window.DMNotes`: `show`,
   `save`, `remove`, `changed`, `unlocked`, `forPublish`, `markPublished`,
   `hiddenPublished`, `mergeHidden`.
-- **`publish.js`**: "Publish to site": `diff(live, mine)`, then the confirm dialog.
+- **`publish.js`**: "Publish places" (Edit / Add and All Places tabs): `diff(live, mine)`, then the confirm dialog.
 - **`location-images.js`**: `window.LocationImages.show(key)`. `prepare()` shrinks a
   picture to fit the upload limit.
 - **`scale.js`**: `ScaleTool` (`active`): pick two points, then `ask(units)`.
