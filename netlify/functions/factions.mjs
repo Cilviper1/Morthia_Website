@@ -6,8 +6,9 @@
 //   (edge: a dashed border, or a soft blur; saved only when soft, with blur: its width in map units)
 //   privateIncluded: the editor had the private data loaded, so the hidden
 //   factions it sends are the whole set. Otherwise the secret ones already saved are kept.
-// Public factions go to worlds/<World>/factions.json; hidden (secret) ones to
-// Documents/<World>/hidden-factions.json, which the site never serves (netlify.toml).
+// Public factions go to worlds/<World>/factions.json, in the DM's order; hidden (secret)
+// ones to Documents/<World>/hidden-factions.json, which the site never serves
+// (netlify.toml), each with position: its place in the whole list.
 
 import {
   json, missingSetup, checkAuth, readBody, validWorldName, checkWorldExists, readFile, commitFiles,
@@ -83,7 +84,10 @@ export default async (req, context) => {
     if (typeof out === 'string') return json(400, { error: out });
     if (ids.has(out.faction.id)) return json(400, { error: 'Two factions have the same id' });
     ids.add(out.faction.id);
-    (out.hidden ? hid : pub).push(out.faction);
+    // a secret faction remembers its place in the whole list (public ones keep theirs by
+    // their order in factions.json), so the editor shows them in the DM's order
+    if (out.hidden) hid.push({ ...out.faction, position: i });
+    else pub.push(out.faction);
   }
   const privateIncluded = input.privateIncluded === true;
   if (hid.length && !privateIncluded) {

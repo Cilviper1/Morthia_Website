@@ -150,9 +150,102 @@ var FactionTool = (() => {
       .forEach(([k, p]) => select.append(new Option(`${p.place || k}${p.type ? ` (${p.type})` : ''}`, k)));
   }
 
+  // ---------- Reordering: drag a card by its handle; the others slide out of the way ----------
+  // The order is the order players see in the world map's list (and later factions are
+  // drawn over earlier ones). Arrow keys on the handle move a card up or down too.
+
+  function grip(f, box) {
+    const g = h('button', 'faction-grip', '⠿');
+    g.type = 'button';
+    g.title = 'Drag to reorder';
+    g.setAttribute('aria-label', `Move ${f.name || 'this faction'}: drag, or use the up and down arrow keys`);
+    g.addEventListener('pointerdown', (e) => startDrag(e, f, box, g));
+    g.addEventListener('click', (e) => e.stopPropagation());
+    g.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      const i = factions.indexOf(f), j = i + d;
+      if (j < 0 || j >= factions.length) return;
+      [factions[i], factions[j]] = [factions[j], factions[i]];
+      render();
+      listBox.children[j]?.querySelector('.faction-grip')?.focus();
+    });
+    return g;
+  }
+
+  // Slide the other cards to their new places (they jump in the page, then glide from where they were)
+  function glide(cards, before) {
+    cards.forEach((c) => {
+      const was = before.get(c), now = c.getBoundingClientRect().top;
+      if (was == null || Math.abs(was - now) < 1) return;
+      c.style.transition = 'none';
+      c.style.transform = `translateY(${was - now}px)`;
+      requestAnimationFrame(() => {
+        c.style.transition = 'transform 160ms ease';
+        c.style.transform = '';
+      });
+    });
+  }
+
+  function startDrag(e, f, box, handle) {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const scroller = listBox.closest('.form-panel');
+    const rect = box.getBoundingClientRect();
+    const grabY = e.clientY - rect.top;
+    const spot = h('div', 'faction-spot');   // where the card will land
+    spot.style.height = `${rect.height}px`;
+    box.after(spot);
+    Object.assign(box.style, { position: 'fixed', left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px` });
+    box.classList.add('dragging');
+    document.body.append(box);   // out of the list while it moves
+    try { handle.setPointerCapture(e.pointerId); } catch { /* the window listeners below still follow it */ }
+    let lastY = e.clientY, autoScroll = 0;
+
+    function place(y) {
+      box.style.top = `${y - grabY}px`;
+      const others = [...listBox.children].filter((c) => c !== spot);
+      // the first card whose middle is below the pointer: land before it
+      const next = others.find((c) => { const r = c.getBoundingClientRect(); return y < r.top + r.height / 2; });
+      if ((next && spot.nextSibling === next) || (!next && spot === listBox.lastElementChild)) return;
+      const before = new Map(others.map((c) => [c, c.getBoundingClientRect().top]));
+      if (next) listBox.insertBefore(spot, next); else listBox.append(spot);
+      glide(others, before);
+    }
+    // near the top or bottom of the list's scroll area, scroll it
+    function scrollTick() {
+      const r = scroller.getBoundingClientRect();
+      const step = lastY < r.top + 40 ? -8 : lastY > r.bottom - 40 ? 8 : 0;
+      if (step) { scroller.scrollTop += step; place(lastY); }
+      autoScroll = requestAnimationFrame(scrollTick);
+    }
+    autoScroll = requestAnimationFrame(scrollTick);
+
+    const move = (ev) => { lastY = ev.clientY; place(ev.clientY); };
+    const end = () => {
+      cancelAnimationFrame(autoScroll);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', end);
+      // the new order is the cards' order around the landing spot
+      const order = [...listBox.children].map((c) => (c === spot ? f : byId(c.dataset.id))).filter(Boolean);
+      box.remove();
+      spot.remove();
+      if (order.length === factions.length) factions = order;
+      render();
+      listBox.querySelector(`[data-id="${f.id}"] .faction-grip`)?.focus({ preventScroll: true });
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+  }
+
   function card(f) {
     const on = f.id === selected;
     const box = h('div', `faction-card${on ? ' selected' : ''}${f.hidden ? ' is-hidden' : ''}`);
+    box.dataset.id = f.id;
     const head = h('div', 'faction-head');
     const colour = h('input');
     colour.type = 'color';
@@ -178,7 +271,7 @@ var FactionTool = (() => {
       if (selected === f.id) selected = null;
       render();
     });
-    head.append(colour, name, del);
+    head.append(grip(f, box), colour, name, del);
     head.addEventListener('click', (e) => { if (e.target === head && selected !== f.id) { selected = f.id; render(); } });
     box.append(head);
 
@@ -341,7 +434,7 @@ var FactionTool = (() => {
         factions.forEach((f) => { f.name = f.name.trim(); });
         const copy = (f) => ({ ...f, areas: f.areas.map((a) => a.slice()) });
         sitePublic = factions.filter((f) => !f.hidden).map(copy);
-        siteSecret = unlocked ? factions.filter((f) => f.hidden).map(copy) : siteSecret;
+        siteSecret = unlocked ? factions.map((f, i) => ({ ...copy(f), position: i })).filter((f) => f.hidden) : siteSecret;
         published = snapshot();
         dialog.close();
         render();
@@ -360,10 +453,23 @@ var FactionTool = (() => {
   const tidy = (f) => ({
     id: String(f.id), name: String(f.name || ''), color: f.color || COLOURS[0],
     edge: f.edge === 'soft' ? 'soft' : 'dashed', blur: Number(f.blur) || DEFAULT_BLUR, hidden: !!f.hidden, areas: Array.isArray(f.areas) ? f.areas : [],
+    ...(Number.isInteger(f.position) ? { position: f.position } : {}),
   });
-  // What the site has: the public factions, then the secret ones (once loaded)
+  // What the site has: the public factions in order, and the secret ones (once loaded),
+  // each put back at its position in the whole list
   let sitePublic = [], siteSecret = [];
-  const resetPublished = () => { published = snapshotOf([...sitePublic, ...siteSecret]); };
+  function siteOrder() {
+    const list = sitePublic.slice();
+    [...siteSecret].sort((a, b) => (a.position ?? Infinity) - (b.position ?? Infinity))
+      .forEach((s) => list.splice(Number.isInteger(s.position) ? Math.min(s.position, list.length) : list.length, 0, s));
+    return list;
+  }
+  const resetPublished = () => { published = snapshotOf(siteOrder()); };
+  // The editor's list = what the site has, plus anything added here that isn't published
+  function fromSite() {
+    const known = new Set([...sitePublic, ...siteSecret].map((f) => f.id));
+    factions = [...siteOrder().map((f) => ({ ...f, areas: f.areas.map((a) => a.slice()) })), ...factions.filter((f) => !known.has(f.id))];
+  }
 
   fetch(REGION.factions, { cache: 'no-cache' })
     .then((r) => (r.ok ? r.json() : null))
@@ -371,9 +477,8 @@ var FactionTool = (() => {
     .then((saved) => {
       const list = saved && Array.isArray(saved.factions) ? saved.factions : [];
       sitePublic = list.filter((f) => f && f.id).map((f) => tidy({ ...f, hidden: false }));
-      // anything already here (secret ones, or added while loading) goes after them
-      const ids = new Set(sitePublic.map((f) => f.id));
-      factions = [...sitePublic.map((f) => ({ ...f, areas: f.areas.map((a) => a.slice()) })), ...factions.filter((f) => !ids.has(f.id))];
+      // secret ones (if they loaded first) go back to their places; anything added while loading goes last
+      fromSite();
       resetPublished();
       render();
     });
@@ -383,7 +488,7 @@ var FactionTool = (() => {
     unlocked = true;
     const have = new Set(factions.map((f) => f.id));
     siteSecret = (Array.isArray(secret) ? secret : []).filter((f) => f && f.id && !have.has(f.id)).map((f) => tidy({ ...f, hidden: true }));
-    factions = [...factions, ...siteSecret.map((f) => ({ ...f, areas: f.areas.map((a) => a.slice()) }))];
+    fromSite();
     resetPublished();
     render();
   }

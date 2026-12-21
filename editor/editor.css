@@ -469,6 +469,26 @@
 .faction-card { padding: 8px; background: var(--navy-600); border-radius: var(--radius); border-left: 3px solid transparent; }
 .faction-card.selected { border-left-color: var(--gold); }
 .faction-head { display: flex; align-items: center; gap: 6px; }
+/* drag handle (factions.js): drag a card up or down; the others slide out of the way */
+.faction-grip {
+  flex: none;
+  width: 18px;
+  padding: 4px 0;
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--text-dim);
+  background: none;
+  border: none;
+  border-radius: 3px;
+  cursor: grab;
+  touch-action: none;
+}
+.faction-grip:hover { color: var(--text); }
+.faction-grip:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.faction-card.dragging { z-index: 60; margin: 0; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55); opacity: 0.96; }
+.faction-card.dragging .faction-grip { cursor: grabbing; }
+.faction-spot { flex: none; border: 1px dashed var(--line); border-radius: var(--radius); background: rgba(255, 255, 255, 0.03); }
+body:has(.faction-card.dragging) { cursor: grabbing; user-select: none; }
 .faction-head input[type="color"] { flex: none; width: 32px; height: 32px; padding: 0; border: none; border-radius: var(--radius); background: none; cursor: pointer; }
 .faction-head input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
 .faction-head input[type="color"]::-webkit-color-swatch { border: 1px solid rgba(0, 0, 0, 0.4); border-radius: 4px; }

@@ -112,7 +112,8 @@ Each editor tab's instructions wait behind the **!** at the end of the tab bar.
   - **DM notes** on each encounter stay private. *Publish encounters*.
 - **Factions tab:** factions and kingdoms with a colour, an edge (dashed or soft blur,
   with its own blur width) and one or more areas (draw one, or copy a place's
-  outline). A faction can be hidden from players. *Publish factions*.
+  outline). A faction can be hidden from players. Drag a faction by its ⠿ handle (or
+  use the arrow keys on it) to change the order players see. *Publish factions*.
 - **Map scale:** click two points a known distance apart and enter the distance;
   this switches on Measure for players.
 - **Publish to site:** shows exactly what will change (added, changed, removed,
