@@ -356,7 +356,10 @@ with a notice.
   view button and click-to-toggle), `FogLayer.draw(map, fogs, { dm, off, interactive, onToggle })`
   → `{ set, remove }` (also Explore and the editor), `FogLayer.click(latlng)` (renderMap.js
   asks it first on any map or place click), `FogLayer.activeFogs(fogs, world)`,
-  `FogLayer.fogs()`, `blurPx`, `darker`, `textureTile`, `fadeIn` (the fade, also used by Save image). All fog is painted onto one
+  `FogLayer.fogs()`, `blurPx`, `darker`, `textureTile`, `fadeIn` (the fade, also used by Save image), `dashedBorder`. A fog's
+  areas are each filled on their own and then blurred and faded as one picture, so areas that
+  overlap or meet join up without a seam (whichever way round they were drawn), and a dashed
+  edge is one outline round them all. All fog is painted onto one
   half-resolution canvas that's only stretched during a zoom and repainted when it ends,
   so zooming stays smooth.
 

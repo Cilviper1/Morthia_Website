@@ -91,42 +91,38 @@ const SaveView = (() => {
       layer.width = canvas.width;
       layer.height = canvas.height;
       const lc = layer.getContext('2d');
-      lc.scale(scale, scale);
+      const trace = (c, area) => {
+        c.beginPath();
+        area.forEach((p, i) => { const q = pt(p); i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y); });
+        c.closePath();
+      };
+      // As on screen (fog.js): the whole shape solid and textured first, each area filled on its
+      // own so overlapping areas join up, then the puffs; then blurred and faded as one picture
+      const solid = document.createElement('canvas');
+      solid.width = canvas.width;
+      solid.height = canvas.height;
+      const sc = solid.getContext('2d');
+      sc.scale(scale, scale);
+      const tile = FG.textureTile && FG.textureTile(f.color);   // the cloudy texture, as on screen
+      sc.fillStyle = (tile && sc.createPattern(tile, 'repeat')) || f.color;
+      for (const area of f.areas) { trace(sc, area); sc.fill(); }
+      if (f.edge === 'cloud') {
+        sc.beginPath();
+        for (const puff of fogPuffs(f)) {
+          const q = pt(puff.center);
+          sc.moveTo(q.x + puff.r * pxPerUnit, q.y);
+          sc.arc(q.x, q.y, puff.r * pxPerUnit, 0, Math.PI * 2);
+        }
+        sc.fill('nonzero');
+      }
       const blur = FG.blurPx(f, pxPerUnit);
       if (blur && 'filter' in lc) lc.filter = `blur(${blur * scale}px)`;   // canvas pixels
-      const tile = FG.textureTile && FG.textureTile(f.color);   // the cloudy texture, as on screen
-      lc.fillStyle = (tile && lc.createPattern(tile, 'repeat')) || f.color;
-      // the fog's shape: its areas, then (cloud edge) the puffs on their own (in one path with
-      // the area they could cancel out where they overlap)
-      const puffs = f.edge === 'cloud' ? fogPuffs(f) : [];
-      const shape = (c) => {
-        c.beginPath();
-        for (const area of f.areas) {
-          area.forEach((p, i) => { const q = pt(p); i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y); });
-          c.closePath();
-        }
-        c.fill('nonzero');
-        if (!puffs.length) return;
-        c.beginPath();
-        for (const puff of puffs) {
-          const q = pt(puff.center);
-          c.moveTo(q.x + puff.r * pxPerUnit, q.y);
-          c.arc(q.x, q.y, puff.r * pxPerUnit, 0, Math.PI * 2);
-        }
-        c.fill('nonzero');
-      };
-      shape(lc);
-      if (fogFade(f) && FG.fadeIn) FG.fadeIn(layer, fogFade(f) * pxPerUnit * scale, shape, [scale, 0, 0, scale, 0, 0]);   // canvas pixels
+      lc.drawImage(solid, 0, 0);
+      lc.filter = 'none';
+      if (fogFade(f) && FG.fadeIn) FG.fadeIn(layer, fogFade(f) * pxPerUnit * scale, solid);   // canvas pixels
       if (f.edge === 'dashed') {
-        lc.beginPath();
-        for (const area of f.areas) {
-          area.forEach((p, i) => { const q = pt(p); i ? lc.lineTo(q.x, q.y) : lc.moveTo(q.x, q.y); });
-          lc.closePath();
-        }
-        lc.strokeStyle = FG.darker(f.color);
-        lc.lineWidth = 2;
-        lc.setLineDash([6, 5]);
-        lc.stroke();
+        lc.scale(scale, scale);
+        FG.dashedBorder(lc, f.areas, trace, FG.darker(f.color), 1);
       }
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);

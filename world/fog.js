@@ -139,23 +139,22 @@ const FogLayer = (() => {
 
   // ---------- Fade ----------
   // Fade a fog's picture (on the canvas `target`) in from its edge: see-through at the border,
-  // full strength `px` pixels inside. shape(ctx) fills the fog's shape. A blurred copy of the
-  // shape is about half opaque on the border and fully opaque two blur radii inside; stretching
-  // its alpha from 0.5..1 to 0..1 gives a mask that goes from nothing at the border to full at
-  // about `px` in, which the picture is then cut to. (Where canvas blur isn't supported, no fade.)
+  // full strength `px` pixels inside. `source` is a canvas of the same size holding the fog's
+  // whole shape, solid (only its alpha is used). A blurred copy of the shape is about half
+  // opaque on the border and fully opaque two blur radii inside; stretching its alpha from
+  // 0.5..1 to 0..1 gives a mask that goes from nothing at the border to full at about `px` in,
+  // which the picture is then cut to. The whole shape is blurred at once, so areas that
+  // meet or overlap fade as one. (Where canvas blur isn't supported, no fade.)
   const maskCanvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
-  function fadeIn(target, px, shape, transform = [1, 0, 0, 1, 0, 0]) {
+  function fadeIn(target, px, source) {
     if (!maskCanvas || !(px > 0.5)) return;
     const m = maskCanvas;
     m.width = target.width;   // also clears it
     m.height = target.height;
     const mc = m.getContext('2d');
     if (!mc || !('filter' in mc)) return;
-    mc.setTransform(...transform);
     mc.filter = `blur(${Math.min(100, px / 2).toFixed(1)}px)`;
-    mc.fillStyle = '#000';
-    shape(mc);
-    mc.setTransform(1, 0, 0, 1, 0, 0);
+    mc.drawImage(source, 0, 0);
     mc.filter = 'none';
     const img = mc.getImageData(0, 0, m.width, m.height);
     const d = img.data;
@@ -168,6 +167,35 @@ const FogLayer = (() => {
     tc.globalCompositeOperation = 'destination-in';
     tc.drawImage(m, 0, 0);
     tc.restore();
+  }
+
+  // A dashed border round a fog's areas, on ctx: each area's outline, minus the parts inside
+  // another of its areas, so areas that overlap show one outline round the lot.
+  // trace(c, ring) starts a path along a ring; k scales the line (canvas pixels per screen pixel).
+  const lineCanvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
+  function dashedBorder(ctx, areas, trace, color, k) {
+    const one = areas.length < 2 || !lineCanvas;
+    const lc = one ? ctx : lineCanvas.getContext('2d');
+    if (!one) { lineCanvas.width = ctx.canvas.width; lineCanvas.height = ctx.canvas.height; }
+    const m = ctx.getTransform ? ctx.getTransform() : null;
+    areas.forEach((ring, i) => {
+      if (!one) { lc.setTransform(1, 0, 0, 1, 0, 0); lc.clearRect(0, 0, lineCanvas.width, lineCanvas.height); if (m) lc.setTransform(m); }
+      trace(lc, ring);
+      lc.strokeStyle = color;
+      lc.lineWidth = 2 * k;
+      lc.setLineDash([6 * k, 5 * k]);
+      lc.stroke();
+      lc.setLineDash([]);
+      if (one) return;
+      // rub out the stretches that run through the fog's other areas
+      lc.globalCompositeOperation = 'destination-out';
+      areas.forEach((other, j) => { if (j !== i) { trace(lc, other); lc.fillStyle = '#000'; lc.fill(); } });
+      lc.globalCompositeOperation = 'source-over';
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(lineCanvas, 0, 0);
+      ctx.restore();
+    });
   }
 
   // ---------- Drawing ----------
@@ -199,6 +227,8 @@ const FogLayer = (() => {
     const lit = (L.layerGroup ? L.layerGroup() : L.featureGroup()).addTo(map);
     const canvas = L.DomUtil.create('canvas', 'fog-canvas leaflet-zoom-animated', map.getPane('fog'));
     const scratch = document.createElement('canvas');
+    const shapeCanvas = document.createElement('canvas');   // one fog's shape, before blur and fade
+    const shc = shapeCanvas.getContext('2d');
     let origin = null, zoom0 = 0, center0 = null, w = 0, h = 0;
     let hovered = null, redrawTimer = 0;
 
@@ -219,11 +249,6 @@ const FogLayer = (() => {
       // a map point -> this canvas's pixels
       const at = (ll) => { const p = map.latLngToLayerPoint(Array.isArray(ll) ? { lat: ll[0], lng: ll[1] } : ll); return [(p.x - origin.x) * RES, (p.y - origin.y) * RES]; };
       for (const f of drawn) {
-        sctx.setTransform(1, 0, 0, 1, 0, 0);
-        sctx.filter = 'none';
-        sctx.clearRect(0, 0, scratch.width, scratch.height);
-        const blur = blurPx(f, ppu) * RES;
-        if (blur && 'filter' in sctx) sctx.filter = `blur(${blur.toFixed(1)}px)`;
         // the cloudy texture, fixed to the map (screen-sized, whatever the canvas resolution)
         const tile = textureTile(f.color);
         let fill = f.color;
@@ -231,42 +256,40 @@ const FogLayer = (() => {
           fill = sctx.createPattern(tile, 'repeat');
           if (fill.setTransform && typeof DOMMatrix !== 'undefined') fill.setTransform(new DOMMatrix([RES, 0, 0, RES, -origin.x * RES, -origin.y * RES]));
         }
-        const puffs = f.edge === 'cloud' ? fogPuffs(f) : [];
-        // the fog's shape, filled: its areas, then (cloud edge) the puffs on their own: in one
-        // path with an area drawn the other way round, their overlap would cancel out and
-        // leave gaps along the border
-        const shape = (c) => {
+        const trace = (c, ring) => {
           c.beginPath();
-          for (const ring of f.areas) {
-            ring.forEach((p, i) => { const [x, y] = at(p); i ? c.lineTo(x, y) : c.moveTo(x, y); });
-            c.closePath();
-          }
-          c.fill('nonzero');
-          if (!puffs.length) return;
-          c.beginPath();
-          for (const q of puffs) {
-            const [x, y] = at(q.center), r = q.r * ppu * RES;
-            c.moveTo(x + r, y);
-            c.arc(x, y, r, 0, Math.PI * 2);
-          }
-          c.fill('nonzero');
+          ring.forEach((p, i) => { const [x, y] = at(p); i ? c.lineTo(x, y) : c.moveTo(x, y); });
+          c.closePath();
         };
-        sctx.fillStyle = fill;
-        shape(sctx);
-        if (fogFade(f)) fadeIn(scratch, fogFade(f) * ppu * RES, shape);   // before a dashed border, which stays crisp
-        if (f.edge === 'dashed') {
-          sctx.filter = 'none';
-          sctx.beginPath();
-          for (const ring of f.areas) {
-            ring.forEach((p, i) => { const [x, y] = at(p); i ? sctx.lineTo(x, y) : sctx.moveTo(x, y); });
-            sctx.closePath();
+        // 1. The fog's whole shape, solid and textured, with no blur: each area filled on its
+        //    own (overlapping areas join up whichever way round they were drawn; in one path, an
+        //    overlap between areas drawn in opposite directions would cancel out and leave a gap),
+        //    then (cloud edge) the puffs
+        shc.setTransform(1, 0, 0, 1, 0, 0);
+        shc.clearRect(0, 0, shapeCanvas.width, shapeCanvas.height);
+        shc.fillStyle = fill;
+        for (const ring of f.areas) { trace(shc, ring); shc.fill(); }
+        if (f.edge === 'cloud') {
+          shc.beginPath();
+          for (const q of fogPuffs(f)) {
+            const [x, y] = at(q.center), r = q.r * ppu * RES;
+            shc.moveTo(x + r, y);
+            shc.arc(x, y, r, 0, Math.PI * 2);
           }
-          sctx.strokeStyle = darker(f.color);
-          sctx.lineWidth = 2 * RES;
-          sctx.setLineDash([6 * RES, 5 * RES]);
-          sctx.stroke();
-          sctx.setLineDash([]);
+          shc.fill('nonzero');
         }
+        // 2. Blurred (cloud or soft edge) as one picture, so areas that meet have no seam
+        sctx.setTransform(1, 0, 0, 1, 0, 0);
+        sctx.filter = 'none';
+        sctx.clearRect(0, 0, scratch.width, scratch.height);
+        const blur = blurPx(f, ppu) * RES;
+        if (blur && 'filter' in sctx) sctx.filter = `blur(${blur.toFixed(1)}px)`;
+        sctx.drawImage(shapeCanvas, 0, 0);
+        sctx.filter = 'none';
+        // 3. Faded in from the edge of the whole shape (before a dashed border, which stays crisp)
+        if (fogFade(f)) fadeIn(scratch, fogFade(f) * ppu * RES, shapeCanvas);
+        // 4. Dashed edge: only the outside border, not where one area runs into another
+        if (f.edge === 'dashed') dashedBorder(sctx, f.areas, trace, darker(f.color), RES);
         ctx.globalAlpha = state.dm ? Math.min(DM_OPACITY, fogOpacity(f)) : fogOpacity(f);
         ctx.drawImage(scratch, 0, 0);
       }
@@ -287,7 +310,7 @@ const FogLayer = (() => {
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
       const cw = Math.max(1, Math.round(w * RES)), ch = Math.max(1, Math.round(h * RES));
-      if (canvas.width !== cw || canvas.height !== ch) { canvas.width = scratch.width = cw; canvas.height = scratch.height = ch; }
+      if (canvas.width !== cw || canvas.height !== ch) { canvas.width = scratch.width = shapeCanvas.width = cw; canvas.height = scratch.height = shapeCanvas.height = ch; }
       paint();
     }
 
@@ -456,5 +479,5 @@ const FogLayer = (() => {
   // isn't also a click on the place underneath or on empty map
   const click = (latlng) => (clickHandler ? clickHandler(latlng) : false);
 
-  return { add, draw, click, activeFogs, fogs: () => drawn.slice(), blurPx, darker, textureTile, fadeIn };
+  return { add, draw, click, activeFogs, fogs: () => drawn.slice(), blurPx, darker, textureTile, fadeIn, dashedBorder };
 })();
