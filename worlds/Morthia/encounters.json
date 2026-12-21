@@ -47,6 +47,36 @@
       ],
       "description": "",
       "picture": ""
+    },
+    {
+      "id": "enc-mxwo8l7atxsw",
+      "type": "social",
+      "title": "Waystone Travel",
+      "group": "g-mxwcyl2i0jcc",
+      "location": [
+        2440.8,
+        2058.06
+      ],
+      "players": [
+        "c-mxwcmdj3di3d"
+      ],
+      "description": "",
+      "picture": ""
+    },
+    {
+      "id": "enc-mxwo9c31nkxe",
+      "type": "combat",
+      "title": "",
+      "group": "g-mxwnt3kvvxcf",
+      "location": [
+        2692.79,
+        2392
+      ],
+      "players": [
+        "c-mxwcmdj3di3d"
+      ],
+      "description": "",
+      "enemies": []
     }
   ]
 }
