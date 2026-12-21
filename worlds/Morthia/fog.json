@@ -2841,8 +2841,8 @@
       "name": "Oceans",
       "color": "#bfbfbf",
       "opacity": 0.95,
-      "edge": "cloud",
-      "size": 90,
+      "edge": "soft",
+      "size": 40,
       "areas": [
         [
           [
