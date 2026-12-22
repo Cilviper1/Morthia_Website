@@ -20,11 +20,16 @@ const FactionLayer = (() => {
   // CSS/canvas blur radius in pixels for a width in map units, given pixels per map unit.
   // The fade spans about three radii; capped so very close zooms stay quick to draw.
   const blurRadius = (units, pxPerUnit) => Math.min(150, Math.max(0.5, (units / 3) * pxPerUnit));
-  const SOFT_OPACITY = 0.3;
+  const SOFT_OPACITY = 0.3;   // how strongly a soft faction's picture shows (regions.js softFactionPicture)
 
-  // A soft faction's picture: regions.js softFactionPicture, shown at SOFT_OPACITY
+  // Leaflet only draws shapes for the area in view plus a margin, so zooming out used to
+  // leave the newly revealed edges empty until the zoom finished. A margin of 1.5 views on
+  // every side covers zooming out two levels at once. One renderer per layer (pane).
+  const PADDING = 1.5;
+  const renderers = {};
+  const rendererFor = (pane) => (renderers[pane] = renderers[pane] || (L.svg ? L.svg({ pane, padding: PADDING }) : undefined));
 
-  // How a dashed faction's areas are drawn (soft ones are pictures: factionPicture)
+  // How a dashed faction's areas are drawn (soft ones are pictures)
   const dashedStyle = (f) => ({ pane: 'factions', color: f.color, weight: 2, opacity: 0.9, dashArray: '6 5', fillColor: f.color, fillOpacity: 0.25 });
 
   async function add(map, region, world) {
