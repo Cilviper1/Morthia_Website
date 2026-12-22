@@ -113,6 +113,7 @@ const PartyLayer = (() => {
   // above the party button, and all the rest in a list going down below it.
   // They stay out while the pointer is on them or the party button, with a moment's grace to
   // cross the gaps between, and after a click, so another group can be picked straight away.
+  // Moving onto another of the map's buttons puts them away at once.
   // They sit beside the map's buttons, in line with the party button's own label, where the
   // neighbouring buttons' labels show too, so they wait a moment before opening: passing over
   // on the way to another button doesn't set them off.
@@ -186,6 +187,12 @@ const PartyLayer = (() => {
     const mouse = (e) => e.pointerType === 'mouse' || e.pointerType === 'pen';
     box.addEventListener('pointerenter', (e) => { if (mouse(e)) { hovered = true; open(true, 110); } });
     box.addEventListener('pointerleave', (e) => { if (mouse(e)) { hovered = false; open(false, 220); } });
+    // onto another of the map's buttons: away at once, no grace, so its own label isn't kept waiting
+    document.addEventListener('pointerover', (e) => {
+      if (!mouse(e) || !box.classList.contains('picking')) return;
+      const control = e.target.closest && e.target.closest('.leaflet-control');
+      if (control && control !== box) open(false);
+    });
     // touch: a tap on the party button brings them out, a tap anywhere else puts them away
     document.addEventListener('pointerdown', (e) => { if (!mouse(e)) open(box.contains(e.target)); }, true);
     // keyboard: out while the focus is on the party button or one of them; Esc puts them away
