@@ -68,7 +68,9 @@ still work: the small pages in `Morthia/` and `Askeris/` forward to the pages ab
 - **The party** (flag): each group's marker and its trail. The trail starts at a ring
   in its colour. Click a group to see its members (portrait, name, race, classes and
   levels, description, character sheet link); click a portrait to see it larger. The
-  button flies to the groups, then hides them, then shows them again.
+  button flies to the groups, zoomed in as far as keeps them all on screen; then it hides
+  them, then shows them again. With more than one group, hovering it (or tapping it, or
+  reaching it with Tab) flies out a button for each, to go to just that one.
 - **Encounters** (crossed swords, under the party's flag): every encounter in the order it
   happened, numbered from 1, with a filter by group. A group's history includes the
   encounters of groups that rejoined it. Numbered markers show where each happened while
@@ -360,6 +362,8 @@ with a notice.
 - **`search.js`**: `MapSearch.add(map, places, openPlace)`.
 - **`party.js`**: `PartyLayer.add(map, region, { showInSidebar, openPicture })`,
   `PartyLayer.hidden()`, `PartyLayer.groups()`, `PartyLayer.characters()`.
+  - `fitAll()`: the closest view with every group on screen;
+  - `groupPicks(box, button, groups, go)`: the button's fly-outs, one per group.
 - **`encounters.js`**: `EncounterLog.add(map, region, { showInSidebar, onSidebarLeave,
   openPicture, openPhoto, linkLore })`, called once the party has loaded.
   - `openList()`: the list and its group filter;

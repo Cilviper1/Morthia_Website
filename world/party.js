@@ -4,9 +4,13 @@
 // Clicking a group opens its members in the side panel: portrait, name, race, class(es)
 // and level, a short description and a link to their character sheet.
 // The Party button (flag icon, with the other buttons on the left):
-//   groups shown, not all in view   -> fly to them (one group: centred on it)
-//   groups shown and all in view    -> hide them (markers and trails)
-//   groups hidden                   -> show them again and fly to them
+//   groups shown, not framed   -> fly to them, zoomed in as far as keeps every group on screen
+//                                 (one group: centred on it, close up)
+//   groups shown and framed    -> hide them (markers and trails)
+//   groups hidden              -> show them again and fly to them
+// With more than one group, hovering it (or reaching it with the keyboard, or a tap) flies out
+// a button per group, above and below it, each joined to it by a line in that group's trail
+// colour: click one to go to just that group (see "One group at a time").
 // Used by renderMap.js: PartyLayer.add(map, region, { showInSidebar, openPicture }). PartyLayer.hidden()
 // and PartyLayer.groups() tell save-view.js what to draw in a saved picture; groups() and
 // characters() also give encounters.js the groups and who's who.
@@ -104,6 +108,83 @@ const PartyLayer = (() => {
     return [title, intro, list];
   }
 
+  // ---------- One group at a time ----------
+  // The fly-out buttons, one per group (a flag and the group's name), in name order: the first
+  // half above the party button (as many as fit under the top of the map), the rest below.
+  // They stay out while the pointer is on them or the party button, with a moment's grace to
+  // cross the gaps between, and after a click, so another group can be picked straight away.
+  // They cover part of the neighbouring buttons while they're out, so they wait a moment
+  // before opening: passing over on the way to another button doesn't set them off.
+  const PICK = 34, GAP = 5, SHIFT = 12;   // a button's height, the space between, how far right (px; style.css .party-picks)
+  function groupPicks(box, button, list, go) {
+    const sorted = list.slice().sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
+    const picks = h('div', 'party-picks');
+    picks.setAttribute('role', 'group');
+    picks.setAttribute('aria-label', 'Go to one group');
+    const items = sorted.map((g) => {
+      const b = h('button', 'party-pick');
+      b.type = 'button';
+      b.setAttribute('aria-label', `Go to ${g.label}`);
+      const flag = h('span', 'party-pick-flag');
+      flag.append(icon('flag'));
+      b.append(flag, h('span', 'party-pick-name', g.label));
+      b.addEventListener('click', () => go(g));
+      return b;
+    });
+    const space = h('span', 'party-picks-space');   // where the party button is
+    const NS = 'http://www.w3.org/2000/svg';
+    const lines = document.createElementNS(NS, 'svg');
+    lines.setAttribute('class', 'party-pick-lines');
+    lines.setAttribute('aria-hidden', 'true');
+    box.append(picks, lines);
+
+    function arrange() {
+      const fit = Math.max(0, Math.floor((box.offsetTop - 2) / (PICK + GAP)));
+      const above = Math.min(Math.floor(items.length / 2), fit);
+      picks.replaceChildren(...items.slice(0, above), space, ...items.slice(above));
+      picks.style.top = `${-above * (PICK + GAP)}px`;
+      lines.replaceChildren();
+      items.forEach((b, i) => {
+        // steps from the party button: -1 is just above it, 1 just below, and so on
+        const step = i < above ? i - above : i - above + 1;
+        b.style.setProperty('--from', `${-step * (PICK + GAP)}px`);   // they slide out from the party button
+        // a short line across the gap to the button before it (the party button, for the nearest)
+        const dir = Math.sign(step), mid = PICK / 2;
+        const x0 = Math.abs(step) === 1 ? mid : mid + SHIFT, x1 = mid + SHIFT;
+        const y0 = mid + (step - dir) * (PICK + GAP), y1 = mid + step * (PICK + GAP);
+        const part = (t) => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t];
+        const [ax, ay] = part((mid - 2) / (PICK + GAP)), [bx, by] = part((mid + GAP + 5) / (PICK + GAP));
+        const line = document.createElementNS(NS, 'line');
+        for (const [k, v] of Object.entries({ x1: ax, y1: ay, x2: bx, y2: by, stroke: sorted[i].color })) line.setAttribute(k, v);
+        lines.append(line);
+      });
+    }
+
+    let timer = 0, hovered = false;
+    function open(on, wait = 0) {
+      clearTimeout(timer);
+      if (on === box.classList.contains('picking')) return;
+      const apply = () => { if (on) arrange(); box.classList.toggle('picking', on); };
+      if (wait) timer = setTimeout(apply, wait); else apply();
+    }
+    const mouse = (e) => e.pointerType === 'mouse' || e.pointerType === 'pen';
+    box.addEventListener('pointerenter', (e) => { if (mouse(e)) { hovered = true; open(true, 110); } });
+    box.addEventListener('pointerleave', (e) => { if (mouse(e)) { hovered = false; open(false, 220); } });
+    // touch: a tap on the party button brings them out, a tap anywhere else puts them away
+    document.addEventListener('pointerdown', (e) => { if (!mouse(e)) open(box.contains(e.target)); }, true);
+    // keyboard: out while the focus is on the party button or one of them; Esc puts them away
+    let quiet = false;
+    box.addEventListener('focusin', (e) => { if (!quiet && e.target.matches(':focus-visible')) open(true); });
+    box.addEventListener('focusout', (e) => { if (!hovered && !box.contains(e.relatedTarget)) open(false); });
+    box.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !box.classList.contains('picking')) return;
+      e.stopPropagation();
+      if (picks.contains(document.activeElement)) { quiet = true; button.focus(); quiet = false; }
+      open(false);
+    });
+    arrange();
+  }
+
   async function add(map, region, { showInSidebar, openPicture: showPicture } = {}) {
     openPicture = showPicture || null;
     let saved = null;
@@ -150,18 +231,36 @@ const PartyLayer = (() => {
     iconLabel(button, 'flag');   // icon only (the welcome page explains it); its label flows out on hover
     button.setAttribute('aria-label', 'Party');
     const box = document.createElement('div');
-    box.className = 'leaflet-bar measure-control';
+    box.className = 'leaflet-bar measure-control party-control';
     box.append(button);
     const labelCtl = hoverLabel(button, '', 'right', box);
 
-    // In view: one group in the middle of the map (within a few pixels); several all on screen
-    function inView() {
+    // The closest view with every group on screen: { center, zoom }. Room is kept round the
+    // edges for the markers' names and the map's buttons. The zoom is exact, not rounded down
+    // to one of the map's zoom steps, so they fill as much of the screen as they can.
+    function fitAll() {
+      const size = map.getSize();
+      const room = (px, side) => Math.min(px, side * 0.25);   // small screens: less
+      const left = room(110, size.x), right = room(90, size.x), top = room(70, size.y), bottom = room(40, size.y);
+      const pts = onMap.map((g) => map.project(g.location, 0));
+      const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+      const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+      const scale = Math.min((size.x - left - right) / Math.max(maxX - minX, 1e-6), (size.y - top - bottom) / Math.max(maxY - minY, 1e-6));
+      const zoom = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), map.getScaleZoom(scale, 0)));
+      const px = map.getZoomScale(zoom, 0);   // screen pixels per pixel at zoom 0
+      const center = L.point((minX + maxX) / 2 + (right - left) / 2 / px, (minY + maxY) / 2 + (bottom - top) / 2 / px);
+      return { center: map.unproject(center, 0), zoom };
+    }
+    // Framed: what "Go to Party" would show is already on screen. One group: in the middle
+    // (within a few pixels), close up. Several: all on screen, zoomed in at least that far.
+    const ONE_ZOOM = 0;   // the map picture at its real size
+    function framed() {
       const size = map.getSize();
       if (onMap.length === 1) {
         const at = map.latLngToContainerPoint(onMap[0].location);
-        return Math.hypot(at.x - size.x / 2, at.y - size.y / 2) <= 6;
+        return Math.hypot(at.x - size.x / 2, at.y - size.y / 2) <= 6 && map.getZoom() >= ONE_ZOOM - 0.02;
       }
-      return onMap.every((g) => {
+      return map.getZoom() >= fitAll().zoom - 0.02 && onMap.every((g) => {
         const at = map.latLngToContainerPoint(g.location);
         return at.x >= 20 && at.y >= 20 && at.x <= size.x - 20 && at.y <= size.y - 20;
       });
@@ -176,22 +275,23 @@ const PartyLayer = (() => {
       button.classList.toggle('is-off', hidden);
       button.setAttribute('aria-pressed', String(!hidden));
       // the label beside the button says what a click does next
-      labelCtl.set(hidden ? 'Show Party' : inView() ? 'Hide Party' : 'Go to Party');
+      labelCtl.set(hidden ? 'Show Party' : framed() ? 'Hide Party' : 'Go to Party');
     }
     // Glide over to them (a smooth fly, not a jump)
+    const goToOne = (g) => map.flyTo(g.location, Math.max(map.getZoom(), ONE_ZOOM), { duration: 1 });
     function goTo() {
-      if (onMap.length === 1) {
-        map.flyTo(onMap[0].location, Math.max(map.getZoom(), -1), { duration: 1 });
-      } else {
-        map.flyToBounds(L.latLngBounds(onMap.map((g) => g.location)), { padding: [80, 80], maxZoom: -1, duration: 1 });
-      }
+      if (onMap.length === 1) { goToOne(onMap[0]); return; }
+      const to = fitAll();
+      map.flyTo(to.center, to.zoom, { duration: 1 });
     }
     button.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (hidden) { setShown(true); goTo(); } else if (inView()) setShown(false); else goTo();
+      if (hidden) { setShown(true); goTo(); } else if (framed()) setShown(false); else goTo();
     });
     map.on('moveend zoomend resize', describe);
-    ['dblclick', 'mousedown', 'pointerdown'].forEach((t) => button.addEventListener(t, (e) => e.stopPropagation()));
+    // presses on the button and its fly-outs aren't presses on the map
+    ['click', 'dblclick', 'mousedown', 'pointerdown', 'touchstart'].forEach((t) => box.addEventListener(t, (e) => e.stopPropagation()));
+    if (onMap.length > 1) groupPicks(box, button, onMap, (g) => { if (hidden) setShown(true); goToOne(g); });
     const Control = L.Control.extend({ options: { position: 'topleft' }, onAdd: () => box });
     map.addControl(new Control());
     describe();
