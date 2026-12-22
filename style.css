@@ -953,7 +953,7 @@ a.lore-link:hover { color: #ffd166; text-decoration-style: solid; }
   border-radius: var(--radius);
   box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
 }
-.party-pick-flag { flex: none; display: flex; align-items: center; justify-content: center; width: 34px; }
+.party-pick-flag { flex: none; display: flex; align-items: center; justify-content: center; width: 34px; clip-path: inset(0 -6px); }   /* no shadow above or below: it would grey the lines */
 .party-pick-flag .icon { width: 18px; height: 18px; vertical-align: 0; }
 .party-pick-name {
   flex: 1;
@@ -988,7 +988,8 @@ a.lore-link:hover { color: #ffd166; text-decoration-style: solid; }
   transform-origin: 17px 17px;   /* the middle of the party button */
   transition: transform var(--picks), opacity var(--picks);
 }
-.party-pick-lines line { stroke: #23375e; stroke-width: 3; stroke-linecap: round; }   /* the same for every group */
+.party-pick-lines .core { stroke: #23375e; stroke-width: 3; }   /* the same for every group */
+.party-pick-lines .edge { stroke: #ffffff; stroke-width: 5; }   /* 1px of it shows on each side */
 .party-control.picking .party-pick-lines { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .party-pick, .party-pick-name, .party-pick-lines, .party-control.has-picks > .map-btn-label { transition: opacity 120ms ease; transform: none; }

@@ -156,12 +156,16 @@ const PartyLayer = (() => {
         // a short line across the gap to the button before it (the party button, for the nearest)
         const dir = Math.sign(step), mid = PICK / 2;
         const x0 = Math.abs(step) === 1 ? mid : mid + SHIFT, x1 = mid + SHIFT;
+        const half = x0 === x1 ? 0.5 : 0;   // a straight one: on whole pixels, so its 1px borders stay crisp
         const y0 = mid + (step - dir) * (PICK + GAP), y1 = mid + step * (PICK + GAP);
         const part = (t) => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t];
         const [ax, ay] = part((mid - 3) / (PICK + GAP)), [bx, by] = part((mid + GAP + 3) / (PICK + GAP));   // both ends tucked under the buttons
-        const line = document.createElementNS(NS, 'line');
-        for (const [k, v] of Object.entries({ x1: ax, y1: ay, x2: bx, y2: by })) line.setAttribute(k, v);
-        lines.append(line);
+        // drawn twice: a wider white one, then the line itself on top, leaving a white border down each side
+        for (const cls of ['edge', 'core']) {
+          const line = document.createElementNS(NS, 'line');
+          for (const [k, v] of Object.entries({ class: cls, x1: ax - half, y1: ay, x2: bx - half, y2: by })) line.setAttribute(k, v);
+          lines.append(line);
+        }
       });
       void picks.offsetWidth;   // settle in the closed position first, so the opening animates from it
     }
