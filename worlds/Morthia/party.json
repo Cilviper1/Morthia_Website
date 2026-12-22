@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21",
+  "updated": "2026-12-22",
   "groups": [
     {
       "id": "g-mxwcyl2i0jcc",
@@ -416,6 +416,50 @@
       ],
       "partyName": "Example Party",
       "nameFrom": "solo"
+    },
+    {
+      "id": "g-mxz9hlfc1bvw",
+      "label": "test a",
+      "color": "#7ee0a8",
+      "location": [
+        2983,
+        2226
+      ],
+      "route": [
+        [
+          2692.79,
+          2392
+        ],
+        [
+          2662,
+          2306
+        ],
+        [
+          2700,
+          2248
+        ],
+        [
+          2768,
+          2203
+        ],
+        [
+          2824,
+          2199
+        ],
+        [
+          2885,
+          2210
+        ],
+        [
+          2932,
+          2214
+        ]
+      ],
+      "members": [
+        "c-mxz9h1og4xh0"
+      ],
+      "partyName": "Example Party",
+      "nameFrom": "solo"
     }
   ],
   "characters": [
@@ -450,6 +494,15 @@
       "description": "",
       "link": "https://www.dndbeyond.com/characters/124734591",
       "portrait": "party/c-mxwcmdj3di3d.webp"
+    },
+    {
+      "id": "c-mxz9h1og4xh0",
+      "name": "test a",
+      "race": "",
+      "classes": [],
+      "description": "",
+      "link": "",
+      "portrait": ""
     }
   ]
 }
