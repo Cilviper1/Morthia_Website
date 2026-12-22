@@ -6,8 +6,8 @@
       "color": "#c9c9c9",
       "opacity": 1,
       "edge": "soft",
-      "size": 80,
-      "fade": 30,
+      "size": 110,
+      "fade": 80,
       "areas": [
         [
           [
@@ -314,7 +314,7 @@
       "opacity": 1,
       "edge": "cloud",
       "size": 120,
-      "fade": 130,
+      "fade": 120,
       "areas": [
         [
           [
@@ -925,8 +925,8 @@
       "color": "#bfbfbf",
       "opacity": 0.95,
       "edge": "cloud",
-      "size": 130,
-      "fade": 60,
+      "size": 120,
+      "fade": 70,
       "areas": [
         [
           [
@@ -1024,9 +1024,10 @@
       "id": "fog-mxxtrypshiqr",
       "name": "Nightgrove",
       "color": "#bfbfbf",
-      "opacity": 0.9,
+      "opacity": 0.95,
       "edge": "cloud",
-      "size": 80,
+      "size": 130,
+      "fade": 60,
       "areas": [
         [
           [
@@ -1474,7 +1475,8 @@
       "color": "#bfbfbf",
       "opacity": 0.9,
       "edge": "cloud",
-      "size": 80,
+      "size": 110,
+      "fade": 60,
       "areas": [
         [
           [
@@ -1674,7 +1676,8 @@
       "color": "#bfbfbf",
       "opacity": 0.95,
       "edge": "cloud",
-      "size": 80,
+      "size": 130,
+      "fade": 90,
       "areas": [
         [
           [
@@ -1870,7 +1873,8 @@
       "color": "#bfbfbf",
       "opacity": 0.95,
       "edge": "cloud",
-      "size": 80,
+      "size": 120,
+      "fade": 90,
       "areas": [
         [
           [
@@ -2642,7 +2646,8 @@
       "color": "#bfbfbf",
       "opacity": 0.9,
       "edge": "cloud",
-      "size": 80,
+      "size": 140,
+      "fade": 80,
       "areas": [
         [
           [
@@ -2842,7 +2847,8 @@
       "color": "#bfbfbf",
       "opacity": 0.95,
       "edge": "soft",
-      "size": 40,
+      "size": 70,
+      "fade": 120,
       "areas": [
         [
           [
