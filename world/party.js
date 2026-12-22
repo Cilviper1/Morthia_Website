@@ -114,6 +114,8 @@ const PartyLayer = (() => {
   // They stay out while the pointer is on them or the party button, with a moment's grace to
   // cross the gaps between, and after a click, so another group can be picked straight away.
   // Moving onto another of the map's buttons puts them away at once.
+  // With one group there are no fly-outs (an empty list), but the party button's own label
+  // comes and goes the same way, so the pointer can reach it and click it.
   // They sit beside the map's buttons, in line with the party button's own label, where the
   // neighbouring buttons' labels show too, so they wait a moment before opening: passing over
   // on the way to another button doesn't set them off.
@@ -185,7 +187,7 @@ const PartyLayer = (() => {
       if (wait) timer = setTimeout(apply, wait); else apply();
     }
     const mouse = (e) => e.pointerType === 'mouse' || e.pointerType === 'pen';
-    box.addEventListener('pointerenter', (e) => { if (mouse(e)) { hovered = true; open(true, 110); } });
+    box.addEventListener('pointerenter', (e) => { if (mouse(e)) { hovered = true; open(true, items.length ? 110 : 0); } });
     box.addEventListener('pointerleave', (e) => { if (mouse(e)) { hovered = false; open(false, 220); } });
     // onto another of the map's buttons: away at once, no grace, so its own label isn't kept waiting
     document.addEventListener('pointerover', (e) => {
@@ -307,14 +309,14 @@ const PartyLayer = (() => {
       const to = fitAll();
       map.flyTo(to.center, to.zoom, { duration: 1 });
     }
-    button.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (hidden) { setShown(true); goTo(); } else if (framed()) setShown(false); else goTo();
-    });
+    const press = () => { if (hidden) { setShown(true); goTo(); } else if (framed()) setShown(false); else goTo(); };
+    button.addEventListener('click', press);
+    // its label ("Go to Party") is part of the button: a click on it does the same
+    box.querySelector('.map-btn-label').addEventListener('click', press);
     map.on('moveend zoomend resize', describe);
     // presses on the button and its fly-outs aren't presses on the map
     ['click', 'dblclick', 'mousedown', 'pointerdown', 'touchstart'].forEach((t) => box.addEventListener(t, (e) => e.stopPropagation()));
-    if (onMap.length > 1) groupPicks(box, button, onMap, (g) => { if (hidden) setShown(true); goToOne(g); });
+    groupPicks(box, button, onMap.length > 1 ? onMap : [], (g) => { if (hidden) setShown(true); goToOne(g); });
     const Control = L.Control.extend({ options: { position: 'topleft' }, onAdd: () => box });
     map.addControl(new Control());
     describe();
