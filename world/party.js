@@ -9,8 +9,8 @@
 //   groups shown and framed    -> hide them (markers and trails)
 //   groups hidden              -> show them again and fly to them
 // With more than one group, hovering it (or reaching it with the keyboard, or a tap) flies out
-// a button per group, above and below it, each joined to it by a line in that group's trail
-// colour: click one to go to just that group (see "One group at a time").
+// a button per group, above and below it, joined up by short lines behind them: click one to
+// go to just that group (see "One group at a time").
 // Used by renderMap.js: PartyLayer.add(map, region, { showInSidebar, openPicture }). PartyLayer.hidden()
 // and PartyLayer.groups() tell save-view.js what to draw in a saved picture; groups() and
 // characters() also give encounters.js the groups and who's who.
@@ -158,9 +158,9 @@ const PartyLayer = (() => {
         const x0 = Math.abs(step) === 1 ? mid : mid + SHIFT, x1 = mid + SHIFT;
         const y0 = mid + (step - dir) * (PICK + GAP), y1 = mid + step * (PICK + GAP);
         const part = (t) => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t];
-        const [ax, ay] = part((mid - 2) / (PICK + GAP)), [bx, by] = part((mid + GAP + 5) / (PICK + GAP));
+        const [ax, ay] = part((mid - 3) / (PICK + GAP)), [bx, by] = part((mid + GAP + 3) / (PICK + GAP));   // both ends tucked under the buttons
         const line = document.createElementNS(NS, 'line');
-        for (const [k, v] of Object.entries({ x1: ax, y1: ay, x2: bx, y2: by, stroke: sorted[i].color })) line.setAttribute(k, v);
+        for (const [k, v] of Object.entries({ x1: ax, y1: ay, x2: bx, y2: by })) line.setAttribute(k, v);
         lines.append(line);
       });
       void picks.offsetWidth;   // settle in the closed position first, so the opening animates from it
