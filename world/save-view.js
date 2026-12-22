@@ -50,7 +50,8 @@ const SaveView = (() => {
     // Background, then the map art where it sits on screen
     ctx.fillStyle = getComputedStyle(map.getContainer()).backgroundColor || '#4f7377';
     ctx.fillRect(0, 0, size.x, size.y);
-    const onPage = map.getContainer().querySelector('img.leaflet-image-layer');
+    // the full map picture (the page may only have loaded a lighter size so far: regions.js)
+    const onPage = map.mapPicture ? map.mapPicture.full() : map.getContainer().querySelector('img.leaflet-image-layer');
     const art = onPage && onPage.complete && onPage.naturalWidth ? onPage : await loadImage(region.image);
     const a = pt([region.height, 0]), b = pt([0, region.width]);   // top-left, bottom-right
     ctx.drawImage(art, a.x, a.y, b.x - a.x, b.y - a.y);

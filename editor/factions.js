@@ -29,11 +29,11 @@ var FactionTool = (() => {
 
   const group = L.featureGroup ? L.featureGroup() : L.layerGroup();
   // Drawn just above the map picture and the place shapes (Leaflet's overlay pane, z-index 400);
-  // they take no clicks, so places stay clickable. Each soft-edged faction gets a layer (pane)
-  // of its own, blurred as a whole, the same way as on the world map (world/factions.js).
+  // they take no clicks, so places stay clickable. A soft-edged faction is drawn once into a
+  // picture that moves with the map (regions.js softFactionPicture and pictureLayer), the same
+  // way as on the world map (world/factions.js); an area hovered in the list is outlined.
   const DEFAULT_BLUR = 60;   // map units
   const blurWidth = (f) => Math.min(2000, Math.max(5, Number(f.blur) || DEFAULT_BLUR));
-  const blurRadius = (units) => Math.min(150, Math.max(0.5, (units / 3) * Math.pow(2, map.getZoom())));
   function pane(name) {
     if (!map.createPane) return null;
     let p = map.getPane(name);
@@ -44,19 +44,13 @@ var FactionTool = (() => {
     }
     return p;
   }
+  pane('factions-soft');
   pane('factions');
+  const softPictures = pictureLayer(map, { pane: 'factions-soft' });
   // Draw a wide margin around the view (1.5 views each side), so zooming out doesn't leave
   // the edges empty until the zoom ends (as on the world map). One renderer per layer (pane).
   const renderers = {};
   const rendererFor = (name) => (renderers[name] = renderers[name] || (L.svg ? L.svg({ pane: name, padding: 1.5 }) : undefined));
-  function reblur() {
-    for (const f of factions) {
-      if (f.edge !== 'soft') continue;
-      const p = pane(`faction-soft-${f.id}`);
-      if (p) p.style.filter = `blur(${blurRadius(blurWidth(f)).toFixed(1)}px)`;
-    }
-  }
-  map.on('zoomend', reblur);
   // How far a width in map units is on the ground, if the map has a scale
   function ground(units) {
     const sc = REGION.scale;
@@ -81,21 +75,28 @@ var FactionTool = (() => {
   // ---------- Map ----------
 
   function drawMap() {
-    reblur();
     group.clearLayers();
     preview.forEach((l) => map.removeLayer(l));
     preview = [];
-    if (!onTab) { if (map.hasLayer && map.hasLayer(group)) map.removeLayer(group); return; }
+    if (!onTab) { softPictures.set([]); if (map.hasLayer && map.hasLayer(group)) map.removeLayer(group); return; }
     if (!map.hasLayer || !map.hasLayer(group)) group.addTo(map);
+    // soft factions: their pictures (stronger for the one selected)
+    softPictures.set(factions.filter((f) => f.edge === 'soft' && f.areas.length).map((f) => ({
+      id: f.id, look: softFactionLook(f, blurWidth(f)), opacity: f.id === selected ? 0.32 : 0.18,
+      build: (s) => softFactionPicture(f, blurWidth(f), s),
+    })));
     for (const f of factions) {
       const on = f.id === selected;
       f.areas.forEach((area, i) => {
         const lit = highlight && highlight.id === f.id && highlight.area === i;
-        const look = f.edge === 'soft'
-          ? { pane: `faction-soft-${f.id}`, stroke: false }
-          : { pane: 'factions', weight: lit ? 4 : on ? 3 : 2, opacity: 0.95, dashArray: f.hidden ? '3 6' : '6 5' };
+        if (f.edge === 'soft') {
+          // a soft faction's area hovered in the list: outlined (its fill is the blurred picture)
+          if (lit) group.addLayer(L.polygon(area, { pane: 'factions', renderer: rendererFor('factions'), interactive: false, color: f.color, weight: 3, opacity: 0.95, fillColor: f.color, fillOpacity: 0.2 }));
+          return;
+        }
         group.addLayer(L.polygon(area, {
-          ...look, renderer: rendererFor(look.pane), interactive: false, color: f.color, fillColor: f.color,
+          pane: 'factions', renderer: rendererFor('factions'), interactive: false, color: f.color, fillColor: f.color,
+          weight: lit ? 4 : on ? 3 : 2, opacity: 0.95, dashArray: f.hidden ? '3 6' : '6 5',
           fillOpacity: lit ? 0.45 : on ? 0.32 : 0.18,
         }));
       });

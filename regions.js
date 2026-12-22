@@ -4,6 +4,7 @@
 // Manage regions page (manage/), which rewrites only the block between the
 // BEGIN and END lines below. That block must stay plain JSON.
 //   image / thumb   file names in the region's folder (the map, and the landing-page picture)
+//   small / medium  optional: the map at 2048 and 4096 pixels wide, shown when zoomed out (addMapPicture)
 //   height / width  the map's coordinate size; place shapes are drawn in it
 //   scale           optional: { distance, unit: "miles" | "km", mapUnits } - "distance" is
 //                   mapUnits apart on the map. Set from the editor's "Map scale" button.
@@ -18,6 +19,8 @@ const REGION_DATA = {
     "Morthia": {
       "image": "Morthia-Web-Official.jpg",
       "thumb": "Morthia-thumb.webp",
+      "small": "Morthia-small.webp",
+      "medium": "Morthia-medium.webp",
       "height": 6144,
       "width": 8192,
       "scale": {
@@ -29,6 +32,8 @@ const REGION_DATA = {
     "Askeris": {
       "image": "Askeris-main.jpg",
       "thumb": "Askeris-thumb.webp",
+      "small": "Askeris-small.webp",
+      "medium": "Askeris-medium.webp",
       "height": 6144,
       "width": 8192,
       "scale": {
@@ -51,6 +56,8 @@ for (const [key, r] of Object.entries(REGION_DATA.regions)) {
     folder,
     image: folder + encodeURIComponent(r.image),
     thumb: folder + encodeURIComponent(r.thumb),
+    small: r.small ? folder + encodeURIComponent(r.small) : null,
+    medium: r.medium ? folder + encodeURIComponent(r.medium) : null,
     height: r.height,
     width: r.width,
     scale: r.scale || null,
@@ -440,6 +447,230 @@ function fillIcons(root = document) {
 if (typeof document !== 'undefined') {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => fillIcons());
   else fillIcons();
+}
+
+// ---------- Pictures drawn in the page ----------
+// Fog and soft-edged factions are drawn once into a canvas (in map units, blur and all) and
+// shown as a picture that Leaflet moves and stretches with the map art, so panning and
+// zooming never redraw them. (Blurring a layer as it moves made the browser redo the blur on
+// every frame, which made panning and zooming crawl.) Used by world/fog.js and the factions
+// (world/factions.js, editor/factions.js).
+//   pictureLayer(map, { pane, levels }) -> { set(items), remove() }: shows items, each
+//     { id, look, opacity, build(s) }: look is a string that changes whenever the picture
+//     would (not with its opacity); build(s) draws it at s pixels per map unit and returns
+//     { canvas, bounds, pixels }. Pictures come in levels of sharpness: the softest is drawn
+//     straight away (so nothing is ever missing), and sharper ones once, in quiet moments,
+//     the first time the map is zoomed in far enough to need them.
+//   Finished pictures are kept (PICTURE_CACHE_PIXELS at most, least recently used go first)
+//   and found again by level and look, so showing the same thing again draws nothing.
+const PICTURE_LEVELS = [0.125, 0.25, 0.5];   // pixels per map unit
+const PICTURE_CACHE_PIXELS = 64e6;
+const pictureCache = new Map();               // `${level}|${look}` -> { canvas, bounds, pixels }
+let pictureCachePixels = 0;
+function cachedPicture(key, make) {
+  let pic = pictureCache.get(key);
+  if (pic) { pictureCache.delete(key); pictureCache.set(key, pic); return pic; }   // most recently used last
+  pic = make();
+  pictureCache.set(key, pic);
+  pictureCachePixels += pic.pixels;
+  for (const [k, old] of pictureCache) {
+    if (pictureCachePixels <= PICTURE_CACHE_PIXELS || k === key) break;
+    pictureCache.delete(k);
+    pictureCachePixels -= old.pixels;
+  }
+  return pic;
+}
+
+// The sharpness wanted at a zoom: half a screen pixel per screen pixel (these are soft),
+// allowing for high-density screens; the softest level that's enough, else the sharpest
+function pictureLevel(zoom, levels = PICTURE_LEVELS) {
+  const dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+  const want = Math.pow(2, zoom) * dpr * 0.5;
+  return levels.find((l) => l >= want) || levels[levels.length - 1];
+}
+
+// A canvas sized to some areas (rings of [lat, lng]) plus a margin, at s pixels per map unit,
+// at most maxPixels (made softer to fit). Returns { canvas, ctx, at, trace, bounds, s }:
+// at([lat, lng]) -> [x, y] on the canvas; trace(ctx, ring) starts a path along a ring.
+function pictureCanvas(areas, margin, s, maxPixels = 8e6) {
+  let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
+  for (const ring of areas) for (const [la, ln] of ring) {
+    if (la < minLat) minLat = la; if (la > maxLat) maxLat = la;
+    if (ln < minLng) minLng = ln; if (ln > maxLng) maxLng = ln;
+  }
+  minLat -= margin; maxLat += margin; minLng -= margin; maxLng += margin;
+  const area = (maxLng - minLng) * (maxLat - minLat);
+  if (area * s * s > maxPixels) s = Math.sqrt(maxPixels / area);
+  const W = Math.max(1, Math.ceil((maxLng - minLng) * s)), H = Math.max(1, Math.ceil((maxLat - minLat) * s));
+  maxLng = minLng + W / s;   // the canvas's exact extent
+  minLat = maxLat - H / s;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const at = (p) => [(p[1] - minLng) * s, (maxLat - p[0]) * s];   // lat goes up, pixels go down
+  const trace = (c, ring) => {
+    c.beginPath();
+    ring.forEach((p, i) => { const [x, y] = at(p); i ? c.lineTo(x, y) : c.moveTo(x, y); });
+    c.closePath();
+  };
+  return { canvas, ctx: canvas.getContext('2d'), at, trace, bounds: [[minLat, minLng], [maxLat, maxLng]], s, minLng, maxLat };
+}
+
+// Leaflet's image overlay, given a canvas instead of a picture file
+let CanvasOverlay = null;
+function canvasOverlay(canvas, bounds, options) {
+  if (!CanvasOverlay) {
+    CanvasOverlay = L.ImageOverlay.extend({
+      _initImage() {
+        const el = (this._image = this._url);
+        L.DomUtil.addClass(el, 'leaflet-image-layer drawn-picture');
+        if (this._zoomAnimated) L.DomUtil.addClass(el, 'leaflet-zoom-animated');
+        el.onselectstart = L.Util.falseFn;
+        el.onmousemove = L.Util.falseFn;
+        if (this.options.zIndex != null) this._updateZIndex();
+      },
+    });
+  }
+  return new CanvasOverlay(canvas, bounds, options);
+}
+
+function pictureLayer(map, { pane, levels = PICTURE_LEVELS } = {}) {
+  let items = [], timer = 0, removed = false;
+  const shown = new Map();   // id -> { overlay, pic }
+  const keyOf = (item, level) => `${level}|${item.look}`;
+  function sync() {
+    if (removed) return;
+    const level = pictureLevel(map.getZoom(), levels);
+    const ids = new Set(items.map((x) => x.id));
+    for (const [id, s] of shown) if (!ids.has(id)) { map.removeLayer(s.overlay); shown.delete(id); }
+    let missing = false;
+    items.forEach((item, i) => {
+      // the sharpest picture already made, up to the level wanted (the softest, drawn now, if none)
+      const ready = levels.filter((l) => l <= level && pictureCache.has(keyOf(item, l)));
+      const best = ready.length ? ready[ready.length - 1] : levels[0];
+      if (best < level) missing = true;
+      const pic = cachedPicture(keyOf(item, best), () => item.build(best));
+      const s = shown.get(item.id);
+      if (s && s.pic === pic) { s.overlay.setOpacity(item.opacity); s.overlay.setZIndex(i + 1); return; }
+      const overlay = canvasOverlay(pic.canvas, pic.bounds, { pane, interactive: false, opacity: item.opacity, zIndex: i + 1 }).addTo(map);
+      if (s) map.removeLayer(s.overlay);   // after the new one is up: no gap
+      shown.set(item.id, { overlay, pic });
+    });
+    clearTimeout(timer);
+    if (missing) timer = setTimeout(sharpen, 150);
+  }
+  // make one missing sharper picture in a quiet moment, show it, then come back for the next
+  function sharpen() {
+    if (removed) return;
+    const go = () => {
+      if (removed) return;
+      const level = pictureLevel(map.getZoom(), levels);
+      const item = items.find((x) => !pictureCache.has(keyOf(x, level)));
+      if (!item) return;
+      cachedPicture(keyOf(item, level), () => item.build(level));
+      sync();
+    };
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 1000 }); else go();
+  }
+  map.on('zoomend', sync);
+  return {
+    set(list) { items = list; sync(); },
+    remove() {
+      removed = true;
+      clearTimeout(timer);
+      map.off('zoomend', sync);
+      for (const s of shown.values()) map.removeLayer(s.overlay);
+      shown.clear();
+    },
+  };
+}
+
+// A soft-edged faction's picture (world/factions.js, editor/factions.js) at s pixels per map
+// unit: its areas filled, then blurred as one over `width` map units (the blur radius is a
+// third of that: the fade spans about three). The areas are filled as one shape, even-odd, as
+// the map has always drawn factions: an area drawn inside another of the same faction is a hole.
+const softFactionLook = (f, width) => `faction|${JSON.stringify([f.color, width, f.areas])}`;
+function softFactionPicture(f, width, s) {
+  const shape = pictureCanvas(f.areas, width * 1.2 + 8 / s, s);
+  shape.ctx.fillStyle = f.color;
+  shape.ctx.beginPath();
+  for (const ring of f.areas) {
+    ring.forEach((p, i) => { const [x, y] = shape.at(p); i ? shape.ctx.lineTo(x, y) : shape.ctx.moveTo(x, y); });
+    shape.ctx.closePath();
+  }
+  shape.ctx.fill('evenodd');
+  const canvas = document.createElement('canvas');
+  canvas.width = shape.canvas.width;
+  canvas.height = shape.canvas.height;
+  const ctx = canvas.getContext('2d');
+  if ('filter' in ctx) ctx.filter = `blur(${Math.min(150, Math.max(0.5, (width / 3) * shape.s)).toFixed(1)}px)`;
+  ctx.drawImage(shape.canvas, 0, 0);
+  shape.canvas.width = shape.canvas.height = 0;   // let it go
+  return { canvas, bounds: shape.bounds, pixels: canvas.width * canvas.height };
+}
+
+// ---------- The map picture, in sizes ----------
+// A world's map can be a very large picture (Morthia's is 8192 x 6144, 9 MB). Showing it at full
+// size all the time makes every visitor download all of it before the map appears, and makes
+// the browser shrink 50 million pixels on every frame of a pan or zoom. So the map is shown in
+// sizes, all stretched over the same bounds (each a scaled copy of the full picture: the
+// landing-page thumb isn't used, as it can be a different, edited picture):
+//   small (2048 px, if the world has one): straight away, underneath everything
+//   medium (4096 px, if it has one): when that's sharp enough for the zoom
+//   the full picture: only once zoomed in far enough to need it (downloaded then, not before)
+// A world without small and medium copies just shows its full picture, as before.
+// A sharper size goes on top when it has loaded, and is hidden again when zoomed back out, so
+// it isn't drawn when it isn't needed. Returns { sharpest(), full() }: the sharpest picture
+// loaded so far, and the full one if it has loaded (Save image uses that).
+// Start downloading a world's first map picture straight away (e.g. while the places and the
+// fog load), so it's ready when the map is built: addMapPicture then finds it in the cache.
+function warmMapPicture(region) {
+  const url = region && (region.small || region.medium || region.image);
+  if (!url) return;
+  warmMapPicture.kept = warmMapPicture.kept || [];
+  const img = new Image();
+  img.src = url;
+  warmMapPicture.kept.push(img);   // held, so the download isn't dropped
+}
+
+function addMapPicture(map, region, bounds) {
+  const dpr = () => Math.min(2, window.devicePixelRatio || 1);
+  const sizes = [
+    ...(region.small ? [{ url: region.small, width: Math.min(2048, region.width) }] : []),   // widths until they load and say
+    ...(region.medium ? [{ url: region.medium, width: Math.min(4096, region.width) }] : []),
+    { url: region.image, width: region.width, full: true },
+  ].filter((x, i, all) => x.url && all.findIndex((y) => y.url === x.url) === i);
+  sizes.forEach((x, i) => { x.z = i + 1; });
+  function show(x) {
+    if (!x.layer) {
+      x.layer = L.imageOverlay(x.url, bounds, { zIndex: x.z }).addTo(map);
+      const el = x.layer.getElement();
+      el.style.boxSizing = 'border-box';
+      x.layer.on('load', () => {
+        x.loaded = true;
+        if (el.naturalWidth) x.width = el.naturalWidth;
+        choose();
+      });
+    }
+    x.layer.getElement().style.visibility = '';
+  }
+  // the size the zoom needs: the smallest that's sharp enough (with a little give), else the sharpest
+  function choose() {
+    const need = region.width * Math.pow(2, map.getZoom()) * dpr() * 0.9;
+    const want = sizes.find((x) => x.width >= need) || sizes[sizes.length - 1];
+    for (const x of sizes) {
+      if (x === sizes[0] || x.z <= want.z) show(x);   // the smallest always; sharper ones up to the one wanted
+      else if (x.layer) x.layer.getElement().style.visibility = 'hidden';   // not needed at this zoom
+    }
+    // a size below the one wanted, once that has loaded, isn't seen any more: hide it too
+    if (want.loaded) for (const x of sizes) if (x !== want && x.z < want.z && x.layer && x !== sizes[0]) x.layer.getElement().style.visibility = 'hidden';
+  }
+  // (once the map has a view: before that Leaflet hasn't made the pictures' elements)
+  map.whenReady(() => { map.on('zoomend resize', choose); choose(); });
+  return {
+    sharpest: () => { const ok = sizes.filter((x) => x.loaded); return ok.length ? ok[ok.length - 1].layer.getElement() : null; },
+    full: () => { const x = sizes.find((y) => y.full); return x && x.loaded ? x.layer.getElement() : null; },
+  };
 }
 
 // ---------- Keeping the map in view ----------

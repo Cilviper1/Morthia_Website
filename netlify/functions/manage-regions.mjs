@@ -88,10 +88,10 @@ function pictureFiles(name, image, thumb) {
   };
 }
 
-// A region's old map and landing pictures that its new entry no longer uses
+// A region's old map and landing pictures (and the map's lighter size) that its new entry no longer uses
 function replacedPictures(name, before, after, files) {
-  const used = new Set([after.image, after.thumb]);
-  const gone = new Set([before.image, before.thumb].filter(f => !used.has(f)).map(f => worldFolder(name) + f));
+  const used = new Set([after.image, after.thumb, after.small, after.medium].filter(Boolean));
+  const gone = new Set([before.image, before.thumb, before.small, before.medium].filter(f => f && !used.has(f)).map(f => worldFolder(name) + f));
   return files.filter(f => gone.has(f.path));
 }
 
@@ -212,6 +212,8 @@ export default async (req, context) => {
 
     const pics = pictureFiles(name, image, thumb);
     const region = { ...old, image: pics.imageName, thumb: pics.thumbName };
+    delete region.small;    // the old map's lighter sizes no longer match (the pages then show the full map)
+    delete region.medium;
     changes = [...pics.files];
     if (input.rescale === true && (image.height !== old.height || image.width !== old.width)) {
       // Stretch every place shape from the old map size to the new one: the public

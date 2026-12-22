@@ -1,7 +1,7 @@
 // DM fog on a world map: areas the DM covers so players can't see them yet
 // (worlds/<World>/fog.json, set in the editor's Fog tab; shared helpers in regions.js).
-// All fog is painted onto one canvas (see Drawing), each area filled with its colour textured
-// with noise (see Texture) and faded as a whole to its opacity:
+// Each fog is drawn once into a picture that moves and stretches with the map (see Pictures),
+// its areas filled with its colour textured with noise (see Texture), and shown at its opacity:
 //   cloud:  the area plus puffs along its border, softened a little (fogPuffs)
 //   soft:   the area blurred, like a soft-edged faction ("size" is the blur width)
 //   dashed: the area with a dashed border in a darker shade of its colour
@@ -12,7 +12,8 @@
 // red dashed line) and the players' view, e.g. to cast or share the map to players.
 // The DM can also hover one area of a fog (gold outline) and click it to turn just that area off
 // or on again, in this browser only (localStorage "fog-off:<World>", see areaKey); the published
-// fog doesn't change.
+// fog doesn't change. Where the fog isn't hiding the map (the DM's view, or an area that's off),
+// a click on a place opens it as usual; Shift+click on a fog area always toggles it.
 // Used by renderMap.js: FogLayer.add(map, fogs, { world, onChange(dmView, activeFogs) }), and
 // by the Explore page and the editor's Fog tab: FogLayer.draw(map, fogs, { dm, off }) -> { set, remove }.
 // FogLayer.activeFogs(fogs, world): the fogs with only the areas the DM hasn't turned off. FogLayer.fogs() lists
@@ -39,7 +40,7 @@ const FogLayer = (() => {
     return p;
   }
 
-  // How much a fog's layer is blurred, in screen pixels (ppu: pixels per map unit).
+  // How much a fog's picture is blurred, in pixels (ppu: pixels per map unit).
   // A cloud edge is softened a little (a twelfth of a puff); a soft edge fades over its width.
   function blurPx(f, ppu) {
     if (f.edge === 'soft') return Math.min(150, Math.max(0.5, (fogSize(f) / 3) * ppu));
@@ -53,9 +54,8 @@ const FogLayer = (() => {
   // back to 0..1, lightens and darkens the colour by up to TEXTURE_DEPTH. Multiplying
   // (rather than adding) makes the layers carve into each other: where any layer is low the
   // fog goes darker, so it gathers into billows with shadowed gaps between them.
-  // The tile wraps seamlessly and repeats in screen pixels; it's drawn once per colour and
-  // used as the fill pattern of every fog shape (and by Save image). A live SVG noise
-  // filter would look much the same but redraw on every pan.
+  // The tile wraps seamlessly and is drawn once per colour; it fills every fog picture (fixed to
+  // the map, TEXTURE_UNITS map units a tile) and Save image.
   const TILE = 512;
   const TEXTURE_DEPTH = 0.34;
   const BASE_CELLS = 16;                 // the 1x layer: 16 cells across the tile (32 px features)
@@ -199,20 +199,6 @@ const FogLayer = (() => {
     });
   }
 
-  // ---------- Drawing ----------
-  // All the fog is painted onto one canvas, at half resolution (RES: it's soft and textured,
-  // so the detail isn't missed) and covering the view plus PAD views on every side. During a
-  // zoom the browser only stretches that finished picture, like the map art, and it's
-  // repainted once the zoom or pan ends (or when a drag nears its edge). Drawing each fog as
-  // blurred, textured SVG made the browser redo the blur on every frame, which made zooming
-  // lag (and the party markers, which are cheap to move, ran ahead of the map).
-  // Each fog area is painted solid on a scratch canvas first, then laid on at its opacity, so
-  // overlapping shapes and puffs never show darker seams.
-  // The red dashed outlines (DM's view) and the gold hover outline stay SVG: plain lines are cheap.
-  const RES = 0.5;
-  const PAD = 1;
-  let clickHandler = null;   // the world map's: FogLayer.click(latlng)
-
   // ---------- Areas turned off ----------
   // The DM turns single areas off. An area is known by its fog's id, its first point and its
   // number of points (not its place in the list), so removing or reordering a fog's other areas
@@ -226,25 +212,83 @@ const FogLayer = (() => {
     return !areas.length ? null : areas.length === f.areas.length ? f : { ...f, areas };
   }
 
+  // ---------- Pictures ----------
+  // Each fog is drawn once into a picture of its own, in map units, with the texture, puffs,
+  // blur and fade baked in, and shown with regions.js's pictureLayer, which Leaflet moves and
+  // stretches with the map art: panning and zooming never redraw it. (Repainting every fog after
+  // every move, with a fade that reads each pixel back, took over a second per move with a dozen.)
+  // A sharper copy is made once, in a quiet moment, the first time the map is zoomed in far
+  // enough to need it; pictures are found again by what they show (lookOf), so turning an area
+  // off and on, or the editor redrawing its preview, reuses them.
+  const MAX_PIXELS = 8e6;                // one picture, at most (it's made softer to fit)
+  const TEXTURE_UNITS = 2048;            // map units one texture tile covers
+  const LINE_UNITS = 8;                  // a dashed border's width, in map units
+  let clickHandler = null;               // the world map's: FogLayer.click(latlng, options)
+
+  // What a fog's picture shows (not its opacity, which is set on the picture)
+  const lookOf = (f) => `fog|${JSON.stringify([f.color, f.edge, fogSize(f), fogFade(f), f.areas])}`;
+
+  // Draw a fog's picture at s pixels per map unit: { canvas, bounds, pixels }
+  function build(f, s) {
+    const size = fogSize(f);
+    const blurUnits = f.edge === 'soft' ? size / 3 : f.edge === 'cloud' ? size / 12 : 0;
+    const margin = (f.edge === 'cloud' ? size * 0.45 : 0) + blurUnits * 3 + 8 / s;
+    // 1. The whole shape, solid and textured, no blur: each area filled on its own (so overlaps
+    //    join up whichever way round they were drawn), then (cloud edge) the puffs
+    const shape = pictureCanvas(f.areas, margin, s, MAX_PIXELS);
+    s = shape.s;
+    const { at, trace } = shape, sc = shape.ctx, W = shape.canvas.width, H = shape.canvas.height;
+    const tile = textureTile(f.color);
+    let fill = f.color;
+    if (tile) {
+      fill = sc.createPattern(tile, 'repeat');
+      const k = (s * TEXTURE_UNITS) / TILE;   // the texture is fixed to the map, like the art
+      if (fill.setTransform && typeof DOMMatrix !== 'undefined') fill.setTransform(new DOMMatrix([k, 0, 0, k, -shape.minLng * s, shape.maxLat * s]));
+    }
+    sc.fillStyle = fill;
+    for (const ring of f.areas) { trace(sc, ring); sc.fill(); }
+    if (f.edge === 'cloud') {
+      sc.beginPath();
+      for (const q of fogPuffs(f)) {
+        const [x, y] = at(q.center), r = q.r * s;
+        sc.moveTo(x + r, y);
+        sc.arc(x, y, r, 0, Math.PI * 2);
+      }
+      sc.fill('nonzero');
+    }
+    // 2. Blurred as one picture (cloud or soft edge), so areas that meet have no seam
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    const blur = blurPx(f, s);
+    if (blur && 'filter' in ctx) ctx.filter = `blur(${blur.toFixed(1)}px)`;
+    ctx.drawImage(shape.canvas, 0, 0);
+    ctx.filter = 'none';
+    // 3. Faded in from the edge of the whole shape (before a dashed border, which stays crisp)
+    if (fogFade(f)) fadeIn(canvas, fogFade(f) * s, shape.canvas);
+    // 4. Dashed edge: only the outside border
+    if (f.edge === 'dashed') dashedBorder(ctx, f.areas, trace, darker(f.color), (LINE_UNITS / 2) * s);
+    shape.canvas.width = shape.canvas.height = 0;   // let it go
+    return { canvas, bounds: shape.bounds, pixels: W * H };
+  }
+
   // Draw the fog on a map. Returns { set({ dm, off, interactive }), remove() }.
   //   dm:          the DM's view (the fog faint, outlined with a red dashed line)
   //   off:         the areas the DM has turned off (areaKey; not drawn, as if lifted)
   //   interactive: the logged-in DM: hovering a fog's area outlines it in gold, and a click on it
-  //                (FogLayer.click, from renderMap.js) calls onToggle(fog, area). An area that's off
-  //                can still be found and clicked back on (in the DM's view its red outline is
-  //                dotted; in the players' view it's invisible until hovered).
+  //                (FogLayer.click, from renderMap.js) calls onToggle(fog, area). Wherever the fog
+  //                isn't hiding the map (the DM's view, or an area turned off), a click on a place
+  //                opens the place instead; Shift+click always toggles. An area that's off is
+  //                dotted red in the DM's view and invisible in the players' view until hovered.
   function draw(map, fogs, { dm = false, off = new Set(), interactive = false, onToggle = null } = {}) {
     let state = { dm, off: new Set(off), interactive };
     pane(map, 'fog', 450);
     pane(map, 'fog-outline', 455);
     const outlines = (L.layerGroup ? L.layerGroup() : L.featureGroup()).addTo(map);
     const lit = (L.layerGroup ? L.layerGroup() : L.featureGroup()).addTo(map);
-    const canvas = L.DomUtil.create('canvas', 'fog-canvas leaflet-zoom-animated', map.getPane('fog'));
-    const scratch = document.createElement('canvas');
-    const shapeCanvas = document.createElement('canvas');   // one fog's shape, before blur and fade
-    const shc = shapeCanvas.getContext('2d');
-    let origin = null, zoom0 = 0, center0 = null, w = 0, h = 0;
-    let hovered = null, redrawTimer = 0;
+    const pictures = pictureLayer(map, { pane: 'fog' });
+    let hovered = null;
 
     // The area under a point, { f, ring } (the topmost: the last fog, its last area), or null
     function hit(latlng) {
@@ -255,102 +299,17 @@ const FogLayer = (() => {
       }
       return null;
     }
+    const covering = (t) => !state.dm && !areaOff(state.off, t.f, t.ring);   // is that fog hiding the map there?
 
-    function paint() {
-      drawn = fogs.map((f) => liveFog(f, state.off)).filter(Boolean);   // only the areas that are on
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const sctx = scratch.getContext('2d');
-      const ppu = Math.pow(2, map.getZoom());   // CRS.Simple: one map unit is 2^zoom pixels
-      // a map point -> this canvas's pixels
-      const at = (ll) => { const p = map.latLngToLayerPoint(Array.isArray(ll) ? { lat: ll[0], lng: ll[1] } : ll); return [(p.x - origin.x) * RES, (p.y - origin.y) * RES]; };
-      for (const f of drawn) {
-        // the cloudy texture, fixed to the map (screen-sized, whatever the canvas resolution)
-        const tile = textureTile(f.color);
-        let fill = f.color;
-        if (tile) {
-          fill = sctx.createPattern(tile, 'repeat');
-          if (fill.setTransform && typeof DOMMatrix !== 'undefined') fill.setTransform(new DOMMatrix([RES, 0, 0, RES, -origin.x * RES, -origin.y * RES]));
-        }
-        const trace = (c, ring) => {
-          c.beginPath();
-          ring.forEach((p, i) => { const [x, y] = at(p); i ? c.lineTo(x, y) : c.moveTo(x, y); });
-          c.closePath();
-        };
-        // 1. The fog's whole shape, solid and textured, with no blur: each area filled on its
-        //    own (overlapping areas join up whichever way round they were drawn; in one path, an
-        //    overlap between areas drawn in opposite directions would cancel out and leave a gap),
-        //    then (cloud edge) the puffs
-        shc.setTransform(1, 0, 0, 1, 0, 0);
-        shc.clearRect(0, 0, shapeCanvas.width, shapeCanvas.height);
-        shc.fillStyle = fill;
-        for (const ring of f.areas) { trace(shc, ring); shc.fill(); }
-        if (f.edge === 'cloud') {
-          shc.beginPath();
-          for (const q of fogPuffs(f)) {
-            const [x, y] = at(q.center), r = q.r * ppu * RES;
-            shc.moveTo(x + r, y);
-            shc.arc(x, y, r, 0, Math.PI * 2);
-          }
-          shc.fill('nonzero');
-        }
-        // 2. Blurred (cloud or soft edge) as one picture, so areas that meet have no seam
-        sctx.setTransform(1, 0, 0, 1, 0, 0);
-        sctx.filter = 'none';
-        sctx.clearRect(0, 0, scratch.width, scratch.height);
-        const blur = blurPx(f, ppu) * RES;
-        if (blur && 'filter' in sctx) sctx.filter = `blur(${blur.toFixed(1)}px)`;
-        sctx.drawImage(shapeCanvas, 0, 0);
-        sctx.filter = 'none';
-        // 3. Faded in from the edge of the whole shape (before a dashed border, which stays crisp)
-        if (fogFade(f)) fadeIn(scratch, fogFade(f) * ppu * RES, shapeCanvas);
-        // 4. Dashed edge: only the outside border, not where one area runs into another
-        if (f.edge === 'dashed') dashedBorder(sctx, f.areas, trace, darker(f.color), RES);
-        ctx.globalAlpha = state.dm ? Math.min(DM_OPACITY, fogOpacity(f)) : fogOpacity(f);
-        ctx.drawImage(scratch, 0, 0);
-      }
-      ctx.globalAlpha = 1;
+    // Show each fog that's on, as its picture (regions.js pictureLayer)
+    function sync() {
+      const live = fogs.map((f) => liveFog(f, state.off)).filter(Boolean);
+      drawn = live;
+      pictures.set(live.map((f) => ({
+        id: f.id, look: lookOf(f), build: (s) => build(f, s),
+        opacity: state.dm ? Math.min(DM_OPACITY, fogOpacity(f)) : fogOpacity(f),
+      })));
     }
-
-    // Size and place the canvas over the view (plus PAD), then paint
-    function reset() {
-      clearTimeout(redrawTimer);
-      redrawTimer = 0;
-      const size = map.getSize();
-      w = Math.round(size.x * (1 + 2 * PAD));
-      h = Math.round(size.y * (1 + 2 * PAD));
-      origin = map.containerPointToLayerPoint([-size.x * PAD, -size.y * PAD]).round();
-      zoom0 = map.getZoom();
-      center0 = map.getCenter();
-      L.DomUtil.setPosition(canvas, origin);
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
-      const cw = Math.max(1, Math.round(w * RES)), ch = Math.max(1, Math.round(h * RES));
-      if (canvas.width !== cw || canvas.height !== ch) { canvas.width = scratch.width = shapeCanvas.width = cw; canvas.height = scratch.height = shapeCanvas.height = ch; }
-      paint();
-    }
-
-    // During a zoom, stretch the finished picture the way Leaflet stretches its own layers
-    function transform(center, zoom) {
-      if (!origin) return;
-      const scale = map.getZoomScale(zoom, zoom0);
-      const viewHalf = map.getSize().multiplyBy(0.5 + PAD);
-      const offset = viewHalf.multiplyBy(-scale).add(map.project(center0, zoom)).subtract(map._getNewPixelOrigin(center, zoom));
-      L.DomUtil.setTransform(canvas, offset, scale);
-    }
-    const onZoomAnim = (e) => transform(e.center, e.zoom);
-    const onZoom = () => { if (!map._animatingZoom) transform(map.getCenter(), map.getZoom()); };
-    // while dragging, repaint before the view runs off the painted area
-    const onMove = () => {
-      if (redrawTimer || map._animatingZoom || map.getZoom() !== zoom0 || !origin) return;
-      const size = map.getSize();
-      const tl = map.containerPointToLayerPoint([0, 0]);
-      const margin = Math.min(size.x, size.y) * 0.25;
-      if (tl.x - origin.x < margin || tl.y - origin.y < margin || origin.x + w - (tl.x + size.x) < margin || origin.y + h - (tl.y + size.y) < margin) {
-        redrawTimer = setTimeout(reset, 60);
-      }
-    };
 
     // the DM's view: the red dashed border (dotted for an area that's off)
     function drawOutlines() {
@@ -379,48 +338,48 @@ const FogLayer = (() => {
         color: HOVER, weight: 3, opacity: 1, fill: true, fillColor: HOVER, fillOpacity: areaOff(state.off, target.f, target.ring) ? 0.12 : 0.08,
       }));
     }
+    // Is the pointer over a place (or another clickable shape on the map)?
+    const overPlace = (e) => {
+      const t = e.originalEvent && e.originalEvent.target;
+      return !!(t && t.classList && t.classList.contains('leaflet-interactive') && t.closest && t.closest('.leaflet-overlay-pane'));
+    };
     const onMouseMove = (e) => {
       if (!state.interactive) return;
-      const measuring = typeof MeasureTool !== 'undefined' && MeasureTool.active;
-      hover(measuring ? null : hit(e.latlng));
+      if (typeof MeasureTool !== 'undefined' && MeasureTool.active) { hover(null); return; }
+      const t = hit(e.latlng);
+      // outline only what a click would toggle (a place under lifted fog opens instead)
+      const toggles = t && (covering(t) || !overPlace(e) || (e.originalEvent && e.originalEvent.shiftKey));
+      hover(toggles ? t : null);
     };
     const onMouseOut = () => hover(null);
-    function click(latlng) {
+    function click(latlng, { place = false, shift = false } = {}) {
       if (!state.interactive || !onToggle) return false;
       if (typeof MeasureTool !== 'undefined' && MeasureTool.active) return false;   // a point on the route instead
-      const target = hit(latlng);
-      if (!target) return false;
-      onToggle(target.f, target.ring);
+      const t = hit(latlng);
+      if (!t) return false;
+      if (place && !shift && !covering(t)) return false;   // the place opens
+      onToggle(t.f, t.ring);
       return true;
     }
     if (interactive || onToggle) clickHandler = click;
 
-    map.on('zoomanim', onZoomAnim);
-    map.on('zoom', onZoom);
-    map.on('moveend resize', reset);
-    map.on('move', onMove);
     map.on('mousemove', onMouseMove);
     map.on('mouseout', onMouseOut);
-    reset();
+    sync();
     drawOutlines();
     return {
       set(next) {
         state = { ...state, ...next, off: new Set(next.off || state.off) };
         hover(null);
-        paint();
+        sync();
         drawOutlines();
       },
       // take it off the map (the editor redraws its preview after every change)
       remove() {
-        clearTimeout(redrawTimer);
-        map.off('zoomanim', onZoomAnim);
-        map.off('zoom', onZoom);
-        map.off('moveend resize', reset);
-        map.off('move', onMove);
+        pictures.remove();
         map.off('mousemove', onMouseMove);
         map.off('mouseout', onMouseOut);
         hover(null);
-        canvas.remove();
         map.removeLayer(outlines);
         map.removeLayer(lit);
         if (clickHandler === click) clickHandler = null;
@@ -501,9 +460,9 @@ const FogLayer = (() => {
     show();
   }
 
-  // A click on the world map (from renderMap.js): true if it toggled a fog area, so the click
-  // isn't also a click on the place underneath or on empty map
-  const click = (latlng) => (clickHandler ? clickHandler(latlng) : false);
+  // A click on the world map (from renderMap.js; place: it was on a place, shift: Shift was held):
+  // true if it toggled a fog area, so the click isn't also a click on the place or on empty map
+  const click = (latlng, options) => (clickHandler ? clickHandler(latlng, options) : false);
 
   return { add, draw, click, activeFogs, offIds, fogs: () => drawn.slice(), blurPx, darker, textureTile, fadeIn, dashedBorder };
 })();

@@ -5,6 +5,9 @@
 // this browser. Nothing shows until a visitor turns one on.
 // Each faction's edge is a dashed border, or a soft blur ("edge": "soft", set per faction in
 // the editor) whose width ("blur") is in map units, so it covers the same ground at any zoom.
+// A soft faction is drawn once into a picture (regions.js softFactionPicture) that moves and stretches with
+// the map (regions.js pictureLayer): blurring it live made the browser redo the blur on every
+// frame of a pan or zoom.
 // Used by renderMap.js: FactionLayer.add(map, region, worldKey).
 // FactionLayer.shown() lists the factions currently on the map (for saving the view as an image).
 
@@ -17,21 +20,12 @@ const FactionLayer = (() => {
   // CSS/canvas blur radius in pixels for a width in map units, given pixels per map unit.
   // The fade spans about three radii; capped so very close zooms stay quick to draw.
   const blurRadius = (units, pxPerUnit) => Math.min(150, Math.max(0.5, (units / 3) * pxPerUnit));
-  const softPane = (f) => `faction-soft-${f.id}`;
+  const SOFT_OPACITY = 0.3;
 
-  // Leaflet only draws shapes for the area in view plus a margin, so zooming out used to
-  // leave the newly revealed edges empty until the zoom finished. A margin of 1.5 views on
-  // every side covers zooming out two levels at once. One renderer per layer (pane).
-  const PADDING = 1.5;
-  const renderers = {};
-  const rendererFor = (pane) => (renderers[pane] = renderers[pane] || (L.svg ? L.svg({ pane, padding: PADDING }) : undefined));
+  // A soft faction's picture: regions.js softFactionPicture, shown at SOFT_OPACITY
 
-  // How a faction's areas are drawn. Soft ones get a layer (pane) of their own, blurred as a whole.
-  function styleFor(f) {
-    return f.edge === 'soft'
-      ? { pane: softPane(f), stroke: false, fillColor: f.color, fillOpacity: 0.3 }
-      : { pane: 'factions', color: f.color, weight: 2, opacity: 0.9, dashArray: '6 5', fillColor: f.color, fillOpacity: 0.25 };
-  }
+  // How a dashed faction's areas are drawn (soft ones are pictures: factionPicture)
+  const dashedStyle = (f) => ({ pane: 'factions', color: f.color, weight: 2, opacity: 0.9, dashArray: '6 5', fillColor: f.color, fillOpacity: 0.25 });
 
   async function add(map, region, world) {
     let data = null;
@@ -45,32 +39,22 @@ const FactionLayer = (() => {
 
     // Layers just above the map picture (Leaflet's overlay pane, z-index 400) and below the
     // party marker (600). They take no clicks, so the places underneath stay clickable.
-    const soft = list.filter((f) => f.edge === 'soft');
-    for (const name of ['factions', ...soft.map(softPane)]) {
+    for (const name of ['factions-soft', 'factions']) {
       if (!map.createPane || map.getPane(name)) continue;
       const pane = map.createPane(name);
       pane.style.zIndex = 410;
       pane.style.pointerEvents = 'none';
     }
-    // CRS.Simple: one map unit is 2^zoom pixels. Re-blur after each zoom.
-    const reblur = () => {
-      if (!map.getPane) return;
-      const ppu = Math.pow(2, map.getZoom());
-      for (const f of soft) {
-        const pane = map.getPane(softPane(f));
-        if (pane) pane.style.filter = `blur(${blurRadius(blurWidth(f), ppu).toFixed(1)}px)`;
-      }
-    };
-    reblur();
-    map.on('zoomend', reblur);
+    const softPictures = pictureLayer(map, { pane: 'factions-soft' });
     const storeKey = `factions-shown:${world}`;
     let shown;
     try { shown = new Set(JSON.parse(localStorage.getItem(storeKey) || '[]')); } catch { shown = new Set(); }
     for (const id of [...shown]) if (!list.some((f) => f.id === id)) shown.delete(id);
 
-    const layers = {};
+    const layers = {};   // dashed factions' shapes
     for (const f of list) {
-      const style = styleFor(f);
+      if (f.edge === 'soft') continue;
+      const style = dashedStyle(f);
       layers[f.id] = L.polygon(f.areas.map((area) => [area]), { ...style, renderer: rendererFor(style.pane), interactive: false });   // one polygon per area
     }
 
@@ -158,11 +142,13 @@ const FactionLayer = (() => {
         const on = shown.has(f.id);
         checks[f.id].checked = on;
         const layer = layers[f.id];
+        if (!layer) continue;   // a soft one: below
         const there = map.hasLayer ? map.hasLayer(layer) : !!layer._onMap;
         if (on && !there) layer.addTo(map);
         if (!on && there) map.removeLayer(layer);
       }
       visible = list.filter((f) => shown.has(f.id));
+      softPictures.set(visible.filter((f) => f.edge === 'soft').map((f) => ({ id: f.id, look: softFactionLook(f, blurWidth(f)), opacity: SOFT_OPACITY, build: (s) => softFactionPicture(f, blurWidth(f), s) })));
       count.textContent = visible.length ? ` (${visible.length})` : '';
       button.classList.toggle('has-shown', visible.length > 0);
       try { localStorage.setItem(storeKey, JSON.stringify([...shown])); } catch { /* not remembered */ }
@@ -178,5 +164,5 @@ const FactionLayer = (() => {
     apply();
   }
 
-  return { add, shown: () => visible.slice(), blurWidth, blurRadius, DEFAULT_BLUR };
+  return { add, shown: () => visible.slice(), blurWidth, blurRadius, DEFAULT_BLUR, SOFT_OPACITY };
 })();

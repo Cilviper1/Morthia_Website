@@ -50,7 +50,8 @@ function initMap() {
     zoomControl: false,   // no +/- buttons: zoom with the mouse wheel, pinch or double-click
   });
   const bounds = [[0, 0], [REGION.height, REGION.width]];
-  L.imageOverlay(REGION.image, bounds).addTo(map);
+  // the map art, in sizes: a light one straight away, the full picture only once zoomed in (regions.js)
+  map.mapPicture = addMapPicture(map, REGION, bounds);
   map.fitBounds(bounds);
   keepMapInView(map, bounds);   // the picture can't be dragged right off the screen (regions.js)
   // Fit again once the grid layout has its final size
@@ -304,17 +305,21 @@ els.clear.addEventListener('click', () => {
 });
 
 (async function start() {
+  // The map stays hidden until the DM's fog is on it, so nothing under the fog shows even for a moment
+  const mapEl = document.getElementById('map');
+  mapEl.style.visibility = 'hidden';
   initMap();
   const [all, fogs] = await Promise.all([loadPlaces(), loadFog(REGION)]);
-  if (!all) {
-    els.count.textContent = `Couldn't load ${REGION.name}'s places`;
-    return;
-  }
   // The DM's fog covers the map here too, and places under it aren't listed (regions.js, world/fog.js)
   // (fog areas the DM turned off on the world map stay off here, in that browser)
   const dm = fogDMView();
   const FL = typeof FogLayer !== 'undefined' ? FogLayer : null;
   if (fogs.length && FL) FL.draw(map, fogs, { dm, off: FL.offIds(REGION_KEY) });
+  mapEl.style.visibility = '';
+  if (!all) {
+    els.count.textContent = `Couldn't load ${REGION.name}'s places`;
+    return;
+  }
   const hidden = dm ? new Set() : foggedPlaceKeys(all, FL ? FL.activeFogs(fogs, REGION_KEY) : fogs);
   const data = Object.fromEntries(Object.entries(all).filter(([k]) => !hidden.has(k)));
   buildPlaces(data);

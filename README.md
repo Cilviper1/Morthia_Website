@@ -92,8 +92,10 @@ still work: the small pages in `Morthia/` and `Askeris/` forward to the pages ab
   The DM can also hover one area of a fog (it's outlined in gold) and click it to turn
   just that area off, e.g. to reveal it on a cast or shared screen; click it again to bring it
   back. This is remembered in that browser only (`fog-off:<World>`); the published fog
-  doesn't change, so other players still see it until it's removed in the editor. While
-  the DM is logged in, a click on fog toggles it rather than opening a place under it.
+  doesn't change, so other players still see it until it's removed in the editor. Where
+  the fog isn't hiding the map (the DM's view, or an area that's off), a click on a place
+  opens the place as usual, so the DM can read what's under the fog; a click on fog that
+  hides the map, or Shift+click on any fog area, turns that area off or on.
 - **Explore:** filter places by name, type and region; the map highlights the one
   hovered or chosen.
 - **History:** eras and their events, with a search box.
@@ -173,6 +175,11 @@ places.json (and Load private data, if it didn't load) are in the ⋯ menu on th
 ```
 
 - **Public data** lives in `worlds/<World>/` and is read straight from the site.
+- **Speed:** the map picture comes in sizes (a 2048 and a 4096 pixel copy, and the full
+  picture only once zoomed in: `addMapPicture`), and fog and soft-edged factions are drawn
+  once into pictures that Leaflet moves and stretches with the map (`pictureLayer`), so
+  panning and zooming redraw nothing. (Before, every move redrew all the fog, over a second
+  with a dozen fog areas, and the browser re-blurred soft factions on every frame.)
 - **Private data** (DM notes, hidden places, secret factions) lives in
   `Documents/<World>/`, which the site never serves (`netlify.toml`). Only the
   `dm-notes` function hands it to the logged-in DM.
@@ -261,7 +268,7 @@ the bottom.
 
 | File | Shape |
 |---|---|
-| `regions.js` (REGION DATA block) | `{ "default": "Morthia", "regions": { "<World>": { image, thumb, height, width, scale? } } }`. `scale`: `{ distance, unit: "miles" \| "km", mapUnits }` means *distance* is *mapUnits* apart on the map. |
+| `regions.js` (REGION DATA block) | `{ "default": "Morthia", "regions": { "<World>": { image, thumb, small?, medium?, height, width, scale? } } }`. `small` / `medium`: the map scaled to 2048 / 4096 pixels wide (WebP), shown when zoomed out; a world without them shows its full picture. Replacing a world's map in Manage regions drops them. `scale`: `{ distance, unit: "miles" \| "km", mapUnits }` means *distance* is *mapUnits* apart on the map. |
 | `worlds/<World>/places.json` | `{ "<key>": { place, coords: [[lat,lng],…], holes?: [ring,…], type?, region?, leader?, alias?, description? } }`. The key is the place's first name and never changes, so links keep working when it's renamed. |
 | `worlds/<World>/history.json` | `{ title, world, eras: [ { id, name, span, summary, events: [ { id, year, title, body } ] } ] }`. `body` and `summary` hold a few safe HTML tags. |
 | `worlds/<World>/party.json` | `{ groups: [ { id, label, partyName?, nameFrom?, color, location, route, members, mergedInto? } ], characters: [ { id, name, race, classes: [ { name, level } ], description, link, portrait } ] }`. Older one-group files (`{ label, location, route }`) still read. |
@@ -285,7 +292,7 @@ of them. Globals are listed with the file that defines them.
 ### Shared (every page)
 
 **`regions.js`**: the world list and small helpers every page uses.
-- `REGION_DATA`, `REGIONS[key]`: each world's paths (`folder`, `image`, `thumb`,
+- `REGION_DATA`, `REGIONS[key]`: each world's paths (`folder`, `image`, `thumb`, `small`, `medium`,
   `places`, `history`, `locations`, `party`, `factions`, `encounters`, `fog`, `wordHistory`, `home`), size
   and `scale`. `DEFAULT_REGION` is the default world.
 - `pickRegionKey(fallback)`: the page's world from `?region=`, then the page the
@@ -299,6 +306,13 @@ of them. Globals are listed with the file that defines them.
   links to one place.
 - `keepMapInView(map, bounds, minPx = 1)`: however far a map is dragged or zoomed, at least
   `minPx` pixels of its picture stay on screen (world map, Explore and the editor).
+- `addMapPicture(map, region, bounds)` → `{ sharpest(), full() }`: the map art in sizes
+  (small straight away, medium and the full picture only when the zoom needs them, hidden
+  again when it doesn't); `warmMapPicture(region)` starts the first one downloading early.
+- `pictureLayer(map, { pane, levels })` → `{ set(items), remove() }`: shows things drawn
+  once into canvases (`{ id, look, opacity, build(s) }`), at a soft level straight away and
+  sharper ones made in quiet moments; `cachedPicture`, `pictureLevel`, `pictureCanvas`,
+  `canvasOverlay` behind it. `softFactionLook` / `softFactionPicture`: a soft faction's picture.
 - `placeNameIndex(places)`, `linkPlaceNames(root, index, { regionKey, skipKey, onOpen })`:
   linked lore (first mention of each place becomes a link).
 - DM fog: `FOG_DEFAULTS`, `fogSize(f)`, `fogFade(f)`, `fogOpacity(f)`, `fogPuffs(f)` (the cloud edge: puffs
@@ -351,19 +365,20 @@ with a notice.
   - `lineOf(group)`: a group plus every group that rejoined it;
   - `showMarkers()` / `hideMarkers()`.
 - **`factions.js`**: `FactionLayer.add(map, region, world)`, `FactionLayer.shown()`, and
-  `blurWidth` / `blurRadius` (shared with save-view).
+  `blurWidth` / `blurRadius` (shared with save-view). Soft factions are pictures
+  (`softFactionPicture`, shown at `SOFT_OPACITY`); dashed ones are SVG shapes.
 - **`save-view.js`**: `SaveView.add(map, region, world, shownFactions)`,
   `SaveView.render(...)`.
 - **`fog.js`**: `FogLayer.add(map, fogs, { world, onChange })` (the world map, with the DM's
   view button and click-to-toggle), `FogLayer.draw(map, fogs, { dm, off, interactive, onToggle })`
-  → `{ set, remove }` (also Explore and the editor), `FogLayer.click(latlng)` (renderMap.js
-  asks it first on any map or place click), `FogLayer.activeFogs(fogs, world)`,
+  → `{ set, remove }` (also Explore and the editor), `FogLayer.click(latlng, { place, shift })`
+  (renderMap.js asks it first on any map or place click), `FogLayer.activeFogs(fogs, world)`,
   `FogLayer.fogs()`, `blurPx`, `darker`, `textureTile`, `fadeIn` (the fade, also used by Save image), `dashedBorder`. A fog's
   areas are each filled on their own and then blurred and faded as one picture, so areas that
   overlap or meet join up without a seam (whichever way round they were drawn), and a dashed
-  edge is one outline round them all. All fog is painted onto one
-  half-resolution canvas that's only stretched during a zoom and repainted when it ends,
-  so zooming stays smooth.
+  edge is one outline round them all. Each fog is drawn once into a picture (texture, puffs,
+  blur and fade baked in, the texture fixed to the map) and shown with `pictureLayer`, so
+  panning and zooming redraw nothing.
 
 ### Explore and History
 
@@ -514,3 +529,4 @@ Marked `PLANNED:` in the code where they would go:
 | A link to one encounter (`?encounter=3`) | `world/encounters.js` |
 | Integrity check for Leaflet.draw | `editor/index.html` |
 | The faint world-map picture behind the header (file missing) | `style.css` |
+| Manage regions makes the small and medium map copies when a map is uploaded | `manage/manage.js` |

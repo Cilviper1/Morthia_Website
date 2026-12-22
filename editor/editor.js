@@ -77,10 +77,10 @@ const map = L.map('map', {
 });
 
 const bounds = [[0,0],[MAP_HEIGHT, MAP_WIDTH]];
-const image = L.imageOverlay(IMG_PATH, bounds).addTo(map);
+// the map art, in sizes: a light one straight away, the full picture only once zoomed in (regions.js)
+map.mapPicture = addMapPicture(map, REGION, bounds);
 map.fitBounds(bounds);
 keepMapInView(map, bounds);   // the picture can't be dragged right off the screen (regions.js)
-image.getElement().style.boxSizing = 'border-box';
 
 const drawnItems = new L.FeatureGroup().addTo(map);
 

@@ -474,6 +474,9 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
   currentWorld = Object.keys(typeof REGIONS === 'object' ? REGIONS : {})
     .find((key) => REGIONS[key].places === placesPath) || null
   if (currentWorld) applyRegionText(REGIONS[currentWorld])
+  // the map picture downloads while the places and fog load (the map waits for the fog, so
+  // nothing under it is ever shown)
+  if (currentWorld) warmMapPicture(REGIONS[currentWorld])
   const [placesInfo, fogs] = await Promise.all([loadPlaceInfo(placesPath), currentWorld ? loadFog(REGIONS[currentWorld]) : []])
   // Places under the DM's fog: players can't click, search, follow links to or open them
   // (fog areas the DM has turned off on this map, FogLayer.activeFogs, don't count)
@@ -495,10 +498,10 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
     [mapHeight, mapWidth],
   ];
 
-  var image = L.imageOverlay(imgPath, bounds).addTo(map);
+  // the map art, in sizes: a light one straight away, the full picture only once zoomed in (regions.js)
+  map.mapPicture = addMapPicture(map, REGIONS[currentWorld] || { image: imgPath, width: mapWidth }, bounds);
   map.fitBounds(bounds);
   keepMapInView(map, bounds);   // the picture can't be dragged right off the screen (regions.js)
-  image.getElement().style.boxSizing = "border-box";
 
   const layers = {};
   let placeClicked = false;   // a place's click also reaches the map: tells the map it wasn't empty
@@ -509,8 +512,9 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
           placeClicked = true;
           // while measuring, a click on a place adds a point to the route instead (measure.js)
           if (typeof MeasureTool !== 'undefined' && MeasureTool.active) return;
-          // the logged-in DM clicking a fog area over the place turns the fog off or on (fog.js)
-          if (typeof FogLayer !== 'undefined' && FogLayer.click(e.latlng)) return;
+          // the logged-in DM clicking fog that hides the place (or Shift+clicking any fog area)
+          // turns that area off or on; where the fog isn't hiding it, the place opens (fog.js)
+          if (typeof FogLayer !== 'undefined' && FogLayer.click(e.latlng, { place: true, shift: !!(e.originalEvent && e.originalEvent.shiftKey) })) return;
           getInfo(placeInfo, key);
         })
       if (placeShown(key)) layers[key].addTo(map)
@@ -523,7 +527,7 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
     placeClicked = false;
     if (wasPlace) return;
     if (typeof MeasureTool !== 'undefined' && MeasureTool.active) return;   // that click adds a point to the route
-    if (typeof FogLayer !== 'undefined' && FogLayer.click(e.latlng)) return;   // the DM toggled a fog area (fog.js)
+    if (typeof FogLayer !== 'undefined' && FogLayer.click(e.latlng, { shift: !!(e.originalEvent && e.originalEvent.shiftKey) })) return;   // the DM toggled a fog area (fog.js)
     if (!sidebarContainer.classList.contains('collapsed')) collapseSidebar();
   });
 

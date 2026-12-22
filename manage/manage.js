@@ -250,6 +250,9 @@
         ({ blob: map, width, height } = fitted);
       }
 
+      // PLANNED: also make the map's small (2048 px) and medium (4096 px) copies that the pages show
+      // when zoomed out (regions.js addMapPicture), and send them in requests of their own (with
+      // the map this one is already near Netlify's 6 MB limit). Until then a new map is shown full size.
       const thumbFit = await shrinkToFit(bmp, Math.min(1, THUMB_WIDTH / bmp.width), THUMB_LIMIT, [0.8, 0.6]);
       const thumb = thumbFit.blob, tw = thumbFit.width, th = thumbFit.height;
 
