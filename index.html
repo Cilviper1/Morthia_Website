@@ -49,19 +49,32 @@
   <script src="./dm-login.js"></script>
   <script>
     const list = document.getElementById('select-world');
-    for (const [key, region] of Object.entries(REGION_DATA.regions)) {
-      const card = document.createElement('a');
-      card.className = 'map-select-container';
-      card.href = `./world/index.html?region=${encodeURIComponent(key)}`;
-      const plate = document.createElement('div');
-      plate.className = 'select-nameplate';
-      plate.textContent = key;
-      const img = document.createElement('img');
-      img.src = `./worlds/${encodeURIComponent(key)}/${encodeURIComponent(region.thumb)}`;
-      img.alt = key;
-      card.append(plate, img);
-      list.append(card);
+    // DM-only worlds show just for the logged-in DM (worldShown, regions.js)
+    function showWorlds() {
+      list.replaceChildren();
+      for (const [key, region] of Object.entries(REGION_DATA.regions)) {
+        if (!worldShown(key)) continue;
+        const card = document.createElement('a');
+        card.className = 'map-select-container';
+        card.href = `./world/index.html?region=${encodeURIComponent(key)}`;
+        const plate = document.createElement('div');
+        plate.className = 'select-nameplate';
+        plate.textContent = key;
+        const img = document.createElement('img');
+        img.src = `./worlds/${encodeURIComponent(key)}/${encodeURIComponent(region.thumb)}`;
+        img.alt = key;
+        card.append(plate, img);
+        if (region.dmOnly) {
+          const note = document.createElement('div');
+          note.className = 'select-dm-only';
+          note.textContent = 'Only you can see this';
+          card.append(note);
+        }
+        list.append(card);
+      }
     }
+    showWorlds();
+    DMAuth.onChange(showWorlds);   // logging in or out
   </script>
   <!-- Who made this site: bottom-right of every page -->
   <a class="credits-link" href="./credits/index.html">Credits</a>

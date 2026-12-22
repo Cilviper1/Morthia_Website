@@ -231,9 +231,17 @@
   const onEditor = /\/editor\//.test(location.pathname);
   const onDmPage = onEditor || /\/manage\//.test(location.pathname);
 
-  // The editor goes to its world's map; Manage regions goes to the Regions page
+  // A DM-only world's page (regions.js dmOnly): the world its link asks for is one
+  const askedWorld = typeof REGIONS === 'object' ? REGIONS[new URLSearchParams(location.search).get('region')] : null;
+  const onDmOnlyWorld = !!(askedWorld && askedWorld.dmOnly);
+  const loggedInAtLoad = loggedIn();
+  const leaveDmOnlyWorld = () => location.replace(new URL('index.html', root).href);
+  // Its link opened by someone not logged in shows no such world: once they log in, show it
+  listeners.add(() => { if (onDmOnlyWorld && !onDmPage && !loggedInAtLoad && loggedIn()) location.reload(); });
+
+  // The editor goes to its world's map; Manage regions (and a DM-only world) goes to the Regions page
   function leaveDmPage() {
-    const target = onEditor
+    const target = onEditor && !onDmOnlyWorld
       ? new URL(`world/index.html?region=${encodeURIComponent(regionKey())}`, root)
       : new URL('index.html', root);
     location.replace(target.href);
@@ -268,6 +276,7 @@
       && !confirm("You have changes in the editor that aren't published yet. Log out and lose them?")) return;
     keep(null);
     if (onDmPage) leaveDmPage();
+    else if (onDmOnlyWorld) leaveDmOnlyWorld();
   }
 
   // Not logged in on a DM page (a refresh, an old link, a session that ran out): go to the map instead
@@ -325,6 +334,7 @@
   window.addEventListener('storage', (e) => {
     if (e.key !== KEY) return;
     if (onDmPage && canRemember && !loggedIn()) leaveDmPage();
+    else if (onDmOnlyWorld && !loggedIn()) leaveDmOnlyWorld();
     else changed();
   });
   // A session that runs out while a page is open: the corner goes back to "DM login"

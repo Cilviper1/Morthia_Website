@@ -210,6 +210,7 @@ function showWorldChooser() {
   inner.append(el('h2', 'history-title', 'Whose history?'));
   const list = el('ul', 'place-list');
   for (const [key, world] of Object.entries(REGIONS)) {
+    if (!worldShown(key)) continue;   // DM-only worlds: just for the DM
     const li = el('li');
     const a = el('a', 'place-name', `History of ${world.name}`);
     a.href = `?region=${encodeURIComponent(key)}`;

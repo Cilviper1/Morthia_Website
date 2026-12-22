@@ -1,0 +1,40 @@
+{
+  "title": "History of Eldmere",
+  "eras": [
+    {
+      "id": "the-age-of-settling",
+      "name": "The Age of Settling",
+      "span": "0 – 212",
+      "summary": "<p>The first settlers crossed the Grey Sea in small boats and landed where Saltmere stands today.</p>",
+      "events": [
+        {
+          "id": "0-the-first-landing",
+          "year": "0",
+          "title": "The First Landing",
+          "body": "<p>Three crews came ashore at the river mouth and built a palisade above the beach. The year of their landing begins the island's calendar.</p>"
+        },
+        {
+          "id": "140-the-road-to-brackenford",
+          "year": "140",
+          "title": "The Road to Brackenford",
+          "body": "<p>Woodcutters cut a track west to the edge of the Greywood. Thornwick grew up where the track crossed the <strong>old lake path</strong>.</p>"
+        }
+      ]
+    },
+    {
+      "id": "the-kingdom-of-eldmere",
+      "name": "The Kingdom of Eldmere",
+      "span": "212 – present",
+      "summary": "<p>The three towns swore to a single crown and named their island kingdom Eldmere.</p>",
+      "events": [
+        {
+          "id": "212-the-crowning-at-thornwick",
+          "year": "212",
+          "title": "The Crowning at Thornwick",
+          "body": "<p>The first queen was crowned in Thornwick's market square, halfway between the harbour and the forest.</p>\n<ul><li>Saltmere kept its harbour rights.</li><li>Brackenford kept the right to cut the Greywood.</li></ul>"
+        }
+      ]
+    }
+  ],
+  "world": "Eldmere"
+}

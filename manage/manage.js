@@ -60,7 +60,7 @@
       const link = card.querySelector('.region-name');
       link.textContent = name;
       link.href = `../world/index.html${q}`;
-      card.querySelector('.region-size').textContent = `Map size ${region.width} × ${region.height}`;
+      card.querySelector('.region-size').textContent = `Map size ${region.width} × ${region.height}${region.dmOnly ? ' · only you can see it' : ''}`;
 
       card.querySelector('.region-delete-note').textContent =
         `This removes ${name}'s map, places, history and location maps from the site. ` +

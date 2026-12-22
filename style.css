@@ -491,6 +491,20 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); opacity: 0.8
   transition: all ease-in-out 200ms;
 }
 
+/* A DM-only world's card on the Regions page (only the logged-in DM gets one) */
+.select-dm-only {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 4px 10px;
+  font-family: var(--font-label);
+  font-size: 0.8rem;
+  color: var(--gold-light);
+  background: #2a1f0d;
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+}
+
 /* DM login corner (dm-login.js), top right of every page's header */
 .dm-corner {
   position: absolute;

@@ -268,7 +268,7 @@ the bottom.
 
 | File | Shape |
 |---|---|
-| `regions.js` (REGION DATA block) | `{ "default": "Morthia", "regions": { "<World>": { image, thumb, small?, medium?, height, width, scale? } } }`. `small` / `medium`: the map scaled to 2048 / 4096 pixels wide (WebP), shown when zoomed out; a world without them shows its full picture. Replacing a world's map in Manage regions drops them. `scale`: `{ distance, unit: "miles" \| "km", mapUnits }` means *distance* is *mapUnits* apart on the map. |
+| `regions.js` (REGION DATA block) | `{ "default": "Morthia", "regions": { "<World>": { image, thumb, small?, medium?, height, width, scale?, dmOnly? } } }`. `dmOnly: true`: only the logged-in DM sees the world on the site (Eldmere, the starter kit's sample world, is kept here this way as a test space); its files are still public to anyone who knows their address. `small` / `medium`: the map scaled to 2048 / 4096 pixels wide (WebP), shown when zoomed out; a world without them shows its full picture. Replacing a world's map in Manage regions drops them. `scale`: `{ distance, unit: "miles" \| "km", mapUnits }` means *distance* is *mapUnits* apart on the map. |
 | `worlds/<World>/places.json` | `{ "<key>": { place, coords: [[lat,lng],…], holes?: [ring,…], type?, region?, leader?, alias?, description? } }`. The key is the place's first name and never changes, so links keep working when it's renamed. |
 | `worlds/<World>/history.json` | `{ title, world, eras: [ { id, name, span, summary, events: [ { id, year, title, body } ] } ] }`. `body` and `summary` hold a few safe HTML tags. |
 | `worlds/<World>/party.json` | `{ groups: [ { id, label, partyName?, nameFrom?, color, location, route, members, mergedInto? } ], characters: [ { id, name, race, classes: [ { name, level } ], description, link, portrait } ] }`. Older one-group files (`{ label, location, route }`) still read. |
@@ -295,6 +295,8 @@ of them. Globals are listed with the file that defines them.
 - `REGION_DATA`, `REGIONS[key]`: each world's paths (`folder`, `image`, `thumb`, `small`, `medium`,
   `places`, `history`, `locations`, `party`, `factions`, `encounters`, `fog`, `wordHistory`, `home`), size
   and `scale`. `DEFAULT_REGION` is the default world.
+- `worldShown(key)`: whether this visitor sees the world (DM-only ones need the DM login);
+  `publicWorlds()`: the names everyone sees.
 - `pickRegionKey(fallback)`: the page's world from `?region=`, then the page the
   visitor came from, then `fallback`.
 - `makeEl(tag, cls, text)`: a new element with a class and text (never HTML).
@@ -505,6 +507,8 @@ the Netlify Functions, so they only work on Netlify (or with `netlify dev`).
 
 ## Known limitations
 
+- A **DM-only world** (`dmOnly` in `regions.js`) is left out of the site's pages for visitors, but
+  its files aren't private. Turning it on or off means editing `regions.js`.
 - A hidden place's **location map** picture is a public file (anyone who guesses its
   address can open it). Add it when the place is revealed if the picture is a spoiler.
 - **Fog** only hides things on screen. The map picture and `places.json` are public

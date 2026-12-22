@@ -76,8 +76,8 @@
   <script>
     // One page for every region: world/index.html?region=Askeris
     const asked = new URLSearchParams(location.search).get('region')
-    if (asked && !REGIONS[asked]) {
-      // e.g. a region that was just added and isn't live yet, or was renamed
+    if (asked && !worldShown(asked)) {
+      // e.g. a region that was just added and isn't live yet, or was renamed (or a DM-only one)
       document.title = 'Region not found'
       document.querySelector('.placeholder em').textContent =
         `There's no region called "${asked}" yet. If you've just added or renamed it, try again in a minute or two.`

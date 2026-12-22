@@ -85,7 +85,7 @@
   <script src="../dm-login.js"></script>
   <script>
     // The worlds' names, from regions.js: "Morthia and Askeris"
-    const names = Object.keys(REGION_DATA.regions);
+    const names = publicWorlds();
     const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0] || '';
     if (list) document.getElementById('worldNames').textContent = list;
   </script>

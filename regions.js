@@ -6,6 +6,8 @@
 //   image / thumb   file names in the region's folder (the map, and the landing-page picture)
 //   small / medium  optional: the map at 2048 and 4096 pixels wide, shown when zoomed out (addMapPicture)
 //   height / width  the map's coordinate size; place shapes are drawn in it
+//   dmOnly          optional: true = only the logged-in DM sees the world on the site (worldShown).
+//                   It isn't secret: its files are still public to anyone who knows their address.
 //   scale           optional: { distance, unit: "miles" | "km", mapUnits } - "distance" is
 //                   mapUnits apart on the map. Set from the editor's "Map scale" button.
 // Everything a region has lives in its own folder, worlds/<Region>/:
@@ -41,6 +43,18 @@ const REGION_DATA = {
         "unit": "miles",
         "mapUnits": 305.08
       }
+    },
+    "Eldmere": {
+      "image": "Eldmere-map.jpg",
+      "thumb": "Eldmere-thumb.webp",
+      "height": 2400,
+      "width": 3200,
+      "scale": {
+        "distance": 25,
+        "unit": "miles",
+        "mapUnits": 200
+      },
+      "dmOnly": true
     }
   }
 };
@@ -61,6 +75,7 @@ for (const [key, r] of Object.entries(REGION_DATA.regions)) {
     height: r.height,
     width: r.width,
     scale: r.scale || null,
+    dmOnly: r.dmOnly === true,
     places: `${folder}places.json`,
     history: `${folder}history.json`,
     locations: `${folder}locations/`,
@@ -73,18 +88,28 @@ for (const [key, r] of Object.entries(REGION_DATA.regions)) {
   };
 }
 
-const DEFAULT_REGION = REGIONS[REGION_DATA.default] ? REGION_DATA.default : Object.keys(REGIONS)[0];
+// (never a DM-only world, unless there's nothing else)
+const DEFAULT_REGION = REGIONS[REGION_DATA.default] && !REGIONS[REGION_DATA.default].dmOnly ? REGION_DATA.default
+  : Object.keys(REGIONS).find((key) => !REGIONS[key].dmOnly) || Object.keys(REGIONS)[0];
+
+// Does this visitor see the world? Everyone does, except that DM-only worlds are just for the
+// logged-in DM (dm-login.js). publicWorlds(): the names everyone sees.
+function worldShown(key) {
+  const r = REGIONS[key];
+  return !!r && (!r.dmOnly || (typeof DMAuth !== 'undefined' && DMAuth.loggedIn()));
+}
+const publicWorlds = () => Object.keys(REGIONS).filter((key) => !REGIONS[key].dmOnly);
 
 // Which region a page is for: ?region=Askeris in its link, then the page
 // you came from, then the fallback (the default region unless a page says otherwise).
 function pickRegionKey(fallback = DEFAULT_REGION) {
   const fromUrl = new URLSearchParams(location.search).get('region');
-  if (fromUrl && REGIONS[fromUrl]) return fromUrl;
+  if (fromUrl && worldShown(fromUrl)) return fromUrl;
   try {
     const ref = new URL(document.referrer);
     const fromRef = new URLSearchParams(ref.search).get('region')
       || decodeURIComponent(ref.pathname.split('/').slice(-2, -1)[0] || '');
-    if (fromRef && REGIONS[fromRef]) return fromRef;
+    if (fromRef && worldShown(fromRef)) return fromRef;
   } catch { /* no referrer */ }
   return fallback;
 }
