@@ -909,8 +909,8 @@ a.lore-link:hover { color: #ffd166; text-decoration-style: solid; }
 /* DM fog (world/fog.js): the cloud button only the logged-in DM sees */
 .leaflet-control.fog-control[hidden] { display: none; }
 .party-btn.is-off .icon { opacity: 0.4; }   /* party hidden from the map */
-/* The party button's fly-outs, one per group (world/party.js groupPicks): a flag and the group's
-   name, sliding out above and below it, a little to the right, joined to it by short lines.
+/* The party button's fly-outs, one per group (world/party.js groupPicks): the groups' names,
+   sliding out beside the map's buttons, above and below its own label, joined up by short lines.
    Everything moves on one clock (--picks): buttons, names, lines and the party button's own
    label start and finish together, and the lines grow from the party button at the rate the
    buttons slide, so they stay joined all the way. */
@@ -921,7 +921,7 @@ a.lore-link:hover { color: #ffd166; text-decoration-style: solid; }
 .party-control.picking > .map-btn-label { opacity: 1; clip-path: inset(0 0 0 0); }
 .party-picks {
   position: absolute;
-  left: 12px;
+  left: 40px;   /* in line with the party button's own label */
   z-index: 1;
   display: flex;
   flex-direction: column;
@@ -933,7 +933,6 @@ a.lore-link:hover { color: #ffd166; text-decoration-style: solid; }
 .party-picks-space { height: 34px; }
 .party-pick {
   display: flex;
-  gap: 2px;
   height: 34px;
   padding: 0;
   font: inherit;
@@ -942,22 +941,14 @@ a.lore-link:hover { color: #ffd166; text-decoration-style: solid; }
   border: none;
   cursor: pointer;
   opacity: 0;
-  transform: translate(-12px, var(--from, 0));
+  transform: translate(-23px, var(--from, 0));   /* from the middle of the party button */
   transition: transform var(--picks), opacity var(--picks);
 }
-.party-pick-flag, .party-pick-name {
-  box-sizing: border-box;
-  height: 34px;
-  background: #004054;   /* a little brighter than the map's own buttons, to stand out */
-  border: 1px solid #d3d3d3;
-  border-radius: var(--radius);
-  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
-}
-.party-pick-flag { flex: none; display: flex; align-items: center; justify-content: center; width: 34px; clip-path: inset(0 -6px); }   /* no shadow above or below: it would grey the lines */
-.party-pick-flag .icon { width: 18px; height: 18px; vertical-align: 0; }
 .party-pick-name {
   flex: 1;
+  box-sizing: border-box;
   max-width: 220px;
+  height: 34px;
   padding: 0 11px;
   overflow: hidden;
   font-family: var(--font-label);
@@ -966,14 +957,17 @@ a.lore-link:hover { color: #ffd166; text-decoration-style: solid; }
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
-  clip-path: inset(-6px 100% -6px 0);
+  background: #004054;   /* a little brighter than the map's own buttons, to stand out */
+  border: 1px solid #d3d3d3;   /* (no shadow: it would grey the lines between them) */
+  border-radius: var(--radius);
+  clip-path: inset(0 100% 0 0);
   transition: clip-path var(--picks);
 }
 .party-pick:hover > *, .party-pick:focus-visible > * { background: #005a75; }
 .party-pick:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 1px; border-radius: var(--radius); }
 .party-control.picking .party-picks { visibility: visible; transition: none; }
 .party-control.picking .party-pick { pointer-events: auto; opacity: 1; transform: none; }
-.party-control.picking .party-pick-name { clip-path: inset(-6px -6px -6px 0); }
+.party-control.picking .party-pick-name { clip-path: inset(0); }
 .party-pick-lines {
   position: absolute;
   top: 0;

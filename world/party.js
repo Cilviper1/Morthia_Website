@@ -109,13 +109,15 @@ const PartyLayer = (() => {
   }
 
   // ---------- One group at a time ----------
-  // The fly-out buttons, one per group (a flag and the group's name), in name order: the first
+  // The fly-out buttons, one per group (the group's name), in name order: the first
   // above the party button, and all the rest in a list going down below it.
   // They stay out while the pointer is on them or the party button, with a moment's grace to
   // cross the gaps between, and after a click, so another group can be picked straight away.
-  // They cover part of the neighbouring buttons while they're out, so they wait a moment
-  // before opening: passing over on the way to another button doesn't set them off.
-  const PICK = 34, GAP = 5, SHIFT = 12;   // a button's height, the space between, how far right (px; style.css .party-picks)
+  // They sit beside the map's buttons, in line with the party button's own label, where the
+  // neighbouring buttons' labels show too, so they wait a moment before opening: passing over
+  // on the way to another button doesn't set them off.
+  const PICK = 34, GAP = 5, LEFT = 40;   // a button's height, the space between, how far right (px; style.css .party-picks)
+  const TUCK = 3;                        // how far the lines' ends go under the buttons (px)
   function groupPicks(box, button, list, go) {
     const sorted = list.slice().sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
     const picks = h('div', 'party-picks');
@@ -125,9 +127,7 @@ const PartyLayer = (() => {
       const b = h('button', 'party-pick');
       b.type = 'button';
       b.setAttribute('aria-label', `Go to ${g.label}`);
-      const flag = h('span', 'party-pick-flag');
-      flag.append(icon('flag'));
-      b.append(flag, h('span', 'party-pick-name', g.label));
+      b.append(h('span', 'party-pick-name', g.label));
       b.addEventListener('click', () => go(g));
       return b;
     });
@@ -149,22 +149,28 @@ const PartyLayer = (() => {
       picks.replaceChildren(...items.slice(0, above), space, ...items.slice(above));
       picks.style.top = `${-above * (PICK + GAP)}px`;
       lines.replaceChildren();
-      items.forEach((b, i) => {
-        // steps from the party button: -1 is just above it, 1 just below, and so on
-        const step = i < above ? i - above : i - above + 1;
-        b.style.setProperty('--from', `${-step * (PICK + GAP)}px`);   // they slide out from the party button
-        // a short line across the gap to the button before it (the party button, for the nearest)
-        const dir = Math.sign(step), mid = PICK / 2;
-        const x0 = Math.abs(step) === 1 ? mid : mid + SHIFT, x1 = mid + SHIFT;
-        const half = x0 === x1 ? 0.5 : 0;   // a straight one: on whole pixels, so its 1px borders stay crisp
-        const y0 = mid + (step - dir) * (PICK + GAP), y1 = mid + step * (PICK + GAP);
-        const part = (t) => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t];
-        const [ax, ay] = part((mid - 3) / (PICK + GAP)), [bx, by] = part((mid + GAP + 3) / (PICK + GAP));   // both ends tucked under the buttons
+      const mid = PICK / 2;
+      const draw = (x1, y1, x2, y2) => {
         // drawn twice: a wider white one, then the line itself on top, leaving a white border down each side
         for (const cls of ['edge', 'core']) {
           const line = document.createElementNS(NS, 'line');
-          for (const [k, v] of Object.entries({ class: cls, x1: ax - half, y1: ay, x2: bx - half, y2: by })) line.setAttribute(k, v);
+          for (const [k, v] of Object.entries({ class: cls, x1, y1, x2, y2 })) line.setAttribute(k, v);
           lines.append(line);
+        }
+      };
+      items.forEach((b, i) => {
+        // steps from the party button: -1 is just above it, 1 just below, and so on
+        const step = i < above ? i - above : i - above + 1, dir = Math.sign(step);
+        b.style.setProperty('--from', `${-step * (PICK + GAP)}px`);   // they slide out from the party button
+        const y = mid + step * (PICK + GAP);
+        if (Math.abs(step) === 1) {
+          // the nearest above and below: at 45 degrees from the party button's edge to the name's
+          // left side, near its corner, which keeps it clear of the map's other buttons
+          const run = 10;
+          draw(LEFT - run - TUCK, mid + dir * (mid - TUCK), LEFT + TUCK, mid + dir * (mid + run + TUCK));
+        } else {
+          // the rest: straight down from the name before (on whole pixels, so the borders stay crisp)
+          draw(LEFT + 12.5, y - dir * (PICK + GAP - mid + TUCK), LEFT + 12.5, y - dir * (mid - TUCK));
         }
       });
       void picks.offsetWidth;   // settle in the closed position first, so the opening animates from it
