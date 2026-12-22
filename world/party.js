@@ -110,7 +110,7 @@ const PartyLayer = (() => {
 
   // ---------- One group at a time ----------
   // The fly-out buttons, one per group (a flag and the group's name), in name order: the first
-  // half above the party button (as many as fit under the top of the map), the rest below.
+  // above the party button, and all the rest in a list going down below it.
   // They stay out while the pointer is on them or the party button, with a moment's grace to
   // cross the gaps between, and after a click, so another group can be picked straight away.
   // They cover part of the neighbouring buttons while they're out, so they wait a moment
@@ -137,10 +137,15 @@ const PartyLayer = (() => {
     lines.setAttribute('class', 'party-pick-lines');
     lines.setAttribute('aria-hidden', 'true');
     box.append(picks, lines);
+    box.classList.add('has-picks');   // its own label then comes out with them (style.css)
 
+    // Put them in their places (only when the places change: elements just added to the page
+    // don't animate, so doing it at every opening made the buttons pop in ahead of the lines)
+    let placed = -1;
     function arrange() {
-      const fit = Math.max(0, Math.floor((box.offsetTop - 2) / (PICK + GAP)));
-      const above = Math.min(Math.floor(items.length / 2), fit);
+      const above = box.offsetTop >= PICK + GAP ? 1 : 0;   // one above (none if the map's top is in the way), the rest below
+      if (above === placed) return;
+      placed = above;
       picks.replaceChildren(...items.slice(0, above), space, ...items.slice(above));
       picks.style.top = `${-above * (PICK + GAP)}px`;
       lines.replaceChildren();
@@ -158,6 +163,7 @@ const PartyLayer = (() => {
         for (const [k, v] of Object.entries({ x1: ax, y1: ay, x2: bx, y2: by, stroke: sorted[i].color })) line.setAttribute(k, v);
         lines.append(line);
       });
+      void picks.offsetWidth;   // settle in the closed position first, so the opening animates from it
     }
 
     let timer = 0, hovered = false;
