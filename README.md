@@ -35,7 +35,7 @@ The site began as a fork of Matteo Miceli's
 | `/` | Landing page: pick a world | `index.html` |
 | `/welcome/` | What visitors can do on the site | `welcome/` |
 | `/credits/` | Credits and special thanks (the "Credits" link, bottom right of every page) | `credits/` |
-| `/make-your-own/` | How to make your own copy from the starter template (GitHub + Netlify), linked as "Make my own" in the header's top-left corner (logged out) | `make-your-own/` |
+| `/make-your-own/` | How to make your own copy from the starter template (GitHub + Netlify), linked as "Make my own site!" in the header's top-left corner (logged out) | `make-your-own/` |
 | `/world/?region=Morthia` | The world map | `world/` |
 | `/explore/?region=Morthia` | Search and filter every place | `explore/` |
 | `/history/?region=Morthia` | History timeline (eras and events) | `history/` |
