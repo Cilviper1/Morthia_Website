@@ -1,8 +1,8 @@
 // DM login, shown in the top corner of every page, and the one way every DM action
 // reaches the server (window.DMAuth).
 //
-// Visitors see "DM login", with "Make my own" under it (how to make your own copy of
-// the site: make-your-own/). The DM enters the password once; the server
+// Visitors see "DM login" there, and "Make my own" (how to make your own copy of the site:
+// make-your-own/) in the corner opposite, top left. The DM enters the password once; the server
 // (netlify/functions/dm-login.mjs) checks it and hands back a signed session that lasts
 // 30 days. Only that session is kept in this browser (localStorage "dm-session"), never
 // the password. While it's in date the corner shows the DM's links (Editor, Manage
@@ -292,16 +292,16 @@
 
   function render() {
     corner.replaceChildren();
-    corner.classList.toggle('stacked', !DMAuth.loggedIn());
+    corner.classList.toggle('dm-corner-guest', !DMAuth.loggedIn());
     if (!DMAuth.loggedIn()) {
       const b = h('button', 'dm-corner-link', 'DM login');
       b.type = 'button';
       b.addEventListener('click', () => login().catch(() => { /* closed */ }));
-      // ...and under it, how to make your own copy of the site (make-your-own/)
+      // ...and in the opposite corner, top left, how to make your own copy of the site (make-your-own/)
       const own = h('a', 'dm-corner-link dm-corner-own', 'Make my own');
       own.href = new URL('make-your-own/index.html', root).href;
       if (location.pathname.includes('/make-your-own/')) own.setAttribute('aria-current', 'page');
-      corner.append(b, own);
+      corner.append(own, b);
       return;
     }
     const here = location.pathname;

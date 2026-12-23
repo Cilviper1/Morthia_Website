@@ -515,9 +515,11 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); opacity: 0.8
   align-items: center;
   gap: 4px;
 }
-/* logged out: "DM login" with "Make my own" under it, right-aligned */
-.dm-corner.stacked { flex-direction: column; align-items: flex-end; gap: 0; }
-header .dm-corner .dm-corner-own { padding-top: 0; font-family: var(--font-label); font-size: 0.72rem; color: var(--text-dim); }
+/* logged out: "Make my own" in the top-left corner, level with "DM login" in the top right (the
+   bar between them lets clicks through to the title) */
+.dm-corner-guest { left: 16px; justify-content: space-between; pointer-events: none; }
+.dm-corner-guest > * { pointer-events: auto; }
+header .dm-corner .dm-corner-own { font-family: var(--font-label); font-size: 0.8rem; color: var(--text-dim); }
 header .dm-corner .dm-corner-own:hover, header .dm-corner .dm-corner-own[aria-current="page"] { color: var(--text); }
 .dm-corner-link {
   padding: 4px 8px;
@@ -1326,6 +1328,7 @@ body:not(.app-page) { padding-bottom: 36px; }
   /* the DM corner gets its own small row above, so it never covers the title */
   header { flex-direction: column; align-items: stretch; padding-top: 4px; }
   .dm-corner { position: static; order: -1; justify-content: flex-end; padding: 0 8px; }
+  .dm-corner-guest { justify-content: space-between; }
   .nav-left { grid-area: left; }
   .nav-right { grid-area: right; }
 }
