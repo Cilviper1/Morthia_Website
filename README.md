@@ -101,7 +101,7 @@ still work: the small pages in `Morthia/` and `Askeris/` forward to the pages ab
   is off, a button above the cloud button (*Restore all fog*) turns them all back on.
 - **Map border** (picture frame, bottom left): a gallery of decorative borders to put round
   the map picture, for anyone (remembered in that browser, per world). Simple
-  ones in black ink, ornate ones in colour, a slider for the width
+  ones in black ink, stylized ones in colour, a slider for the width
   and a colour picker for the simple ones' background. It wraps the outside
   of the map, moves and zooms with it, and is included in Save image. Styles: `world/borders.js`.
 - **Explore:** filter places by name, type and region; the map highlights the one
@@ -400,7 +400,7 @@ with a notice.
   `blurWidth` / `blurRadius` (shared with save-view). Soft factions are pictures
   (`softFactionPicture`, shown at `SOFT_OPACITY`); dashed ones are SVG shapes.
 - **`borders.js`**: `MapBorder.add(map, region, world)`, `MapBorder.pictures(zoom)` (for Save
-  image). `SIMPLE` and `ORNATE` hold each border's bands, repeating pattern and corner; adding one there
+  image). `SIMPLE` and `STYLIZED` hold each border's bands, repeating pattern and corner; adding one there
   adds it to the gallery.
 - **`save-view.js`**: `SaveView.add(map, region, world, shownFactions)`,
   `SaveView.render(...)`.

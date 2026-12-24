@@ -132,14 +132,6 @@ const SaveView = (() => {
       ctx.restore();
     }
 
-    // The border round the map, if the visitor has one on (borders.js)
-    if (typeof MapBorder !== 'undefined') {
-      for (const side of MapBorder.pictures(map.getZoom(), scale)) {
-        const p = pt([side.bounds[1][0], side.bounds[0][1]]), q = pt([side.bounds[0][0], side.bounds[1][1]]);   // top-left, bottom-right
-        ctx.drawImage(side.canvas, p.x, p.y, q.x - p.x, q.y - p.y);
-      }
-    }
-
     // The party's groups as the map shows them (left out while hidden with the Party button)
     const PL = typeof PartyLayer !== 'undefined' ? PartyLayer : null;
     const partyGroups = PL && !PL.hidden() ? PL.groups() : [];
@@ -199,6 +191,14 @@ const SaveView = (() => {
       ctx.stroke();
       ctx.fillStyle = '#fff';
       ctx.fillText(label, m.x, m.y - 32);
+    }
+
+    // The border round the map, if the visitor has one on (borders.js): over everything on it
+    if (typeof MapBorder !== 'undefined') {
+      for (const side of MapBorder.pictures(map.getZoom(), scale)) {
+        const p = pt([side.bounds[1][0], side.bounds[0][1]]), q = pt([side.bounds[0][0], side.bounds[1][1]]);   // top-left, bottom-right
+        ctx.drawImage(side.canvas, p.x, p.y, q.x - p.x, q.y - p.y);
+      }
     }
 
     // Legend for the factions shown (bottom left)
