@@ -149,7 +149,10 @@ document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => activateTab(tab.dataset.tab));
 });
 
+// Leaving a tab deselects what was selected on it: the place here, and the group, encounter,
+// faction or fog in their own files (each watches its tab)
 function activateTab(name) {
+  if (name !== 'edit' && document.getElementById('tab-edit').classList.contains('active') && !leaveEditTab()) return;
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${name}`));
   TabHelp.update(name);
@@ -408,6 +411,7 @@ function loadPlaceForEditing(key) {
   updatePolygonStatus();
   if (window.LocationImages) LocationImages.show(key);
   if (window.DMNotes) DMNotes.show(key);
+  formOpened = formState();
   flyToPlace(key);
   activateTab('edit');
   renderPlacesList(document.getElementById('searchInput').value);
@@ -489,6 +493,33 @@ document.getElementById('saveBtn').addEventListener('click', () => {
 });
 
 document.getElementById('clearFormBtn').addEventListener('click', clearForm);
+// What's in the form, to tell whether anything was changed since the place was opened
+const FORM_FIELDS = ['fieldName', 'fieldType', 'fieldRegion', 'fieldLeader', 'fieldDescription', 'fieldAlias'];
+let formOpened = '';
+function formState() {
+  return JSON.stringify([
+    ...FORM_FIELDS.map(id => document.getElementById(id).value),
+    document.getElementById('fieldHidden').checked,
+    drawnPolygon ? currentRings() : null,
+  ]);
+}
+function formChanged() {
+  return formState() !== formOpened || !!(window.DMNotes && DMNotes.typed());
+}
+
+// Going to another tab: closes the place, asking first if it has unsaved changes
+function leaveEditTab() {
+  if (formChanged()) {
+    const name = placesData[editingKey]?.place || editingKey || document.getElementById('fieldName').value.trim() || 'the new place';
+    if (!confirm(`Your changes to ${name} aren't saved. Leave this tab and lose them?`)) return false;
+  }
+  if (pickMode) setPickMode(false);
+  if (holeDrawer) holeDrawer.disable();
+  redrawMode = false;
+  clearForm();
+  return true;
+}
+
 function clearForm() {
   editingKey = null;
   ['fieldName','fieldType','fieldRegion','fieldLeader','fieldDescription','fieldAlias']
@@ -498,6 +529,7 @@ function clearForm() {
   updatePolygonStatus();
   if (window.LocationImages) LocationImages.show(null);
   if (window.DMNotes) DMNotes.show(null);
+  formOpened = formState();
   renderPlacesList(document.getElementById('searchInput').value);
 }
 
@@ -689,6 +721,7 @@ function toast(msg, type = '') {
   toastTimer = setTimeout(() => { el.className = `toast ${type}`; }, 2500);
 }
 
+formOpened = formState();   // the empty form
 window.addEventListener('DOMContentLoaded', loadDefaultPlaces);
 
 function loadDefaultPlaces() {

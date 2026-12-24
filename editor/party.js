@@ -130,7 +130,7 @@ const PartyTool = (() => {
     layers = [];
     for (const g of party.groups) {
       const pts = g.location ? [...g.route, g.location] : [];
-      const on = g.id === selected;
+      const on = g.id === selected && isOpen();   // highlighted only while this tab is open
       if (pts.length > 1) {
         layers.push(L.polyline(pts, {
           color: g.color || TRAIL, weight: on ? 4 : 3, opacity: g.mergedInto ? 0.6 : 0.9, dashArray: '2 8', lineCap: 'round', interactive: false,
@@ -175,12 +175,13 @@ const PartyTool = (() => {
   const isOpen = () => panel.classList.contains('active');
   new MutationObserver(() => {
     map.getContainer().classList.toggle('party-editing', isOpen());
-    if (!isOpen()) showDetails(false);
+    if (!isOpen()) {   // nothing stays selected
+      showDetails(false);
+      setMoving(false);
+      selected = splitting = editingChar = null;
+    }
+    render();
   }).observe(panel, { attributes: true, attributeFilter: ['class'] });
-  // moving stops when you leave the Party tab
-  document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
-    if (t.dataset.tab !== 'party' && moving) { setMoving(false); render(); }
-  }));
 
   // ---------- Groups ----------
 

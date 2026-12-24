@@ -162,10 +162,12 @@ const EncounterTool = (() => {
     render();
   });
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && picking) { setPicking(false); render(); } });
-  // the markers show only on this tab, and picking stops when you leave it
+  // the markers show only on this tab; leaving it stops picking and closes the open encounter
   new MutationObserver(() => {
-    if (!onTab() && picking) setPicking(false);
-    drawMap();
+    if (onTab()) { drawMap(); return; }
+    if (picking) setPicking(false);
+    openId = null;
+    render();
   }).observe(panel, { attributes: true, attributeFilter: ['class'] });
 
   // ---------- Pictures ----------

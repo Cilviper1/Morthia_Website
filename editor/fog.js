@@ -340,7 +340,10 @@ var FogTool = (() => {
     onTab = now;
     map.getContainer().classList.toggle('fog-editing', onTab);   // places take no clicks meanwhile
     hoverArea(null);
-    if (!onTab && drawing) setDrawing(false);
+    if (!onTab) {   // nothing stays selected
+      selected = null;
+      if (drawing) setDrawing(false);
+    }
     render();   // the "hides N places" counts follow any place edits
   }).observe(panel, { attributes: true, attributeFilter: ['class'] });
 

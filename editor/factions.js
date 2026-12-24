@@ -427,8 +427,11 @@ var FactionTool = (() => {
     const now = panel.classList.contains('active');
     if (now === onTab) return;
     onTab = now;
-    if (!onTab && drawing) setDrawing(false);
-    drawMap();
+    if (!onTab) {   // nothing stays selected
+      selected = null;
+      if (drawing) setDrawing(false);
+    }
+    render();
   }).observe(panel, { attributes: true, attributeFilter: ['class'] });
 
   // ---------- Publish ----------

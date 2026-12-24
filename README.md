@@ -110,6 +110,8 @@ Each editor tab's instructions wait behind the **!** at the end of the tab bar. 
 being edited is picked in the header's top-left corner; Map scale, Load / Export
 places.json (and Load private data, if it didn't load) are in the ⋯ menu on the map.
 
+- **Changing tabs** deselects whatever was selected (place, group, encounter, faction or
+  fog). A place with unsaved changes asks first; the others keep their changes, ready to publish.
 - **Editor, Edit / Add tab:** draw a place's shape (polygon or rectangle), cut holes
   in it (draw one, or cut out another place), fill in its details and Save. A place
   can be **hidden from players** (undiscovered) and can have **private DM notes**.

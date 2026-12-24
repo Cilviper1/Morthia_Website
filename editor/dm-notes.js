@@ -40,9 +40,11 @@
   let hiddenLoaded = {}; // the hidden places as published: { key: place }
   let loading = false;
 
+  let shown = '';        // the note as it was shown, to tell whether it's been typed in
   function show(key) {
     if (!notes) return;
     field.value = key != null ? notes[key] || '' : '';
+    shown = field.value;
   }
 
   // Called by the editor's Save: the note goes with the place. A place keeps its key when
@@ -137,6 +139,7 @@
 
   window.DMNotes = {
     show, save, remove, changed,
+    typed: () => !!notes && field.value !== shown,   // changed in the form, not saved yet
     unlocked: () => !!notes,
     forPublish: () => (notes ? { ...notes } : null),
     markPublished: () => {
