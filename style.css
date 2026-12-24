@@ -1301,8 +1301,8 @@ body:not(.app-page) { padding-bottom: 36px; }
 
 /* "Waiting for your latest publish to go live" notice (freshness.js) */
 .freshness-notice {
-  position: fixed;
-  top: 16px;
+  position: absolute;      /* in the header, hanging just below it whatever its height */
+  top: calc(100% + 12px);
   left: 50%;
   z-index: 3000;
   transform: translateX(-50%);

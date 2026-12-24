@@ -80,7 +80,7 @@ const Freshness = (() => {
       notice = document.createElement('div');
       notice.className = 'freshness-notice';
       notice.setAttribute('role', 'status');
-      document.body.append(notice);
+      (document.querySelector('header') || document.body).append(notice);
     }
     notice.textContent = text;
   }
