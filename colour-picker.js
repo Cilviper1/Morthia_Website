@@ -1,11 +1,14 @@
 // A colour picker in the site's own style, instead of the browser's: a hue ring round a
 // square of shades, the new and old colours (click the old one, or the arrows, to swap), a hex
-// box, and sliders in HSV, HSL or RGB. Used by the map borders (world/borders.js).
+// box, and sliders in HSV, HSL or RGB. Used wherever the site picks a colour: the map borders
+// (world/borders.js) and the editor's groups, factions and fog.
 //
 //   ColourPicker.attach(button, { get, onInput, onChange })
 //     clicking button opens it beside the button. get() -> '#rrggbb', the colour to start from;
 //     onInput(hex) runs as the colour changes, onChange(hex) when it settles (let go, typed,
 //     swapped). It closes with ✕, Done, Escape, a click elsewhere, or the button again.
+//   ColourPicker.swatch(cls, label, { get, onInput, onChange? })
+//     makes such a button, filled with its colour. -> the button
 // Needs makeEl (regions.js). Styles: style.css .colour-picker.
 
 const ColourPicker = (() => {
@@ -150,12 +153,19 @@ const ColourPicker = (() => {
       range.style.setProperty('--track', `linear-gradient(to right, ${stops.join(', ')})`);
     });
   }
-  function changed(typing) {
-    draw(typing);
+  // What the colour is for (a map, say) is told at most once per frame, however fast it's dragged
+  let frame = 0;
+  function tell() {
+    cancelAnimationFrame(frame);
+    frame = 0;
     if (owner) owner.opts.onInput(toHex(now));
   }
+  function changed(typing) {
+    draw(typing);
+    frame = frame || requestAnimationFrame(tell);
+  }
   function change(next, typing) { now = next; changed(typing); }
-  function settle() { if (owner) owner.opts.onChange(toHex(now)); }
+  function settle() { if (frame) tell(); if (owner) owner.opts.onChange(toHex(now)); }
 
   // ---------- Opening and closing ----------
 
@@ -178,6 +188,7 @@ const ColourPicker = (() => {
   }
   function close() {
     if (!owner) return;
+    if (frame) tell();
     owner.button.setAttribute('aria-expanded', 'false');
     owner = null;
     ui.box.classList.remove('open');
@@ -197,5 +208,14 @@ const ColourPicker = (() => {
     button.setAttribute('aria-expanded', 'false');
     button.addEventListener('click', () => (owner && owner.button === button ? close() : open(button, opts)));
   }
-  return { attach, close };
+  function swatch(cls, label, { get, onInput, onChange = () => {} }) {
+    const b = makeEl('button', `colour-swatch ${cls}`);
+    b.type = 'button';
+    b.title = label;
+    b.setAttribute('aria-label', label);
+    b.style.background = get();
+    attach(b, { get, onInput: (v) => { b.style.background = v; onInput(v); }, onChange });
+    return b;
+  }
+  return { attach, swatch, close };
 })();

@@ -622,7 +622,7 @@ const MapBorder = (() => {
     const top = makeEl('div', 'border-top');
     top.append(choice('', 'None'), widthRow);
 
-    // The simple ones' paper colour, beside their heading, and ↺ to go back to the usual one
+    // The simple ones' paper colour, and ↺ to go back to the usual one
     const colour = makeEl('button', 'border-colour-swatch');   // opens the picker (colour-picker.js)
     colour.type = 'button';
     colour.setAttribute('aria-label', "Simple borders' colour");
@@ -640,12 +640,13 @@ const MapBorder = (() => {
     const keepPaper = () => remember(paperKey, paper === PAPER ? '' : paper);
     ColourPicker.attach(colour, { get: () => paper, onInput: setPaper, onChange: keepPaper });
     reset.addEventListener('click', () => { ColourPicker.close(); setPaper(PAPER); keepPaper(); });
-    const [simpleHeading, simpleGrid] = section('Simple', SIMPLE);
     const colourRow = makeEl('span', 'border-colour');
-    colourRow.append(makeEl('span', null, 'Colour'), colour);
-    simpleHeading.append(colourRow, reset);
+    colourRow.append(makeEl('span', null, 'Simple Colour'), colour, reset);
 
-    panel.append(close, makeEl('div', 'faction-panel-title', 'Map Border'), top, simpleHeading, simpleGrid, ...section('Stylized', STYLIZED));
+    // the title and settings stay put; the styles scroll under them
+    const scroll = makeEl('div', 'border-scroll');
+    scroll.append(...section('Simple', SIMPLE), ...section('Stylized', STYLIZED));
+    panel.append(close, makeEl('div', 'faction-panel-title', 'Map Border'), top, colourRow, scroll);
     box.append(button, panel);
     hoverLabel(button, 'Map Border', 'right', box);
     ['click', 'dblclick', 'mousedown', 'wheel', 'pointerdown', 'touchstart'].forEach((t) => box.addEventListener(t, (e) => e.stopPropagation()));

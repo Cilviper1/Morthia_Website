@@ -281,13 +281,12 @@ const PartyTool = (() => {
 
   // A colour swatch that sets a group's trail colour
   function trailColour(g) {
-    const input = h('input', 'party-colour');
-    input.type = 'color';
-    input.value = g.color || TRAIL;
-    input.title = 'Trail colour';
-    input.setAttribute('aria-label', `${g.label || 'Group'} trail colour`);
-    input.addEventListener('input', () => { g.color = input.value; drawMap(); showStatus(); if (!input.closest('.sidebar-container')) drawDetails(); else drawLists(); });
-    return input;
+    const swatch = ColourPicker.swatch('party-colour', `${g.label || 'Group'} trail colour`, {
+      get: () => g.color || TRAIL,
+      // the other copy of it (in the tab, or the panel right of the map) follows
+      onInput: (v) => { g.color = v; drawMap(); showStatus(); if (!swatch.closest('.sidebar-container')) drawDetails(); else drawLists(); },
+    });
+    return swatch;
   }
 
   function splitPanel(g) {

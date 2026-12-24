@@ -85,6 +85,9 @@
     el.dispatchEvent(new Event('userresize', { bubbles: true }));
   }
 
+  // Is it shorter than its contents would make it? (It scrolls, or a part of it does)
+  const heldShort = (el) => el.scrollHeight > el.clientHeight + 1 || parseFloat(getComputedStyle(el).maxHeight) <= el.getBoundingClientRect().height + 1;
+
   // Back to its normal size and place
   function restore(el) {
     sized.delete(el);
@@ -96,7 +99,7 @@
     e.preventDefault();
     e.stopPropagation();
     const r = el.getBoundingClientRect();
-    drag = { el, edges, x: e.clientX, y: e.clientY, from: { left: r.left, top: r.top, right: r.right, bottom: r.bottom }, id: e.pointerId, moved: false, scrolls: el.scrollHeight > el.clientHeight + 1 };
+    drag = { el, edges, x: e.clientX, y: e.clientY, from: { left: r.left, top: r.top, right: r.right, bottom: r.bottom }, id: e.pointerId, moved: false, scrolls: heldShort(el) };
     root.classList.add('resizing');
     cursor(edges);
   }
@@ -184,7 +187,7 @@
       const b = boundsOf(el);
       const w = Math.min(r.width, b.right - b.left), h = Math.min(r.height, b.bottom - b.top);
       const left = el.dataset.docked ? b.right - w : Math.max(b.left, Math.min(b.right - w, r.left)), top = Math.max(b.top, Math.min(b.bottom - h, r.top));
-      if (Math.abs(left - r.left) + Math.abs(top - r.top) + Math.abs(w - r.width) + Math.abs(h - r.height) > 1) put(el, { left, top, right: left + w, bottom: top + h }, !!el.style.height, el.scrollHeight > el.clientHeight + 1 ? h : Infinity);
+      if (Math.abs(left - r.left) + Math.abs(top - r.top) + Math.abs(w - r.width) + Math.abs(h - r.height) > 1) put(el, { left, top, right: left + w, bottom: top + h }, !!el.style.height, heldShort(el) ? h : Infinity);
     }
   }
   window.addEventListener('resize', keepIn);

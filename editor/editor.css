@@ -518,9 +518,7 @@
 .faction-card.dragging .faction-grip { cursor: grabbing; }
 .faction-spot { flex: none; border: 1px dashed var(--line); border-radius: var(--radius); background: rgba(255, 255, 255, 0.03); }
 body:has(.faction-card.dragging) { cursor: grabbing; user-select: none; }
-.faction-head input[type="color"] { flex: none; width: 32px; height: 32px; padding: 0; border: none; border-radius: var(--radius); background: none; cursor: pointer; }
-.faction-head input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
-.faction-head input[type="color"]::-webkit-color-swatch { border: 1px solid rgba(0, 0, 0, 0.4); border-radius: 4px; }
+.faction-head .colour-swatch, .party-colour { flex: none; width: 28px; height: 28px; margin: 2px; }
 .editor-page .faction-head .faction-name { flex: 1; min-width: 0; background: var(--navy-700); }
 .editor-page .faction-delete { flex: none; width: 32px; height: 32px; padding: 0; }
 .faction-summary { margin: 6px 0 0 38px; font-size: 0.82rem; color: var(--text-dim); cursor: pointer; }
@@ -563,10 +561,7 @@ body:has(.faction-card.dragging) { cursor: grabbing; user-select: none; }
 .party-card-head { display: flex; gap: 6px; align-items: center; }
 .editor-page .party-card .party-name, .editor-page .party-split .party-name { flex: 1; min-width: 0; background: var(--navy-700); }
 .editor-page .party-x { flex: none; width: 32px; height: 32px; padding: 0; }
-.party-colour { flex: none; width: 32px; height: 32px; padding: 0; background: none; border: none; border-radius: var(--radius); cursor: pointer; }
-.party-colour::-webkit-color-swatch-wrapper { padding: 2px; }
-.party-colour::-webkit-color-swatch { border: 1px solid rgba(0, 0, 0, 0.4); border-radius: 4px; }
-.party-past-row .party-colour { width: 26px; height: 26px; }
+.party-past-row .party-colour { width: 22px; height: 22px; }
 .party-past-row span { flex: 1; }
 .party-card-info { margin: 6px 0 0; font-size: 0.82rem; color: var(--text-dim); }
 .party-card.selected .party-actions { margin-top: 8px; }

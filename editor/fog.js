@@ -197,11 +197,7 @@ var FogTool = (() => {
     const box = h('div', `faction-card fog-card${on ? ' selected' : ''}`);
     box.dataset.id = f.id;
     const head = h('div', 'faction-head');
-    const colour = h('input');
-    colour.type = 'color';
-    colour.value = f.color;
-    colour.title = 'Colour';
-    colour.addEventListener('input', () => { f.color = colour.value; drawMap(); showStatus(); });
+    const colour = ColourPicker.swatch('', 'Colour', { get: () => f.color, onInput: (v) => { f.color = v; drawMap(); showStatus(); } });
     const name = h('input', 'faction-name');
     name.type = 'text';
     name.maxLength = 60;

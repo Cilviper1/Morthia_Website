@@ -194,7 +194,7 @@ places.json (and Load private data, if it didn't load) are in the ⋯ menu on th
                                                         upload-history, dm-notes ◄── reads private
                                                                                      Documents/<World>/
  freshness.js    after a publish, waits until the live file matches
- colour-picker.js  the site's own colour picker (map borders)
+ colour-picker.js  the site's own colour picker
 ```
 
 - **Public data** lives in `worlds/<World>/` and is read straight from the site.
@@ -375,7 +375,8 @@ panels, location maps, colour picker, editor help). Code that sizes one of them 
 once it has `data-sized`; a `userresize` event says it changed.
 
 **`colour-picker.js`**: `ColourPicker.attach(button, { get, onInput, onChange })` opens the
-picker from any button (used by the map borders), `ColourPicker.close()`.
+picker from any button (the map borders, and the editor's groups, factions and fog).
+`ColourPicker.swatch(cls, label, opts)` makes the button too; `ColourPicker.close()`.
 
 **`freshness.js`**: `Freshness.markPublished(url, data)` right after a publish, and
 `Freshness.load(url)` instead of `fetch`. A page in the same browser then waits until
