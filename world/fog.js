@@ -344,15 +344,21 @@ const FogLayer = (() => {
       const t = e.originalEvent && e.originalEvent.target;
       return !!(t && t.classList && t.classList.contains('leaflet-interactive') && t.closest && t.closest('.leaflet-overlay-pane'));
     };
-    const onMouseMove = (e) => {
-      if (!state.interactive) return;
+    let pointer = null;   // where the pointer is on the map: { at (on screen), place (over one) }
+    const outline = (shift) => {
+      if (!state.interactive || !pointer) return;
       if (typeof MeasureTool !== 'undefined' && MeasureTool.active) { hover(null); return; }
-      const t = hit(e.latlng);
+      const t = hit(map.containerPointToLatLng(pointer.at));
       // outline only what a click would toggle (a place under lifted fog opens instead)
-      const toggles = t && (covering(t) || !overPlace(e) || (e.originalEvent && e.originalEvent.shiftKey));
-      hover(toggles ? t : null);
+      hover(t && (covering(t) || !pointer.place || shift) ? t : null);
     };
-    const onMouseOut = () => hover(null);
+    const onMouseMove = (e) => {
+      pointer = { at: e.containerPoint, place: overPlace(e) };
+      outline(!!(e.originalEvent && e.originalEvent.shiftKey));
+    };
+    const onMouseOut = () => { pointer = null; hover(null); };
+    // Pressing or letting go of Shift changes what a click does, so the outline follows at once
+    const onShift = (e) => { if (e.key === 'Shift') outline(e.type === 'keydown'); };
     function click(latlng, { place = false, shift = false } = {}) {
       if (!state.interactive || !onToggle) return false;
       if (typeof MeasureTool !== 'undefined' && MeasureTool.active) return false;   // a point on the route instead
@@ -366,6 +372,8 @@ const FogLayer = (() => {
 
     map.on('mousemove', onMouseMove);
     map.on('mouseout', onMouseOut);
+    document.addEventListener('keydown', onShift);
+    document.addEventListener('keyup', onShift);
     sync();
     drawOutlines();
     return {
@@ -380,6 +388,8 @@ const FogLayer = (() => {
         pictures.remove();
         map.off('mousemove', onMouseMove);
         map.off('mouseout', onMouseOut);
+        document.removeEventListener('keydown', onShift);
+        document.removeEventListener('keyup', onShift);
         hover(null);
         map.removeLayer(outlines);
         map.removeLayer(lit);
