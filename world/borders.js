@@ -14,10 +14,11 @@
 //   bands    [from, to, colour]: lines and fills all the way round; they turn the corners
 //   repeat   the length of one repeat
 //   run(d, n)     draws n repeats; d.at(u, y) gives the point u repeats along
-//   turn: k       the same pattern carries on round the corner, as k repeats on a curve
-//                 (d.bend is true there); half: true if k is an odd number of half repeats
-//                 and the pattern's two halves differ; or
+//   turn: k       the same pattern carries on round the corner, as k repeats on a curve (run is
+//                 then given both at once: u 0..k is the bend, k is d.turn); half: true if k is
+//                 an odd number of half repeats and the pattern's two halves differ; or
 //   round: true   (with turn) the bands curve round the corner too, with nothing outside them
+//   ease: true    (with turn) the inner strands swing wide of the map's corner, for a gentler bend
 //   corner(d)     a corner piece of its own, in the square 0..1 (after the bands)
 // Each side is drawn once into a canvas and shown as a picture that Leaflet moves and
 // stretches (canvasOverlay, regions.js), sharper ones as the map is zoomed in.
@@ -74,8 +75,13 @@ const MapBorder = (() => {
   // A corner square, drawn 0.12..0.88 and stretched to reach from the outer line to the runs
   const inkBox = (d) => { d.c.scale(1.118, 1.118); d.square(0.12, 0.88, PAPER, INK, 0.027); };
   const at4 = (u, y, w, h) => [[u - w, y], [u, y - h], [u + w, y], [u, y + h]];          // a diamond
-  // A band seen as two ink edges, for woven strands
-  const strap = (d, pts, wide = 0.17) => { d.line(pts, INK, wide, 'butt'); d.line(pts, PAPER, wide - 0.065, 'butt'); };
+  // A piece of a woven strand, seen as two ink edges: f(t) gives its points, t0 to t1. The paper
+  // goes a touch further than the ink at each end, so pieces join without a line across them
+  const strap = (d, f, t0, t1, wide, e, steps) => {
+    const pts = (a, b) => Array.from({ length: steps + 1 }, (_, i) => f(a + ((b - a) * i) / steps));
+    d.line(pts(t0 - e, t1 + e), INK, wide, 'butt');
+    d.line(pts(t0 - 2 * e, t1 + 2 * e), PAPER, wide - 0.065, 'butt');
+  };
 
   const SIMPLE = {
     gilt: {   // gold lines, with the paper between them
@@ -107,16 +113,16 @@ const MapBorder = (() => {
       name: 'Crosses', repeat: 0.7, bands: RAILS,
       run(d, n) {
         each(n, (i) => { d.line([d.at(i, 0.15), d.at(i + 1, 0.85)], INK, 0.035, 'butt'); d.line([d.at(i, 0.85), d.at(i + 1, 0.15)], INK, 0.035, 'butt'); d.shape(at4(i + 0.5, 0.5, 0.2, 0.14).map((q) => d.at(...q)), PAPER, INK); });
-        for (let i = 0; i <= n; i++) { d.line([d.at(i, 0.15), d.at(i, 0.85)], INK, 0.03, 'butt'); d.shape(at4(i, 0.5, 0.24, 0.17).map((q) => d.at(...q)), PAPER, INK); }
+        for (let i = 0; i <= n; i++) { if (i && i < n) d.line([d.at(i, 0.15), d.at(i, 0.85)], INK, 0.03, 'butt'); d.shape(at4(i, 0.5, 0.24, 0.17).map((q) => d.at(...q)), PAPER, INK); }
       },
-      corner(d) { inkBox(d); d.line([[0.12, 0.12], [0.88, 0.88]], INK, 0.03); d.line([[0.88, 0.12], [0.12, 0.88]], INK, 0.03); d.shape(at4(0.5, 0.5, 0.24, 0.24), PAPER, INK); d.shape(at4(0.5, 0.5, 0.1, 0.1), INK); },
+      corner(d) { inkBox(d); d.line([[0.12, 0.12], [0.88, 0.88]], INK, 0.03, 'butt'); d.line([[0.88, 0.12], [0.12, 0.88]], INK, 0.03, 'butt'); d.shape(at4(0.5, 0.5, 0.24, 0.24), PAPER, INK); d.shape(at4(0.5, 0.5, 0.1, 0.1), INK); },
     },
     twine: {
       name: 'Twine', repeat: 0.5, turn: 2, round: true, bands: [[0, 1, PAPER], [0, 0.05, INK], [0.95, 1, INK]],
       run(d, n) {
-        for (const y of [0.15, 0.85]) d.line(d.curve(() => y, -0.1, n + 0.1, Math.ceil(n * 12)), INK, 0.035, 'butt');
-        const s = (i, from, to, lean) => Array.from({ length: 13 }, (_, k) => { const t = k / 12; return d.at(i + lean * (t * t * (3 - 2 * t)), from + (to - from) * t); });
-        for (let i = -2; i <= n; i++) { d.line(s(i, 0.85, 0.15, 1.5), INK, 0.035, 'butt'); d.line(s(i + 0.72, 0.68, 0.36, 0.6), INK, 0.018); }
+        const s = (i, from, to, lean) => Array.from({ length: 33 }, (_, k) => { const t = k / 32; return d.at(i + lean * (t * t * (3 - 2 * t)), from + (to - from) * t); });
+        for (let i = -3; i <= n; i++) { d.line(s(i, 0.86, 0.14, 1.5), INK, 0.035, 'butt'); d.line(s(i + 0.72, 0.68, 0.36, 0.6), INK, 0.018); }
+        for (const y of [0.15, 0.85]) d.line(d.curve(() => y, -0.5, n + 0.5, Math.ceil(n * 24)), INK, 0.035, 'butt');
       },
     },
     zigzag: {
@@ -143,23 +149,25 @@ const MapBorder = (() => {
       name: 'Knotwork', repeat: 0.9, turn: 0.5, half: true, round: true, bands: [[0, 1, PAPER], [0, 0.05, INK], [0.95, 1, INK]],
       run(d, n) {
         const zig = (u) => { const t = (((u % 1) + 1) % 1) * 4, tri = t < 1 ? t : t < 3 ? 2 - t : t - 4; return 0.23 * Math.max(-1, Math.min(1, tri * 1.9)); };   // slopes with flat tops
-        const a = (u) => 0.5 + zig(u), b = (u) => 0.5 - zig(u), fine = (f, u0, u1) => d.curve(f, u0, u1, Math.ceil((u1 - u0) * 76));
-        strap(d, fine(b, -0.1, n + 0.1)); strap(d, fine(a, -0.1, n + 0.1));
-        each(n, (i) => strap(d, fine(b, i + 0.36, i + 0.64)));   // over, then under
+        const a = (u) => d.at(u, 0.5 + zig(u)), b = (u) => d.at(u, 0.5 - zig(u));
+        // half a repeat at a time, joined on the flats: first the strand that goes under at each crossing, then the other
+        for (const under of [true, false]) {
+          for (let i = -1; i <= n * 2 + 1; i++) strap(d, (i % 2 === 0) === under ? b : a, i / 2 - 0.25, i / 2 + 0.25, 0.17, 0.02, 48);
+        }
         for (let i = 0; i < n * 2; i++) d.shape(at4(i / 2 + 0.25, 0.5, 0.07, 0.07).map((q) => d.at(...q)), INK);
       },
     },
     scrolls: {
       name: 'Scrolls', repeat: 1.3, bands: RAILS,
       run(d, n) {
-        const curl = (u, y, flip) => { const pts = []; for (let k = 0; k <= 44; k++) { const a = (k / 44) * TAU * 1.75, r = 0.25 * (1 - k / 50); pts.push(d.at(u - (r * Math.cos(a)) / 1.3, y - flip * r * Math.sin(a))); } return pts; };
+        const curl = (u, y, flip) => { const pts = []; for (let k = 0; k <= 132; k++) { const a = (k / 132) * TAU * 1.75, r = 0.25 * (1 - k / 150); pts.push(d.at(u - (r * Math.cos(a)) / 1.3, y - flip * r * Math.sin(a))); } return pts; };
         for (let k = 0; k < n * 2; k++) {
           const u = k / 2 + 0.25, f = k % 2 ? -1 : 1, y = 0.5 - f * 0.05;
           d.line(curl(u, y, f), INK, 0.035);
           // the stem on to the one before, and a leaf and a berry in the gap
-          d.line(Array.from({ length: 13 }, (_, j) => { const t = j / 12; return d.at(u - 0.192 - 0.09 * t, y + f * 0.31 * Math.sin((t * Math.PI) / 2)); }), INK, 0.035);
-          const leaf = (side) => Array.from({ length: 11 }, (_, j) => { const t = j / 10, w = side * 0.045 * Math.sin(t * Math.PI); return d.at(u + 0.17 + 0.1 * t + w, 0.5 - f * (0.02 + 0.29 * t) + (f * w) / 2); });
-          d.shape([...leaf(1), ...leaf(-1).reverse()], PAPER, INK, 0.025);
+          d.line(Array.from({ length: 37 }, (_, j) => { const t = j / 36; return d.at(u - 0.192 - 0.09 * t, y + f * 0.31 * Math.sin((t * Math.PI) / 2)); }), INK, 0.035);
+          const leaf = (side) => Array.from({ length: 25 }, (_, j) => { const t = j / 24, w = side * 0.045 * Math.sin(t * Math.PI); return d.at(u + 0.17 + 0.1 * t + w, 0.5 - f * (0.02 + 0.29 * t) + (f * w) / 2); });
+          if (k < n * 2 - 1) d.shape([...leaf(1), ...leaf(-1).reverse()], PAPER, INK, 0.025);
           d.dot(d.at(u + 0.02, 0.5 + f * 0.3), 0.022, INK);
         }
       },
@@ -167,7 +175,7 @@ const MapBorder = (() => {
         inkBox(d);
         for (let q = 0; q < 4; q++) {   // four curls about the middle
           const a0 = (q * Math.PI) / 2 + Math.PI / 4, cx = 0.5 + 0.2 * Math.cos(a0), cy = 0.5 + 0.2 * Math.sin(a0);
-          d.line(Array.from({ length: 31 }, (_, k) => { const a = a0 + Math.PI + (k / 30) * TAU * 1.4, r = 0.17 * (1 - k / 36); return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }), INK, 0.028);
+          d.line(Array.from({ length: 91 }, (_, k) => { const a = a0 + Math.PI + (k / 90) * TAU * 1.4, r = 0.17 * (1 - k / 108); return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }), INK, 0.028);
         }
         d.dot([0.5, 0.5], 0.05, INK);
       },
@@ -205,12 +213,11 @@ const MapBorder = (() => {
       corner(d) { inkBox(d); d.c.save(); d.c.beginPath(); d.c.rect(0.135, 0.135, 0.73, 0.73); d.c.clip(); for (const r of [0.7, 0.58, 0.46, 0.34, 0.22, 0.1]) d.dot([0.88, 0.88], r, PAPER, INK, 0.028); d.c.restore(); },
     },
     links: {
-      name: 'Chain Links', repeat: 0.785, turn: 1, bands: [[0, 1, PAPER], [0, 0.05, INK], [0.95, 1, INK]],
+      name: 'Chain Links', repeat: 0.785, turn: 1, ease: true, bands: [[0, 1, PAPER], [0, 0.05, INK], [0.95, 1, INK]],
       run(d, n) {
-        const link = (i, from, to) => strap(d, Array.from({ length: 41 }, (_, k) => { const a = from + ((to - from) * k) / 40; return d.at(i + 0.5 + 0.62 * Math.cos(a), 0.5 + 0.23 * Math.sin(a)); }), 0.145);
-        for (let i = -1; i <= n; i++) link(i, 0, TAU);
-        for (let i = -1; i <= n; i++) link(i, -0.75, 0.05);   // each passes over the next on one side, under on the other
-        for (let i = -1; i <= n; i++) link(i, Math.PI - 0.05, Math.PI + 0.05);
+        const link = (i) => (a) => d.at(i + 0.5 + 0.62 * Math.cos(a), 0.5 + 0.23 * Math.sin(a));
+        for (let i = -2; i <= n + 1; i++) strap(d, link(i), 0, TAU, 0.145, 0.02, 120);
+        for (let i = -2; i <= n + 1; i++) strap(d, link(i), 0.18, 1.12, 0.145, 0.02, 30);   // back over the next one, on one side
       },
     },
     tiles: {
@@ -244,20 +251,17 @@ const MapBorder = (() => {
       bands: [[0, 1, '#4a3222'], [0, 0.08, '#2c1c12'], [0.08, 0.12, '#6d4c34'], [0.92, 1, '#2c1c12'], [0.88, 0.92, '#6d4c34']],
       turn: 2,
       run(d, n) {
-        const lean = (t) => 1.3 * (t * t * (3 - 2 * t));   // each strand crosses the rope in an S
-        const edge = (i, back) => Array.from({ length: 13 }, (_, k) => { const t = (back ? 12 - k : k) / 12; return d.at(i + lean(t), 0.76 - 0.52 * t); });
-        const band = (y) => [...d.curve(() => y, -0.2, n + 0.2, Math.ceil(n * 12)), ...d.curve(() => 1 - y, -0.2, n + 0.2, Math.ceil(n * 12)).reverse()];
-        d.shape(band(0.19), 'rgba(0,0,0,0.35)');
-        d.shape(band(0.24), '#d3ab6c');
-        d.c.save();
-        d.c.clip();   // the strands stay inside the rope, so its edges are smooth round the bend
-        for (let i = -2; i < n; i++) {
-          d.shape([...edge(i), ...edge(i + 1, true)], '#d3ab6c', '#6b4720', 0.035);
-          d.line(edge(i + 0.35).slice(1, -1), 'rgba(255,240,205,0.55)', 0.035, 'butt');
-          d.line(edge(i + 0.72).slice(1, -1), 'rgba(107,71,32,0.45)', 0.02, 'butt');
+        // a line along a strand, which crosses the rope in an S: i which strand, from and to how far across (0..1)
+        const along = (i, from, to) => Array.from({ length: 33 }, (_, k) => { const t = from + ((to - from) * k) / 32; return d.at(i + 1.3 * (t * t * (3 - 2 * t)), 0.76 - 0.52 * t); });
+        const side = (y) => d.curve(() => y, -0.5, n + 0.5, Math.ceil(n * 24));
+        d.shape([...side(0.19), ...side(0.81).reverse()], 'rgba(0,0,0,0.35)');
+        d.shape([...side(0.24), ...side(0.76).reverse()], '#d3ab6c');
+        for (let i = -3; i <= n; i++) {
+          d.line(along(i, -0.01, 1.01), '#6b4720', 0.035, 'butt');
+          d.line(along(i + 0.35, 0.09, 0.91), 'rgba(255,240,205,0.55)', 0.035, 'butt');
+          d.line(along(i + 0.72, 0.09, 0.91), 'rgba(107,71,32,0.45)', 0.02, 'butt');
         }
-        d.c.restore();
-        for (const y of [0.24, 0.76]) d.line(d.curve(() => y, -0.2, n + 0.2, Math.ceil(n * 12)), '#6b4720', 0.03, 'butt');
+        for (const y of [0.24, 0.76]) d.line(side(y), '#6b4720', 0.03, 'butt');
       },
     },
     vine: {
@@ -267,7 +271,7 @@ const MapBorder = (() => {
       run(d, n) {
         // (half a repeat turns a corner, so the wave is the same up or down there: |sin|-like humps)
         const f = (u) => 0.5 + 0.13 * Math.cos(u * TAU * 2);
-        d.line(d.curve(f, -0.05, n + 0.05, Math.ceil(n * 40) + 2), '#4f7a35', 0.055, 'butt');
+        d.line(d.curve(f, -0.3, n + 0.3, Math.ceil(n * 160)), '#4f7a35', 0.055, 'butt');
         const leaf = (u, y, du, dy, colour) => {
           const mid = [u + du / 2, y + dy / 2], bulge = 0.09;
           const tip = d.at(u + du, y + dy), root = d.at(u, y);
@@ -276,12 +280,13 @@ const MapBorder = (() => {
           d.c.fillStyle = colour; d.c.fill(); d.c.strokeStyle = '#2f4a20'; d.c.lineWidth = 0.018; d.c.stroke();
           d.line([root, tip], '#2f4a20', 0.012);
         };
-        for (let i = 0; i < Math.round(n * 2); i++) {
+        for (let i = -1; i <= Math.round(n * 2); i++) {
           const u = i / 2;
           leaf(u + 0.08, f(u + 0.08), 0.12, -0.3, '#6ea146');
           leaf(u + 0.2, f(u + 0.2), 0.12, 0.33, '#86b85a');
           leaf(u + 0.4, f(u + 0.4), -0.1, -0.27, '#5c8f3b');
-          if (!d.bend) { d.dot(d.at(u + 0.36, 0.72), 0.04, '#b3283c'); d.dot(d.at(u + 0.41, 0.77), 0.04, '#d0475a'); d.dot(d.at(u + 0.42, 0.69), 0.035, '#b3283c'); }
+          if (i > 0) {   // (no room for berries in the bend)
+            d.dot(d.at(u + 0.36, 0.72), 0.04, '#b3283c'); d.dot(d.at(u + 0.41, 0.77), 0.04, '#d0475a'); d.dot(d.at(u + 0.42, 0.69), 0.035, '#b3283c'); }
         }
       },
     },
@@ -290,16 +295,19 @@ const MapBorder = (() => {
       bands: [[0, 1, '#e9f1ec'], [0, 0.08, '#123c55'], [0.12, 0.15, '#2f7ea3'], [0.8, 1, '#1d5b7d'], [0.93, 1, '#123c55']],
       turn: 1,
       run(d, n) {
-        each(n + 2, (k) => {
-          const i = k - 1, pts = [];
-          for (let t = 0; t <= 1; t += 0.05) pts.push([i + 0.62 * t - 0.12, 0.82 - 0.56 * t * t * (3 - 2 * t)]);   // up the back of the wave
-          for (let a = 0; a <= TAU * 1.2; a += 0.2) { const r = 0.2 * (1 - a / (TAU * 1.55)); pts.push([i + 0.5 + (r * Math.sin(a)) / 0.785, 0.46 - r * Math.cos(a)]); }   // and round the curl
-          const line = pts.map(([u, y]) => d.at(u, y));
-          d.shape([d.at(i - 0.12, 0.83), ...line.slice(0, 21), d.at(i + 0.62, 0.45), d.at(i + 0.6, 0.62), d.at(i + 0.72, 0.76), d.at(i + 0.9, 0.83)], '#1d5b7d');
+        for (let i = -1; i <= n; i++) {
+          const ease = (t) => t * t * (3 - 2 * t), steps = (count, fn) => Array.from({ length: count + 1 }, (_, m) => fn(m / count));
+          const back = steps(40, (t) => [i - 0.12 + 0.62 * t, 0.86 - 0.6 * ease(t)]);   // up the back of the wave
+          const curl = steps(90, (t) => { const a = t * TAU * 1.2, r = 0.2 * (1 - a / (TAU * 1.55)); return [i + 0.5 + (r * Math.sin(a)) / 0.785, 0.46 - r * Math.cos(a)]; });   // and round the curl
+          const front = steps(24, (t) => [i + 0.6 + 0.4 * t, 0.56 + 0.3 * ease(t)]);   // down its face to the next
+          const map = (pts) => pts.map(([u, y]) => d.at(u, y));
+          d.shape(map([...back, ...front, ...steps(24, (t) => [i + 1 - 1.12 * t, 0.86])]), '#1d5b7d');
           d.dot(d.at(i + 0.5, 0.46), 0.2, '#e9f1ec');
-          d.line(line, '#1d5b7d', 0.075);
-        });
-        d.line(d.curve((u) => 0.87 + 0.012 * Math.sin(u * TAU * 2), 0, n, Math.ceil(n * 20)), '#7cc0d8', 0.022, 'butt');
+          d.line(map([...back, ...curl]), '#1d5b7d', 0.075);
+        }
+        // the light line on the water: it ripples along the sides and runs smooth round the bends
+        const calm = (u) => Math.max(0, Math.min(1, u - d.turn, n - u));
+        d.line(d.curve((u) => 0.87 + 0.012 * calm(u) * Math.sin(u * TAU * 2), -0.3, n + 0.3, Math.ceil(n * 60)), '#7cc0d8', 0.022, 'butt');
       },
     },
     moons: {
@@ -323,7 +331,7 @@ const MapBorder = (() => {
         for (let i = 1; i < n; i++) d.star(d.at(i, 0.5), 4, 0.13, 0.035, '#f3d98a');
       },
       corner(d) {
-        d.square(0.1, 0.9, '#141b3a', '#c9b26b', 0.03);
+        d.square(0.105, 0.895, '#141b3a', '#c9b26b', 0.03);
         d.star([0.5, 0.5], 16, 0.36, 0.23, '#e2b13c', null);
         d.dot([0.5, 0.5], 0.2, '#f6d879', '#8a5f10', 0.025);
         for (const [x, y] of [[0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8]]) d.star([x, y], 4, 0.07, 0.02, '#fff');
@@ -411,17 +419,36 @@ const MapBorder = (() => {
       c.closePath();
       c.fill();
     }
+    c.save();
+    c.beginPath();
+    c.rect(0, 0, 1 + length, 1);
+    c.clip();
+    if (style.turn) {
+      // One path from the bend straight into the run (and in from the side before), so nothing
+      // is cut or kinked where they meet. u counts repeats: 0..k round the bend, then the run.
+      const k = style.turn, whole = style.half ? 0.5 : 0;   // half: bend and run make whole repeats together
+      const n = Math.max(1, Math.round(length / style.repeat + whole)) - whole, step = length / n;
+      const d = pen(c, (u, y) => {
+        if (u <= 0) return [y, 1 - u * step];
+        if (u >= k) return [1 + (u - k) * step, y];
+        // round a quarter circle about the map's own corner. It sets off and arrives at the
+        // pace of the straight (a smooth curve between), whatever the radius
+        if (style.ease && y > 0.5) y -= 0.2 * (y - 0.5) * Math.sin((Math.PI * u) / k) ** 2;
+        const r = 1 - y, far = (r * Math.PI) / 2, pace = Math.min(k * step, 2.6 * far), t = u / k;
+        const gone = pace * (t * t * t - 2 * t * t + t) + far * (3 * t * t - 2 * t * t * t) + pace * (t * t * t - t * t);
+        const a = Math.PI + (far ? gone / r : 0);
+        return [1 + r * Math.cos(a), 1 + r * Math.sin(a)];
+      });
+      d.turn = k;
+      style.run(d, k + n);
+      c.restore();
+      return;
+    }
+    const n = Math.max(1, Math.round(length / style.repeat)), step = length / n;
     const box = (x, w, draw) => { c.save(); c.beginPath(); c.rect(x, 0, w, 1); c.clip(); draw(); c.restore(); };
-    box(0, 1, () => {
-      if (!style.turn) { style.corner(pen(c)); return; }
-      const k = style.turn;   // round the bend: a quarter circle about the map's own corner
-      const d = pen(c, (u, y) => { const a = Math.PI + (u / k) * (Math.PI / 2); return [1 + (1 - y) * Math.cos(a), 1 + (1 - y) * Math.sin(a)]; });
-      d.bend = true;
-      style.run(d, k);
-    });
-    const skip = style.half ? 0.5 : 0;   // repeats before the run's start
-    const n = Math.max(1, Math.round(length / style.repeat + skip)), step = length / (n - skip);
-    box(1, length, () => style.run(pen(c, (u, y) => [1 + (u - skip) * step, y]), n));
+    box(0, 1, () => style.corner(pen(c)));
+    box(1, length, () => style.run(pen(c, (u, y) => [1 + u * step, y]), n));
+    c.restore();
   }
 
   // The four sides of a w x h map with a border t thick: where each goes (from the map's top
