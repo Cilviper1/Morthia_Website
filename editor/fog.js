@@ -283,6 +283,11 @@ var FogTool = (() => {
       });
       actions.append(draw, copy);
       box.append(actions);
+      if (f.areas.length && typeof PointEditor !== 'undefined') {   // its points have handles (points.js)
+        const points = h('div', 'faction-actions point-actions');
+        points.append(...PointEditor.buttons(() => { selected = null; render(); }));
+        box.append(points);
+      }
     }
 
     box.append(slider('Opacity', 10, 100, 5, Math.round(f.opacity * 100), (v) => `${v}%`, (v) => { f.opacity = v / 100; }));

@@ -540,6 +540,10 @@ function populateRegionList() {
 function syncPoints() {
   if (typeof PointEditor === 'undefined') return;
   const on = drawnPolygon && !drawingShape && !pickMode && document.getElementById('tab-edit').classList.contains('active');
+  // "Finished editing" is the same as Save here
+  const box = document.getElementById('pointActions');
+  if (!box.children.length) box.append(...PointEditor.buttons(() => document.getElementById('saveBtn').click()));
+  box.hidden = !on;
   if (!on) { PointEditor.stop('place'); return; }
   PointEditor.edit({
     owner: 'place', id: editingKey, rings: currentRings(), color: EDIT_STYLE.color,

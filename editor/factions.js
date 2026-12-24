@@ -343,6 +343,11 @@ var FactionTool = (() => {
       });
       actions.append(draw, copy);
       box.append(actions);
+      if (f.areas.length && typeof PointEditor !== 'undefined') {   // its points have handles (points.js)
+        const points = h('div', 'faction-actions point-actions');
+        points.append(...PointEditor.buttons(() => { selected = null; render(); }));
+        box.append(points);
+      }
     }
 
     const edgeRow = h('label', 'faction-edge');

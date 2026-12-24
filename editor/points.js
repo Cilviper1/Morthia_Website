@@ -3,7 +3,8 @@
 // each point:
 //   - drag a point to move it. It snaps to a nearby point of another shape (hold Alt not to)
 //   - drag the fainter handle between two points to add one there (hidden where it's crowded)
-//   - right-click a point to delete it (a shape keeps at least 3)
+//   - delete a point (a shape keeps at least 3): press Del with the pointer on it, right-click
+//     it, or click it to select it and use Del or the "Delete point" button
 //   - Ctrl+Z (Cmd+Z) undoes the last of these changes
 // The tool that owns the shape keeps the result; nothing is published from here.
 //
@@ -13,6 +14,8 @@
 //     onChange(rings): after each change; onDrag(rings): while dragging, if the tool redraws
 //     the shape itself. Otherwise a line follows the drag (always shown with outline: true).
 //   PointEditor.stop(owner)   hides them, if they're that tool's
+//   PointEditor.buttons(done)  the "Delete point" (while one is selected) and "Finished
+//     editing" buttons, for the tool's panel; done() ends the editing
 // (var, not const: if this ever failed to start, `typeof PointEditor` checks stay safe.)
 
 var PointEditor = (() => {
@@ -26,7 +29,8 @@ var PointEditor = (() => {
 
   let now = null;        // the shape being edited: what edit() was given, with its own copy of the rings
   let steps = [];        // earlier versions of its rings, for undo
-  let handles = [];
+  let handles = [];      // the markers; .point is { r, i } (ring, index), except on middle ones
+  let picked = null;     // the point selected by clicking it: { r, i }
   let line = null;
   let dragging = false;
 
@@ -42,7 +46,7 @@ var PointEditor = (() => {
     if (dragging) return;
     const rings = shape.rings.map(open);
     const kept = now && now.owner === shape.owner && now.id === shape.id && JSON.stringify(now.rings) === JSON.stringify(rings);
-    if (!kept) steps = [];
+    if (!kept) { steps = []; picked = null; }
     now = { ...shape, rings };
     if (!kept) show(); else drawLine();
   }
@@ -51,6 +55,7 @@ var PointEditor = (() => {
     if (!now || now.owner !== owner) return;
     now = null;
     steps = [];
+    picked = null;
     dragging = false;
     show();
   }
@@ -67,6 +72,7 @@ var PointEditor = (() => {
     handles.forEach((m) => map.removeLayer(m));
     handles = [];
     drawLine();
+    showPicked();
     if (!now) return;
     const view = map.getBounds().pad(0.15);   // only the points in view: a shape can have hundreds
     now.rings.forEach((ring, r) => ring.forEach((pt, i) => {
@@ -75,7 +81,43 @@ var PointEditor = (() => {
       const mid = [(pt[0] + next[0]) / 2, (pt[1] + next[1]) / 2];
       if (view.contains(mid) && map.latLngToLayerPoint(pt).distanceTo(map.latLngToLayerPoint(next)) >= MID_ROOM_PX) handles.push(handle(mid, r, i + 1, true));
     }));
+    showPicked();
   }
+
+  // ---------- Selecting and deleting a point ----------
+
+  const isPicked = (at) => !!(picked && at && picked.r === at.r && picked.i === at.i);
+  function showPicked() {
+    handles.forEach((m) => m.getElement()?.classList.toggle('is-picked', isPicked(m.point)));
+    document.querySelectorAll('.point-delete').forEach((b) => { b.hidden = !picked; });
+  }
+  function pick(at) {
+    picked = at;
+    showPicked();
+  }
+
+  function removePoint({ r, i }) {
+    if (!now || dragging) return;
+    if (now.rings[r].length <= 3) { toast('A shape needs at least 3 points', 'error'); return; }
+    document.activeElement?.blur?.();
+    steps.push(copy(now.rings));
+    now.rings[r].splice(i, 1);
+    picked = null;
+    changed();
+  }
+
+  function buttons(done) {
+    const del = makeEl('button', 'btn btn-secondary btn-small point-delete', '✕ Delete point');
+    del.type = 'button';
+    del.hidden = !picked;
+    del.addEventListener('click', () => { if (picked) removePoint(picked); });
+    const fin = makeEl('button', 'btn btn-primary btn-small point-done', '✓ Finished editing');
+    fin.type = 'button';
+    fin.addEventListener('click', done);
+    return [fin, del];
+  }
+
+  map.on('click', () => { if (picked) pick(null); });   // a click elsewhere on the map deselects it
 
   // The handle of point i of ring r; a middle one adds its point there once dragged
   function handle(pt, r, i, middle) {
@@ -83,9 +125,11 @@ var PointEditor = (() => {
       pane: HANDLES, draggable: true, keyboard: false, zIndexOffset: middle ? -100000 : 0,
       icon: L.divIcon({ className: `point-handle${middle ? ' is-middle' : ''}`, iconSize: null }),
     });
+    if (!middle) m.point = { r, i };
     let targets = [];
     m.on('dragstart', () => {
       if (!now) return;
+      if (!isPicked(m.point)) pick(null);
       dragging = true;
       document.activeElement?.blur?.();   // so Ctrl+Z is about the points, not a text box
       steps.push(copy(now.rings));
@@ -109,13 +153,9 @@ var PointEditor = (() => {
     if (!middle) {
       m.on('contextmenu', (e) => {
         L.DomEvent.preventDefault(e.originalEvent);
-        if (!now || dragging) return;
-        if (now.rings[r].length <= 3) { toast('A shape needs at least 3 points', 'error'); return; }
-        document.activeElement?.blur?.();
-        steps.push(copy(now.rings));
-        now.rings[r].splice(i, 1);
-        changed();
+        removePoint(m.point);
       });
+      m.on('click', () => pick(isPicked(m.point) ? null : m.point));
     }
     return m.addTo(map);
   }
@@ -155,22 +195,41 @@ var PointEditor = (() => {
     return best;
   }
 
-  // ---------- Undo ----------
+  // ---------- Keys: Del and Ctrl+Z ----------
+
+  const inTextBox = (e) => !!e.target.closest?.('textarea, input:not([type=range]):not([type=checkbox]):not([type=color])');
+  const blocked = () => !now || dragging || document.querySelector('dialog[open]')
+    || map.getContainer().classList.contains('measuring');   // picking the map's scale: the handles are hidden
+
+  // Del: the point under the pointer, or else the selected one. In a text box it's the text's,
+  // unless the pointer has gone to a point since the last typing
+  let typing = false;
+  map.getContainer().addEventListener('mousemove', () => { typing = false; });
+  document.addEventListener('keydown', (e) => {
+    const inText = inTextBox(e);
+    if (e.key !== 'Delete') { if (inText) typing = true; return; }
+    if (blocked()) return;
+    const under = !typing && handles.find((m) => m.point && m.getElement()?.matches(':hover'));
+    const at = under ? under.point : inText ? null : picked;
+    if (!at) return;
+    e.preventDefault();
+    removePoint(at);
+  });
+
 
   document.addEventListener('keydown', (e) => {
     if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z') return;
-    if (!now || dragging || !steps.length || document.querySelector('dialog[open]')) return;
-    if (map.getContainer().classList.contains('measuring')) return;   // picking the map's scale: the handles are hidden
-    if (e.target.closest?.('textarea, input:not([type=range]):not([type=checkbox]):not([type=color])')) return;   // the text box's own undo
+    if (blocked() || !steps.length || inTextBox(e)) return;   // (a text box has its own undo)
     e.preventDefault();
     now.rings = steps.pop();
+    picked = null;
     changed();
   });
 
   map.on('moveend zoomend', () => { if (!dragging) show(); });
 
   return {
-    edit, stop,
+    edit, stop, buttons,
     get dragging() { return dragging; },
     get canUndo() { return steps.length > 0; },
   };

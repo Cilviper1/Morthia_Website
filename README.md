@@ -118,7 +118,9 @@ places.json (and Load private data, if it didn't load) are in the ⋯ menu on th
 - **Moving points (Edit / Add, Factions and Fog tabs):** the selected place, faction or
   fog has a handle on each point. Drag one to move it (it snaps to a nearby point of
   another shape; hold Alt not to), drag a faint one between two points to add a point,
-  right-click one to delete it (3 stay at least), Ctrl+Z to undo. Outlines are separate
+  Ctrl+Z to undo. To delete one (3 stay at least), press Del with the pointer on it,
+  right-click it, or click it and choose *Delete point*. *Finished editing* puts the
+  points away (for a place it's the same as Save). Outlines are separate
   copies: moving a border doesn't move a neighbour's. Save (places) and publish as usual.
 - **All Places tab:** search the list; Edit, Fly to or Delete a place.
 - **Party tab:** groups (each a marker with its own trail colour; *Move*, *Split…*,
@@ -423,7 +425,7 @@ with a notice.
   - Holes: `addHole`, `setPickMode`, `pointInRing`.
   - `toast(message, type)`, and `loadDefaultPlaces()` on load.
 - **`points.js`**: `PointEditor` (`edit({ owner, id, rings, color, outline, others,
-  onChange, onDrag })`, `stop(owner)`, `dragging`, `canUndo`): the handles on a shape's
+  onChange, onDrag })`, `stop(owner)`, `buttons(done)`, `dragging`, `canUndo`): the handles on a shape's
   points, with snapping and undo. Each tool has a `syncPoints()` that shows or hides them.
 - **`dm-notes.js`**: loads the private data on open. `window.DMNotes`: `show`,
   `save`, `remove`, `changed`, `unlocked`, `forPublish`, `markPublished`,
