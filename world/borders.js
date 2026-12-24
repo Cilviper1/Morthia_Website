@@ -79,7 +79,7 @@ const MapBorder = (() => {
 
   const SIMPLE = {
     gilt: {   // gold lines, with the paper between them
-      name: 'Gilt line', repeat: 1, turn: 1, run() {},
+      name: 'Gilt Line', repeat: 1, turn: 1, run() {},
       bands: [[0, 1, PAPER], [0, 0.17, INK], [0.025, 0.145, '#b67c00'], [0.06, 0.11, '#f0cd74'], [0.83, 1, INK], [0.855, 0.975, '#b67c00'], [0.89, 0.94, '#f0cd74']],
     },
     survey: {
@@ -94,7 +94,7 @@ const MapBorder = (() => {
       },
     },
     key: {
-      name: 'Greek key', repeat: 0.78,
+      name: 'Greek Key', repeat: 0.78,
       bands: [[0, 1, PAPER], [0, 0.1, INK], [0.76, 0.84, INK], [0.94, 1, INK]],
       run(d, n) {
         const g = [[0.14, 0.8], [0.14, 0.22], [0.86, 0.22], [0.86, 0.62], [0.46, 0.62], [0.46, 0.38]];
@@ -127,7 +127,7 @@ const MapBorder = (() => {
       corner(d) { inkBox(d); d.shape(at4(0.5, 0.5, 0.32, 0.32), null, INK, 0.035); d.shape(at4(0.5, 0.5, 0.13, 0.13), INK); },
     },
     bar: {
-      name: 'Plain bar', repeat: 1.5, bands: [[0, 1, PAPER], [0, 0.05, INK], [0.24, 0.29, INK], [0.71, 0.76, INK], [0.95, 1, INK]],
+      name: 'Plain Bar', repeat: 1.5, bands: [[0, 1, PAPER], [0, 0.05, INK], [0.24, 0.29, INK], [0.71, 0.76, INK], [0.95, 1, INK]],
       run(d, n) { for (let i = 1; i < n; i++) d.line([d.at(i, 0.26), d.at(i, 0.74)], INK, 0.05, 'butt'); },
       corner(d) { d.square(0.265, 0.735, PAPER, INK, 0.05); },
     },
@@ -173,7 +173,7 @@ const MapBorder = (() => {
       },
     },
     doublekey: {
-      name: 'Double key', repeat: 0.95, bands: [[0, 1, PAPER], [0, 0.05, INK], [0.16, 0.22, INK], [0.78, 0.84, INK], [0.95, 1, INK]],
+      name: 'Double Key', repeat: 0.95, bands: [[0, 1, PAPER], [0, 0.05, INK], [0.16, 0.22, INK], [0.78, 0.84, INK], [0.95, 1, INK]],
       run(d, n) {
         const hook = [[0.1, 0.8], [0.1, 0.33], [0.43, 0.33], [0.43, 0.57], [0.26, 0.57]];
         each(n, (i) => { d.line(hook.map(([u, y]) => d.at(i + u, y)), INK, 0.06, 'butt'); d.line(hook.map(([u, y]) => d.at(i + 1 - u, 1 - y)), INK, 0.06, 'butt'); });
@@ -205,7 +205,7 @@ const MapBorder = (() => {
       corner(d) { inkBox(d); d.c.save(); d.c.beginPath(); d.c.rect(0.135, 0.135, 0.73, 0.73); d.c.clip(); for (const r of [0.7, 0.58, 0.46, 0.34, 0.22, 0.1]) d.dot([0.88, 0.88], r, PAPER, INK, 0.028); d.c.restore(); },
     },
     links: {
-      name: 'Chain links', repeat: 0.785, turn: 1, bands: [[0, 1, PAPER], [0, 0.05, INK], [0.95, 1, INK]],
+      name: 'Chain Links', repeat: 0.785, turn: 1, bands: [[0, 1, PAPER], [0, 0.05, INK], [0.95, 1, INK]],
       run(d, n) {
         const link = (i, from, to) => strap(d, Array.from({ length: 41 }, (_, k) => { const a = from + ((to - from) * k) / 40; return d.at(i + 0.5 + 0.62 * Math.cos(a), 0.5 + 0.23 * Math.sin(a)); }), 0.145);
         for (let i = -1; i <= n; i++) link(i, 0, TAU);
@@ -222,7 +222,7 @@ const MapBorder = (() => {
 
   const STYLIZED = {
     jewel: {
-      name: 'Royal jewels', repeat: 1.1,
+      name: 'Royal Jewels', repeat: 1.1,
       bands: [[0, 1, '#3a1420'], [0, 0.13, '#b67c00'], [0.04, 0.08, '#f0cd74'], [0.87, 1, '#b67c00'], [0.92, 0.96, '#f0cd74']],
       run(d, n) {
         each(n, (i) => {
@@ -240,7 +240,7 @@ const MapBorder = (() => {
       },
     },
     rope: {
-      name: "Ship's rope", repeat: 0.3925,
+      name: "Ship's Rope", repeat: 0.3925, round: true,
       bands: [[0, 1, '#4a3222'], [0, 0.08, '#2c1c12'], [0.08, 0.12, '#6d4c34'], [0.92, 1, '#2c1c12'], [0.88, 0.92, '#6d4c34']],
       turn: 2,
       run(d, n) {
@@ -261,7 +261,7 @@ const MapBorder = (() => {
       },
     },
     vine: {
-      name: 'Climbing vine', repeat: 1.57,
+      name: 'Climbing Vine', repeat: 1.57,
       bands: [[0, 1, '#f0e6c8'], [0, 0.07, '#3d5a2c'], [0.12, 0.15, '#3d5a2c'], [0.85, 0.88, '#3d5a2c'], [0.93, 1, '#3d5a2c']],
       turn: 0.5,
       run(d, n) {
@@ -286,7 +286,7 @@ const MapBorder = (() => {
       },
     },
     waves: {
-      name: 'Rolling waves', repeat: 0.785,
+      name: 'Rolling Waves', repeat: 0.785,
       bands: [[0, 1, '#e9f1ec'], [0, 0.08, '#123c55'], [0.12, 0.15, '#2f7ea3'], [0.8, 1, '#1d5b7d'], [0.93, 1, '#123c55']],
       turn: 1,
       run(d, n) {
@@ -303,7 +303,7 @@ const MapBorder = (() => {
       },
     },
     moons: {
-      name: 'Moon and stars', repeat: 1.15,
+      name: 'Moon And Stars', repeat: 1.15,
       bands: [[0, 1, '#141b3a'], [0, 0.07, '#0b1026'], [0.09, 0.12, '#c9b26b'], [0.88, 0.91, '#c9b26b'], [0.93, 1, '#0b1026']],
       run(d, n) {
         each(n, (i) => {
@@ -353,7 +353,7 @@ const MapBorder = (() => {
       corner(d) { d.square(0, 1, '#e9dcbc'); d.square(0.14, 0.92, '#22384a'); d.shape(at4(0.53, 0.53, 0.27, 0.27), '#e0a93b'); },
     },
     leather: {
-      name: 'Stitched leather', repeat: 0.34, bands: [[0, 1, '#7a4a2b'], [0, 0.05, '#4c2b17'], [0.05, 0.1, '#91603d'], [0.9, 0.95, '#91603d'], [0.95, 1, '#4c2b17']],
+      name: 'Stitched Leather', repeat: 0.34, bands: [[0, 1, '#7a4a2b'], [0, 0.05, '#4c2b17'], [0.05, 0.1, '#91603d'], [0.9, 0.95, '#91603d'], [0.95, 1, '#4c2b17']],
       run(d, n) { each(n, (i) => { for (const y of [0.25, 0.75]) { d.line([d.at(i + 0.22, y + 0.02), d.at(i + 0.78, y + 0.02)], 'rgba(40,20,8,0.45)', 0.06); d.line([d.at(i + 0.22, y), d.at(i + 0.78, y)], '#ecd9b0', 0.05); } }); },
       corner(d) {   // the outer row of stitches turns the corner; the inner one meets at a point
         for (const pts of [[[0.25, 0.9], [0.25, 0.72]], [[0.25, 0.55], [0.25, 0.37]], [[0.37, 0.25], [0.55, 0.25]], [[0.72, 0.25], [0.9, 0.25]], [[0.75, 0.94], [0.75, 0.84]], [[0.84, 0.75], [0.94, 0.75]]]) {
@@ -381,7 +381,7 @@ const MapBorder = (() => {
       corner(d) { d.square(0, 1, '#1f4e5f'); d.square(0.12, 0.88, '#ece6d6'); d.square(0.2, 0.8, '#2a7f93'); d.shape(at4(0.5, 0.5, 0.28, 0.28), '#d9a441'); },
     },
     studs: {
-      name: 'Iron studs', repeat: 0.62, bands: [[0, 1, '#4b5359'], [0, 0.09, '#2b3034'], [0.09, 0.14, '#7d868c'], [0.86, 0.91, '#363c41'], [0.91, 1, '#2b3034']],
+      name: 'Iron Studs', repeat: 0.62, bands: [[0, 1, '#4b5359'], [0, 0.09, '#2b3034'], [0.09, 0.14, '#7d868c'], [0.86, 0.91, '#363c41'], [0.91, 1, '#2b3034']],
       run(d, n) { each(n, (i) => { const [x, y] = d.at(i + 0.5, 0.5); d.dot([x, y], 0.17, '#8d969c', '#2b3034', 0.04); d.dot([x, y], 0.09, '#b9c1c6'); }); },
       corner(d) { d.square(0.03, 0.97, '#5c656b', '#2b3034', 0.06); d.dot([0.5, 0.5], 0.27, '#8d969c', '#2b3034', 0.05); d.dot([0.5, 0.5], 0.15, '#b9c1c6'); },
     },
@@ -548,7 +548,7 @@ const MapBorder = (() => {
     const button = makeEl('button', 'measure-btn icon-only border-btn');
     button.type = 'button';
     button.append(icon('frame'));
-    button.setAttribute('aria-label', 'Map border');
+    button.setAttribute('aria-label', 'Map Border');
     button.setAttribute('aria-expanded', 'false');
     const panel = makeEl('div', 'faction-panel border-panel');
     panel.id = 'borderPanel';
@@ -618,9 +618,9 @@ const MapBorder = (() => {
     colourRow.append(makeEl('span', null, 'Colour'), colour);
     simpleHeading.append(colourRow, reset);
 
-    panel.append(close, makeEl('div', 'faction-panel-title', 'Map border'), top, simpleHeading, simpleGrid, ...section('Stylized', STYLIZED));
+    panel.append(close, makeEl('div', 'faction-panel-title', 'Map Border'), top, simpleHeading, simpleGrid, ...section('Stylized', STYLIZED));
     box.append(button, panel);
-    hoverLabel(button, 'Map border', 'right', box);
+    hoverLabel(button, 'Map Border', 'right', box);
     ['click', 'dblclick', 'mousedown', 'wheel', 'pointerdown', 'touchstart'].forEach((t) => box.addEventListener(t, (e) => e.stopPropagation()));
 
     // Gallery pictures, on the map picture already loaded and with the fog as it is now
