@@ -640,6 +640,34 @@ body:has(.faction-card.dragging) { cursor: grabbing; user-select: none; }
 .party-editing .party-spot:hover .party-marker { box-shadow: 0 0 0 3px var(--gold), 0 2px 8px rgba(0, 0, 0, 0.5); }
 .leaflet-container.party-editing .leaflet-overlay-pane .leaflet-interactive { cursor: inherit; }
 
+/* ---------- The panel right of the map (party.js drawDetails) ---------- */
+/* Looks like the world map's side panel (style.css .sidebar-container, .party-member) */
+.workspace { position: relative; grid-template-columns: 320px minmax(0, 1fr) 0px; transition: grid-template-columns 300ms ease; }
+.workspace.details-open { grid-template-columns: 320px minmax(0, 1fr) clamp(330px, 28vw, 440px); }
+.workspace .sidebar-container { box-sizing: border-box; padding: 16px 18px 56px; }
+.workspace .sidebar-container.collapsed { padding: 0; border: none; visibility: hidden; }
+.party-details-close { display: block; margin: 0 0 8px auto; padding: 0 2px; line-height: 1; background: none; border: none; }
+.details-title { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.editor-page .details-title .details-group { flex: 1; min-width: 0; padding: 2px 8px; font-family: var(--font-display); font-style: italic; font-size: 1.8rem; }
+.workspace .party-member { align-items: start; }
+.workspace .party-member-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.editor-page .party-member-text .details-name { padding: 2px 8px; font-family: var(--font-display); font-style: italic; font-size: 1.3rem; }
+.workspace .party-member > .details-classes, .workspace .party-member > textarea, .workspace .party-member > .details-link { grid-column: 1 / -1; }
+.workspace .party-member > textarea { box-sizing: border-box; overflow: hidden; resize: none; line-height: 1.5; }
+.details-classes .party-class-row:last-child { margin-bottom: 0; }
+.details-link { display: flex; align-items: center; gap: 8px; color: var(--text-dim); }
+.details-link .icon { flex: none; width: 18px; height: 18px; }
+.details-portrait { position: relative; }
+.details-portrait .party-member-portrait { position: relative; }
+.details-camera { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; background: rgba(15, 32, 39, 0.6); opacity: 0; transition: opacity 150ms ease; }
+.party-member-portrait:hover .details-camera, .party-member-portrait:focus-visible .details-camera { opacity: 1; }
+.editor-page .details-portrait-x { position: absolute; top: -4px; right: -4px; width: 20px; height: 20px; padding: 0; font-size: 0.7rem; line-height: 1; border-radius: 50%; }
+@media (max-width: 1050px) {   /* no room beside the map: over it */
+  .workspace, .workspace.details-open { grid-template-columns: 320px minmax(0, 1fr); }
+  .workspace .sidebar-container { position: absolute; top: 0; right: 0; bottom: 0; z-index: 1100; width: min(360px, 100%); }
+}
+@media (prefers-reduced-motion: reduce) { .workspace { transition: none; } }
+
 /* ---------- Handles on a shape's points (points.js) ---------- */
 /* a comfortable area to grab, with a small dot in the middle */
 .point-handle { width: 18px; height: 18px; margin: -9px 0 0 -9px; cursor: move; }

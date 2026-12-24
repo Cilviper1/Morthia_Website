@@ -30,6 +30,7 @@ const PartyTool = (() => {
   let moving = false;      // clicks on the map move the selected group
   let splitting = null;    // { id, chosen: Set } while choosing who splits off
   let editingChar = null;  // id of the character whose details are open
+  let detailsOpen = false; // the panel right of the map, with the selected group's members to edit
   const uploads = {};      // character id -> { data (base64), ext, preview (object URL) }, not yet published
   const previews = {};     // character id -> object URL of a portrait just published (the site takes a minute to show it)
   let layers = [];
@@ -141,6 +142,7 @@ const PartyTool = (() => {
           keyboard: false,   // it only takes clicks while this tab is open, and not while moving (editor.css .party-spot)
         }).addTo(map);
         m.on('click', () => {
+          showDetails(true);
           select(g.id);
           groupsBox.querySelector('.party-card.selected')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         });
@@ -157,7 +159,7 @@ const PartyTool = (() => {
   }
 
   map.on('click', (e) => {
-    if (!moving) return;
+    if (!moving) { showDetails(false); return; }   // empty map: the panel closes, as on the world map
     const g = groupById(selected);
     if (!g) return;
     if (g.location) g.route = [...g.route, g.location];
@@ -171,8 +173,10 @@ const PartyTool = (() => {
   // name: clicking one doesn't open it (editor.js onPlaceLayerClick)
   const panel = el('tab-party');
   const isOpen = () => panel.classList.contains('active');
-  new MutationObserver(() => map.getContainer().classList.toggle('party-editing', isOpen()))
-    .observe(panel, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(() => {
+    map.getContainer().classList.toggle('party-editing', isOpen());
+    if (!isOpen()) showDetails(false);
+  }).observe(panel, { attributes: true, attributeFilter: ['class'] });
   // moving stops when you leave the Party tab
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
     if (t.dataset.tab !== 'party' && moving) { setMoving(false); render(); }
@@ -190,7 +194,7 @@ const PartyTool = (() => {
     name.value = g.label;
     name.placeholder = 'Group name, shown on the map';
     name.setAttribute('aria-label', 'Group name');
-    name.addEventListener('input', () => { typedName(g, name.value); drawMap(); showStatus(); });
+    name.addEventListener('input', () => { typedName(g, name.value); drawMap(); showStatus(); drawDetails(); });
     name.addEventListener('focus', () => { if (selected !== g.id) select(g.id, name); });
     const colour = trailColour(g);
     const del = h('button', 'btn btn-secondary btn-small party-x', '✕');
@@ -281,7 +285,7 @@ const PartyTool = (() => {
     input.value = g.color || TRAIL;
     input.title = 'Trail colour';
     input.setAttribute('aria-label', `${g.label || 'Group'} trail colour`);
-    input.addEventListener('input', () => { g.color = input.value; drawMap(); showStatus(); });
+    input.addEventListener('input', () => { g.color = input.value; drawMap(); showStatus(); if (!input.closest('.sidebar-container')) drawDetails(); else drawLists(); });
     return input;
   }
 
@@ -382,6 +386,8 @@ const PartyTool = (() => {
     return row;
   }
 
+  const toLevel = (v) => (v === '' ? '' : Math.max(1, Math.min(20, Math.round(Number(v)) || 1)));
+
   function field(label, input) {
     const f = h('label', 'party-field');
     f.append(h('span', null, label), input);
@@ -406,6 +412,7 @@ const PartyTool = (() => {
     }
     showStatus();
     drawMap();
+    drawDetails();
   }
 
   function charForm(c) {
@@ -426,7 +433,7 @@ const PartyTool = (() => {
       l.value = k.level;
       l.placeholder = 'Lvl';
       l.setAttribute('aria-label', 'Level');
-      l.addEventListener('input', () => { k.level = l.value === '' ? '' : Math.max(1, Math.min(20, Math.round(Number(l.value)) || 1)); refreshRow(); });
+      l.addEventListener('input', () => { k.level = toLevel(l.value); refreshRow(); });
       r.append(n, l);
       if (c.classes.length > 1) {
         const x = button('✕', 'btn-secondary party-x', () => { c.classes.splice(i, 1); render(); });
@@ -445,27 +452,11 @@ const PartyTool = (() => {
     file.type = 'file';
     file.accept = 'image/*';
     file.hidden = true;
-    file.addEventListener('change', async () => {
-      const f = file.files[0];
-      if (!f) return;
-      try {
-        const pic = await shrink(f);
-        if (uploads[c.id]) URL.revokeObjectURL(uploads[c.id].preview);
-        uploads[c.id] = pic;
-        c.portrait = `party/${c.id}.${pic.ext}`;
-        render();
-      } catch {
-        toast("That picture couldn't be read", 'error');
-      }
-    });
+    file.addEventListener('change', () => usePortrait(c, file.files[0]));
     const pickRow = h('div', 'party-actions');
     pickRow.append(button('Upload a picture', null, () => file.click()));
     if (c.portrait || uploads[c.id]) {
-      pickRow.append(button('Remove', null, () => {
-        if (uploads[c.id]) { URL.revokeObjectURL(uploads[c.id].preview); delete uploads[c.id]; }
-        c.portrait = '';
-        render();
-      }));
+      pickRow.append(button('Remove', null, () => dropPortrait(c)));
     }
     const link = textInput(/^https:\/\//.test(c.portrait) ? c.portrait : '', 500, 'or paste a picture link (https://…)', (v) => {
       if (uploads[c.id]) { URL.revokeObjectURL(uploads[c.id].preview); delete uploads[c.id]; }
@@ -480,7 +471,7 @@ const PartyTool = (() => {
     desc.maxLength = 1500;
     desc.value = c.description;
     desc.placeholder = 'A line or two about them';
-    desc.addEventListener('input', () => { c.description = desc.value; showStatus(); });
+    desc.addEventListener('input', () => { c.description = desc.value; showStatus(); drawDetails(); });
     form.append(field('Short description', desc));
     form.append(field('Character sheet link (e.g. D&D Beyond)', textInput(c.link, 300, 'https://www.dndbeyond.com/characters/…', (v) => { c.link = v; })));
 
@@ -506,6 +497,154 @@ const PartyTool = (() => {
     render();
     charsBox.querySelector('.party-char.open input')?.focus();
   });
+
+  async function usePortrait(c, f) {
+    if (!f) return;
+    try {
+      const pic = await shrink(f);
+      if (uploads[c.id]) URL.revokeObjectURL(uploads[c.id].preview);
+      uploads[c.id] = pic;
+      c.portrait = `party/${c.id}.${pic.ext}`;
+      render();
+    } catch {
+      toast("That picture couldn't be read", 'error');
+    }
+  }
+  function dropPortrait(c) {
+    if (uploads[c.id]) { URL.revokeObjectURL(uploads[c.id].preview); delete uploads[c.id]; }
+    c.portrait = '';
+    render();
+  }
+
+  // ---------- The panel right of the map ----------
+  // Opened by clicking a group's marker: the world map's side panel (world/party.js panel())
+  // with every field editable. It shows the selected group, and works on the same data as the
+  // tab's own forms: typing on one side redraws the other, never the box being typed in.
+  const details = el('partyDetails');
+  const detailsBody = el('partyDetailsBody');
+
+  function showDetails(on) {
+    if (on === detailsOpen) return;
+    detailsOpen = on;
+    details.classList.toggle('collapsed', !on);
+    details.parentElement.classList.toggle('details-open', on);
+    drawDetails();
+    // once it has slid open or shut, the map takes its new size (and the marker stays in view)
+    setTimeout(() => {
+      map.invalidateSize({ pan: false });
+      const at = detailsOpen && groupById(selected)?.location;
+      if (at) map.panInside(at, { padding: [70, 70] });
+    }, 320);
+  }
+  el('partyDetailsClose').addEventListener('click', () => showDetails(false));
+
+  // After typing in the panel: the group may take its one member's name; the tab follows
+  function typedInDetails() {
+    active().forEach(applyName);
+    const name = detailsBody.querySelector('.details-group');
+    if (name && document.activeElement !== name) name.value = groupById(selected)?.label || '';
+    drawLists();
+    showStatus();
+    drawMap();
+  }
+
+  const fitText = (t) => { t.style.height = 'auto'; t.style.height = `${t.scrollHeight + 2}px`; };   // a text box as tall as its text
+
+  function drawDetails() {
+    const g = detailsOpen && active().find((x) => x.id === selected);
+    if (!g) { detailsBody.replaceChildren(); return; }
+    const scroll = details.scrollTop;
+    const input = (cls, value, max, label, onInput) => {
+      const i = h('input', cls);
+      i.type = 'text';
+      i.maxLength = max;
+      i.value = value;
+      i.placeholder = label;
+      i.setAttribute('aria-label', label);
+      i.addEventListener('input', () => { onInput(i.value); typedInDetails(); });
+      return i;
+    };
+    const title = h('div', 'details-title');
+    title.append(trailColour(g), input('details-group', g.label, 60, 'Group name', (v) => typedName(g, v)));
+    const members = g.members.map(charById).filter(Boolean);
+    const list = h('div', 'party-members');
+    if (!members.length) list.append(h('p', 'party-empty', 'No one is listed in this group yet.'));
+    for (const c of members) list.append(memberCard(c, input));
+    detailsBody.replaceChildren(title, h('h4', null, members.length ? `${members.length} ${members.length === 1 ? 'adventurer' : 'adventurers'}` : 'The party'), list);
+    detailsBody.querySelectorAll('textarea').forEach(fitText);
+    details.scrollTop = scroll;
+  }
+
+  function memberCard(c, input) {
+    const card = h('article', 'party-member');
+    card.dataset.id = c.id;
+
+    // the portrait: click it to upload another; ✕ on its corner removes it
+    const spot = h('div', 'details-portrait');
+    const pic = h('button', 'party-member-portrait');
+    pic.type = 'button';
+    pic.title = 'Upload a portrait';
+    pic.setAttribute('aria-label', `Upload ${c.name || 'this character'}'s portrait`);
+    const src = portraitSrc(c);
+    if (src) { const img = h('img'); img.src = src; img.alt = ''; img.addEventListener('error', () => img.replaceWith(icon('person'))); pic.append(img); } else pic.append(icon('person'));
+    const badge = h('span', 'details-camera');
+    badge.append(icon('camera'));
+    pic.append(badge);
+    const file = h('input');
+    file.type = 'file';
+    file.accept = 'image/*';
+    file.hidden = true;
+    file.addEventListener('change', () => usePortrait(c, file.files[0]));
+    pic.addEventListener('click', () => file.click());
+    spot.append(pic, file);
+    if (src) {
+      const x = button('✕', 'btn-secondary details-portrait-x', () => dropPortrait(c));
+      x.title = 'Remove the portrait';
+      spot.append(x);
+    }
+
+    const text = h('div', 'party-member-text');
+    text.append(input('details-name', c.name, 60, 'Name', (v) => { c.name = v; }), input('', c.race, 40, 'Race', (v) => { c.race = v; }));
+
+    if (!c.classes.length) c.classes.push({ name: '', level: '' });
+    const classes = h('div', 'details-classes');
+    c.classes.forEach((k, i) => {
+      const row = h('div', 'party-class-row');
+      const level = h('input');
+      level.type = 'number';
+      level.min = '1';
+      level.max = '20';
+      level.value = k.level;
+      level.placeholder = 'Lvl';
+      level.setAttribute('aria-label', 'Level');
+      level.addEventListener('input', () => { k.level = toLevel(level.value); typedInDetails(); });
+      row.append(input('', k.name, 30, 'Class', (v) => { k.name = v; }), level);
+      if (c.classes.length > 1) {
+        const x = button('✕', 'btn-secondary party-x', () => { c.classes.splice(i, 1); render(); });
+        x.title = 'Remove this class';
+        row.append(x);
+      }
+      if (i === c.classes.length - 1 && c.classes.length < 4) {
+        const more = button('+', 'btn-secondary party-x', () => { c.classes.push({ name: '', level: '' }); render(); });
+        more.title = 'Another class (multiclass)';
+        row.append(more);
+      }
+      classes.append(row);
+    });
+
+    const desc = h('textarea');
+    desc.rows = 2;
+    desc.maxLength = 1500;
+    desc.value = c.description;
+    desc.placeholder = 'Short description';
+    desc.setAttribute('aria-label', 'Short description');
+    desc.addEventListener('input', () => { c.description = desc.value; fitText(desc); typedInDetails(); });
+
+    const link = h('div', 'details-link');
+    link.append(icon('link'), input('', c.link, 300, 'Character sheet link (https://…)', (v) => { c.link = v; }));
+    card.append(spot, text, classes, desc, link);
+    return card;
+  }
 
   // Portraits: shrunk in the browser to PORTRAIT_SIZE on the longest side
   async function shrink(f) {
@@ -548,6 +687,16 @@ const PartyTool = (() => {
   function render() {
     if (selected && !active().some((g) => g.id === selected)) selected = active()[0]?.id || null;
     active().forEach(applyName);   // a one-member group follows its character's name
+    drawLists();
+    showStatus();
+    drawMap();
+    drawDetails();
+    // a trail may have changed: encounters left off it move onto it (encounters.js)
+    try { EncounterTool.partyChanged(); } catch { /* the Encounters tab isn't set up yet */ }
+  }
+
+  // The tab's own lists: groups, characters and past trails
+  function drawLists() {
     groupsBox.replaceChildren(...active().map(groupCard));
     charsBox.replaceChildren(...party.characters.map(charRow));
     if (!party.characters.length) charsBox.append(h('p', 'party-hint', 'No characters yet.'));
@@ -560,10 +709,6 @@ const PartyTool = (() => {
       row.append(x);
       return row;
     }));
-    showStatus();
-    drawMap();
-    // a trail may have changed: encounters left off it move onto it (encounters.js)
-    try { EncounterTool.partyChanged(); } catch { /* the Encounters tab isn't set up yet */ }
   }
 
   // ---------- Publish ----------
