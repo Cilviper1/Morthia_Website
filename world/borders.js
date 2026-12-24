@@ -1,7 +1,9 @@
 // Decorative borders around a world map, chosen by each visitor (players and DM alike) and
 // remembered in their browser, per world (localStorage "map-border:<World>" and, for its
-// width, "map-border-width:<World>"). A Map border button (bottom left) opens a gallery of the
-// styles (SIMPLE: black ink on paper; ORNATE: in colour), with a slider for the width.
+// width and the simple ones' paper colour, "map-border-width:<World>" and
+// "map-border-paper:<World>"). A Map border button (bottom left) opens a gallery of the
+// styles (SIMPLE: black ink on paper; ORNATE: in colour), with a slider for the width
+// and a colour picker for the simple ones' paper.
 // The border wraps the outside of the map picture, so it hides none of it, and moves and
 // zooms with it. Save image includes it.
 //
@@ -29,21 +31,26 @@ const MapBorder = (() => {
   const LEVELS = [0.25, 0.5, 1];    // pixels per map unit
   const TAU = Math.PI * 2;
 
+  // The simple borders are drawn in INK on PAPER; the visitor can pick another paper colour
+  const PAPER = '#f7f1e1', INK = '#1d1812';
+  let paper = PAPER;
+  const tint = (colour) => (colour === PAPER ? paper : colour);
+
   // ---------- Drawing helpers, in thickness units ----------
 
   function pen(c, at) {
     const trace = (pts, close) => { c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); if (close) c.closePath(); };
     const d = {
       c, at,
-      line(pts, colour, width, cap = 'round') { trace(pts); c.strokeStyle = colour; c.lineWidth = width; c.lineCap = cap; c.lineJoin = 'round'; c.stroke(); },
+      line(pts, colour, width, cap = 'round') { trace(pts); c.strokeStyle = tint(colour); c.lineWidth = width; c.lineCap = cap; c.lineJoin = 'round'; c.stroke(); },
       shape(pts, fill, stroke, width = 0.03) {
         trace(pts, true);
-        if (fill) { c.fillStyle = fill; c.fill(); }
+        if (fill) { c.fillStyle = tint(fill); c.fill(); }
         if (stroke) { c.strokeStyle = stroke; c.lineWidth = width; c.lineJoin = 'round'; c.stroke(); }
       },
       dot([x, y], r, fill, stroke, width = 0.03) {
         c.beginPath(); c.arc(x, y, r, 0, TAU);
-        if (fill) { c.fillStyle = fill; c.fill(); }
+        if (fill) { c.fillStyle = tint(fill); c.fill(); }
         if (stroke) { c.strokeStyle = stroke; c.lineWidth = width; c.stroke(); }
       },
       // y as a function of u, from u0 to u1
@@ -79,7 +86,6 @@ const MapBorder = (() => {
   const rune = (d, i, x, y, w, h, colour, width) => RUNES[i % RUNES.length].forEach((s) => d.line(s.map(([a, b]) => [x + a * w, y + b * h]), colour, width));
 
   // The simple ones: black ink on paper, between a pair of lines on each side
-  const PAPER = '#f7f1e1', INK = '#1d1812';
   const RAILS = [[0, 1, PAPER], [0, 0.05, INK], [0.12, 0.15, INK], [0.85, 0.88, INK], [0.95, 1, INK]];
   // A corner square, drawn 0.12..0.88 and stretched to reach from the outer line to the runs
   const inkBox = (d) => { d.c.scale(1.118, 1.118); d.square(0.12, 0.88, PAPER, INK, 0.027); };
@@ -412,7 +418,7 @@ const MapBorder = (() => {
   // One side, along x from 0: its corner (0..1), then the run (1..1 + length)
   function drawSide(c, style, length) {
     for (const [from, to, colour] of style.bands) {
-      c.fillStyle = colour;
+      c.fillStyle = tint(colour);
       c.beginPath();
       if (style.round) {   // a quarter circle about the map's own corner, then on to the end
         c.arc(1, 1, 1 - from, Math.PI, Math.PI * 1.5);
@@ -522,7 +528,7 @@ const MapBorder = (() => {
   };
 
   function add(map, region, world) {
-    const storeKey = `map-border:${world}`, widthKey = `map-border-width:${world}`;
+    const storeKey = `map-border:${world}`, widthKey = `map-border-width:${world}`, paperKey = `map-border-paper:${world}`;
     let width = 100;
     const pane = map.createPane('map-border');
     pane.style.zIndex = 455;   // over the fog's edges, under the markers
@@ -600,11 +606,12 @@ const MapBorder = (() => {
     const readout = makeEl('span', 'border-width-value');
     const showWidth = () => { slider.value = width; readout.textContent = `${width}%`; };
     let frame = 0;
+    const redraw = () => { if (current) { current = build(current.key, region, width); show(true); } };
     slider.addEventListener('input', () => {
       width = Number(slider.value);
       showWidth();
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => { if (current) { current = build(current.key, region, width); show(true); } });
+      frame = requestAnimationFrame(redraw);
     });
     slider.addEventListener('change', () => { remember(widthKey, width === 100 ? '' : String(width)); requestAnimationFrame(reveal); });
     const widthRow = makeEl('label', 'border-width');
@@ -612,21 +619,48 @@ const MapBorder = (() => {
     const top = makeEl('div', 'border-top');
     top.append(choice('', 'None'), widthRow);
 
-    panel.append(close, makeEl('div', 'faction-panel-title', 'Map border'), top, ...section('Simple', SIMPLE), ...section('Ornate', ORNATE));
+    // The simple ones' paper colour, beside their heading, and ↺ to go back to the usual one
+    const colour = makeEl('input');
+    colour.type = 'color';
+    const reset = makeEl('button', 'border-colour-reset', '↺');
+    reset.type = 'button';
+    reset.title = 'Original colour';
+    reset.setAttribute('aria-label', 'Original colour');
+    const setPaper = (value) => {
+      paper = value;
+      colour.value = value;
+      reset.hidden = value === PAPER;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => { if (current && SIMPLE[current.key]) redraw(); drawThumbs(SIMPLE); });
+    };
+    const keepPaper = () => remember(paperKey, paper === PAPER ? '' : paper);
+    colour.addEventListener('input', () => setPaper(colour.value));
+    colour.addEventListener('change', keepPaper);
+    reset.addEventListener('click', () => { setPaper(PAPER); keepPaper(); });
+    const [simpleHeading, simpleGrid] = section('Simple', SIMPLE);
+    const colourRow = makeEl('label', 'border-colour');
+    colourRow.append(makeEl('span', null, 'Colour'), colour);
+    simpleHeading.append(colourRow, reset);
+
+    panel.append(close, makeEl('div', 'faction-panel-title', 'Map border'), top, simpleHeading, simpleGrid, ...section('Ornate', ORNATE));
     box.append(button, panel);
     hoverLabel(button, 'Map border', 'right', box);
     ['click', 'dblclick', 'mousedown', 'wheel', 'pointerdown', 'touchstart'].forEach((t) => box.addEventListener(t, (e) => e.stopPropagation()));
 
+    // Gallery pictures, on the map picture already loaded and with the fog as it is now
+    function drawThumbs(styles) {
+      if (panel.hidden) return;
+      const art = map.getContainer().querySelector('img.leaflet-image-layer');
+      const ready = art && art.complete && art.naturalWidth ? art : null;
+      for (const key of Object.keys(styles)) thumbs.get(key).firstChild.replaceChildren(thumbnail(styles[key], ready, region, 96, 72, 15));
+    }
     function open(on) {
       panel.hidden = !on;
       button.classList.toggle('is-active', on);
       button.setAttribute('aria-expanded', String(on));
       if (!on) return;
       document.querySelector('.faction-panel:not(.border-panel):not([hidden]) .faction-close')?.click();   // they'd overlap
-      // the gallery, on the map picture already loaded and with the fog as it is now
-      const art = map.getContainer().querySelector('img.leaflet-image-layer');
-      const ready = art && art.complete && art.naturalWidth ? art : null;
-      thumbs.forEach((b, key) => key && b.firstChild.replaceChildren(thumbnail(STYLES[key], ready, region, 96, 72, 15)));
+      drawThumbs(STYLES);
       fit();
     }
     // As tall as its styles; it scrolls only if the map is shorter than that
@@ -651,8 +685,12 @@ const MapBorder = (() => {
       saved = localStorage.getItem(storeKey) || '';
       const w = Number(localStorage.getItem(widthKey));
       if (w >= WIDTHS.min && w <= WIDTHS.max) width = Math.round(w);
+      const colourSaved = localStorage.getItem(paperKey);
+      if (/^#[0-9a-f]{6}$/i.test(colourSaved || '')) paper = colourSaved;
     } catch { /* nothing remembered */ }
     showWidth();
+    colour.value = paper;
+    reset.hidden = paper === PAPER;
     choose(saved);
     if (current) fitFrame('fitBounds', { animate: false });   // start with all of it in view
   }
