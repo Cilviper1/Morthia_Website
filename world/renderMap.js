@@ -97,7 +97,7 @@ function fitLocationMap() {
   const portrait = locationPopup.classList.contains("picture");
   // resized by hand (resizable.js): the picture fits the window, larger than life if need be
   const card = locationPopup.querySelector(".location-map-card");
-  const sized = !!card.dataset.sized;
+  const sized = !!card.dataset.resized;
   const maxW = sized ? card.clientWidth : Math.min(locationPopup.clientWidth - 2, portrait ? PORTRAIT_FRAME.w : Infinity);
   const maxH = sized && card.style.height ? card.clientHeight - bar.offsetHeight : Math.min(locationPopup.clientHeight - bar.offsetHeight - 2, portrait ? PORTRAIT_FRAME.h : Infinity);
   const scale = Math.min(sized ? Infinity : 1, maxW / img.naturalWidth, maxH / img.naturalHeight);

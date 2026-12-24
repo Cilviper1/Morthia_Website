@@ -257,7 +257,7 @@ regions.js                 The world list (BEGIN/END REGION DATA block) and shar
 dm-login.js                DM login corner + DMAuth (every DM action goes through it)
 page-fade.js               Pages fade in once their pictures are ready, and out when a link is followed
 freshness.js               After a publish, waits for the live file to match
-resizable.js               Makes every pop-up window resizable by its edges and corners
+resizable.js               Makes every pop-up window movable (by its title) and resizable (edges and corners)
 colour-picker.js           The site's own colour picker: hue ring, shades, HSV / HSL / RGB
 welcome/  credits/  make-your-own/    Static pages
 
