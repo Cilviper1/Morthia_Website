@@ -38,7 +38,7 @@
       <nav class="nav-side nav-left" aria-label="Site">
         <ul class="nav-menu"><li class="nav-item"><a href="../welcome/index.html">Home</a></li></ul>
         <ul class="nav-menu"><li class="nav-item"><a href="../index.html">Regions</a></li></ul>
-        <ul class="nav-menu"><li class="nav-item active" aria-current="page">Map</li></ul>
+        <ul class="nav-menu"><li class="nav-item active"><a href="index.html" id="mapLink" aria-current="page">Map</a></li><!-- refreshes the page --></ul>
       </nav>
       <h1 class="title"><a id="titleLink" href="index.html"></a></h1>
       <nav class="nav-side nav-right" aria-label="This world">
@@ -90,6 +90,7 @@
       const region = REGIONS[key]
       const q = `?region=${encodeURIComponent(key)}`
       document.getElementById('titleLink').href = q
+      document.getElementById('mapLink').href = q
       document.getElementById('historyLink').href = `../history/index.html${q}`
       document.getElementById('exploreLink').href = `../explore/index.html${q}`
       const built = renderMap(region.image, region.height, region.width, region.places)

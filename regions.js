@@ -746,6 +746,25 @@ function keepMapInView(map, bounds, minPx = 1) {
   limit();
 }
 
+// ---------- Nothing drawn past the map's edge ----------
+// Trims everything drawn on the map (fog, factions, trails, places' outlines...) to the map
+// picture (bounds), so none of it shows outside the picture or its border. Markers and
+// labels (Leaflet's own panes for those) aren't trimmed, nor are the panes named in `except`.
+function trimToMap(map, bounds, except = []) {
+  const skip = new Set(['mapPane', 'tilePane', 'shadowPane', 'markerPane', 'tooltipPane', 'popupPane', ...except]);
+  const img = L.latLngBounds(bounds);
+  const corners = [img.getNorthWest(), img.getNorthEast(), img.getSouthEast(), img.getSouthWest()];
+  function trim(at) {
+    const shape = `polygon(${corners.map((c) => { const p = at(c); return `${p.x}px ${p.y}px`; }).join(', ')})`;
+    for (const [name, pane] of Object.entries(map.getPanes())) if (!skip.has(name)) pane.style.clipPath = shape;
+  }
+  const now = () => trim((c) => map.latLngToLayerPoint(c));
+  map.on('zoom viewreset zoomend moveend resize layeradd', now);
+  // a zoom slides to its new size (style.css .leaflet-zoom-anim): the trimming goes with it
+  map.on('zoomanim', (e) => trim((c) => map._latLngToNewLayerPoint(c, e.zoom, e.center)));
+  now();
+}
+
 // ---------- Map button labels ----------
 // A label that flows out of an icon-only map button on hover (or keyboard focus), styled
 // like the buttons: to the right for buttons on the left of the map, to the left for those

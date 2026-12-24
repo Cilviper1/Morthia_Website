@@ -55,6 +55,11 @@ const SaveView = (() => {
     const art = onPage && onPage.complete && onPage.naturalWidth ? onPage : await loadImage(region.image);
     const a = pt([region.height, 0]), b = pt([0, region.width]);   // top-left, bottom-right
     ctx.drawImage(art, a.x, a.y, b.x - a.x, b.y - a.y);
+    // what's drawn on it stays inside it, as on screen (regions.js trimToMap)
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(a.x, a.y, b.x - a.x, b.y - a.y);
+    ctx.clip();
 
     // Factions the visitor has turned on
     // (a soft-edged faction is blurred like on screen; browsers without canvas blur get a plain edge)
@@ -157,6 +162,7 @@ const SaveView = (() => {
         ctx.globalAlpha = 1;
       }
     }
+    ctx.restore();   // the markers and labels aren't trimmed
     for (const g of partyGroups) {
       if (g.merged) continue;   // rejoined another group: its trail only
       const m = pt(g.location);

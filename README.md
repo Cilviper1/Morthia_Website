@@ -327,6 +327,7 @@ of them. Globals are listed with the file that defines them.
 - `makeEl(tag, cls, text)`: a new element with a class and text (never HTML).
 - `PLACE_FIELDS`, `normalisePlaces(places, { skipHidden })`: places as the server
   keeps them, used to tell whether anything really changed.
+- `trimToMap(map, bounds, except)`: nothing drawn on the world map shows past the picture's edge.
 - `placeRings(info)`: a place's outline plus holes, for `L.polygon`.
 - `descriptionParagraphs(text)`: blank lines → paragraphs, as text.
 - `placeLink(world, key)`, `copyText(text)`, `copyLinkButton(world, key, cls, { iconOnly })`:

@@ -504,6 +504,8 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
   map.fitBounds(bounds);
   keepMapInView(map, bounds);   // the picture can't be dragged right off the screen (regions.js)
 
+  trimToMap(map, bounds, ['map-border']);   // nothing drawn shows past its edge (regions.js)
+
   const layers = {};
   let placeClicked = false;   // a place's click also reaches the map: tells the map it wasn't empty
   for (const [key, placeInfo] of Object.entries(placesInfo)) {
