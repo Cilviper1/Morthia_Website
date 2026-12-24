@@ -14,6 +14,7 @@
 // or on again, in this browser only (localStorage "fog-off:<World>", see areaKey); the published
 // fog doesn't change. Where the fog isn't hiding the map (the DM's view, or an area that's off),
 // a click on a place opens it as usual; Shift+click on a fog area always toggles it.
+// While any area is off, a two-clouds button above the cloud button turns them all back on.
 // Used by renderMap.js: FogLayer.add(map, fogs, { world, onChange(dmView, activeFogs) }), and
 // by the Explore page and the editor's Fog tab: FogLayer.draw(map, fogs, { dm, off }) -> { set, remove }.
 // FogLayer.activeFogs(fogs, world): the fogs with only the areas the DM hasn't turned off. FogLayer.fogs() lists
@@ -419,8 +420,26 @@ const FogLayer = (() => {
     box.append(button);
     ['click', 'dblclick', 'mousedown', 'pointerdown', 'wheel'].forEach((t) => box.addEventListener(t, (e) => e.stopPropagation()));
 
+    // Above it, only while some areas are turned off: turn them all back on (one under a place,
+    // or under another fog, can be hard to click again)
+    const allBox = document.createElement('div');
+    allBox.className = 'leaflet-bar measure-control fog-control';
+    const allButton = document.createElement('button');
+    allButton.type = 'button';
+    allButton.className = 'measure-btn icon-only fog-all-btn';
+    allButton.setAttribute('aria-label', 'Restore all fog');
+    allButton.append(icon('clouds'));
+    allBox.append(allButton);
+    hoverLabel(allButton, 'Restore all fog', 'left', allBox);
+    ['click', 'dblclick', 'mousedown', 'pointerdown', 'wheel'].forEach((t) => allBox.addEventListener(t, (e) => e.stopPropagation()));
+    allButton.addEventListener('click', () => {
+      try { localStorage.removeItem(offKey(world)); } catch { /* storage unavailable */ }
+      update();
+    });
+
     function show() {
       box.hidden = !isDM();
+      allBox.hidden = !isDM() || !fogs.some((f) => f.areas.some((ring) => areaOff(off, f, ring)));
       // lit while the DM sees through the fog
       button.classList.toggle('is-active', dmView);
       button.setAttribute('aria-pressed', String(dmView));
@@ -457,6 +476,8 @@ const FogLayer = (() => {
     // above Save image (renderMap adds this after it; a bottom corner stacks newer controls on top)
     const Control = L.Control.extend({ options: { position: 'bottomright' }, onAdd: () => box });
     map.addControl(new Control());
+    const AllControl = L.Control.extend({ options: { position: 'bottomright' }, onAdd: () => allBox });
+    map.addControl(new AllControl());
     show();
   }
 

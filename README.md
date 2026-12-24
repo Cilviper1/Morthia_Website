@@ -97,7 +97,8 @@ still work: the small pages in `Morthia/` and `Askeris/` forward to the pages ab
   doesn't change, so other players still see it until it's removed in the editor. Where
   the fog isn't hiding the map (the DM's view, or an area that's off), a click on a place
   opens the place as usual, so the DM can read what's under the fog; a click on fog that
-  hides the map, or Shift+click on any fog area, turns that area off or on.
+  hides the map, or Shift+click on any fog area, turns that area off or on. While any area
+  is off, a button above the cloud button (*Restore all fog*) turns them all back on.
 - **Explore:** filter places by name, type and region; the map highlights the one
   hovered or chosen. The type and region buttons in a place's details filter by it;
   click again for all.
