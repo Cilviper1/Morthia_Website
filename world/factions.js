@@ -137,7 +137,24 @@ const FactionLayer = (() => {
       panel.hidden = !on;
       button.classList.toggle('is-active', on);
       button.setAttribute('aria-expanded', String(on));
+      fit();
     }
+    // The list is as tall as its rows. It starts level with the button, moves up if it would come
+    // within 50px of the bottom of the window, and scrolls only when there's no room left above
+    function fit() {
+      if (panel.hidden) return;
+      panel.style.top = panel.style.maxHeight = '';
+      const area = map.getContainer().getBoundingClientRect();
+      const highest = Math.max(area.top, 0) + 10;
+      const lowest = Math.min(area.bottom, window.innerHeight) - 50;
+      const start = panel.getBoundingClientRect();
+      const height = Math.min(start.height, lowest - highest);
+      const up = Math.max(0, start.top + height - lowest);
+      if (up) panel.style.top = `${panel.offsetTop - up}px`;
+      if (height < start.height) panel.style.maxHeight = `${height}px`;
+    }
+    window.addEventListener('resize', fit);
+    map.on('resize', fit);
     button.addEventListener('click', () => open(panel.hidden));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) open(false); });
     map.on('click', () => { if (!panel.hidden) open(false); });
