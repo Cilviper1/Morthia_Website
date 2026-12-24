@@ -640,12 +640,12 @@ const MapBorder = (() => {
       drawThumbs(STYLES);
       fit();
     }
-    // As tall as its styles; it scrolls only if the map is shorter than that
+    // A tidy height, or less if the map is shorter: the styles scroll
     function fit() {
-      if (panel.hidden) return;
+      if (panel.hidden || panel.dataset.sized) return;   // resized by hand (resizable.js)
       const area = map.getContainer().getBoundingClientRect();
       panel.style.maxWidth = `${area.right - box.getBoundingClientRect().right - 18}px`;
-      panel.style.maxHeight = `${Math.max(120, box.getBoundingClientRect().bottom - Math.max(area.top, 0) - 10)}px`;
+      panel.style.maxHeight = `${Math.min(540, Math.max(120, box.getBoundingClientRect().bottom - Math.max(area.top, 0) - 10))}px`;
     }
     window.addEventListener('resize', fit);
     map.on('resize', fit);

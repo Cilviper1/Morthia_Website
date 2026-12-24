@@ -257,6 +257,7 @@ regions.js                 The world list (BEGIN/END REGION DATA block) and shar
 dm-login.js                DM login corner + DMAuth (every DM action goes through it)
 page-fade.js               Pages fade in once their pictures are ready, and out when a link is followed
 freshness.js               After a publish, waits for the live file to match
+resizable.js               Makes every pop-up window resizable by its edges and corners
 colour-picker.js           The site's own colour picker: hue ring, shades, HSV / HSL / RGB
 welcome/  credits/  make-your-own/    Static pages
 
@@ -368,6 +369,10 @@ of them. Globals are listed with the file that defines them.
 it in; fades it out when a link to another page is followed. `PageFade.wait(promise)`: also
 wait for this; `PageFade.go(url, { replace })`: fade out, then go. Slow pages show a small
 ring, and any page is shown after 5 seconds at the latest.
+
+**`resizable.js`**: works by itself on the windows listed in its `WINDOWS` (dialogs, map
+panels, location maps, colour picker, editor help). Code that sizes one of them skips it
+once it has `data-sized`; a `userresize` event says it changed.
 
 **`colour-picker.js`**: `ColourPicker.attach(button, { get, onInput, onChange })` opens the
 picker from any button (used by the map borders), `ColourPicker.close()`.

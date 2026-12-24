@@ -142,7 +142,7 @@ const FactionLayer = (() => {
     // The list is as tall as its rows. It starts level with the button, moves up if it would come
     // within 50px of the bottom of the window, and scrolls only when there's no room left above
     function fit() {
-      if (panel.hidden) return;
+      if (panel.hidden || panel.dataset.sized) return;   // resized by hand (resizable.js)
       panel.style.top = panel.style.maxHeight = '';
       const area = map.getContainer().getBoundingClientRect();
       const highest = Math.max(area.top, 0) + 10;

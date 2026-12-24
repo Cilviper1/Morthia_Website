@@ -95,13 +95,16 @@ function fitLocationMap() {
   if (!img.naturalWidth) return;
   placePicture();
   const portrait = locationPopup.classList.contains("picture");
-  const maxW = Math.min(locationPopup.clientWidth - 2, portrait ? PORTRAIT_FRAME.w : Infinity);
-  const maxH = Math.min(locationPopup.clientHeight - bar.offsetHeight - 2, portrait ? PORTRAIT_FRAME.h : Infinity);
-  const scale = Math.min(1, maxW / img.naturalWidth, maxH / img.naturalHeight);
+  // resized by hand (resizable.js): the picture fits the window, larger than life if need be
+  const card = locationPopup.querySelector(".location-map-card");
+  const sized = !!card.dataset.sized;
+  const maxW = sized ? card.clientWidth : Math.min(locationPopup.clientWidth - 2, portrait ? PORTRAIT_FRAME.w : Infinity);
+  const maxH = sized && card.style.height ? card.clientHeight - bar.offsetHeight : Math.min(locationPopup.clientHeight - bar.offsetHeight - 2, portrait ? PORTRAIT_FRAME.h : Infinity);
+  const scale = Math.min(sized ? Infinity : 1, maxW / img.naturalWidth, maxH / img.naturalHeight);
   const w = Math.floor(img.naturalWidth * scale);
   const h = Math.floor(img.naturalHeight * scale);
-  const fw = portrait ? Math.floor(maxW) : w;
-  const fh = portrait ? Math.floor(maxH) : h;
+  const fw = portrait || sized ? Math.floor(maxW) : w;
+  const fh = portrait || (sized && card.style.height) ? Math.floor(maxH) : h;
   view.style.width = `${fw}px`;
   view.style.height = `${fh}px`;
   // Only maps shown smaller than they really are can be zoomed; a portrait always can
@@ -112,6 +115,7 @@ function fitLocationMap() {
   applyLocationZoom();
 }
 window.addEventListener("resize", fitLocationMap);
+document.addEventListener("userresize", (e) => { if (e.target.matches(".location-map-card")) fitLocationMap(); });
 
 function applyLocationZoom() {
   if (!locationPopup || !locZoom) return;
