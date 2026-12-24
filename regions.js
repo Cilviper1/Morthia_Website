@@ -428,6 +428,8 @@ const ENCOUNTER_TYPES = {
   rest: 'Rest, downtime or trade',
   story: 'Story / quest milestone',
 };
+// The icon for each kind, on its map markers (names in ICON_PATHS, below)
+const ENCOUNTER_ICONS = { combat: 'swords', social: 'talk', exploration: 'compass', hazard: 'hazard', rest: 'campfire', story: 'scroll' };
 
 // ---------- Icons ----------
 // Small line icons drawn in the text's colour (white on the site's dark buttons), in the
@@ -449,6 +451,11 @@ const ICON_PATHS = {
   unlock: '<rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.8"/>',
   person: '<circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>',
   swords: '<path d="M3.5 3.5 16 16M20.5 3.5 8 16"/><path d="M14 18l4-4M6 14l4 4"/><path d="M16 16l4 4M8 16l-4 4"/>',
+  talk: '<path d="M3 4.5h11.5v8H8.5L5 15.8v-3.3H3z"/><path d="M17.5 9H21v8h-2v3.2L15.5 17h-5"/>',
+  compass: '<circle cx="12" cy="12" r="9"/><path d="M16 8l-2.4 5.6L8 16l2.4-5.6z"/>',
+  hazard: '<path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4.5M12 17.2v.1"/>',
+  campfire: '<path d="M12 2.5c.6 3 4.5 4.7 4.5 8.5a4.5 4.5 0 0 1-9 0c0-1.7.8-2.9 1.9-3.9.4 1.3 1 1.9 1.7 2.1C11.7 7 11 4.8 12 2.5z"/><path d="M4 17.5l16 4M20 17.5l-16 4"/>',
+  scroll: '<path d="M7 4h11.5v13"/><path d="M7 4a2.5 2.5 0 0 0-2.5 2.5V8H9.5V6.5A2.5 2.5 0 0 0 7 4z"/><path d="M9.5 8v9.5a2.5 2.5 0 0 0 2.5 2.5h7a2.5 2.5 0 0 0 2.5-3h-9.5"/><path d="M12.5 8.5h3M12.5 12h3"/>',
   clouds: '<path d="M5.2 20h8.4a3.3 3.3 0 0 0 .5-6.55A5 5 0 0 0 4.7 12.2 3.95 3.95 0 0 0 5.2 20z"/><path d="M9.4 6.6a4.6 4.6 0 0 1 8.7 1.5 3.3 3.3 0 0 1 .3 6.4"/>',
   cloud: '<path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.1 4.75 4.75 0 0 0 7 18.5z"/>',
 };

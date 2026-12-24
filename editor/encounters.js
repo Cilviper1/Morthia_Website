@@ -9,7 +9,7 @@
 // them on the world map (world/encounters.js).
 // Placing: a new encounter starts where its group stands now; "Pick on the trail" then
 // takes the nearest point on the group's trail to a click (EncounterTool.active while
-// picking, so clicking a place doesn't open it). The numbered markers show while this
+// picking, so clicking a place doesn't open it). The markers (an icon per type) show while this
 // tab is open.
 // Following the trail: when a group's trail changes in the Party tab (party.js calls
 // partyChanged), its encounters left off the new trail move to the nearest point of it.
@@ -71,7 +71,7 @@ const EncounterTool = (() => {
   });
   const same = () => snapshot() === published;
 
-  // ---------- Map: numbered markers while this tab is open ----------
+  // ---------- Map: markers while this tab is open ----------
 
   const onTab = () => panel.classList.contains('active');
 
@@ -83,7 +83,7 @@ const EncounterTool = (() => {
       if (!e.location) return;
       const on = e.id === openId;
       const m = L.marker(e.location, {
-        icon: L.divIcon({ className: '', html: `<div class="encounter-marker${on ? ' current' : ''}">${i + 1}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] }),
+        icon: L.divIcon({ className: '', html: `<div class="encounter-marker${on ? ' current' : ''}">${iconMarkup(ENCOUNTER_ICONS[e.type])}</div>`, iconSize: [28, 28], iconAnchor: [14, 14] }),
         keyboard: false, title: `${i + 1}. ${ENCOUNTER_TYPES[e.type]}`, zIndexOffset: on ? 1000 : 0,
       });
       m.on('click', () => { if (!picking) { openId = e.id; render(); } });

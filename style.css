@@ -728,19 +728,15 @@ button.party-member-portrait:disabled { cursor: default; }
 .party-member-link { grid-column: 1 / -1; justify-self: start; text-decoration: none; }
 .party-empty { margin: 0; color: var(--text-dim); }
 
-/* Encounters on the world map (world/encounters.js): numbered markers along the trails,
+/* Encounters on the world map (world/encounters.js): markers along the trails,
    the list and one encounter in the side panel */
 .encounter-marker {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   box-sizing: border-box;
-  font-family: var(--font-label);
-  font-size: 12px;
-  font-weight: bold;
-  line-height: 1;
   color: var(--text);
   background: var(--navy-800);
   border: 2px solid var(--gold);
@@ -748,6 +744,7 @@ button.party-member-portrait:disabled { cursor: default; }
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
   cursor: pointer;
 }
+.encounter-marker .icon { width: 17px; height: 17px; vertical-align: 0; }   /* its kind: ENCOUNTER_ICONS, regions.js */
 .encounter-marker.current { color: #1d2b30; background: #ffd166; border-color: #1d2b30; transform: scale(1.2); }
 .encounter-marker.dim { opacity: 0.45; }
 .leaflet-marker-icon:hover .encounter-marker { box-shadow: 0 0 0 3px var(--gold), 0 2px 6px rgba(0, 0, 0, 0.5); }

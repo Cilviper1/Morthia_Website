@@ -3,8 +3,8 @@
 // An Encounters button (crossed swords), under the party's flag and above the factions,
 // opens the list in the side panel: every encounter in campaign order, numbered from 1,
 // with a filter by group (a group's history includes the encounters of groups that
-// rejoined it). While the list or an encounter is open, numbered markers show where each
-// one happened. Choosing one zooms the map to its spot and shows what happened: the
+// rejoined it). While the list or an encounter is open, markers show where each one
+// happened, with an icon for its kind (ENCOUNTER_ICONS, regions.js). Choosing one zooms the map to its spot and shows what happened: the
 // players involved, the enemies (combat) or a photo (the other kinds), and the
 // description, with Previous / Next through the chain of events.
 // DM notes on encounters are private: they're only in the editor.
@@ -64,10 +64,10 @@ const EncounterLog = (() => {
         const m = L.marker(e.location, {
           icon: L.divIcon({
             className: '',
-            html: `<div class="encounter-marker${on ? ' current' : ''}${dim ? ' dim' : ''}">${e.n}</div>`,
-            iconSize: [24, 24], iconAnchor: [12, 12],
+            html: `<div class="encounter-marker${on ? ' current' : ''}${dim ? ' dim' : ''}">${iconMarkup(ENCOUNTER_ICONS[e.type])}</div>`,
+            iconSize: [28, 28], iconAnchor: [14, 14],
           }),
-          keyboard: true, title: `${e.n}. ${label(e)}`, alt: `Encounter ${e.n}`,
+          keyboard: true, title: `${e.n}. ${label(e)}`, alt: `Encounter ${e.n}: ${ENCOUNTER_TYPES[e.type]}`,
           zIndexOffset: on ? 1000 : 0,
         });
         m.on('click', () => openOne(e));

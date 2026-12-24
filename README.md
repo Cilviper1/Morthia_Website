@@ -73,7 +73,7 @@ still work: the small pages in `Morthia/` and `Askeris/` forward to the pages ab
   reaching it with Tab) flies out a button for each, to go to just that one.
 - **Encounters** (crossed swords, under the party's flag): every encounter in the order it
   happened, numbered from 1, with a filter by group. A group's history includes the
-  encounters of groups that rejoined it. Numbered markers show where each happened while
+  encounters of groups that rejoined it. Markers with an icon for the kind of encounter show where each happened while
   the list is open. Choose one to zoom there and read it:
   - who was involved;
   - the enemies, with pictures (combat), or a photo (other types);
@@ -344,7 +344,7 @@ of them. Globals are listed with the file that defines them.
   filled in automatically.
 - `hoverLabel(button, text, side, anchor)`: the label that slides out beside a map
   button; returns `{ set(text) }`.
-- `ENCOUNTER_TYPES`: the kinds of encounter and their names.
+- `ENCOUNTER_TYPES`: the kinds of encounter and their names; `ENCOUNTER_ICONS`: their icons.
 
 **`dm-login.js`**: the DM login corner and `window.DMAuth`.
 - `DMAuth.loggedIn()`, `DMAuth.login(text)`, `DMAuth.onChange(fn)`.
