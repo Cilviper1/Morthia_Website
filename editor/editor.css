@@ -633,6 +633,12 @@ body:has(.faction-card.dragging) { cursor: grabbing; user-select: none; }
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 .party-marker.selected { box-shadow: 0 0 0 3px var(--gold), 0 2px 8px rgba(0, 0, 0, 0.5); }
+/* On the Party tab a group's marker can be clicked (not while moving one: that click is where it goes);
+   places still show their name but don't look clickable */
+.leaflet-container .party-spot { pointer-events: none; }
+.leaflet-container.party-editing:not(.measuring) .party-spot { pointer-events: auto; cursor: pointer; }
+.party-editing .party-spot:hover .party-marker { box-shadow: 0 0 0 3px var(--gold), 0 2px 8px rgba(0, 0, 0, 0.5); }
+.leaflet-container.party-editing .leaflet-overlay-pane .leaflet-interactive { cursor: inherit; }
 
 /* ---------- Handles on a shape's points (points.js) ---------- */
 /* a comfortable area to grab, with a small dot in the middle */

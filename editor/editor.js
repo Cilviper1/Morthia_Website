@@ -629,7 +629,7 @@ function setPickMode(on) {
 
 function onPlaceLayerClick(key) {
   if (typeof ScaleTool !== 'undefined' && ScaleTool.active) return;   // picking points for the map scale (scale.js)
-  if (typeof PartyTool !== 'undefined' && PartyTool.active) return;   // moving the party (party.js)
+  if (typeof PartyTool !== 'undefined' && (PartyTool.active || PartyTool.isOpen)) return;   // the Party tab: only its markers take clicks (party.js)
   if (typeof FactionTool !== 'undefined' && FactionTool.active) return;   // drawing a faction's area (factions.js)
   if (typeof EncounterTool !== 'undefined' && EncounterTool.active) return;   // placing an encounter (encounters.js)
   if (typeof FogTool !== 'undefined' && FogTool.active) return;   // drawing a fog area (fog.js)

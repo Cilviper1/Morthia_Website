@@ -123,7 +123,8 @@ places.json (and Load private data, if it didn't load) are in the ⋯ menu on th
   points away (for a place it's the same as Save). Outlines are separate
   copies: moving a border doesn't move a neighbour's. Save (places) and publish as usual.
 - **All Places tab:** search the list; Edit, Fly to or Delete a place.
-- **Party tab:** groups (each a marker with its own trail colour; *Move*, *Split…*,
+- **Party tab:** groups (each a marker with its own trail colour; click one to select it,
+  while places only show their name; *Move*, *Split…*,
   *Rejoin*) and characters (name, race, classes and levels, portrait uploaded or
   linked, description, character sheet link). *Publish party*.
   - **Group names:** every group remembers its party's original name. A split that
@@ -434,7 +435,7 @@ with a notice.
 - **`location-images.js`**: `window.LocationImages.show(key)`. `prepare()` shrinks a
   picture to fit the upload limit.
 - **`scale.js`**: `ScaleTool` (`active`): pick two points, then `ask(units)`.
-- **`party.js`**: `PartyTool` (`active`, `unpublished()`, `redraw()`).
+- **`party.js`**: `PartyTool` (`active`, `isOpen`, `unpublished()`, `redraw()`).
   - `groupCard`, `splitPanel`, `charRow`, `charForm`, `drawMap`.
   - `shrink()`: portraits down to 512 px.
   - `fromFile()`: reads old and new party.json.

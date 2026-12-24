@@ -137,9 +137,13 @@ const PartyTool = (() => {
       }
       if (g.location && !g.mergedInto) {
         const m = L.marker(g.location, {
-          icon: L.divIcon({ className: '', html: `<div class="party-marker${on ? ' selected' : ''}">${iconMarkup('flag')}</div>`, iconSize: [28, 28], iconAnchor: [14, 14] }),
-          interactive: false, keyboard: false,
+          icon: L.divIcon({ className: 'party-spot', html: `<div class="party-marker${on ? ' selected' : ''}">${iconMarkup('flag')}</div>`, iconSize: [28, 28], iconAnchor: [14, 14] }),
+          keyboard: false,   // it only takes clicks while this tab is open, and not while moving (editor.css .party-spot)
         }).addTo(map);
+        m.on('click', () => {
+          select(g.id);
+          groupsBox.querySelector('.party-card.selected')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        });
         m.bindTooltip(g.label || 'The party', { permanent: true, direction: 'top', offset: [0, -16], className: 'party-label' });
         layers.push(m);
       }
@@ -163,6 +167,12 @@ const PartyTool = (() => {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && (moving || splitting)) { setMoving(false); splitting = null; render(); }
   });
+  // While this tab is open, clicking a group's marker selects it, and places only show their
+  // name: clicking one doesn't open it (editor.js onPlaceLayerClick)
+  const panel = el('tab-party');
+  const isOpen = () => panel.classList.contains('active');
+  new MutationObserver(() => map.getContainer().classList.toggle('party-editing', isOpen()))
+    .observe(panel, { attributes: true, attributeFilter: ['class'] });
   // moving stops when you leave the Party tab
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
     if (t.dataset.tab !== 'party' && moving) { setMoving(false); render(); }
@@ -672,6 +682,7 @@ const PartyTool = (() => {
 
   return {
     get active() { return moving; },
+    get isOpen() { return isOpen(); },
     unpublished: () => !same(),
     redraw: render,   // after the places load, to say which place each group is in
     // the groups and characters as they stand in the editor (encounters.js reads them)
