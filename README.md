@@ -194,6 +194,7 @@ places.json (and Load private data, if it didn't load) are in the ⋯ menu on th
                                                         upload-history, dm-notes ◄── reads private
                                                                                      Documents/<World>/
  freshness.js    after a publish, waits until the live file matches
+ colour-picker.js  the site's own colour picker (map borders)
 ```
 
 - **Public data** lives in `worlds/<World>/` and is read straight from the site.
@@ -256,6 +257,7 @@ regions.js                 The world list (BEGIN/END REGION DATA block) and shar
 dm-login.js                DM login corner + DMAuth (every DM action goes through it)
 page-fade.js               Pages fade in once their pictures are ready, and out when a link is followed
 freshness.js               After a publish, waits for the live file to match
+colour-picker.js           The site's own colour picker: hue ring, shades, HSV / HSL / RGB
 welcome/  credits/  make-your-own/    Static pages
 
 world/                     The world map
@@ -365,6 +367,9 @@ of them. Globals are listed with the file that defines them.
 it in; fades it out when a link to another page is followed. `PageFade.wait(promise)`: also
 wait for this; `PageFade.go(url, { replace })`: fade out, then go. Slow pages show a small
 ring, and any page is shown after 5 seconds at the latest.
+
+**`colour-picker.js`**: `ColourPicker.attach(button, { get, onInput, onChange })` opens the
+picker from any button (used by the map borders), `ColourPicker.close()`.
 
 **`freshness.js`**: `Freshness.markPublished(url, data)` right after a publish, and
 `Freshness.load(url)` instead of `fetch`. A page in the same browser then waits until

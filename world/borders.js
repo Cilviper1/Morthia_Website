@@ -596,25 +596,25 @@ const MapBorder = (() => {
     top.append(choice('', 'None'), widthRow);
 
     // The simple ones' paper colour, beside their heading, and ↺ to go back to the usual one
-    const colour = makeEl('input');
-    colour.type = 'color';
+    const colour = makeEl('button', 'border-colour-swatch');   // opens the picker (colour-picker.js)
+    colour.type = 'button';
+    colour.setAttribute('aria-label', "Simple borders' colour");
     const reset = makeEl('button', 'border-colour-reset', '↺');
     reset.type = 'button';
     reset.title = 'Original colour';
     reset.setAttribute('aria-label', 'Original colour');
     const setPaper = (value) => {
       paper = value;
-      colour.value = value;
+      colour.style.background = value;
       reset.hidden = value === PAPER;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => { if (current && SIMPLE[current.key]) redraw(); drawThumbs(SIMPLE); });
     };
     const keepPaper = () => remember(paperKey, paper === PAPER ? '' : paper);
-    colour.addEventListener('input', () => setPaper(colour.value));
-    colour.addEventListener('change', keepPaper);
-    reset.addEventListener('click', () => { setPaper(PAPER); keepPaper(); });
+    ColourPicker.attach(colour, { get: () => paper, onInput: setPaper, onChange: keepPaper });
+    reset.addEventListener('click', () => { ColourPicker.close(); setPaper(PAPER); keepPaper(); });
     const [simpleHeading, simpleGrid] = section('Simple', SIMPLE);
-    const colourRow = makeEl('label', 'border-colour');
+    const colourRow = makeEl('span', 'border-colour');
     colourRow.append(makeEl('span', null, 'Colour'), colour);
     simpleHeading.append(colourRow, reset);
 
@@ -631,6 +631,7 @@ const MapBorder = (() => {
       for (const key of Object.keys(styles)) thumbs.get(key).firstChild.replaceChildren(thumbnail(styles[key], ready, region, 96, 72, 15));
     }
     function open(on) {
+      if (!on) ColourPicker.close();
       panel.hidden = !on;
       button.classList.toggle('is-active', on);
       button.setAttribute('aria-expanded', String(on));
@@ -665,7 +666,7 @@ const MapBorder = (() => {
       if (/^#[0-9a-f]{6}$/i.test(colourSaved || '')) paper = colourSaved;
     } catch { /* nothing remembered */ }
     showWidth();
-    colour.value = paper;
+    colour.style.background = paper;
     reset.hidden = paper === PAPER;
     choose(saved);
     if (current) fitFrame('fitBounds', { animate: false });   // start with all of it in view
