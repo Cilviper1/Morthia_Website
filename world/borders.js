@@ -1,6 +1,7 @@
 // Decorative borders around a world map, chosen by each visitor (players and DM alike) and
-// remembered in their browser, per world (localStorage "map-border:<World>").
-// A Map border button (bottom left) opens a gallery of the styles in STYLES.
+// remembered in their browser, per world (localStorage "map-border:<World>" and, for its
+// width, "map-border-width:<World>"). A Map border button (bottom left) opens a gallery of the
+// styles (SIMPLE: black ink on paper; ORNATE: in colour), with a slider for the width.
 // The border wraps the outside of the map picture, so it hides none of it, and moves and
 // zooms with it. Save image includes it.
 //
@@ -22,7 +23,8 @@
 // save-view.js the sides to draw.
 
 const MapBorder = (() => {
-  const THICKNESS = 0.034;          // of the map's shorter side
+  const THICKNESS = 0.034;          // of the map's shorter side, at 100% width
+  const WIDTHS = { min: 25, max: 250, step: 5 };   // the slider, in %
   const LEVELS = [0.25, 0.5, 1];    // pixels per map unit
   const TAU = Math.PI * 2;
 
@@ -75,7 +77,134 @@ const MapBorder = (() => {
   ];
   const rune = (d, i, x, y, w, h, colour, width) => RUNES[i % RUNES.length].forEach((s) => d.line(s.map(([a, b]) => [x + a * w, y + b * h]), colour, width));
 
-  const STYLES = {
+  // The simple ones: black ink on paper, between a pair of lines on each side
+  const PAPER = '#f7f1e1', INK = '#1d1812';
+  const RAILS = [[0, 1, PAPER], [0, 0.05, INK], [0.12, 0.15, INK], [0.85, 0.88, INK], [0.95, 1, INK]];
+  // A corner square, drawn 0.12..0.88 and stretched to reach from the outer line to the runs
+  const inkBox = (d) => { d.c.scale(1.118, 1.118); d.square(0.12, 0.88, PAPER, INK, 0.027); };
+  const at4 = (u, y, w, h) => [[u - w, y], [u, y - h], [u + w, y], [u, y + h]];          // a diamond
+  // A band seen as two ink edges, for woven strands
+  const strap = (d, pts, wide = 0.17) => { d.line(pts, INK, wide, 'butt'); d.line(pts, PAPER, wide - 0.065, 'butt'); };
+
+  const SIMPLE = {
+    crosses: {
+      name: 'Crosses', repeat: 0.7, bands: RAILS,
+      run(d, n) {
+        each(n, (i) => { d.line([d.at(i, 0.15), d.at(i + 1, 0.85)], INK, 0.035, 'butt'); d.line([d.at(i, 0.85), d.at(i + 1, 0.15)], INK, 0.035, 'butt'); d.shape(at4(i + 0.5, 0.5, 0.2, 0.14).map((q) => d.at(...q)), PAPER, INK); });
+        for (let i = 0; i <= n; i++) { d.line([d.at(i, 0.15), d.at(i, 0.85)], INK, 0.03, 'butt'); d.shape(at4(i, 0.5, 0.24, 0.17).map((q) => d.at(...q)), PAPER, INK); }
+      },
+      corner(d) { inkBox(d); d.line([[0.12, 0.12], [0.88, 0.88]], INK, 0.03); d.line([[0.88, 0.12], [0.12, 0.88]], INK, 0.03); d.shape(at4(0.5, 0.5, 0.24, 0.24), PAPER, INK); d.shape(at4(0.5, 0.5, 0.1, 0.1), INK); },
+    },
+    twine: {
+      name: 'Twine', repeat: 0.5, turn: 2, bands: [[0, 1, PAPER], [0, 0.05, INK], [0.95, 1, INK]],
+      run(d, n) {
+        for (const y of [0.15, 0.85]) d.line(d.curve(() => y, -0.1, n + 0.1, Math.ceil(n * 12)), INK, 0.035, 'butt');
+        const s = (i, from, to, lean) => Array.from({ length: 13 }, (_, k) => { const t = k / 12; return d.at(i + lean * (t * t * (3 - 2 * t)), from + (to - from) * t); });
+        for (let i = -2; i <= n; i++) { d.line(s(i, 0.85, 0.15, 1.5), INK, 0.035, 'butt'); d.line(s(i + 0.72, 0.68, 0.36, 0.6), INK, 0.018); }
+      },
+    },
+    zigzag: {
+      name: 'Zigzag', repeat: 0.27, bands: RAILS,
+      run(d, n) {
+        for (const [from, to] of [[0.17, 0.42], [0.83, 0.58]]) d.line(Array.from({ length: n * 2 + 1 }, (_, k) => d.at(k / 2, k % 2 ? to : from)), INK, 0.035);
+      },
+      corner(d) { inkBox(d); d.shape(at4(0.5, 0.5, 0.32, 0.32), null, INK, 0.035); d.shape(at4(0.5, 0.5, 0.13, 0.13), INK); },
+    },
+    bar: {
+      name: 'Plain bar', repeat: 1.5, bands: [[0, 1, PAPER], [0, 0.05, INK], [0.24, 0.29, INK], [0.71, 0.76, INK], [0.95, 1, INK]],
+      run(d, n) { for (let i = 1; i < n; i++) d.line([d.at(i, 0.26), d.at(i, 0.74)], INK, 0.05, 'butt'); },
+      corner(d) { d.square(0.265, 0.735, PAPER, INK, 0.05); },
+    },
+    lattice: {
+      name: 'Lattice', repeat: 0.36, bands: RAILS,
+      run(d, n) {
+        for (let i = -2; i <= n; i++) { d.line([d.at(i, 0.15), d.at(i + 2, 0.85)], INK, 0.03, 'butt'); d.line([d.at(i, 0.85), d.at(i + 2, 0.15)], INK, 0.03, 'butt'); }
+        for (let i = 0; i <= n; i++) { d.shape(at4(i, 0.5, 0.22, 0.078).map((q) => d.at(...q)), null, INK, 0.018); for (const y of [0.325, 0.675]) d.shape(at4(i + 0.5, y, 0.22, 0.078).map((q) => d.at(...q)), null, INK, 0.018); }
+      },
+      corner(d) { inkBox(d); for (const r of [0.38, 0.27, 0.16]) d.shape(at4(0.5, 0.5, r, r), null, INK, 0.028); d.shape(at4(0.5, 0.5, 0.06, 0.06), INK); },
+    },
+    knot: {
+      name: 'Knotwork', repeat: 0.9, turn: 0.5, half: true, bands: [[0, 1, PAPER], [0, 0.05, INK], [0.95, 1, INK]],
+      run(d, n) {
+        const zig = (u) => { const t = (((u % 1) + 1) % 1) * 4, tri = t < 1 ? t : t < 3 ? 2 - t : t - 4; return 0.23 * Math.max(-1, Math.min(1, tri * 1.9)); };   // slopes with flat tops
+        const a = (u) => 0.5 + zig(u), b = (u) => 0.5 - zig(u), fine = (f, u0, u1) => d.curve(f, u0, u1, Math.ceil((u1 - u0) * 76));
+        strap(d, fine(b, -0.1, n + 0.1)); strap(d, fine(a, -0.1, n + 0.1));
+        each(n, (i) => strap(d, fine(b, i + 0.36, i + 0.64)));   // over, then under
+        for (let i = 0; i < n * 2; i++) d.shape(at4(i / 2 + 0.25, 0.5, 0.07, 0.07).map((q) => d.at(...q)), INK);
+      },
+    },
+    scrolls: {
+      name: 'Scrolls', repeat: 1.3, bands: RAILS,
+      run(d, n) {
+        const curl = (u, y, flip) => { const pts = []; for (let k = 0; k <= 44; k++) { const a = (k / 44) * TAU * 1.75, r = 0.25 * (1 - k / 50); pts.push(d.at(u - (r * Math.cos(a)) / 1.3, y - flip * r * Math.sin(a))); } return pts; };
+        for (let k = 0; k < n * 2; k++) {
+          const u = k / 2 + 0.25, f = k % 2 ? -1 : 1, y = 0.5 - f * 0.05;
+          d.line(curl(u, y, f), INK, 0.035);
+          // the stem on to the one before, and a leaf and a berry in the gap
+          d.line(Array.from({ length: 13 }, (_, j) => { const t = j / 12; return d.at(u - 0.192 - 0.09 * t, y + f * 0.31 * Math.sin((t * Math.PI) / 2)); }), INK, 0.035);
+          const leaf = (side) => Array.from({ length: 11 }, (_, j) => { const t = j / 10, w = side * 0.045 * Math.sin(t * Math.PI); return d.at(u + 0.17 + 0.1 * t + w, 0.5 - f * (0.02 + 0.29 * t) + (f * w) / 2); });
+          d.shape([...leaf(1), ...leaf(-1).reverse()], PAPER, INK, 0.025);
+          d.dot(d.at(u + 0.02, 0.5 + f * 0.3), 0.022, INK);
+        }
+      },
+      corner(d) {
+        inkBox(d);
+        for (let q = 0; q < 4; q++) {   // four curls about the middle
+          const a0 = (q * Math.PI) / 2 + Math.PI / 4, cx = 0.5 + 0.2 * Math.cos(a0), cy = 0.5 + 0.2 * Math.sin(a0);
+          d.line(Array.from({ length: 31 }, (_, k) => { const a = a0 + Math.PI + (k / 30) * TAU * 1.4, r = 0.17 * (1 - k / 36); return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }), INK, 0.028);
+        }
+        d.dot([0.5, 0.5], 0.05, INK);
+      },
+    },
+    doublekey: {
+      name: 'Double key', repeat: 0.95, bands: [[0, 1, PAPER], [0, 0.05, INK], [0.16, 0.22, INK], [0.78, 0.84, INK], [0.95, 1, INK]],
+      run(d, n) {
+        const hook = [[0.1, 0.8], [0.1, 0.33], [0.43, 0.33], [0.43, 0.57], [0.26, 0.57]];
+        each(n, (i) => { d.line(hook.map(([u, y]) => d.at(i + u, y)), INK, 0.06, 'butt'); d.line(hook.map(([u, y]) => d.at(i + 1 - u, 1 - y)), INK, 0.06, 'butt'); });
+      },
+      corner(d) { d.square(0.19, 0.81, PAPER, INK, 0.06); d.square(0.35, 0.65, null, INK, 0.05); d.square(0.46, 0.54, INK); },
+    },
+    battlement: {
+      name: 'Battlement', repeat: 0.46, bands: RAILS,
+      run(d, n) {
+        for (const [y0, y1, w] of [[0.7, 0.3, 0.05], [0.77, 0.37, 0.02]]) {
+          const g = w < 0.03 ? 0.085 : 0;   // the thin line follows inside the thick one
+          const pts = [d.at(0, y0)];
+          each(n, (i) => pts.push(d.at(i + 0.25 + g, y0), d.at(i + 0.25 + g, y1), d.at(i + 0.75 - g, y1), d.at(i + 0.75 - g, y0)));
+          pts.push(d.at(n, y0));
+          d.line(pts, INK, w, 'butt');
+        }
+      },
+      corner(d) { for (const [y, w] of [[0.7, 0.05], [0.77, 0.02]]) d.line([[y, 1], [y, y], [1, y]], INK, w, 'butt'); d.square(0.27, 0.55, null, INK, 0.05); },
+    },
+    scallops: {
+      name: 'Scallops', repeat: 0.56, bands: RAILS,
+      run(d, n) {
+        d.c.save(); d.c.beginPath(); d.c.rect(d.at(0, 0)[0], 0.15, d.at(n, 0)[0] - d.at(0, 0)[0], 0.7); d.c.clip();
+        [[0.3, 0.5], [0.5, 0], [0.7, 0.5], [0.9, 0]].forEach(([y, shift]) => {
+          for (let i = -1; i <= n; i++) for (const r of [0.28, 0.2, 0.12, 0.045]) d.dot(d.at(i + shift + 0.5, y), r, PAPER, INK, 0.025);
+        });
+        d.c.restore();
+      },
+      corner(d) { inkBox(d); d.c.save(); d.c.beginPath(); d.c.rect(0.135, 0.135, 0.73, 0.73); d.c.clip(); for (const r of [0.7, 0.58, 0.46, 0.34, 0.22, 0.1]) d.dot([0.88, 0.88], r, PAPER, INK, 0.028); d.c.restore(); },
+    },
+    links: {
+      name: 'Chain links', repeat: 0.785, turn: 1, bands: [[0, 1, PAPER], [0, 0.05, INK], [0.95, 1, INK]],
+      run(d, n) {
+        const link = (i, from, to) => strap(d, Array.from({ length: 41 }, (_, k) => { const a = from + ((to - from) * k) / 40; return d.at(i + 0.5 + 0.62 * Math.cos(a), 0.5 + 0.23 * Math.sin(a)); }), 0.145);
+        for (let i = -1; i <= n; i++) link(i, 0, TAU);
+        for (let i = -1; i <= n; i++) link(i, -0.75, 0.05);   // each passes over the next on one side, under on the other
+        for (let i = -1; i <= n; i++) link(i, Math.PI - 0.05, Math.PI + 0.05);
+      },
+    },
+    tiles: {
+      name: 'Tiles', repeat: 0.36, bands: RAILS,
+      run(d, n) { each(n, (i) => { d.shape([[0.1, 0.27], [0.9, 0.27], [0.9, 0.73], [0.1, 0.73]].map(([u, y]) => d.at(i + u, y)), null, INK, 0.04); if (i % 2) d.shape(at4(i + 0.5, 0.5, 0.17, 0.1).map((q) => d.at(...q)), INK); }); },
+      corner(d) { inkBox(d); d.square(0.27, 0.73, null, INK, 0.04); d.square(0.39, 0.61, INK); },
+    },
+  };
+
+  const ORNATE = {
     gilt: {
       name: 'Gilt line', repeat: 1,
       bands: [[0, 0.16, '#8a5f10'], [0.05, 0.11, '#e8bf5a'], [0.16, 0.78, '#1b343d'], [0.78, 1, '#8a5f10'], [0.84, 0.94, '#e8bf5a']],
@@ -275,6 +404,8 @@ const MapBorder = (() => {
     },
   };
 
+  const STYLES = { ...SIMPLE, ...ORNATE };
+
   // ---------- Drawing a side ----------
 
   // One side, along x from 0: its corner (0..1), then the run (1..1 + length)
@@ -356,9 +487,9 @@ const MapBorder = (() => {
 
   let current = null;    // { key, sides(level) } for the border shown
 
-  function build(key, region) {
+  function build(key, region, percent) {
     const { width: W, height: H } = region;
-    const t = Math.max(8, Math.round((Math.min(W, H) * THICKNESS) / 8) * 8);   // whole pixels at every level
+    const t = Math.max(8, Math.round((Math.min(W, H) * THICKNESS * percent) / 800) * 8);   // whole pixels at every level
     const made = {};
     const sides = (level) => (made[level] = made[level] || sidesOf(W, H, t).map((s) => {
       const canvas = document.createElement('canvas');
@@ -379,7 +510,8 @@ const MapBorder = (() => {
   };
 
   function add(map, region, world) {
-    const storeKey = `map-border:${world}`;
+    const storeKey = `map-border:${world}`, widthKey = `map-border-width:${world}`;
+    let width = 100;
     const pane = map.createPane('map-border');
     pane.style.zIndex = 455;   // over the fog's edges, under the markers
     pane.style.pointerEvents = 'none';
@@ -397,10 +529,10 @@ const MapBorder = (() => {
     map.on('zoomend', () => show());
 
     function choose(key) {
-      current = STYLES[key] ? build(key, region) : null;
+      current = STYLES[key] ? build(key, region, width) : null;
       show(true);
       thumbs.forEach((b, k) => { b.classList.toggle('selected', k === (current ? key : '')); b.setAttribute('aria-pressed', String(k === (current ? key : ''))); });
-      button.classList.toggle('has-border', !!current);
+      slider.disabled = !current;
     }
     // The map and its border as large as the window allows: any zoom, not only the usual steps
     function fitFrame(how, options) {
@@ -413,7 +545,7 @@ const MapBorder = (() => {
     function reveal() {
       if (!current) return;
       const view = map.getBounds(), art = L.latLngBounds([[0, 0], [region.height, region.width]]);
-      if (map.getZoom() <= map.getBoundsZoom(art) || art.contains(view)) fitFrame('flyToBounds', { duration: 0.6 });
+      if (view.pad(0.02).contains(art) || art.contains(view)) fitFrame('flyToBounds', { duration: 0.6 });
     }
 
     // ---------- The button and its gallery ----------
@@ -432,21 +564,43 @@ const MapBorder = (() => {
     close.type = 'button';
     close.setAttribute('aria-label', 'Close');
     close.addEventListener('click', () => open(false));
-    const grid = makeEl('div', 'border-grid');
     const thumbs = new Map();
-    for (const key of ['', ...Object.keys(STYLES)]) {
+    const remember = (key, value) => { try { value ? localStorage.setItem(key, value) : localStorage.removeItem(key); } catch { /* this visit only */ } };
+    const choice = (key, name) => {
       const b = makeEl('button', 'border-choice');
       b.type = 'button';
-      b.append(makeEl('span', 'border-thumb'), makeEl('span', 'border-name', key ? STYLES[key].name : 'None'));
-      b.addEventListener('click', () => {
-        choose(key);
-        reveal();
-        try { key ? localStorage.setItem(storeKey, key) : localStorage.removeItem(storeKey); } catch { /* this visit only */ }
-      });
+      if (key) b.append(makeEl('span', 'border-thumb'));
+      b.append(makeEl('span', 'border-name', name));
+      b.addEventListener('click', () => { choose(key); reveal(); remember(storeKey, key); });
       thumbs.set(key, b);
-      grid.append(b);
-    }
-    panel.append(close, makeEl('div', 'faction-panel-title', 'Map border'), grid);
+      return b;
+    };
+    const section = (title, styles) => {
+      const grid = makeEl('div', 'border-grid');
+      grid.append(...Object.keys(styles).map((key) => choice(key, styles[key].name)));
+      return [makeEl('div', 'border-heading', title), grid];
+    };
+
+    // The width: the border follows as the slider moves, and the view once it's let go
+    const slider = makeEl('input');
+    slider.type = 'range';
+    slider.min = WIDTHS.min; slider.max = WIDTHS.max; slider.step = WIDTHS.step;
+    const readout = makeEl('span', 'border-width-value');
+    const showWidth = () => { slider.value = width; readout.textContent = `${width}%`; };
+    let frame = 0;
+    slider.addEventListener('input', () => {
+      width = Number(slider.value);
+      showWidth();
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => { if (current) { current = build(current.key, region, width); show(true); } });
+    });
+    slider.addEventListener('change', () => { remember(widthKey, width === 100 ? '' : String(width)); requestAnimationFrame(reveal); });
+    const widthRow = makeEl('label', 'border-width');
+    widthRow.append(makeEl('span', null, 'Width'), slider, readout);
+    const top = makeEl('div', 'border-top');
+    top.append(choice('', 'None'), widthRow);
+
+    panel.append(close, makeEl('div', 'faction-panel-title', 'Map border'), top, ...section('Simple', SIMPLE), ...section('Ornate', ORNATE));
     box.append(button, panel);
     hoverLabel(button, 'Map border', 'right', box);
     ['click', 'dblclick', 'mousedown', 'wheel', 'pointerdown', 'touchstart'].forEach((t) => box.addEventListener(t, (e) => e.stopPropagation()));
@@ -460,13 +614,14 @@ const MapBorder = (() => {
       // the gallery, on the map picture already loaded and with the fog as it is now
       const art = map.getContainer().querySelector('img.leaflet-image-layer');
       const ready = art && art.complete && art.naturalWidth ? art : null;
-      thumbs.forEach((b, key) => b.firstChild.replaceChildren(thumbnail(STYLES[key], ready, region, 96, 72, 15)));
+      thumbs.forEach((b, key) => key && b.firstChild.replaceChildren(thumbnail(STYLES[key], ready, region, 96, 72, 15)));
       fit();
     }
     // As tall as its styles; it scrolls only if the map is shorter than that
     function fit() {
       if (panel.hidden) return;
       const area = map.getContainer().getBoundingClientRect();
+      panel.style.maxWidth = `${area.right - box.getBoundingClientRect().right - 18}px`;
       panel.style.maxHeight = `${Math.max(120, box.getBoundingClientRect().bottom - Math.max(area.top, 0) - 10)}px`;
     }
     window.addEventListener('resize', fit);
@@ -480,7 +635,12 @@ const MapBorder = (() => {
     map.addControl(new Control());
 
     let saved = '';
-    try { saved = localStorage.getItem(storeKey) || ''; } catch { /* nothing remembered */ }
+    try {
+      saved = localStorage.getItem(storeKey) || '';
+      const w = Number(localStorage.getItem(widthKey));
+      if (w >= WIDTHS.min && w <= WIDTHS.max) width = Math.round(w);
+    } catch { /* nothing remembered */ }
+    showWidth();
     choose(saved);
     if (current) fitFrame('fitBounds', { animate: false });   // start with all of it in view
   }

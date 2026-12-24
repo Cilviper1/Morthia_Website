@@ -100,7 +100,8 @@ still work: the small pages in `Morthia/` and `Askeris/` forward to the pages ab
   hides the map, or Shift+click on any fog area, turns that area off or on. While any area
   is off, a button above the cloud button (*Restore all fog*) turns them all back on.
 - **Map border** (picture frame, bottom left): a gallery of decorative borders to put round
-  the map picture, for anyone (remembered in that browser, per world). It wraps the outside
+  the map picture, for anyone (remembered in that browser, per world). Simple
+  ones in black ink, ornate ones in colour, and a slider for the width. It wraps the outside
   of the map, moves and zooms with it, and is included in Save image. Styles: `world/borders.js`.
 - **Explore:** filter places by name, type and region; the map highlights the one
   hovered or chosen. The type and region buttons in a place's details filter by it;
@@ -398,7 +399,7 @@ with a notice.
   `blurWidth` / `blurRadius` (shared with save-view). Soft factions are pictures
   (`softFactionPicture`, shown at `SOFT_OPACITY`); dashed ones are SVG shapes.
 - **`borders.js`**: `MapBorder.add(map, region, world)`, `MapBorder.pictures(zoom)` (for Save
-  image). `STYLES` holds each border's bands, repeating pattern and corner; adding one there
+  image). `SIMPLE` and `ORNATE` hold each border's bands, repeating pattern and corner; adding one there
   adds it to the gallery.
 - **`save-view.js`**: `SaveView.add(map, region, world, shownFactions)`,
   `SaveView.render(...)`.
