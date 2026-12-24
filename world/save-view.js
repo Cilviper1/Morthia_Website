@@ -1,7 +1,7 @@
 // Save what's on screen as a picture, for player handouts or Discord.
 // A camera button ("Save image") in the map's bottom-right corner draws the current view
 // into a JPEG: the map art, any factions the visitor has turned on (with a small
-// legend), the DM's fog (always as players see it), the party's groups and trails unless
+// legend), the DM's fog (always as players see it), the map's border if one is on, the party's groups and trails unless
 // hidden, and the world's name.
 // Only what visitors can already see goes in. Used by renderMap.js:
 // SaveView.add(map, region, worldKey, shownFactions), where shownFactions() lists
@@ -130,6 +130,14 @@ const SaveView = (() => {
       ctx.globalAlpha = fogOpacity(f);
       ctx.drawImage(layer, 0, 0);
       ctx.restore();
+    }
+
+    // The border round the map, if the visitor has one on (borders.js)
+    if (typeof MapBorder !== 'undefined') {
+      for (const side of MapBorder.pictures(map.getZoom(), scale)) {
+        const p = pt([side.bounds[1][0], side.bounds[0][1]]), q = pt([side.bounds[0][0], side.bounds[1][1]]);   // top-left, bottom-right
+        ctx.drawImage(side.canvas, p.x, p.y, q.x - p.x, q.y - p.y);
+      }
     }
 
     // The party's groups as the map shows them (left out while hidden with the Party button)

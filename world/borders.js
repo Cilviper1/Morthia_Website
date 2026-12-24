@@ -1,0 +1,492 @@
+// Decorative borders around a world map, chosen by each visitor (players and DM alike) and
+// remembered in their browser, per world (localStorage "map-border:<World>").
+// A Map border button (bottom left) opens a gallery of the styles in STYLES.
+// The border wraps the outside of the map picture, so it hides none of it, and moves and
+// zooms with it. Save image includes it.
+//
+// How one is drawn: in units of the border's thickness, along x (the way it runs, clockwise
+// round the map) and y (0 at its outer edge, 1 at the map's). Each side is a corner and then
+// the run after it, with a whole number of repeats (the repeat is stretched a touch to fit),
+// so every side ends exactly where the next corner begins. A style has:
+//   bands    [from, to, colour]: lines and fills all the way round; they turn the corners
+//   repeat   the length of one repeat
+//   run(d, n)     draws n repeats; d.at(u, y) gives the point u repeats along
+//   turn: k       the same pattern carries on round the corner, as k repeats on a curve
+//                 (d.bend is true there); half: true if k is an odd number of half repeats
+//                 and the pattern's two halves differ; or
+//   corner(d)     a corner piece of its own, in the square 0..1 (after the bands)
+// Each side is drawn once into a canvas and shown as a picture that Leaflet moves and
+// stretches (canvasOverlay, regions.js), sharper ones as the map is zoomed in.
+//
+// Used by renderMap.js: MapBorder.add(map, region, world). MapBorder.pictures(zoom) gives
+// save-view.js the sides to draw.
+
+const MapBorder = (() => {
+  const THICKNESS = 0.034;          // of the map's shorter side
+  const LEVELS = [0.25, 0.5, 1];    // pixels per map unit
+  const TAU = Math.PI * 2;
+
+  // ---------- Drawing helpers, in thickness units ----------
+
+  function pen(c, at) {
+    const trace = (pts, close) => { c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); if (close) c.closePath(); };
+    const d = {
+      c, at,
+      line(pts, colour, width, cap = 'round') { trace(pts); c.strokeStyle = colour; c.lineWidth = width; c.lineCap = cap; c.lineJoin = 'round'; c.stroke(); },
+      shape(pts, fill, stroke, width = 0.03) {
+        trace(pts, true);
+        if (fill) { c.fillStyle = fill; c.fill(); }
+        if (stroke) { c.strokeStyle = stroke; c.lineWidth = width; c.lineJoin = 'round'; c.stroke(); }
+      },
+      dot([x, y], r, fill, stroke, width = 0.03) {
+        c.beginPath(); c.arc(x, y, r, 0, TAU);
+        if (fill) { c.fillStyle = fill; c.fill(); }
+        if (stroke) { c.strokeStyle = stroke; c.lineWidth = width; c.stroke(); }
+      },
+      // y as a function of u, from u0 to u1
+      curve(f, u0, u1, steps = 24) { return Array.from({ length: steps + 1 }, (_, i) => { const u = u0 + ((u1 - u0) * i) / steps; return at(u, f(u)); }); },
+      star([x, y], points, outer, inner, fill, stroke, turn = 0) {
+        d.shape(Array.from({ length: points * 2 }, (_, i) => {
+          const r = i % 2 ? inner : outer, a = turn - Math.PI / 2 + (i * Math.PI) / points;
+          return [x + r * Math.cos(a), y + r * Math.sin(a)];
+        }), fill, stroke, 0.02);
+      },
+      square(from, to, fill, stroke, width = 0.03) { d.shape([[from, from], [to, from], [to, to], [from, to]], fill, stroke, width); },
+    };
+    return d;
+  }
+  const each = (n, fn) => { for (let i = 0; i < n; i++) fn(i); };
+
+  // ---------- The styles ----------
+
+  const RUNES = [   // strokes in a box 0..1 wide, 0..1 high
+    [[[0.2, 1], [0.2, 0]], [[0.2, 0.05], [0.8, 0.3]], [[0.2, 0.35], [0.8, 0.6]]],
+    [[[0.15, 1], [0.15, 0], [0.85, 0.35], [0.85, 1]]],
+    [[[0.3, 1], [0.3, 0]], [[0.3, 0.25], [0.8, 0.5], [0.3, 0.75]]],
+    [[[0.2, 1], [0.2, 0], [0.75, 0.25], [0.2, 0.5], [0.8, 1]]],
+    [[[0.8, 0], [0.25, 0.5], [0.8, 1]]],
+    [[[0.15, 0], [0.85, 1]], [[0.85, 0], [0.15, 1]]],
+    [[[0.15, 1], [0.15, 0]], [[0.85, 1], [0.85, 0]], [[0.15, 0.35], [0.85, 0.65]]],
+    [[[0.5, 1], [0.5, 0]], [[0.1, 0.3], [0.5, 0], [0.9, 0.3]]],
+    [[[0.5, 1], [0.5, 0]], [[0.1, 0], [0.5, 0.4], [0.9, 0]]],
+    [[[0.15, 1], [0.15, 0], [0.85, 0.5], [0.85, 0]], [[0.15, 0.5], [0.85, 0], [0.85, 1]]],
+    [[[0.1, 1], [0.5, 0.6], [0.85, 0.3], [0.5, 0], [0.15, 0.3], [0.5, 0.6], [0.9, 1]]],
+    [[[0.25, 0], [0.25, 0.65], [0.75, 0.35], [0.75, 1]]],
+  ];
+  const rune = (d, i, x, y, w, h, colour, width) => RUNES[i % RUNES.length].forEach((s) => d.line(s.map(([a, b]) => [x + a * w, y + b * h]), colour, width));
+
+  const STYLES = {
+    gilt: {
+      name: 'Gilt line', repeat: 1,
+      bands: [[0, 0.16, '#8a5f10'], [0.05, 0.11, '#e8bf5a'], [0.16, 0.78, '#1b343d'], [0.78, 1, '#8a5f10'], [0.84, 0.94, '#e8bf5a']],
+      run() {}, turn: 1,
+    },
+    survey: {
+      name: 'Cartographer', repeat: 2,
+      bands: [[0, 1, '#ecdfbf'], [0, 0.07, '#2b241b'], [0.28, 0.32, '#2b241b'], [0.68, 0.72, '#2b241b'], [0.94, 1, '#2b241b']],
+      run(d, n) { each(n, (i) => d.shape([d.at(i + 0.25, 0.31), d.at(i + 0.75, 0.31), d.at(i + 0.75, 0.69), d.at(i + 0.25, 0.69)], '#2b241b')); },
+      corner(d) {
+        d.square(0.14, 0.94, '#ecdfbf', '#2b241b', 0.04);
+        d.dot([0.54, 0.54], 0.27, null, '#2b241b', 0.025);
+        d.star([0.54, 0.54], 4, 0.24, 0.07, '#a8482f', null, Math.PI / 4);
+        d.star([0.54, 0.54], 4, 0.36, 0.08, '#2b241b');
+      },
+    },
+    jewel: {
+      name: 'Royal jewels', repeat: 1.1,
+      bands: [[0, 1, '#3a1420'], [0, 0.13, '#b67c00'], [0.04, 0.08, '#f0cd74'], [0.87, 1, '#b67c00'], [0.92, 0.96, '#f0cd74']],
+      run(d, n) {
+        each(n, (i) => {
+          d.shape([d.at(i + 0.18, 0.5), d.at(i + 0.5, 0.2), d.at(i + 0.82, 0.5), d.at(i + 0.5, 0.8)], '#b67c00');
+          d.shape([d.at(i + 0.26, 0.5), d.at(i + 0.5, 0.275), d.at(i + 0.74, 0.5), d.at(i + 0.5, 0.725)], i % 2 ? '#1f8a70' : '#b3283c');
+          d.shape([d.at(i + 0.36, 0.5), d.at(i + 0.5, 0.37), d.at(i + 0.6, 0.46), d.at(i + 0.46, 0.59)], 'rgba(255,255,255,0.3)');
+        });
+        for (let i = 0; i <= n; i++) d.dot(d.at(i, 0.5), 0.08, '#f0cd74', '#7d5200', 0.02);
+      },
+      corner(d) {
+        d.square(0.02, 0.98, '#b67c00', '#f0cd74', 0.04);
+        d.star([0.5, 0.5], 8, 0.42, 0.26, '#3a1420', '#f0cd74');
+        d.dot([0.5, 0.5], 0.21, '#2a5fb0', '#f0cd74', 0.04);
+        d.dot([0.43, 0.42], 0.06, 'rgba(255,255,255,0.45)');
+      },
+    },
+    key: {
+      name: 'Greek key', repeat: 0.78,
+      bands: [[0, 1, '#efe2c0'], [0, 0.1, '#7c2d1c'], [0.76, 0.84, '#7c2d1c'], [0.94, 1, '#7c2d1c']],
+      run(d, n) {
+        const g = [[0.14, 0.8], [0.14, 0.22], [0.86, 0.22], [0.86, 0.62], [0.46, 0.62], [0.46, 0.38]];
+        d.c.lineJoin = 'miter';
+        each(n, (i) => { d.line(g.map(([u, y]) => d.at(i + u, y)), '#7c2d1c', 0.08, 'butt'); d.line([d.at(i + 0.41, 0.42), d.at(i + 0.62, 0.42)], '#7c2d1c', 0.08, 'butt'); });
+      },
+      corner(d) { d.square(0.24, 0.62, null, '#7c2d1c', 0.08); d.square(0.38, 0.48, '#7c2d1c'); },
+    },
+    rope: {
+      name: "Ship's rope", repeat: 0.3925,
+      bands: [[0, 1, '#4a3222'], [0, 0.08, '#2c1c12'], [0.08, 0.12, '#6d4c34'], [0.92, 1, '#2c1c12'], [0.88, 0.92, '#6d4c34']],
+      turn: 2,
+      run(d, n) {
+        const lean = (t) => 1.3 * (t * t * (3 - 2 * t));   // each strand crosses the rope in an S
+        const edge = (i, back) => Array.from({ length: 13 }, (_, k) => { const t = (back ? 12 - k : k) / 12; return d.at(i + lean(t), 0.76 - 0.52 * t); });
+        const band = (y) => [...d.curve(() => y, -0.2, n + 0.2, Math.ceil(n * 12)), ...d.curve(() => 1 - y, -0.2, n + 0.2, Math.ceil(n * 12)).reverse()];
+        d.shape(band(0.19), 'rgba(0,0,0,0.35)');
+        d.shape(band(0.24), '#d3ab6c');
+        d.c.save();
+        d.c.clip();   // the strands stay inside the rope, so its edges are smooth round the bend
+        for (let i = -2; i < n; i++) {
+          d.shape([...edge(i), ...edge(i + 1, true)], '#d3ab6c', '#6b4720', 0.035);
+          d.line(edge(i + 0.35).slice(1, -1), 'rgba(255,240,205,0.55)', 0.035, 'butt');
+          d.line(edge(i + 0.72).slice(1, -1), 'rgba(107,71,32,0.45)', 0.02, 'butt');
+        }
+        d.c.restore();
+        for (const y of [0.24, 0.76]) d.line(d.curve(() => y, -0.2, n + 0.2, Math.ceil(n * 12)), '#6b4720', 0.03, 'butt');
+      },
+    },
+    braid: {
+      name: 'Celtic braid', repeat: 0.785,
+      bands: [[0, 1, '#16332b'], [0, 0.1, '#c19a3d'], [0.03, 0.07, '#f2dc97'], [0.9, 1, '#c19a3d'], [0.93, 0.97, '#f2dc97']],
+      turn: 0.5,   // one loop round the bend, so the strands change sides: the runs start half a repeat on
+      half: true,
+      run(d, n) {
+        // round the bend the outer strand swings a little wider into the corner
+        const a = (u) => 0.5 + 0.23 * Math.sin(u * TAU), b = (u) => 0.5 - 0.23 * (Math.sin(u * TAU) + (d.bend ? Math.sin(3 * u * TAU) * 0.13 : 0));
+        const strand = (f, u0, u1, colour, light) => {
+          const pts = d.curve(f, u0, u1, Math.ceil((u1 - u0) * 28));
+          d.line(pts, '#0b1c17', 0.21, 'butt'); d.line(pts, colour, 0.15, 'butt'); d.line(pts, light, 0.035, 'butt');
+        };
+        strand(b, -0.1, n + 0.1, '#3f9a78', '#a5dcc4');
+        strand(a, -0.1, n + 0.1, '#c19a3d', '#f6e3a8');
+        each(n, (i) => strand(b, i + 0.33, i + 0.67, '#3f9a78', '#a5dcc4'));   // over, then under
+        for (let i = 0; i < n * 2; i++) d.dot(d.at(i / 2 + 0.25, 0.5), 0.045, '#f2dc97');
+      },
+    },
+    vine: {
+      name: 'Climbing vine', repeat: 1.57,
+      bands: [[0, 1, '#f0e6c8'], [0, 0.07, '#3d5a2c'], [0.12, 0.15, '#3d5a2c'], [0.85, 0.88, '#3d5a2c'], [0.93, 1, '#3d5a2c']],
+      turn: 0.5,
+      run(d, n) {
+        // (half a repeat turns a corner, so the wave is the same up or down there: |sin|-like humps)
+        const f = (u) => 0.5 + 0.13 * Math.cos(u * TAU * 2);
+        d.line(d.curve(f, -0.05, n + 0.05, Math.ceil(n * 40) + 2), '#4f7a35', 0.055, 'butt');
+        const leaf = (u, y, du, dy, colour) => {
+          const mid = [u + du / 2, y + dy / 2], bulge = 0.09;
+          const tip = d.at(u + du, y + dy), root = d.at(u, y);
+          const p1 = d.at(mid[0] - bulge * Math.sign(du) * 0.4, mid[1] + bulge * Math.sign(dy)), p2 = d.at(mid[0] + bulge * Math.sign(du) * 0.8, mid[1] - bulge * 0.4 * Math.sign(dy));
+          d.c.beginPath(); d.c.moveTo(...root); d.c.quadraticCurveTo(...p1, ...tip); d.c.quadraticCurveTo(...p2, ...root);
+          d.c.fillStyle = colour; d.c.fill(); d.c.strokeStyle = '#2f4a20'; d.c.lineWidth = 0.018; d.c.stroke();
+          d.line([root, tip], '#2f4a20', 0.012);
+        };
+        for (let i = 0; i < Math.round(n * 2); i++) {
+          const u = i / 2;
+          leaf(u + 0.08, f(u + 0.08), 0.12, -0.3, '#6ea146');
+          leaf(u + 0.2, f(u + 0.2), 0.12, 0.33, '#86b85a');
+          leaf(u + 0.4, f(u + 0.4), -0.1, -0.27, '#5c8f3b');
+          if (!d.bend) { d.dot(d.at(u + 0.36, 0.72), 0.04, '#b3283c'); d.dot(d.at(u + 0.41, 0.77), 0.04, '#d0475a'); d.dot(d.at(u + 0.42, 0.69), 0.035, '#b3283c'); }
+        }
+      },
+    },
+    runes: {
+      name: 'Rune stone', repeat: 0.8,
+      bands: [[0, 1, '#59626b'], [0, 0.06, '#2d343a'], [0.06, 0.12, '#828d97'], [0.88, 0.94, '#3d464d'], [0.94, 1, '#2d343a']],
+      run(d, n) {
+        each(n, (i) => {
+          const [x0] = d.at(i, 0), [x1] = d.at(i + 1, 0), w = x1 - x0, k = (i * 7 + (i >> 2)) % RUNES.length;
+          rune(d, k, x0 + w * 0.29, 0.28, w * 0.42, 0.46, '#1d2429', 0.1);
+          rune(d, k, x0 + w * 0.29, 0.28, w * 0.42, 0.46, '#7fd4e8', 0.045);
+        });
+        for (let i = 1; i < n; i++) d.dot(d.at(i, 0.5), 0.035, '#2d343a');
+      },
+      corner(d) {
+        d.dot([0.5, 0.5], 0.35, '#48515a', '#2d343a', 0.05);
+        for (const [w, colour] of [[0.09, '#1d2429'], [0.04, '#7fd4e8']]) {
+          d.dot([0.5, 0.5], 0.25, null, colour, w);
+          d.line([[0.5, 0.25], [0.5, 0.75]], colour, w); d.line([[0.25, 0.5], [0.75, 0.5]], colour, w);
+        }
+      },
+    },
+    scales: {
+      name: 'Dragon scales', repeat: 0.5,
+      bands: [[0, 1, '#1c2f2a'], [0, 0.09, '#8a5f10'], [0.03, 0.06, '#e8bf5a'], [0.91, 1, '#8a5f10'], [0.94, 0.97, '#e8bf5a']],
+      run(d, n) {
+        d.c.save();
+        d.c.beginPath(); d.c.rect(d.at(0, 0)[0], 0.09, d.at(n, 0)[0] - d.at(0, 0)[0], 0.82); d.c.clip();
+        const tones = ['#1f6b57', '#27806a', '#33977d', '#45b092'];
+        for (let row = 3; row >= 0; row--) {   // each row lies over the one below it
+          for (let i = -1; i <= n; i++) {
+            const u = i + (row % 2 ? 0.5 : 0) + 0.5, y = 0.04 + row * 0.22, w = 0.52;
+            const p = (du, dy) => d.at(u + du, y + dy);
+            d.c.beginPath(); d.c.moveTo(...p(-w, 0)); d.c.quadraticCurveTo(...p(-w, 0.26), ...p(0, 0.36)); d.c.quadraticCurveTo(...p(w, 0.26), ...p(w, 0)); d.c.closePath();
+            d.c.fillStyle = tones[row]; d.c.fill(); d.c.strokeStyle = '#0f2a23'; d.c.lineWidth = 0.028; d.c.stroke();
+            d.line([p(0, 0.12), p(0, 0.27)], 'rgba(220,255,240,0.35)', 0.025);
+          }
+        }
+        d.c.restore();
+      },
+      corner(d) {
+        d.square(0.02, 0.98, '#8a5f10', '#e8bf5a', 0.045);
+        d.square(0.14, 0.86, '#1c2f2a', '#e8bf5a', 0.025);
+        d.shape([[0.2, 0.5], [0.35, 0.33], [0.5, 0.27], [0.65, 0.33], [0.8, 0.5], [0.65, 0.67], [0.5, 0.73], [0.35, 0.67]], '#f0b429', '#5a3a00', 0.03);
+        d.shape([[0.5, 0.29], [0.56, 0.5], [0.5, 0.71], [0.44, 0.5]], '#1a0f00');
+        for (const [x, y] of [[0.22, 0.22], [0.78, 0.22], [0.22, 0.78], [0.78, 0.78]]) d.dot([x, y], 0.04, '#e8bf5a');
+      },
+    },
+    waves: {
+      name: 'Rolling waves', repeat: 0.785,
+      bands: [[0, 1, '#e9f1ec'], [0, 0.08, '#123c55'], [0.12, 0.15, '#2f7ea3'], [0.8, 1, '#1d5b7d'], [0.93, 1, '#123c55']],
+      turn: 1,
+      run(d, n) {
+        each(n + 2, (k) => {
+          const i = k - 1, pts = [];
+          for (let t = 0; t <= 1; t += 0.05) pts.push([i + 0.62 * t - 0.12, 0.82 - 0.56 * t * t * (3 - 2 * t)]);   // up the back of the wave
+          for (let a = 0; a <= TAU * 1.2; a += 0.2) { const r = 0.2 * (1 - a / (TAU * 1.55)); pts.push([i + 0.5 + (r * Math.sin(a)) / 0.785, 0.46 - r * Math.cos(a)]); }   // and round the curl
+          const line = pts.map(([u, y]) => d.at(u, y));
+          d.shape([d.at(i - 0.12, 0.83), ...line.slice(0, 21), d.at(i + 0.62, 0.45), d.at(i + 0.6, 0.62), d.at(i + 0.72, 0.76), d.at(i + 0.9, 0.83)], '#1d5b7d');
+          d.dot(d.at(i + 0.5, 0.46), 0.2, '#e9f1ec');
+          d.line(line, '#1d5b7d', 0.075);
+        });
+        d.line(d.curve((u) => 0.87 + 0.012 * Math.sin(u * TAU * 2), 0, n, Math.ceil(n * 20)), '#7cc0d8', 0.022, 'butt');
+      },
+    },
+    moons: {
+      name: 'Moon and stars', repeat: 1.15,
+      bands: [[0, 1, '#141b3a'], [0, 0.07, '#0b1026'], [0.09, 0.12, '#c9b26b'], [0.88, 0.91, '#c9b26b'], [0.93, 1, '#0b1026']],
+      run(d, n) {
+        each(n, (i) => {
+          const [x, y] = d.at(i + 0.5, 0.5), r = 0.22, phase = (i % 8) / 8;   // new moon to full and back
+          d.dot([x, y], r, '#28325c');
+          if (phase) {
+            // the lit half (right while it grows, left as it wanes), then the curve of the shadow
+            const grows = phase <= 0.5, k = Math.cos(phase * TAU);   // k: 1 new, 0 half, -1 full
+            d.c.beginPath(); d.c.arc(x, y, r, -Math.PI / 2, Math.PI / 2, !grows);
+            d.c.fillStyle = '#f3ecd0'; d.c.fill();
+            d.c.beginPath(); d.c.ellipse(x, y, r * Math.abs(k), r, 0, 0, TAU);
+            d.c.fillStyle = k > 0 ? '#28325c' : '#f3ecd0'; d.c.fill();
+          }
+          d.dot([x, y], r, null, '#c9b26b', 0.022);
+          d.dot(d.at(i + 0.17, 0.24), 0.018, '#fff'); d.dot(d.at(i + 0.86, 0.74), 0.018, '#fff'); d.dot(d.at(i + 0.8, 0.22), 0.012, '#fff'); d.dot(d.at(i + 0.2, 0.78), 0.012, '#fff');
+        });
+        for (let i = 1; i < n; i++) d.star(d.at(i, 0.5), 4, 0.13, 0.035, '#f3d98a');
+      },
+      corner(d) {
+        d.square(0.1, 0.9, '#141b3a', '#c9b26b', 0.03);
+        d.star([0.5, 0.5], 16, 0.36, 0.23, '#e2b13c', null);
+        d.dot([0.5, 0.5], 0.2, '#f6d879', '#8a5f10', 0.025);
+        for (const [x, y] of [[0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8]]) d.star([x, y], 4, 0.07, 0.02, '#fff');
+      },
+    },
+  };
+
+  // ---------- Drawing a side ----------
+
+  // One side, along x from 0: its corner (0..1), then the run (1..1 + length)
+  function drawSide(c, style, length) {
+    for (const [from, to, colour] of style.bands) {
+      c.fillStyle = colour;
+      c.beginPath();   // in along the side before, round the corner, and on to the end
+      [[from, 1], [from, from], [1 + length, from], [1 + length, to], [to, to], [to, 1]].forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+      c.closePath();
+      c.fill();
+    }
+    const box = (x, w, draw) => { c.save(); c.beginPath(); c.rect(x, 0, w, 1); c.clip(); draw(); c.restore(); };
+    box(0, 1, () => {
+      if (!style.turn) { style.corner(pen(c)); return; }
+      const k = style.turn;   // round the bend: a quarter circle about the map's own corner
+      const d = pen(c, (u, y) => { const a = Math.PI + (u / k) * (Math.PI / 2); return [1 + (1 - y) * Math.cos(a), 1 + (1 - y) * Math.sin(a)]; });
+      d.bend = true;
+      style.run(d, k);
+    });
+    const skip = style.half ? 0.5 : 0;   // repeats before the run's start
+    const n = Math.max(1, Math.round(length / style.repeat + skip)), step = length / (n - skip);
+    box(1, length, () => style.run(pen(c, (u, y) => [1 + (u - skip) * step, y]), n));
+  }
+
+  // The four sides of a w x h map with a border t thick: where each goes (from the map's top
+  // left, outside it) and how its x and y lie. Clockwise from the top left corner.
+  const sidesOf = (w, h, t) => [
+    { x: -t, y: -t, w: t + w, h: t, run: w, turn: (c) => c.translate(0, 0) },
+    { x: w, y: -t, w: t, h: t + h, run: h, turn: (c) => c.transform(0, 1, -1, 0, t, 0) },
+    { x: 0, y: h, w: t + w, h: t, run: w, turn: (c) => c.transform(-1, 0, 0, -1, t + w, t) },
+    { x: -t, y: 0, w: t, h: t + h, run: h, turn: (c) => c.transform(0, -1, 1, 0, 0, t + h) },
+  ];
+
+  // A small picture of a style round a piece of map, for the gallery
+  function thumbnail(style, art, region, w, h, t) {
+    const dpr = Math.min(3, window.devicePixelRatio || 1) * 1.5;
+    const canvas = document.createElement('canvas');
+    canvas.width = w = Math.round(w * dpr);
+    canvas.height = h = Math.round(h * dpr);
+    t = Math.round(t * dpr);   // whole pixels, so the sides meet the corners exactly
+    const c = canvas.getContext('2d');
+    c.fillStyle = '#4f7377';
+    c.fillRect(0, 0, w, h);
+    if (!style) t = 0;
+    const iw = w - 2 * t, ih = h - 2 * t;
+    if (art) {   // the middle of the map
+      const k = Math.min(art.naturalWidth / iw, art.naturalHeight / ih) * 0.45;
+      const x0 = (art.naturalWidth - iw * k) / 2, y0 = (art.naturalHeight - ih * k) / 2;
+      c.drawImage(art, x0, y0, iw * k, ih * k, t, t, iw, ih);
+      // under the DM's fog, as on the map: a thumbnail mustn't show what it hides
+      c.save();
+      c.beginPath(); c.rect(t, t, iw, ih); c.clip();
+      const s = art.naturalWidth / region.width;
+      for (const f of typeof FogLayer !== 'undefined' ? FogLayer.fogs() : []) {
+        c.fillStyle = f.color;
+        for (const area of f.areas) {
+          c.beginPath();
+          area.forEach(([lat, lng], i) => { const x = t + (lng * s - x0) / k, y = t + ((region.height - lat) * s - y0) / k; i ? c.lineTo(x, y) : c.moveTo(x, y); });
+          c.closePath();
+          c.fill();
+        }
+      }
+      c.restore();
+    }
+    if (style) {
+      for (const s of sidesOf(iw, ih, t)) {
+        c.save();
+        c.translate(t + s.x, t + s.y);
+        s.turn(c);
+        c.scale(t, t);
+        drawSide(c, style, s.run / t);
+        c.restore();
+      }
+    }
+    return canvas;
+  }
+
+  // ---------- On the map ----------
+
+  let current = null;    // { key, sides(level) } for the border shown
+
+  function build(key, region) {
+    const { width: W, height: H } = region;
+    const t = Math.max(8, Math.round((Math.min(W, H) * THICKNESS) / 8) * 8);   // whole pixels at every level
+    const made = {};
+    const sides = (level) => (made[level] = made[level] || sidesOf(W, H, t).map((s) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(s.w * level);
+      canvas.height = Math.round(s.h * level);
+      const c = canvas.getContext('2d');
+      c.scale(canvas.width / s.w, canvas.height / s.h);
+      s.turn(c);
+      c.scale(t, t);
+      drawSide(c, STYLES[key], s.run / t);
+      return { canvas, bounds: [[H - s.y - s.h, s.x], [H - s.y, s.x + s.w]] };   // lat goes up
+    }));
+    return { key, t, sides };
+  }
+  const levelFor = (zoom, sharper = 1) => {
+    const want = Math.pow(2, zoom) * Math.min(2, window.devicePixelRatio || 1) * sharper;
+    return LEVELS.find((l) => l >= want) || LEVELS[LEVELS.length - 1];
+  };
+
+  function add(map, region, world) {
+    const storeKey = `map-border:${world}`;
+    const pane = map.createPane('map-border');
+    pane.style.zIndex = 455;   // over the fog's edges, under the markers
+    pane.style.pointerEvents = 'none';
+    const reach = (t) => L.latLngBounds([[-t, -t], [region.height + t, region.width + t]]);   // the map and its border
+
+    let overlays = [], level = 0;
+    function show(force) {
+      const want = current ? levelFor(map.getZoom()) : 0;
+      if (!force && want === level) return;
+      level = want;
+      const old = overlays;
+      overlays = current ? current.sides(level).map((s) => canvasOverlay(s.canvas, s.bounds, { pane: 'map-border', interactive: false }).addTo(map)) : [];
+      old.forEach((o) => { if (!overlays.some((n) => n.getElement() === o.getElement())) map.removeLayer(o); });
+    }
+    map.on('zoomend', () => show());
+
+    function choose(key) {
+      current = STYLES[key] ? build(key, region) : null;
+      show(true);
+      thumbs.forEach((b, k) => { b.classList.toggle('selected', k === (current ? key : '')); b.setAttribute('aria-pressed', String(k === (current ? key : ''))); });
+      button.classList.toggle('has-border', !!current);
+    }
+    // The map and its border as large as the window allows: any zoom, not only the usual steps
+    function fitFrame(how, options) {
+      const snap = map.options.zoomSnap;
+      map.options.zoomSnap = 0;
+      map[how](reach(current.t * 1.15), options);
+      map.options.zoomSnap = snap;
+    }
+    // Picking one shows it: if the whole map is in view, or none of the border is, zoom out to fit both
+    function reveal() {
+      if (!current) return;
+      const view = map.getBounds(), art = L.latLngBounds([[0, 0], [region.height, region.width]]);
+      if (map.getZoom() <= map.getBoundsZoom(art) || art.contains(view)) fitFrame('flyToBounds', { duration: 0.6 });
+    }
+
+    // ---------- The button and its gallery ----------
+
+    const box = makeEl('div', 'leaflet-bar measure-control border-control');
+    const button = makeEl('button', 'measure-btn icon-only border-btn');
+    button.type = 'button';
+    button.append(icon('frame'));
+    button.setAttribute('aria-label', 'Map border');
+    button.setAttribute('aria-expanded', 'false');
+    const panel = makeEl('div', 'faction-panel border-panel');
+    panel.id = 'borderPanel';
+    panel.hidden = true;
+    button.setAttribute('aria-controls', panel.id);
+    const close = makeEl('button', 'faction-close', '✕');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close');
+    close.addEventListener('click', () => open(false));
+    const grid = makeEl('div', 'border-grid');
+    const thumbs = new Map();
+    for (const key of ['', ...Object.keys(STYLES)]) {
+      const b = makeEl('button', 'border-choice');
+      b.type = 'button';
+      b.append(makeEl('span', 'border-thumb'), makeEl('span', 'border-name', key ? STYLES[key].name : 'None'));
+      b.addEventListener('click', () => {
+        choose(key);
+        reveal();
+        try { key ? localStorage.setItem(storeKey, key) : localStorage.removeItem(storeKey); } catch { /* this visit only */ }
+      });
+      thumbs.set(key, b);
+      grid.append(b);
+    }
+    panel.append(close, makeEl('div', 'faction-panel-title', 'Map border'), grid);
+    box.append(button, panel);
+    hoverLabel(button, 'Map border', 'right', box);
+    ['click', 'dblclick', 'mousedown', 'wheel', 'pointerdown', 'touchstart'].forEach((t) => box.addEventListener(t, (e) => e.stopPropagation()));
+
+    function open(on) {
+      panel.hidden = !on;
+      button.classList.toggle('is-active', on);
+      button.setAttribute('aria-expanded', String(on));
+      if (!on) return;
+      document.querySelector('.faction-panel:not(.border-panel):not([hidden]) .faction-close')?.click();   // they'd overlap
+      // the gallery, on the map picture already loaded and with the fog as it is now
+      const art = map.getContainer().querySelector('img.leaflet-image-layer');
+      const ready = art && art.complete && art.naturalWidth ? art : null;
+      thumbs.forEach((b, key) => b.firstChild.replaceChildren(thumbnail(STYLES[key], ready, region, 96, 72, 15)));
+      fit();
+    }
+    // As tall as its styles; it scrolls only if the map is shorter than that
+    function fit() {
+      if (panel.hidden) return;
+      const area = map.getContainer().getBoundingClientRect();
+      panel.style.maxHeight = `${Math.max(120, box.getBoundingClientRect().bottom - Math.max(area.top, 0) - 10)}px`;
+    }
+    window.addEventListener('resize', fit);
+    map.on('resize', fit);
+    button.addEventListener('click', () => open(panel.hidden));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) open(false); });
+    map.on('click', () => { if (!panel.hidden) open(false); });
+    document.addEventListener('click', (e) => { if (!panel.hidden && e.target.closest?.('.faction-btn')) open(false); }, true);
+
+    const Control = L.Control.extend({ options: { position: 'bottomleft' }, onAdd: () => box });
+    map.addControl(new Control());
+
+    let saved = '';
+    try { saved = localStorage.getItem(storeKey) || ''; } catch { /* nothing remembered */ }
+    choose(saved);
+    if (current) fitFrame('fitBounds', { animate: false });   // start with all of it in view
+  }
+
+  // For Save image: the sides, sharp enough for a picture at this zoom (none without a border)
+  const pictures = (zoom, sharper) => (current ? current.sides(levelFor(zoom, sharper)) : []);
+
+  return { add, pictures, styles: () => Object.keys(STYLES) };
+})();

@@ -3,7 +3,7 @@
 // its details; "Show Map" opens its location map in a pop-up that can be zoomed.
 // renderMap() (called by world/index.html) builds the map, then adds the other tools,
 // each in its own file: Measure (measure.js), the party (party.js), encounters
-// (encounters.js), search (search.js), factions (factions.js), Save image (save-view.js)
+// (encounters.js), search (search.js), factions (factions.js), borders (borders.js), Save image (save-view.js)
 // and the DM's fog (fog.js). Places under fog are left out for players (regions.js).
 // A link with ?place=Carran opens that place; the address follows the open place.
 //
@@ -571,6 +571,8 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
   if (typeof MapSearch !== 'undefined') MapSearch.add(map, placesInfo, openPlaceOnMap, placeShown);
   // Factions and kingdoms visitors can turn on and off, below the left-hand buttons (factions.js)
   if (typeof FactionLayer !== 'undefined' && currentWorld) FactionLayer.add(map, REGIONS[currentWorld], currentWorld);
+  // Decorative borders visitors can put round the map, bottom left (borders.js)
+  if (typeof MapBorder !== 'undefined' && currentWorld) MapBorder.add(map, REGIONS[currentWorld], currentWorld);
   // Save the view as a picture, bottom right (save-view.js)
   if (typeof SaveView !== 'undefined' && currentWorld) {
     SaveView.add(map, REGIONS[currentWorld], currentWorld, () => (typeof FactionLayer !== 'undefined' ? FactionLayer.shown() : []));

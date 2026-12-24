@@ -1088,6 +1088,18 @@ a.lore-link:hover { color: #ffd166; text-decoration-style: solid; }
 .faction-swatch { flex: none; width: 16px; height: 16px; border: 2px solid; border-radius: 3px; opacity: 0.85; }
 .faction-swatch.soft { border-color: transparent !important; filter: blur(1.5px); }
 
+/* The gallery of map borders (world/borders.js): the factions list's panel, opening upwards */
+.border-control { position: relative; }
+.faction-panel.border-panel { top: auto; bottom: 0; box-sizing: border-box; width: min(346px, calc(100vw - 74px)); }
+.border-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.border-choice { display: flex; flex-direction: column; gap: 5px; align-items: center; padding: 5px 5px 6px; font: inherit; color: var(--text-soft); background: var(--navy-700); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; }
+.border-choice:hover { border-color: var(--text-dim); color: var(--text); }
+.border-choice:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 1px; }
+.border-choice.selected { color: var(--text); border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.border-thumb { display: block; width: 100%; aspect-ratio: 4 / 3; }
+.border-thumb canvas { display: block; width: 100%; height: 100%; }
+.border-name { font-size: 0.76rem; line-height: 1.2; text-align: center; }
+
 /* ---------- Welcome page (welcome/index.html) ---------- */
 .welcome-page main { height: auto; }
 .welcome { width: 1000px; max-width: 100%; margin: 0 auto; padding: 40px 24px 64px; }
@@ -1172,6 +1184,7 @@ body:not(.app-page) { padding-bottom: 36px; }
 .manage-page main { padding-bottom: 44px; }
 /* the map's own bottom-right buttons (Save image) sit just above it */
 .leaflet-bottom.leaflet-right { bottom: 26px; }
+.leaflet-bottom.leaflet-left { bottom: 26px; }   /* level with Save image, opposite */
 
 /* The landing page's link to it */
 .welcome-link { margin: -28px 0 32px; font-size: 1rem; color: var(--text-soft); }

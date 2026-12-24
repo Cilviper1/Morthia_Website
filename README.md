@@ -99,6 +99,9 @@ still work: the small pages in `Morthia/` and `Askeris/` forward to the pages ab
   opens the place as usual, so the DM can read what's under the fog; a click on fog that
   hides the map, or Shift+click on any fog area, turns that area off or on. While any area
   is off, a button above the cloud button (*Restore all fog*) turns them all back on.
+- **Map border** (picture frame, bottom left): a gallery of decorative borders to put round
+  the map picture, for anyone (remembered in that browser, per world). It wraps the outside
+  of the map, moves and zooms with it, and is included in Save image. Styles: `world/borders.js`.
 - **Explore:** filter places by name, type and region; the map highlights the one
   hovered or chosen. The type and region buttons in a place's details filter by it;
   click again for all.
@@ -256,7 +259,7 @@ welcome/  credits/  make-your-own/    Static pages
 world/                     The world map
   index.html                 page; calls renderMap()
   renderMap.js               map, places, side panel, location map pop-up
-  measure.js  search.js  party.js  encounters.js  factions.js  save-view.js  fog.js    one tool each
+  measure.js  search.js  party.js  encounters.js  factions.js  borders.js  save-view.js  fog.js    one tool each
 explore/                   Explore page (explore.js, explore.css)
 history/                   History page
   history.js                 eras, events, linked lore
@@ -394,6 +397,9 @@ with a notice.
 - **`factions.js`**: `FactionLayer.add(map, region, world)`, `FactionLayer.shown()`, and
   `blurWidth` / `blurRadius` (shared with save-view). Soft factions are pictures
   (`softFactionPicture`, shown at `SOFT_OPACITY`); dashed ones are SVG shapes.
+- **`borders.js`**: `MapBorder.add(map, region, world)`, `MapBorder.pictures(zoom)` (for Save
+  image). `STYLES` holds each border's bands, repeating pattern and corner; adding one there
+  adds it to the gallery.
 - **`save-view.js`**: `SaveView.add(map, region, world, shownFactions)`,
   `SaveView.render(...)`.
 - **`fog.js`**: `FogLayer.add(map, fogs, { world, onChange })` (the world map, with the DM's
