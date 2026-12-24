@@ -75,6 +75,7 @@ var FactionTool = (() => {
   // ---------- Map ----------
 
   function drawMap() {
+    syncPoints();
     group.clearLayers();
     preview.forEach((l) => map.removeLayer(l));
     preview = [];
@@ -109,6 +110,18 @@ var FactionTool = (() => {
         radius: i === 0 ? 6 : 4, color: '#1d2b30', weight: 2, fillColor: f.color, fillOpacity: 1, interactive: false,
       }).addTo(map)));
     }
+  }
+
+  // Handles on the selected faction's points (points.js)
+  function syncPoints() {
+    if (typeof PointEditor === 'undefined') return;
+    const f = onTab && !drawing && byId(selected);
+    if (!f || !f.areas.length) { PointEditor.stop('faction'); return; }
+    PointEditor.edit({
+      owner: 'faction', id: f.id, rings: f.areas, color: f.color, outline: f.edge === 'soft',   // a blurred edge has no line
+      others: () => factions.filter((x) => x !== f).flatMap((x) => x.areas),
+      onChange: (rings) => { f.areas = rings; render(); },
+    });
   }
 
   function setDrawing(on, id) {

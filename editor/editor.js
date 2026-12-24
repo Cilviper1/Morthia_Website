@@ -11,6 +11,7 @@
 //   party.js            Party tab: groups, trails and characters
 //   factions.js         Factions tab: areas of influence
 //   encounters.js       Encounters tab: events along the party's trails
+//   points.js           handles to move, add and delete the points of the selected shape
 //   fog.js              Fog tab: areas covered so players can't see them (drawn with ../world/fog.js)
 //
 // Globals the other tools use: REGION_KEY, REGION, map, placesData, editingKey,
@@ -67,6 +68,8 @@ let pickMode = false;   // next clicked place becomes a hole in drawnPolygon
 let holeDrawer = null;
 let allLayers    = {};
 let redrawMode = false;
+let drawingShape = false;   // Leaflet.draw is drawing (a shape or a hole)
+let shapeMoved = false;     // points of the shape moved (points.js) and not saved yet
 
 const map = L.map('map', {
   crs: L.CRS.Simple,
@@ -105,6 +108,8 @@ const drawControl = new L.Control.Draw({
 map.addControl(drawControl);
 
 map.on(L.Draw.Event.DRAWSTART, () => {
+  drawingShape = true;
+  syncPoints();
   if (holeMode) return; // keep the current shape; we're cutting a hole in it
   if (drawnPolygon) { drawnItems.removeLayer(drawnPolygon); drawnPolygon = null; }
   updatePolygonStatus();
@@ -113,6 +118,8 @@ map.on(L.Draw.Event.DRAWSTART, () => {
 map.on(L.Draw.Event.DRAWSTOP, () => {
   holeMode = false;
   holeDrawer = null;
+  drawingShape = false;
+  syncPoints();
 });
 
 map.on(L.Draw.Event.CREATED, (e) => {
@@ -146,6 +153,7 @@ function activateTab(name) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${name}`));
   TabHelp.update(name);
+  syncPoints();
 }
 
 // ---------- The ⋯ menu, top right of the map: Map scale, Load and Export places.json ----------
@@ -379,6 +387,8 @@ document.getElementById('searchInput').addEventListener('input', (e) => {
 });
 
 function loadPlaceForEditing(key) {
+  if (shapeMoved && !confirm(`You moved points of ${placesData[editingKey]?.place || 'this shape'} without saving. Open ${placesData[key].place || key} and lose that?`)) return;
+  shapeMoved = false;
   editingKey = key;
   const info = placesData[key];
 
@@ -526,7 +536,25 @@ function populateRegionList() {
   dl.replaceChildren(...regions.map(r => { const o = document.createElement('option'); o.value = r; return o; }));
 }
 
+// Handles on the points of the shape in the form (points.js), while the Edit / Add tab is open
+function syncPoints() {
+  if (typeof PointEditor === 'undefined') return;
+  const on = drawnPolygon && !drawingShape && !pickMode && document.getElementById('tab-edit').classList.contains('active');
+  if (!on) { PointEditor.stop('place'); return; }
+  PointEditor.edit({
+    owner: 'place', id: editingKey, rings: currentRings(), color: EDIT_STYLE.color,
+    onDrag: (rings) => drawnPolygon.setLatLngs(rings),
+    onChange: (rings) => {
+      if (!shapeMoved) toast('Shape changed — click Save to keep it', 'success');
+      shapeMoved = PointEditor.canUndo;
+      setRings(rings);
+    },
+  });
+}
+
 function updatePolygonStatus() {
+  if (!drawnPolygon) shapeMoved = false;
+  syncPoints();
   const el = document.getElementById('polygonStatus');
   if (drawnPolygon) {
     const rings = drawnPolygon.getLatLngs();
@@ -588,6 +616,7 @@ function addHole(hole, label = 'Hole') {
 
 function setPickMode(on) {
   pickMode = on;
+  syncPoints();
   const btn = document.getElementById('pickHoleBtn');
   btn.textContent = on ? 'Click a place… (Esc to cancel)' : '⊖ Cut Out a Place';
   btn.classList.toggle('btn-primary', on);

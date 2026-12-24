@@ -633,3 +633,26 @@ body:has(.faction-card.dragging) { cursor: grabbing; user-select: none; }
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 .party-marker.selected { box-shadow: 0 0 0 3px var(--gold), 0 2px 8px rgba(0, 0, 0, 0.5); }
+
+/* ---------- Handles on a shape's points (points.js) ---------- */
+/* a comfortable area to grab, with a small dot in the middle */
+.point-handle { width: 18px; height: 18px; margin: -9px 0 0 -9px; cursor: move; }
+.point-handle::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  background: #fff;
+  border: 2px solid #1d2b30;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.point-handle.is-middle::after { inset: 5px; background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(29, 43, 48, 0.7); }
+.point-handle:hover::after, .point-handle.leaflet-drag-target::after { inset: 2px; background: #ffd166; }
+.point-handle.is-snapped::after { inset: 1px; background: #7ddc8a; }
+@media (pointer: coarse) {
+  .point-handle { width: 28px; height: 28px; margin: -14px 0 0 -14px; }
+  .point-handle::after { inset: 8px; }
+  .point-handle.is-middle::after { inset: 9px; }
+}
+/* clicks are placing something else (a new area, the party, the map's scale) */
+.leaflet-container.measuring .leaflet-point-edit-pane { display: none; }

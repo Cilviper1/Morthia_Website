@@ -57,6 +57,7 @@ var FogTool = (() => {
   top.style.pointerEvents = 'none';
 
   function drawMap() {
+    syncPoints();
     if (fogDrawn) { fogDrawn.remove(); fogDrawn = null; }
     extra.forEach((l) => map.removeLayer(l));
     extra = [];
@@ -81,6 +82,18 @@ var FogTool = (() => {
         pane: TOP, radius: i === 0 ? 6 : 4, color: '#1d2b30', weight: 2, fillColor: '#e03131', fillOpacity: 1, interactive: false,
       }).addTo(map)));
     }
+  }
+
+  // Handles on the selected fog's points (points.js). The clouds follow once a point is let go
+  function syncPoints() {
+    if (typeof PointEditor === 'undefined') return;
+    const f = onTab && !drawing && byId(selected);
+    if (!f || !f.areas.length) { PointEditor.stop('fog'); return; }
+    PointEditor.edit({
+      owner: 'fog', id: f.id, rings: f.areas, color: '#e03131',
+      others: () => fogs.filter((x) => x !== f).flatMap((x) => x.areas),
+      onChange: (rings) => { f.areas = rings; hoverArea(null); render(); },
+    });
   }
 
   function setDrawing(on, id) {
@@ -124,7 +137,7 @@ var FogTool = (() => {
     listBox.querySelector(`[data-id="${f.id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   map.on('mousemove', (e) => {
-    if (!onTab || drawing) return;
+    if (!onTab || drawing || (typeof PointEditor !== 'undefined' && PointEditor.dragging)) return;
     const over = areasAt(e.latlng)[0];
     hoverArea(over ? over.area : null);
   });

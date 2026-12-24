@@ -81,7 +81,9 @@
     <div class="tab-panel active" id="tab-edit">
       <div class="draw-hint">
         <strong>1.</strong> Draw a polygon on the map using the toolbar.<br>
-        <strong>2.</strong> Fill in the details below and click Save.
+        <strong>2.</strong> Fill in the details below and click Save.<br>
+        On a selected place, <strong>drag a point</strong> to move it (it snaps to nearby points; hold Alt not to),
+        drag a faint point between two to add one, right-click a point to delete it. Ctrl+Z undoes.
       </div>
 
       <div class="form-panel">
@@ -255,6 +257,8 @@
       <div class="draw-hint">
         Add a faction or kingdom and pick its colour. Then <strong>draw an area</strong> by clicking
         around its border, or copy a place's outline. Players can turn each faction on and off on the world map.
+        On a selected faction, <strong>drag a point</strong> to move it (it snaps to nearby points; hold Alt not to),
+        drag a faint point between two to add one, right-click a point to delete it. Ctrl+Z undoes.
       </div>
       <div class="form-panel">
         <div class="form-section-title">Factions &amp; kingdoms</div>
@@ -273,6 +277,8 @@
         Cover parts of the map players haven't discovered. Add a fog area, then <strong>draw an area</strong>
         by clicking around its border, or copy a place's outline. Set its colour, opacity and edge.
         Click a fog area on the map to select it (places can't be clicked while this tab is open).
+        On a selected fog, <strong>drag a point</strong> to move it (it snaps to nearby points; hold Alt not to),
+        drag a faint point between two to add one, right-click a point to delete it. Ctrl+Z undoes.
         Places under the fog can't be opened or searched by players. On the world map, a cloud button
         (only you see it) switches between your view and the players'.
         Fog only hides things on screen: the map picture is still a public file.
@@ -315,6 +321,7 @@
 <script src="../dm-login.js"></script>
 <script src="../freshness.js"></script>
 <script src="./editor.js"></script>
+<script src="./points.js"></script>
 
 <dialog class="site-dialog" id="publishDialog"></dialog>
 <dialog class="site-dialog" id="locImgDialog"></dialog>
