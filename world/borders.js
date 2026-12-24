@@ -15,6 +15,7 @@
 //   turn: k       the same pattern carries on round the corner, as k repeats on a curve
 //                 (d.bend is true there); half: true if k is an odd number of half repeats
 //                 and the pattern's two halves differ; or
+//   round: true   (with turn) the bands curve round the corner too, with nothing outside them
 //   corner(d)     a corner piece of its own, in the square 0..1 (after the bands)
 // Each side is drawn once into a canvas and shown as a picture that Leaflet moves and
 // stretches (canvasOverlay, regions.js), sharper ones as the map is zoomed in.
@@ -96,7 +97,7 @@ const MapBorder = (() => {
       corner(d) { inkBox(d); d.line([[0.12, 0.12], [0.88, 0.88]], INK, 0.03); d.line([[0.88, 0.12], [0.12, 0.88]], INK, 0.03); d.shape(at4(0.5, 0.5, 0.24, 0.24), PAPER, INK); d.shape(at4(0.5, 0.5, 0.1, 0.1), INK); },
     },
     twine: {
-      name: 'Twine', repeat: 0.5, turn: 2, bands: [[0, 1, PAPER], [0, 0.05, INK], [0.95, 1, INK]],
+      name: 'Twine', repeat: 0.5, turn: 2, round: true, bands: [[0, 1, PAPER], [0, 0.05, INK], [0.95, 1, INK]],
       run(d, n) {
         for (const y of [0.15, 0.85]) d.line(d.curve(() => y, -0.1, n + 0.1, Math.ceil(n * 12)), INK, 0.035, 'butt');
         const s = (i, from, to, lean) => Array.from({ length: 13 }, (_, k) => { const t = k / 12; return d.at(i + lean * (t * t * (3 - 2 * t)), from + (to - from) * t); });
@@ -124,7 +125,7 @@ const MapBorder = (() => {
       corner(d) { inkBox(d); for (const r of [0.38, 0.27, 0.16]) d.shape(at4(0.5, 0.5, r, r), null, INK, 0.028); d.shape(at4(0.5, 0.5, 0.06, 0.06), INK); },
     },
     knot: {
-      name: 'Knotwork', repeat: 0.9, turn: 0.5, half: true, bands: [[0, 1, PAPER], [0, 0.05, INK], [0.95, 1, INK]],
+      name: 'Knotwork', repeat: 0.9, turn: 0.5, half: true, round: true, bands: [[0, 1, PAPER], [0, 0.05, INK], [0.95, 1, INK]],
       run(d, n) {
         const zig = (u) => { const t = (((u % 1) + 1) % 1) * 4, tri = t < 1 ? t : t < 3 ? 2 - t : t - 4; return 0.23 * Math.max(-1, Math.min(1, tri * 1.9)); };   // slopes with flat tops
         const a = (u) => 0.5 + zig(u), b = (u) => 0.5 - zig(u), fine = (f, u0, u1) => d.curve(f, u0, u1, Math.ceil((u1 - u0) * 76));
@@ -412,7 +413,18 @@ const MapBorder = (() => {
   function drawSide(c, style, length) {
     for (const [from, to, colour] of style.bands) {
       c.fillStyle = colour;
-      c.beginPath();   // in along the side before, round the corner, and on to the end
+      c.beginPath();
+      if (style.round) {   // a quarter circle about the map's own corner, then on to the end
+        c.arc(1, 1, 1 - from, Math.PI, Math.PI * 1.5);
+        c.lineTo(1 + length, from);
+        c.lineTo(1 + length, to);
+        c.lineTo(1, to);
+        c.arc(1, 1, 1 - to, Math.PI * 1.5, Math.PI, true);
+        c.closePath();
+        c.fill();
+        continue;
+      }
+      // in along the side before, round the corner, and on to the end
       [[from, 1], [from, from], [1 + length, from], [1 + length, to], [to, to], [to, 1]].forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
       c.closePath();
       c.fill();
