@@ -50,7 +50,8 @@ document.title = `${REGION.name} — Map Editor`;
       sw.value = REGION_KEY;
       return;
     }
-    location.href = `${location.pathname}?region=${encodeURIComponent(to)}`;
+    const url = `${location.pathname}?region=${encodeURIComponent(to)}`;
+    if (window.PageFade) PageFade.go(url); else location.href = url;
   });
 })();
 document.getElementById('regionHomeLink').href = REGION.home;
@@ -79,6 +80,7 @@ const map = L.map('map', {
 const bounds = [[0,0],[MAP_HEIGHT, MAP_WIDTH]];
 // the map art, in sizes: a light one straight away, the full picture only once zoomed in (regions.js)
 map.mapPicture = addMapPicture(map, REGION, bounds);
+if (window.PageFade) PageFade.wait(map.mapPicture.ready);   // the page fades in with the map on it
 map.fitBounds(bounds);
 keepMapInView(map, bounds);   // the picture can't be dragged right off the screen (regions.js)
 

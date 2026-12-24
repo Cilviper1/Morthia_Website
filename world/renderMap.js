@@ -500,6 +500,7 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
 
   // the map art, in sizes: a light one straight away, the full picture only once zoomed in (regions.js)
   map.mapPicture = addMapPicture(map, REGIONS[currentWorld] || { image: imgPath, width: mapWidth }, bounds);
+  if (window.PageFade) PageFade.wait(map.mapPicture.ready);   // the page fades in with the map on it
   map.fitBounds(bounds);
   keepMapInView(map, bounds);   // the picture can't be dragged right off the screen (regions.js)
 
@@ -537,7 +538,7 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
   // ...and the encounters along its trails, whose button goes under the party's (encounters.js)
   if (typeof PartyLayer !== 'undefined' && currentWorld) {
     const region = REGIONS[currentWorld];
-    PartyLayer.add(map, region, { showInSidebar, openPicture })
+    const party = PartyLayer.add(map, region, { showInSidebar, openPicture })
       .catch((err) => console.warn('Party not shown:', err))
       .then(() => {
         if (typeof EncounterLog === 'undefined') return;
@@ -547,6 +548,7 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
           linkLore: (el) => linkPlaceNames(el, loreIndex, { regionKey: currentWorld, onOpen: openPlaceOnMap }),
         });
       });
+    if (window.PageFade) PageFade.wait(party);
   }
 
   // Open a place: its details, zoomed to and briefly outlined

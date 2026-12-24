@@ -235,7 +235,8 @@
   const askedWorld = typeof REGIONS === 'object' ? REGIONS[new URLSearchParams(location.search).get('region')] : null;
   const onDmOnlyWorld = !!(askedWorld && askedWorld.dmOnly);
   const loggedInAtLoad = loggedIn();
-  const leaveDmOnlyWorld = () => location.replace(new URL('index.html', root).href);
+  const leaveFor = (url) => { if (window.PageFade) PageFade.go(url, { replace: true }); else location.replace(url); };   // page-fade.js
+  const leaveDmOnlyWorld = () => leaveFor(new URL('index.html', root).href);
   // Its link opened by someone not logged in shows no such world: once they log in, show it
   listeners.add(() => { if (onDmOnlyWorld && !onDmPage && !loggedInAtLoad && loggedIn()) location.reload(); });
 
@@ -244,7 +245,7 @@
     const target = onEditor && !onDmOnlyWorld
       ? new URL(`world/index.html?region=${encodeURIComponent(regionKey())}`, root)
       : new URL('index.html', root);
-    location.replace(target.href);
+    leaveFor(target.href);
   }
 
   // Does the editor hold changes that aren't on the site yet? Each editor tool answers

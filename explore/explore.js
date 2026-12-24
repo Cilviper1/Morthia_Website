@@ -52,6 +52,7 @@ function initMap() {
   const bounds = [[0, 0], [REGION.height, REGION.width]];
   // the map art, in sizes: a light one straight away, the full picture only once zoomed in (regions.js)
   map.mapPicture = addMapPicture(map, REGION, bounds);
+  if (window.PageFade) PageFade.wait(map.mapPicture.ready);
   map.fitBounds(bounds);
   keepMapInView(map, bounds);   // the picture can't be dragged right off the screen (regions.js)
   // Fit again once the grid layout has its final size
@@ -304,7 +305,7 @@ els.clear.addEventListener('click', () => {
   els.name.focus();
 });
 
-(async function start() {
+const started = (async function start() {
   // The map stays hidden until the DM's fog is on it, so nothing under the fog shows even for a moment
   const mapEl = document.getElementById('map');
   mapEl.style.visibility = 'hidden';
@@ -328,3 +329,4 @@ els.clear.addEventListener('click', () => {
   const startKey = new URLSearchParams(location.search).get('place');
   if (startKey) selectPlace(startKey, { fly: true });
 })();
+if (window.PageFade) PageFade.wait(started);   // shown once the map, its fog and the list are up (page-fade.js)

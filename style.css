@@ -72,6 +72,33 @@ h2 {
 ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
 
+/* ---------- Page fades (page-fade.js) ----------
+   Hidden until ready, then faded in; faded out when a link is followed. The header's bar and
+   the background stay put throughout, so going from page to page doesn't flash. */
+html.page-hidden body > *:not(header):not(dialog), html.page-hidden header > * { opacity: 0 !important; }
+html.page-in body > *:not(header):not(dialog), html.page-in header > * { animation: page-in 500ms ease-out backwards; }
+html.page-out body > *:not(header):not(dialog), html.page-out header > * { animation: page-out 220ms ease-in forwards; pointer-events: none; }
+@keyframes page-in { from { opacity: 0; } }
+@keyframes page-out { to { opacity: 0; } }
+/* only if a page is slow to load: a small ring in the middle */
+html.page-slow::after {
+  content: '';
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  margin: -17px;
+  border: 3px solid var(--line);
+  border-top-color: var(--gold-light);
+  border-radius: 50%;
+  animation: page-ring 900ms linear infinite, page-in 300ms ease-out backwards;
+}
+@keyframes page-ring { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  html.page-in body > *, html.page-in header > *, html.page-out body > *, html.page-out header > *, html.page-slow::after { animation: none !important; }
+}
+
 /* ---------- Line icons (regions.js icon()) ---------- */
 .icon { display: inline-block; flex: none; width: 1.1em; height: 1.1em; vertical-align: -0.2em; }
 /* a <span data-icon> in a page's HTML: the icon sits in the text like one added by script */

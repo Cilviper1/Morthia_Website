@@ -666,13 +666,17 @@ function addMapPicture(map, region, bounds) {
     { url: region.image, width: region.width, full: true },
   ].filter((x, i, all) => x.url && all.findIndex((y) => y.url === x.url) === i);
   sizes.forEach((x, i) => { x.z = i + 1; });
+  let isReady;
+  const ready = new Promise((resolve) => { isReady = resolve; });   // a picture is showing (or couldn't load)
   function show(x) {
     if (!x.layer) {
       x.layer = L.imageOverlay(x.url, bounds, { zIndex: x.z }).addTo(map);
       const el = x.layer.getElement();
       el.style.boxSizing = 'border-box';
+      x.layer.on('error', isReady);
       x.layer.on('load', () => {
         x.loaded = true;
+        isReady();
         if (el.naturalWidth) x.width = el.naturalWidth;
         choose();
       });
@@ -693,6 +697,7 @@ function addMapPicture(map, region, bounds) {
   // (once the map has a view: before that Leaflet hasn't made the pictures' elements)
   map.whenReady(() => { map.on('zoomend resize', choose); choose(); });
   return {
+    ready,
     sharpest: () => { const ok = sizes.filter((x) => x.loaded); return ok.length ? ok[ok.length - 1].layer.getElement() : null; },
     full: () => { const x = sizes.find((y) => y.full); return x && x.loaded ? x.layer.getElement() : null; },
   };

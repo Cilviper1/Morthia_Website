@@ -234,6 +234,7 @@ Leaflet loads with an integrity check, so a tampered copy from the CDN is refuse
 index.html, style.css      Landing page, and the look shared by every page
 regions.js                 The world list (BEGIN/END REGION DATA block) and shared helpers
 dm-login.js                DM login corner + DMAuth (every DM action goes through it)
+page-fade.js               Pages fade in once their pictures are ready, and out when a link is followed
 freshness.js               After a publish, waits for the live file to match
 welcome/  credits/  make-your-own/    Static pages
 
@@ -339,6 +340,11 @@ of them. Globals are listed with the file that defines them.
   the standard form in every DM dialog (fields, error line, submit, optional Cancel).
 - `window.editorHasUnpublished()`: on the editor, whether anything isn't published
   yet (asked before Log out and before switching worlds).
+
+**`page-fade.js`** (in every page's `<head>`): hides the page until it's ready, then fades
+it in; fades it out when a link to another page is followed. `PageFade.wait(promise)`: also
+wait for this; `PageFade.go(url, { replace })`: fade out, then go. Slow pages show a small
+ring, and any page is shown after 5 seconds at the latest.
 
 **`freshness.js`**: `Freshness.markPublished(url, data)` right after a publish, and
 `Freshness.load(url)` instead of `fetch`. A page in the same browser then waits until

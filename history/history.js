@@ -216,7 +216,7 @@ function showWorldChooser() {
     a.href = `?region=${encodeURIComponent(key)}`;
     a.style.textDecoration = 'none';
     li.append(a);
-    li.addEventListener('click', () => { location.href = a.href; });
+    li.addEventListener('click', () => { if (window.PageFade) PageFade.go(a.href); else location.href = a.href; });
     list.append(li);
   }
   inner.append(list);
@@ -244,7 +244,7 @@ async function loadLoreIndex() {
   } catch { /* no links, then */ }
 }
 
-(async function start() {
+const started = (async function start() {
   if (!REGION) { showWorldChooser(); return; }
   const lore = loadLoreIndex();
   try {
@@ -268,3 +268,4 @@ async function loadLoreIndex() {
   const i = data.eras[e] ? data.eras[e].events.findIndex(x => x.id === params.get('event')) : -1;
   select(e, i);
 })();
+if (window.PageFade) PageFade.wait(started);   // shown once the history is up (page-fade.js)
