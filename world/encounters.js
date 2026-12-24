@@ -141,7 +141,9 @@ const EncounterLog = (() => {
         b.append(h('span', 'encounter-num', String(e.n)));
         const text = h('span', 'encounter-row-text');
         text.append(h('strong', null, label(e)), h('span', null, `${ENCOUNTER_TYPES[e.type]} · ${groupName(e.group)}`));
-        b.append(text);
+        const kind = h('span', 'encounter-row-icon');   // the same icon as its marker on the map
+        kind.append(icon(ENCOUNTER_ICONS[e.type]));
+        b.append(text, kind);
         b.addEventListener('click', () => openOne(e));
         li.append(b);
         list.append(li);

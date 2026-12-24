@@ -778,6 +778,8 @@ button.party-member-portrait:disabled { cursor: default; }
   border: 2px solid var(--gold);
   border-radius: 50%;
 }
+.encounter-row-icon { flex: none; display: flex; margin-left: auto; padding: 0 4px; }
+.encounter-row-icon .icon { width: 22px; height: 22px; vertical-align: 0; }
 .encounter-row-text { display: flex; flex-direction: column; min-width: 0; }
 .encounter-row-text strong { overflow: hidden; font-weight: normal; text-overflow: ellipsis; white-space: nowrap; }
 .encounter-row-text span { font-size: 0.8rem; color: var(--text-dim); }
