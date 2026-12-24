@@ -151,10 +151,28 @@
     });
   }
 
+  // The box fades out before it closes (style.css .login-dialog.closing; the same time there)
+  const FADE_MS = 200;
+  let closing = 0;
+  function closeLogin() {
+    if (closing || !dialog.open) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { dialog.close(); return; }
+    dialog.classList.add('closing');
+    dialog.inert = true;   // no more typing or clicking in it
+    closing = setTimeout(() => { stopClosing(); dialog.close(); }, FADE_MS);
+  }
+  function stopClosing() {
+    clearTimeout(closing);
+    closing = 0;
+    dialog.classList.remove('closing');
+    dialog.inert = false;
+  }
+
   function openLogin(text) {
     if (!dialog) {
       dialog = h('dialog', 'site-dialog login-dialog');
-      dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+      dialog.addEventListener('click', (e) => { if (e.target === dialog) closeLogin(); });
+      dialog.addEventListener('cancel', (e) => { e.preventDefault(); closeLogin(); });   // Esc
       // closed without logging in: anything waiting gives up
       dialog.addEventListener('close', () => {
         const left = waiting;
@@ -163,11 +181,12 @@
       });
       document.body.append(dialog);
     }
+    stopClosing();   // asked for again while it was fading out
     dialog.replaceChildren();
     const close = h('button', 'dialog-close', '×');
     close.type = 'button';
     close.setAttribute('aria-label', 'Close');
-    close.addEventListener('click', () => dialog.close());
+    close.addEventListener('click', closeLogin);
     const lab = h('label', 'field');
     lab.append(h('span', null, 'Password'));
     const pw = h('input');
@@ -201,7 +220,7 @@
         keep({ session: out.session, expires: out.expires });
         const done = waiting;
         waiting = [];
-        dialog.close();
+        closeLogin();
         done.forEach((w) => w.resolve());
       },
     });
