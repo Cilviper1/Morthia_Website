@@ -144,6 +144,7 @@ function render() {
 
   els.count.textContent = `${visible.length} of ${places.length} locations`;
   els.clear.hidden = !filtersActive();
+  els.details.querySelectorAll('.chips .chip').forEach(c => c.sync());
 
   els.list.innerHTML = '';
   if (!visible.length) {
@@ -238,6 +239,19 @@ function selectPlace(key, { fly }) {
 }
 
 
+function filterChip(cls, select, value, title) {
+  const c = el('button', cls, value);
+  c.type = 'button';
+  c.sync = () => {   // also after the filter changes elsewhere (render)
+    const on = select.value === value;
+    c.title = on ? 'Clear this filter' : title;
+    c.setAttribute('aria-pressed', String(on));
+  };
+  c.addEventListener('click', () => { select.value = select.value === value ? '' : value; render(); });
+  c.sync();
+  return c;
+}
+
 function showDetails(p) {
   const d = els.details;
   d.innerHTML = '';
@@ -246,21 +260,13 @@ function showDetails(p) {
   d.append(el('h2', 'detail-name', p.name));
   if (p.info.alias) d.append(el('p', 'detail-alias', `Also known as ${p.info.alias}`));
 
-  // Chips double as quick filters
+  // Chips double as quick filters: click one to filter by it, again to go back to all
   const chips = el('div', 'chips');
   if (p.type !== NO_TYPE) {
-    const c = el('button', 'chip type', p.type);
-    c.type = 'button';
-    c.title = `Show all ${p.type}`;
-    c.addEventListener('click', () => { els.type.value = p.type; render(); });
-    chips.append(c);
+    chips.append(filterChip('chip type', els.type, p.type, `Show all ${p.type}`));
   }
   if (p.region !== NO_REGION) {
-    const c = el('button', 'chip', p.region);
-    c.type = 'button';
-    c.title = `Show everything in ${p.region}`;
-    c.addEventListener('click', () => { els.region.value = p.region; render(); });
-    chips.append(c);
+    chips.append(filterChip('chip', els.region, p.region, `Show everything in ${p.region}`));
   }
   if (chips.childElementCount) d.append(chips);
 

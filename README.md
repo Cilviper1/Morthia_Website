@@ -99,7 +99,8 @@ still work: the small pages in `Morthia/` and `Askeris/` forward to the pages ab
   opens the place as usual, so the DM can read what's under the fog; a click on fog that
   hides the map, or Shift+click on any fog area, turns that area off or on.
 - **Explore:** filter places by name, type and region; the map highlights the one
-  hovered or chosen.
+  hovered or chosen. The type and region buttons in a place's details filter by it;
+  click again for all.
 - **History:** eras and their events, with a search box.
 
 Map buttons show only an icon; their name slides out beside them on hover (except the DM's fog button, which is just the cloud).
