@@ -153,7 +153,7 @@
 
   function openLogin(text) {
     if (!dialog) {
-      dialog = h('dialog', 'site-dialog');
+      dialog = h('dialog', 'site-dialog login-dialog');
       dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
       // closed without logging in: anything waiting gives up
       dialog.addEventListener('close', () => {
