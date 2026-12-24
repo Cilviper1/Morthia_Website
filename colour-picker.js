@@ -5,7 +5,7 @@
 //   ColourPicker.attach(button, { get, onInput, onChange })
 //     clicking button opens it beside the button. get() -> '#rrggbb', the colour to start from;
 //     onInput(hex) runs as the colour changes, onChange(hex) when it settles (let go, typed,
-//     swapped). It closes with Escape, a click elsewhere, or the button again.
+//     swapped). It closes with ✕, Done, Escape, a click elsewhere, or the button again.
 // Needs makeEl (regions.js). Styles: style.css .colour-picker.
 
 const ColourPicker = (() => {
@@ -98,7 +98,11 @@ const ColourPicker = (() => {
       sliders.append(line);
       return { label, range, number };
     });
-    box.append(wheel, row, tabs, sliders);
+    // ✕ and Done both close it and keep the colour, like a click elsewhere
+    const x = h('button', 'cp-close', '✕'), done = h('button', 'btn btn-primary btn-small cp-done', 'Done');
+    x.setAttribute('aria-label', 'Close');
+    for (const b of [x, done]) { b.type = 'button'; b.addEventListener('click', () => { const { button } = owner; close(); button.focus({ preventScroll: true }); }); }
+    box.append(x, wheel, row, tabs, sliders, done);
     document.body.append(box);
 
     // dragging on the ring and the square
