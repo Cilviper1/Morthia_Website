@@ -147,7 +147,9 @@ places.json (and Load private data, if it didn't load) are in the ⋯ menu on th
   name (only the DM sees it), a colour, an opacity, an edge (cloud border, soft blur or
   dashed border, with its cloud size or blur width), a fade (see-through at the border,
   full strength that far inside; off by default) and one or more areas (draw one, or
-  copy a place's outline). The card says how many places it hides. *Publish fog*.
+  copy a place's outline). The card says how many places it hides. Click a fog area on the
+  map to select it (click again for one underneath); places can't be clicked while this
+  tab is open. *Publish fog*.
 - **Map scale** (in the ⋯ menu at the map's top right; a dot on ⋯ means the map has none yet): click two points a known distance apart and enter the distance;
   this switches on Measure for players.
 - **Publish places** (bottom of the Edit / Add and All Places tabs): shows exactly what will change (added, changed, removed,

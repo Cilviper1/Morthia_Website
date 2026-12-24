@@ -7,7 +7,9 @@
 // the world map then covers them (world/fog.js), and leaves out the places underneath
 // for players (regions.js). The preview is drawn the way players will see it, with the
 // selected fog outlined in red, and only while this tab is open.
-// While drawing, FogTool.active is true and clicking a place doesn't open it.
+// While the tab is open, clicking a fog area on the map selects its fog for editing, and
+// places can't be clicked (editor.css .fog-editing), so one under the fog doesn't open instead.
+// While drawing, FogTool.active is true and clicks add points.
 // Uses the editor's map, REGION, REGION_KEY, placesData and toast().
 // (var, not const: if this ever failed to start, `typeof FogTool` checks elsewhere stay safe.)
 
@@ -48,6 +50,12 @@ var FogTool = (() => {
 
   // ---------- Map ----------
 
+  // Outlines and the points being drawn go above the fog (its pictures are at 450, world/fog.js)
+  const TOP = 'fog-edit';
+  const top = map.createPane(TOP);
+  top.style.zIndex = 456;
+  top.style.pointerEvents = 'none';
+
   function drawMap() {
     if (fogDrawn) { fogDrawn.remove(); fogDrawn = null; }
     extra.forEach((l) => map.removeLayer(l));
@@ -61,22 +69,23 @@ var FogTool = (() => {
         const lit = highlight && highlight.id === f.id && highlight.area === i;
         if (f.id !== selected && !lit) return;
         extra.push(L.polygon(area, {
-          interactive: false, fill: lit, fillColor: '#e03131', fillOpacity: 0.15,
+          pane: TOP, interactive: false, fill: lit, fillColor: '#e03131', fillOpacity: 0.15,
           color: '#e03131', weight: lit ? 4 : 2, opacity: 0.95, dashArray: '8 6',
         }).addTo(map));
       });
     }
     if (drawing && drawing.points.length) {
       const pts = drawing.points;
-      if (pts.length > 1) extra.push(L.polyline(pts.length > 2 ? [...pts, pts[0]] : pts, { color: '#e03131', weight: 3, dashArray: '4 4', interactive: false }).addTo(map));
+      if (pts.length > 1) extra.push(L.polyline(pts.length > 2 ? [...pts, pts[0]] : pts, { color: '#e03131', weight: 3, dashArray: '4 4', pane: TOP, interactive: false }).addTo(map));
       pts.forEach((p, i) => extra.push(L.circleMarker(p, {
-        radius: i === 0 ? 6 : 4, color: '#1d2b30', weight: 2, fillColor: '#e03131', fillOpacity: 1, interactive: false,
+        pane: TOP, radius: i === 0 ? 6 : 4, color: '#1d2b30', weight: 2, fillColor: '#e03131', fillOpacity: 1, interactive: false,
       }).addTo(map)));
     }
   }
 
   function setDrawing(on, id) {
     drawing = on ? { id, points: [] } : null;
+    hoverArea(null);
     map.getContainer().classList.toggle('measuring', on);
     if (map.doubleClickZoom) on ? map.doubleClickZoom.disable() : map.doubleClickZoom.enable();
     render();
@@ -91,7 +100,38 @@ var FogTool = (() => {
     toast(`Area added to ${f.name || 'the fog'}`, 'success');
   }
 
+  // ---------- Picking a fog on the map ----------
+
+  let hoverLayer = null, hovered = null;   // the area under the pointer, outlined in gold
+  // The fogs' areas under a point, topmost first: [{ f, area }]
+  function areasAt(latlng) {
+    const pt = [latlng.lat, latlng.lng];
+    return fogs.flatMap((f) => f.areas.map((area) => ({ f, area }))).filter((x) => inRing(pt, x.area)).reverse();
+  }
+  function hoverArea(area) {
+    if (area === hovered) return;
+    hovered = area;
+    if (hoverLayer) { map.removeLayer(hoverLayer); hoverLayer = null; }
+    map.getContainer().classList.toggle('fog-pickable', !!area);
+    if (area) hoverLayer = L.polygon(area, { pane: TOP, interactive: false, color: '#ffd166', weight: 3, opacity: 1, fillColor: '#ffd166', fillOpacity: 0.1 }).addTo(map);
+  }
+  // Select the fog clicked. Where fogs overlap: the topmost, then with each click the next one under it
+  function pickAt(latlng) {
+    const here = [...new Set(areasAt(latlng).map((x) => x.f))];
+    if (!here.length) return;
+    const f = here[(here.findIndex((x) => x.id === selected) + 1) % here.length];
+    if (f.id !== selected) { selected = f.id; render(); }
+    listBox.querySelector(`[data-id="${f.id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  map.on('mousemove', (e) => {
+    if (!onTab || drawing) return;
+    const over = areasAt(e.latlng)[0];
+    hoverArea(over ? over.area : null);
+  });
+  map.on('mouseout', () => hoverArea(null));
+
   map.on('click', (e) => {
+    if (onTab && !drawing) pickAt(e.latlng);
     if (!drawing) return;
     drawing.points.push([Math.round(e.latlng.lat * 100) / 100, Math.round(e.latlng.lng * 100) / 100]);
     render();
@@ -165,6 +205,7 @@ var FogTool = (() => {
       if (!confirm(`Delete ${f.name || 'this fog'} and its areas? (Players see what's under it once you publish.)`)) return;
       if (drawing && drawing.id === f.id) setDrawing(false);
       fogs = fogs.filter((x) => x !== f);
+      hoverArea(null);
       if (selected === f.id) selected = null;
       render();
     });
@@ -279,6 +320,8 @@ var FogTool = (() => {
     const now = panel.classList.contains('active');
     if (now === onTab) return;
     onTab = now;
+    map.getContainer().classList.toggle('fog-editing', onTab);   // places take no clicks meanwhile
+    hoverArea(null);
     if (!onTab && drawing) setDrawing(false);
     render();   // the "hides N places" counts follow any place edits
   }).observe(panel, { attributes: true, attributeFilter: ['class'] });
