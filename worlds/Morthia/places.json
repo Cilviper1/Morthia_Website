@@ -18778,7 +18778,7 @@
     ],
     "type": "Lake",
     "region": "Aurillis",
-    "description": "A frozen lake in the Wastes of Aurillis, whose ice glitters in the low northern sun."
+    "description": "Close the the center of the Wastes of Aurillis, some of whom claim to be a fantastical claim, is a frozen lake with scattered islands and still, serene air. The ice is said to glitter in the low northern sun, and dazzling aurora are reported to shine high above.\n\nOnly 2 explorers were known to have successfully ventured this far into the wastes. Their names are not well-known, but can perhaps be found in major city libraries."
   },
   "Willow Basin": {
     "place": "Willow Basin",
@@ -36697,7 +36697,7 @@
     ],
     "type": "Ocean/Water",
     "region": "Aurillis",
-    "description": "A narrow, deep inlet on the coast of the Wastes of Aurillis. Sailors who have seen it say the water is unnaturally dark and still.\n\nSailors who anchor in the inlet report their ropes going slack and taut in a slow rhythm, like the breathing of something enormous. No captain anchors there twice."
+    "description": "A narrow, deep inlet on the coast of the Wastes of Aurillis. Sailors who have seen it say the water is unnaturally dark and still compared to the wintry storms in the surrounding area.\n\nSailors who anchor in the inlet report their ropes going slack and taut in a slow rhythm, like the breathing of something enormous. No captain has ever reported they would be willing to anchor there twice in their life."
   },
   "The Wastes of Aurillis": {
     "place": "The Wastes of Aurillis",
@@ -37385,7 +37385,7 @@
     ],
     "type": "Region",
     "region": "Aurillis",
-    "description": "A frozen waste of ice and snow on the great northern island across the Aurillian Ocean, named for Auril, the Cold Goddess. Lake Shimmer lies to the east.\n\nWhalers who winter on the coast tell of a palace of blue ice that appears on the horizon in the worst blizzards and is gone when the storm clears. Some say it belongs to Auril herself, and that those who walk toward it are welcomed as guests for as long as they stay."
+    "description": "The first explorers who found this land thought they'd found the edge of the world. Massive 300ft sheer walls of ice and stone dominate the shores, making accessing the tundra above tremendously difficult. Ripping winter storms blast icy air off the edges, cold enough to freeze ocean water below solid. \n\nAbove, a frozen waste of ice and snow stretch as far as one can see. It's Named for Auril, the Ancient Goddess of endless cold. Lake Shimmer lies to the east.\n\nWhalers who winter on the coast tell of a palace of blue ice that appears on the horizon in the worst blizzards and is gone when the storm clears. Some say it belongs to Auril herself, and that those who walk toward it are welcomed as guests for as long as they stay. What stumbles explorers even more are the scattered ruins of sprawling, dense supposed cities throughout the wastes, few of which have been mapped.\n\nMany who venture North never return due to the treacherous conditions."
   },
   "Hammerstone Mountains": {
     "place": "Hammerstone Mountains",
