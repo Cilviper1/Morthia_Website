@@ -3068,10 +3068,11 @@
     {
       "id": "fog-my1w8w28rwj2",
       "name": "Morheim Forests",
-      "color": "#d6dbe0",
+      "color": "#bfbfbf",
       "opacity": 1,
       "edge": "cloud",
       "size": 80,
+      "fade": 30,
       "areas": [
         [
           [
