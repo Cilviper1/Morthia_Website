@@ -5,7 +5,9 @@
 
 (function () {
   const PUBLISH_URL = '/.netlify/functions/manage-regions';
-  const MAP_LIMIT = 3_900_000;     // bytes; with base64 this stays under Netlify's 6 MB request limit
+  const MAP_LIMIT = 16_000_000;    // bytes; a bigger file is saved again at the same size in pixels, a little more compressed
+  const PIECE = 3_900_000;         // bytes sent at a time (a multiple of 3); with base64 this stays under Netlify's 6 MB request limit
+  const COPIES = [['small', 2048, 900_000], ['medium', 4096, 3_000_000]];   // lighter copies for when zoomed out: pixels wide, bytes
   const THUMB_LIMIT = 300_000;
   const THUMB_WIDTH = 1200;
   const MAX_PIXELS = 64_000_000;   // bigger pictures are scaled down first, so browsers can draw them
@@ -227,7 +229,20 @@
     });
   }
 
-  // The map (small enough to upload) and a landing-page picture, ready to send
+  // Send one picture, in pieces. The function puts it on GitHub (not on the site yet) -> what to publish it with
+  async function sendPicture({ blob, width, height }, onSent) {
+    const ext = extOf(blob.type), upload = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    const count = Math.ceil(blob.size / PIECE);
+    let sha;
+    for (let index = 0; index < count; index++) {
+      const piece = blob.slice(index * PIECE, (index + 1) * PIECE);
+      ({ sha } = await DMAuth.post(PUBLISH_URL, { action: 'picture', upload, index, count, ext, data: await base64(piece) }));
+      onSent(piece.size);
+    }
+    return { ext, width, height, sha };
+  }
+
+  // The map at full size, its lighter copies and a landing-page picture: made here, then sent
   async function preparePictures(file) {
     let bmp;
     try {
@@ -238,28 +253,36 @@
     }
     setBusy(true);
     try {
-      let map, width = bmp.width, height = bmp.height;
+      const width = bmp.width, height = bmp.height;
+      const pictures = {};
       if (file.size <= MAP_LIMIT && extOf(file.type) && width * height <= MAX_PIXELS) {
-        map = file;   // already small enough: send it as it is, with no loss of quality
+        pictures.image = { blob: file, width, height };   // send it as it is, with no loss of quality
       } else {
-        const fitted = await shrinkToFit(bmp, Math.min(1, Math.sqrt(MAX_PIXELS / (width * height))), MAP_LIMIT, [0.85, 0.7],
+        // (every one of these keeps all the pixels; it's only made smaller if none of them fits)
+        pictures.image = await shrinkToFit(bmp, Math.min(1, Math.sqrt(MAX_PIXELS / (width * height))), MAP_LIMIT, [0.95, 0.92, 0.88, 0.8],
           async (w, h) => {
-            showStatus(`Making the map smaller for upload (${w} × ${h})… this can take a minute for a large map.`);
+            showStatus(`Preparing the map (${w} × ${h})… this can take a minute for a large map.`);
             await new Promise(r => setTimeout(r, 30));   // let the message show
           });
-        ({ blob: map, width, height } = fitted);
       }
 
-      // PLANNED: also make the map's small (2048 px) and medium (4096 px) copies that the pages show
-      // when zoomed out (regions.js addMapPicture), and send them in requests of their own (with
-      // the map this one is already near Netlify's 6 MB limit). Until then a new map is shown full size.
-      const thumbFit = await shrinkToFit(bmp, Math.min(1, THUMB_WIDTH / bmp.width), THUMB_LIMIT, [0.8, 0.6]);
-      const thumb = thumbFit.blob, tw = thumbFit.width, th = thumbFit.height;
+      for (const [key, wide, limit] of COPIES) {
+        if (width > wide * 1.2) pictures[key] = await shrinkToFit(bmp, wide / width, limit, [0.85, 0.75, 0.65]);
+      }
+      pictures.thumb = await shrinkToFit(bmp, Math.min(1, THUMB_WIDTH / bmp.width), THUMB_LIMIT, [0.8, 0.6]);
 
-      return {
-        image: { ext: extOf(map.type), width, height, data: await base64(map) },
-        thumb: { ext: extOf(thumb.type), width: tw, height: th, data: await base64(thumb) },
-      };
+      const total = Object.values(pictures).reduce((n, p) => n + p.blob.size, 0);
+      let sent = 0;
+      const progress = (bytes) => { sent += bytes; showStatus(`Uploading the map… ${Math.floor((sent / total) * 100)}%`); };
+      progress(0);
+      const ready = {};
+      try {
+        for (const [key, p] of Object.entries(pictures)) ready[key] = await sendPicture(p, progress);
+      } catch (err) {
+        showStatus(err.message, 'error');   // (nothing on the site has changed)
+        return null;
+      }
+      return ready;
     } catch {
       showStatus("Sorry, the picture couldn't be prepared in this browser. Try a smaller picture or another browser.", 'error');
       return null;

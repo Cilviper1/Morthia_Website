@@ -9,14 +9,18 @@
 //   action "delete":  { name, confirm }                 confirm must equal name
 //   action "scale":   { name, scale }                   the map's scale (null removes it):
 //                     { distance, unit: "miles" | "km", mapUnits } - distance per mapUnits
-// image / thumb: { data (base64), ext: "webp" | "jpg" | "png", width, height }
+//   action "picture": { upload, index, count, ext, data }   one piece of a picture (sent before
+//                     "create" or "map", in order); the last one replies { sha }, the picture on GitHub
+// image / thumb (and small / medium, the map's lighter copies, if it has them):
+//   { sha (or data, base64), ext: "webp" | "jpg" | "png", width, height }
 //
 // A region is one folder, worlds/<Region>/ (places, history, map and landing
 // pictures, locations/ and its Word history), plus its entry in regions.js.
 // Uses the same Netlify environment variables as the other upload functions.
 
+import { getStore } from '@netlify/blobs';
 import {
-  json, missingSetup, checkAuth, readBody, validWorldName, readFile, listFiles, commitFiles, worldFolder, notesPath, hiddenPath, hiddenFactionsPath, encounterNotesPath,
+  github, json, missingSetup, checkAuth, readBody, validWorldName, readFile, listFiles, commitFiles, worldFolder, notesPath, hiddenPath, hiddenFactionsPath, encounterNotesPath,
 } from '../lib/publish.mjs';
 
 const MAX_BODY = 6_000_000;   // Netlify refuses requests over 6 MB anyway
@@ -63,29 +67,75 @@ const MAGIC = {
   png: (b) => b.length > 8 && b.toString('latin1', 0, 8) === '\x89PNG\r\n\x1a\n',
 };
 
-// Returns { ext, width, height, data } or an error string
+const goodSize = (p) => ['width', 'height'].every((d) => Number.isInteger(p[d]) && p[d] >= 1 && p[d] <= 30000);
+
+// A picture too big for one request comes in pieces, kept in Netlify Blobs until the last one
+// arrives; then they're joined and put on GitHub, ready for "create" or "map" to use by its sha.
+// Each piece has a fixed key, so pieces of an upload that was given up are simply written over.
+// Pieces are base64 of a multiple of 3 bytes each, so they join up as they are.
+const MAX_PIECES = 6;
+async function addPiece({ upload, index, count, ext, data }) {
+  if (typeof upload !== 'string' || !/^[a-z0-9]{8,40}$/.test(upload) || !MAGIC[ext]
+    || !Number.isInteger(count) || count < 1 || count > MAX_PIECES || !Number.isInteger(index) || index < 0 || index >= count
+    || typeof data !== 'string' || !/^[A-Za-z0-9+/]+=*$/.test(data) || (index < count - 1 && (data.endsWith('=') || data.length % 4))) {
+    return json(400, { error: 'The picture could not be read' });
+  }
+  if (index === 0 && !MAGIC[ext](Buffer.from(data.slice(0, 64), 'base64'))) return json(400, { error: `That isn't a ${ext.toUpperCase()} picture` });
+  let whole = data;
+  if (count > 1) {
+    try {
+      const store = getStore({ name: 'map-upload', consistency: 'strong' });
+      if (index < count - 1) {
+        await store.setJSON(`piece-${index}`, { upload, data });
+        return json(200, { ok: true });
+      }
+      const pieces = [];
+      for (let i = 0; i < index; i++) {
+        const piece = await store.get(`piece-${i}`, { type: 'json' });
+        if (!piece || piece.upload !== upload) return json(409, { error: 'Part of the picture went missing on the way. Please try again.' });
+        pieces.push(piece.data);
+      }
+      whole = pieces.join('') + data;
+      for (let i = 0; i < index; i++) await store.delete(`piece-${i}`).catch(() => {});
+    } catch (e) {
+      console.warn('Map upload pieces:', e.message);
+      return json(502, { error: "The picture couldn't be stored on its way to GitHub. Please try again." });
+    }
+  }
+  const blob = await github('/git/blobs', { method: 'POST', body: { content: whole, encoding: 'base64' } });
+  if (!blob.ok) return json(502, { error: 'Could not save the picture to GitHub. Please try again.' });
+  return json(200, { ok: true, sha: blob.data.sha });
+}
+
+// Returns { ext, width, height, data or sha } or an error string
 function checkPicture(p, what) {
   if (!p || typeof p !== 'object') return `The ${what} is missing`;
   if (!MAGIC[p.ext]) return `The ${what} must be a WebP, JPEG or PNG picture`;
+  if (typeof p.sha === 'string' && /^[0-9a-f]{40}$/.test(p.sha)) {   // sent already, in pieces (addPiece)
+    if (!goodSize(p)) return `The ${what}'s size could not be read`;
+    return { ext: p.ext, width: p.width, height: p.height, sha: p.sha };
+  }
   if (typeof p.data !== 'string' || !/^[A-Za-z0-9+/]+=*$/.test(p.data)) return `The ${what} could not be read`;
   if (!MAGIC[p.ext](Buffer.from(p.data.slice(0, 64), 'base64'))) return `The ${what} isn't a ${p.ext.toUpperCase()} picture`;
-  for (const d of ['width', 'height']) {
-    if (!Number.isInteger(p[d]) || p[d] < 1 || p[d] > 30000) return `The ${what}'s size could not be read`;
-  }
+  if (!goodSize(p)) return `The ${what}'s size could not be read`;
   return { ext: p.ext, width: p.width, height: p.height, data: p.data };
 }
 
-function pictureFiles(name, image, thumb) {
+// The pictures sent with "create" and "map" -> { entry: their names for regions.js, files, image } or an error string
+function pictureFiles(name, input) {
   const stamp = Date.now().toString(36);   // a new file name each time, so browsers never show an old copy
-  const imageName = `${name}-map-${stamp}.${image.ext}`;
-  const thumbName = `${name}-thumb-${stamp}.${thumb.ext}`;
-  return {
-    imageName, thumbName,
-    files: [
-      { path: worldFolder(name) + imageName, content: image.data, encoding: 'base64' },
-      { path: worldFolder(name) + thumbName, content: thumb.data, encoding: 'base64' },
-    ],
-  };
+  const entry = {}, files = [];
+  let image;
+  for (const [key, what, label] of [['image', 'map', 'map'], ['thumb', 'landing-page picture', 'thumb'], ['small', "map's small copy", 'small'], ['medium', "map's medium copy", 'medium']]) {
+    if (input[key] == null && (key === 'small' || key === 'medium')) continue;
+    const p = checkPicture(input[key], what);
+    if (typeof p === 'string') return p;
+    if (key === 'image') image = p;
+    entry[key] = `${name}-${label}-${stamp}.${p.ext}`;
+    const path = worldFolder(name) + entry[key];
+    files.push(p.sha ? { path, sha: p.sha } : { path, content: p.data, encoding: 'base64' });
+  }
+  return { entry, files, image };
 }
 
 // A region's old map and landing pictures (and the map's lighter size) that its new entry no longer uses
@@ -128,6 +178,8 @@ export default async (req, context) => {
   const denied = await checkAuth(input, req, context);
   if (denied) return denied;
 
+  if (input.action === 'picture') return addPiece(input);
+
   const regionsText = await readFile(REGIONS_FILE);
   const data = readRegions(regionsText);
   if (!data) return json(502, { error: 'Could not read the region list (regions.js) on GitHub' });
@@ -146,13 +198,10 @@ export default async (req, context) => {
     const name = String(input.name ?? '').trim();
     const problem = nameProblem(name, regions, folders);
     if (problem) return json(400, { error: problem });
-    const image = checkPicture(input.image, 'map');
-    if (typeof image === 'string') return json(400, { error: image });
-    const thumb = checkPicture(input.thumb, 'landing-page picture');
-    if (typeof thumb === 'string') return json(400, { error: thumb });
-
-    const pics = pictureFiles(name, image, thumb);
-    next.regions = { ...regions, [name]: { image: pics.imageName, thumb: pics.thumbName, height: image.height, width: image.width } };
+    const pics = pictureFiles(name, input);
+    if (typeof pics === 'string') return json(400, { error: pics });
+    const { image } = pics;
+    next.regions = { ...regions, [name]: { ...pics.entry, height: image.height, width: image.width } };
     changes = [
       ...pics.files,
       { path: `${worldFolder(name)}places.json`, content: '{}\n' },
@@ -205,15 +254,11 @@ export default async (req, context) => {
     const name = String(input.name ?? '');
     const old = regions[name];
     if (!old) return json(400, { error: `There's no region called ${name}` });
-    const image = checkPicture(input.image, 'map');
-    if (typeof image === 'string') return json(400, { error: image });
-    const thumb = checkPicture(input.thumb, 'landing-page picture');
-    if (typeof thumb === 'string') return json(400, { error: thumb });
-
-    const pics = pictureFiles(name, image, thumb);
-    const region = { ...old, image: pics.imageName, thumb: pics.thumbName };
-    delete region.small;    // the old map's lighter sizes no longer match (the pages then show the full map)
-    delete region.medium;
+    const pics = pictureFiles(name, input);
+    if (typeof pics === 'string') return json(400, { error: pics });
+    const { image } = pics;
+    const { small, medium, ...rest } = old;   // the old map's lighter copies no longer match
+    const region = { ...rest, ...pics.entry };
     changes = [...pics.files];
     if (input.rescale === true && (image.height !== old.height || image.width !== old.width)) {
       // Stretch every place shape from the old map size to the new one: the public

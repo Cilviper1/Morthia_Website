@@ -516,7 +516,7 @@ except `dm-login` needs the DM's `session` (`checkAuth`). Shared code is in
 | `fog` | `{ world, fogs }` | `fog.json`. |
 | `encounters` | `{ world, encounters, pictures, notes, privateIncluded }` | `encounters.json`, uploaded pictures (unused ones removed) and `encounter-notes.json`. |
 | `upload-history` | `{ world, history, docxBase64? }` | `history.json` and the Word file. |
-| `manage-regions` | `{ action, … }` | `create`, `rename`, `map` (with `rescale`), `scale`, `delete`. |
+| `manage-regions` | `{ action, … }` | `create`, `rename`, `map` (with `rescale`), `scale`, `delete`; `picture` sends a map in pieces before `create` or `map`. |
 
 On `manage-regions`:
 - **rename** moves the world's folder and its private files;
@@ -537,8 +537,10 @@ Netlify → Site configuration → Environment variables:
 | `GITHUB_BRANCH` | `main` (optional; the default) |
 | `SESSION_SECRET` | Optional: any long random text, used to sign DM sessions. Change it to log every device out without changing the password. |
 
-Netlify Functions accept requests up to 6 MB, so pictures are made smaller in the
-browser first. If the site's address changes, update `og:image` in `index.html`,
+Netlify Functions accept requests up to 6 MB, so location pictures and portraits are made
+smaller in the browser first. World maps keep their full size: they're sent in pieces that
+the function joins (files over 16 MB are first saved again as WebP, a little more
+compressed), with the lighter copies shown when zoomed out. If the site's address changes, update `og:image` in `index.html`,
 `world/`, `explore/` and `history/` (the link preview picture).
 
 ## Working on the site
@@ -584,4 +586,3 @@ Marked `PLANNED:` in the code where they would go:
 | A link to one encounter (`?encounter=3`) | `world/encounters.js` |
 | Integrity check for Leaflet.draw | `editor/index.html` |
 | The faint world-map picture behind the header (file missing) | `style.css` |
-| Manage regions makes the small and medium map copies when a map is uploaded | `manage/manage.js` |
