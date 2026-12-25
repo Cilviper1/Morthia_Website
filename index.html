@@ -48,6 +48,8 @@
   </main>
   <script src="./regions.js"></script>
   <script src="./resizable.js"></script>
+  <script src="./colour-picker.js"></script>
+  <script src="./world/borders.js"></script>
   <script src="./dm-login.js"></script>
   <script>
     const list = document.getElementById('select-world');
@@ -72,7 +74,11 @@
           note.textContent = 'Only you can see this';
           card.append(note);
         }
-        list.append(card);
+        // the visitor's border for this world, the same one as on its map (world/borders.js)
+        const slot = document.createElement('div');
+        slot.className = 'region-slot';
+        slot.append(card, MapBorder.addToCard(card, img, REGIONS[key], key));
+        list.append(slot);
       }
     }
     showWorlds();

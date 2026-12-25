@@ -493,14 +493,20 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); opacity: 0.8
   width: 100%;
 }
 
+.region-slot { position: relative; width: 100%; max-width: 1200px; }   /* a card and its Map Border button; --border: the border's thickness (borders.js) */
+.region-slot > .border-control { position: absolute; left: calc(14px + var(--border, 0px)); bottom: calc(14px + var(--border, 0px)); z-index: 2; }
+.region-slot:has(.border-panel:not([hidden])) { z-index: 3; }
+.region-border { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.map-select-container.has-border { border-color: transparent; }
+
 .map-select-container {
   position: relative;
   display: block;
+  box-sizing: border-box;
   width: 100%;
-  max-width: 1200px;
   opacity: 70%;
   border: 2px rgb(50, 50, 50) double;
-  transition: all ease-in-out 222ms;
+  transition: opacity ease-in-out 222ms;
 }
 
 .map-select-container:hover { opacity: 100%; cursor: pointer; }
@@ -509,11 +515,10 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); opacity: 0.8
 
 .select-nameplate {
   position: absolute;
+  inset: var(--border, 0px);   /* the picture, not its border */
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 100%;
-  height: 100%;
   font-family: var(--font-display);
   font-size: 3rem;
   font-style: italic;
@@ -525,8 +530,8 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); opacity: 0.8
 /* A DM-only world's card on the Regions page (only the logged-in DM gets one) */
 .select-dm-only {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
+  right: calc(12px + var(--border, 0px));
+  bottom: calc(12px + var(--border, 0px));
   padding: 4px 10px;
   font-family: var(--font-label);
   font-size: 0.8rem;

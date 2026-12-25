@@ -23,8 +23,9 @@
 // Each side is drawn once into a canvas and shown as a picture that Leaflet moves and
 // stretches (canvasOverlay, regions.js), sharper ones as the map is zoomed in.
 //
-// Used by renderMap.js: MapBorder.add(map, region, world). MapBorder.pictures(zoom) gives
-// save-view.js the sides to draw.
+// Used by renderMap.js: MapBorder.add(map, region, world), and by the Regions page (index.html),
+// where each world's picture wears the same border (Twine until one is picked): MapBorder.addToCard(card, img, region,
+// world). MapBorder.pictures(zoom) gives save-view.js the sides to draw.
 
 const MapBorder = (() => {
   const THICKNESS = 0.034;          // of the map's shorter side, at 100% width
@@ -34,7 +35,7 @@ const MapBorder = (() => {
 
   // The simple borders are drawn in INK on PAPER; the visitor can pick another paper colour
   const PAPER = '#f7f1e1', INK = '#1d1812';
-  let paper = PAPER;
+  let paper = PAPER;   // (set just before drawing: each world has its own)
   const tint = (colour) => (colour === PAPER ? paper : colour);
 
   // ---------- Drawing helpers, in thickness units ----------
@@ -461,7 +462,19 @@ const MapBorder = (() => {
   ];
 
   // A small picture of a style round a piece of map, for the gallery
-  function thumbnail(style, art, region, w, h, t) {
+  // Every side at once, round an iw x ih picture whose top left is at (t, t)
+  function drawFrame(c, style, iw, ih, t) {
+    for (const s of sidesOf(iw, ih, t)) {
+      c.save();
+      c.translate(t + s.x, t + s.y);
+      s.turn(c);
+      c.scale(t, t);
+      drawSide(c, style, s.run / t);
+      c.restore();
+    }
+  }
+  function thumbnail(style, art, region, w, h, t, colour = PAPER) {
+    paper = colour;
     const dpr = Math.min(3, window.devicePixelRatio || 1) * 1.5;
     const canvas = document.createElement('canvas');
     canvas.width = w = Math.round(w * dpr);
@@ -491,16 +504,7 @@ const MapBorder = (() => {
       }
       c.restore();
     }
-    if (style) {
-      for (const s of sidesOf(iw, ih, t)) {
-        c.save();
-        c.translate(t + s.x, t + s.y);
-        s.turn(c);
-        c.scale(t, t);
-        drawSide(c, style, s.run / t);
-        c.restore();
-      }
-    }
+    if (style) drawFrame(c, style, iw, ih, t);
     return canvas;
   }
 
@@ -508,11 +512,12 @@ const MapBorder = (() => {
 
   let current = null;    // { key, sides(level) } for the border shown
 
-  function build(key, region, percent) {
+  function build({ key, width: percent, colour }, region) {
     const { width: W, height: H } = region;
     const t = Math.max(8, Math.round((Math.min(W, H) * THICKNESS * percent) / 800) * 8);   // whole pixels at every level
     const made = {};
     const sides = (level) => (made[level] = made[level] || sidesOf(W, H, t).map((s) => {
+      paper = colour;
       const canvas = document.createElement('canvas');
       canvas.width = Math.round(s.w * level);
       canvas.height = Math.round(s.h * level);
@@ -530,9 +535,151 @@ const MapBorder = (() => {
     return LEVELS.find((l) => l >= want) || LEVELS[LEVELS.length - 1];
   };
 
+  // ---------- What a visitor chose for a world ----------
+
+  const REGIONS_DEFAULT = 'twine';   // on the Regions page, until the visitor picks one (the map starts with none)
+  const keyFor = (what, world) => `map-border${what}:${world}`;
+  function recall(world, otherwise = '') {
+    const chosen = { key: otherwise, width: 100, colour: PAPER };
+    try {
+      const key = localStorage.getItem(keyFor('', world));
+      if (STYLES[key]) chosen.key = key;
+      else if (key === 'none') chosen.key = '';   // picked None, rather than never picked
+      const w = Number(localStorage.getItem(keyFor('-width', world)));
+      if (w >= WIDTHS.min && w <= WIDTHS.max) chosen.width = Math.round(w);
+      const colour = localStorage.getItem(keyFor('-paper', world));
+      if (/^#[0-9a-f]{6}$/i.test(colour || '')) chosen.colour = colour;
+    } catch { /* nothing remembered */ }
+    return chosen;
+  }
+  const remember = (what, world, value) => {
+    try { value ? localStorage.setItem(keyFor(what, world), value) : localStorage.removeItem(keyFor(what, world)); } catch { /* this visit only */ }
+  };
+
+  // ---------- The button and its gallery ----------
+
+  // The Map Border button for one world, with its gallery. chosen is what the visitor has now
+  // (recall), kept up to date here.
+  //   otherwise the style it has until one is picked
+  //   id        the panel's id
+  //   art()     the picture to show in the gallery, or null until it's loaded
+  //   draw()    show the border as chosen says; settled() after a style is picked or the width let go
+  //   fit(panel, box)  keep the open panel where there's room for it
+  //   opening() before it opens
+  function gallery({ world, region, chosen, otherwise = '', id, art, draw, settled = () => {}, fit, opening = () => {} }) {
+    const box = makeEl('div', 'leaflet-bar measure-control border-control');
+    const button = makeEl('button', 'measure-btn icon-only border-btn');
+    button.type = 'button';
+    button.append(icon('frame'));
+    button.setAttribute('aria-label', 'Map Border');
+    button.setAttribute('aria-expanded', 'false');
+    const panel = makeEl('div', 'faction-panel border-panel');
+    panel.id = id;
+    panel.hidden = true;
+    button.setAttribute('aria-controls', panel.id);
+    const close = makeEl('button', 'faction-close', '✕');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close');
+    close.addEventListener('click', () => open(false));
+
+    const thumbs = new Map();
+    const choice = (key, name) => {
+      const b = makeEl('button', 'border-choice');
+      b.type = 'button';
+      if (key) b.append(makeEl('span', 'border-thumb'));
+      b.append(makeEl('span', 'border-name', name));
+      b.addEventListener('click', () => { chosen.key = key; update(); settled(); remember('', world, key || 'none'); });
+      thumbs.set(key, b);
+      return b;
+    };
+    const section = (title, styles) => {
+      const grid = makeEl('div', 'border-grid');
+      grid.append(...Object.keys(styles).map((key) => choice(key, styles[key].name)));
+      return [makeEl('div', 'border-heading', title), grid];
+    };
+
+    // The width: the border follows as the slider moves, and the view once it's let go
+    const slider = makeEl('input');
+    slider.type = 'range';
+    slider.min = WIDTHS.min; slider.max = WIDTHS.max; slider.step = WIDTHS.step;
+    const readout = makeEl('span', 'border-width-value');
+    let frame = 0;
+    const soon = (fn) => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fn); };
+    slider.addEventListener('input', () => { chosen.width = Number(slider.value); showSettings(); soon(draw); });
+    slider.addEventListener('change', () => { remember('-width', world, chosen.width === 100 ? '' : String(chosen.width)); requestAnimationFrame(settled); });
+    const widthRow = makeEl('label', 'border-width');
+    widthRow.append(makeEl('span', null, 'Width'), slider, readout);
+    const top = makeEl('div', 'border-top');
+    top.append(choice('', 'None'), widthRow);
+
+    // The simple ones' paper colour, and ↺ to go back to the usual one
+    const colour = makeEl('button', 'border-colour-swatch');   // opens the picker (colour-picker.js)
+    colour.type = 'button';
+    colour.setAttribute('aria-label', "Simple borders' colour");
+    const reset = makeEl('button', 'border-colour-reset', '↺');
+    reset.type = 'button';
+    reset.title = 'Original colour';
+    reset.setAttribute('aria-label', 'Original colour');
+    const setPaper = (value) => {
+      chosen.colour = value;
+      showSettings();
+      soon(() => { if (SIMPLE[chosen.key]) draw(); drawThumbs(SIMPLE); });
+    };
+    const keepPaper = () => remember('-paper', world, chosen.colour === PAPER ? '' : chosen.colour);
+    ColourPicker.attach(colour, { get: () => chosen.colour, onInput: setPaper, onChange: keepPaper });
+    reset.addEventListener('click', () => { ColourPicker.close(); setPaper(PAPER); keepPaper(); });
+    const colourRow = makeEl('span', 'border-colour');
+    colourRow.append(makeEl('span', null, 'Simple Colour'), colour, reset);
+
+    // the title and settings stay put; the styles scroll under them
+    const scroll = makeEl('div', 'border-scroll');
+    scroll.append(...section('Simple', SIMPLE), ...section('Stylized', STYLIZED));
+    panel.append(close, makeEl('div', 'faction-panel-title', 'Map Border'), top, colourRow, scroll);
+    box.append(button, panel);
+    hoverLabel(button, 'Map Border', 'right', box);
+
+    function showSettings() {
+      slider.value = chosen.width;
+      readout.textContent = `${chosen.width}%`;
+      slider.disabled = !chosen.key;
+      colour.style.background = chosen.colour;
+      reset.hidden = chosen.colour === PAPER;
+      thumbs.forEach((b, key) => { b.classList.toggle('selected', key === chosen.key); b.setAttribute('aria-pressed', String(key === chosen.key)); });
+    }
+    function update() { showSettings(); draw(); }
+    function drawThumbs(styles) {
+      if (panel.hidden) return;
+      const picture = art();
+      for (const key of Object.keys(styles)) thumbs.get(key).firstChild.replaceChildren(thumbnail(styles[key], picture, region, 96, 72, 15, chosen.colour));
+    }
+    const refit = () => { if (!panel.hidden && !panel.dataset.sized) fit(panel, box); };   // (data-sized: resized by hand, resizable.js)
+    function open(on) {
+      if (on === !panel.hidden) return;
+      if (!on) ColourPicker.close();
+      else opening();
+      panel.hidden = !on;
+      button.classList.toggle('is-active', on);
+      button.setAttribute('aria-expanded', String(on));
+      if (!on) return;
+      drawThumbs(STYLES);
+      refit();
+    }
+    window.addEventListener('resize', refit);
+    button.addEventListener('click', () => open(panel.hidden));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') open(false); });
+    // Changed on the other page, in another tab or before coming Back to this one
+    const again = () => { if (box.isConnected) { Object.assign(chosen, recall(world, otherwise)); update(); drawThumbs(SIMPLE); } };
+    window.addEventListener('pageshow', (e) => { if (e.persisted) again(); });
+    window.addEventListener('storage', (e) => { if (e.key === null || ['', '-width', '-paper'].some((w) => e.key === keyFor(w, world))) again(); });
+
+    showSettings();
+    return { box, open, refit };
+  }
+
+  // ---------- On the world map ----------
+
   function add(map, region, world) {
-    const storeKey = `map-border:${world}`, widthKey = `map-border-width:${world}`, paperKey = `map-border-paper:${world}`;
-    let width = 100;
+    const chosen = recall(world);
     const pane = map.createPane('map-border');
     pane.style.zIndex = 660;   // over everything on the map: fog and its outlines, factions, trails, markers and labels
     pane.style.pointerEvents = 'none';
@@ -548,13 +695,8 @@ const MapBorder = (() => {
       old.forEach((o) => { if (!overlays.some((n) => n.getElement() === o.getElement())) map.removeLayer(o); });
     }
     map.on('zoomend', () => show());
+    const draw = () => { current = chosen.key ? build(chosen, region) : null; show(true); };
 
-    function choose(key) {
-      current = STYLES[key] ? build(key, region, width) : null;
-      show(true);
-      thumbs.forEach((b, k) => { b.classList.toggle('selected', k === (current ? key : '')); b.setAttribute('aria-pressed', String(k === (current ? key : ''))); });
-      slider.disabled = !current;
-    }
     // The map and its border as large as the window allows: any zoom, not only the usual steps
     function fitFrame(how, options) {
       const snap = map.options.zoomSnap;
@@ -563,145 +705,78 @@ const MapBorder = (() => {
       map.options.zoomSnap = snap;
     }
     // Picking one shows it: if the whole map is in view, or none of the border is, zoom out to fit both
-    function reveal() {
+    function settled() {
       if (!current) return;
       const view = map.getBounds(), art = L.latLngBounds([[0, 0], [region.height, region.width]]);
       if (view.pad(0.02).contains(art) || art.contains(view)) fitFrame('flyToBounds', { duration: 0.6 });
     }
-
-    // ---------- The button and its gallery ----------
-
-    const box = makeEl('div', 'leaflet-bar measure-control border-control');
-    const button = makeEl('button', 'measure-btn icon-only border-btn');
-    button.type = 'button';
-    button.append(icon('frame'));
-    button.setAttribute('aria-label', 'Map Border');
-    button.setAttribute('aria-expanded', 'false');
-    const panel = makeEl('div', 'faction-panel border-panel');
-    panel.id = 'borderPanel';
-    panel.hidden = true;
-    button.setAttribute('aria-controls', panel.id);
-    const close = makeEl('button', 'faction-close', '✕');
-    close.type = 'button';
-    close.setAttribute('aria-label', 'Close');
-    close.addEventListener('click', () => open(false));
-    const thumbs = new Map();
-    const remember = (key, value) => { try { value ? localStorage.setItem(key, value) : localStorage.removeItem(key); } catch { /* this visit only */ } };
-    const choice = (key, name) => {
-      const b = makeEl('button', 'border-choice');
-      b.type = 'button';
-      if (key) b.append(makeEl('span', 'border-thumb'));
-      b.append(makeEl('span', 'border-name', name));
-      b.addEventListener('click', () => { choose(key); reveal(); remember(storeKey, key); });
-      thumbs.set(key, b);
-      return b;
-    };
-    const section = (title, styles) => {
-      const grid = makeEl('div', 'border-grid');
-      grid.append(...Object.keys(styles).map((key) => choice(key, styles[key].name)));
-      return [makeEl('div', 'border-heading', title), grid];
-    };
-
-    // The width: the border follows as the slider moves, and the view once it's let go
-    const slider = makeEl('input');
-    slider.type = 'range';
-    slider.min = WIDTHS.min; slider.max = WIDTHS.max; slider.step = WIDTHS.step;
-    const readout = makeEl('span', 'border-width-value');
-    const showWidth = () => { slider.value = width; readout.textContent = `${width}%`; };
-    let frame = 0;
-    const redraw = () => { if (current) { current = build(current.key, region, width); show(true); } };
-    slider.addEventListener('input', () => {
-      width = Number(slider.value);
-      showWidth();
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(redraw);
-    });
-    slider.addEventListener('change', () => { remember(widthKey, width === 100 ? '' : String(width)); requestAnimationFrame(reveal); });
-    const widthRow = makeEl('label', 'border-width');
-    widthRow.append(makeEl('span', null, 'Width'), slider, readout);
-    const top = makeEl('div', 'border-top');
-    top.append(choice('', 'None'), widthRow);
-
-    // The simple ones' paper colour, and ↺ to go back to the usual one
-    const colour = makeEl('button', 'border-colour-swatch');   // opens the picker (colour-picker.js)
-    colour.type = 'button';
-    colour.setAttribute('aria-label', "Simple borders' colour");
-    const reset = makeEl('button', 'border-colour-reset', '↺');
-    reset.type = 'button';
-    reset.title = 'Original colour';
-    reset.setAttribute('aria-label', 'Original colour');
-    const setPaper = (value) => {
-      paper = value;
-      colour.style.background = value;
-      reset.hidden = value === PAPER;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => { if (current && SIMPLE[current.key]) redraw(); drawThumbs(SIMPLE); });
-    };
-    const keepPaper = () => remember(paperKey, paper === PAPER ? '' : paper);
-    ColourPicker.attach(colour, { get: () => paper, onInput: setPaper, onChange: keepPaper });
-    reset.addEventListener('click', () => { ColourPicker.close(); setPaper(PAPER); keepPaper(); });
-    const colourRow = makeEl('span', 'border-colour');
-    colourRow.append(makeEl('span', null, 'Simple Colour'), colour, reset);
-
-    // the title and settings stay put; the styles scroll under them
-    const scroll = makeEl('div', 'border-scroll');
-    scroll.append(...section('Simple', SIMPLE), ...section('Stylized', STYLIZED));
-    panel.append(close, makeEl('div', 'faction-panel-title', 'Map Border'), top, colourRow, scroll);
-    box.append(button, panel);
-    hoverLabel(button, 'Map Border', 'right', box);
-    ['click', 'dblclick', 'mousedown', 'wheel', 'pointerdown', 'touchstart'].forEach((t) => box.addEventListener(t, (e) => e.stopPropagation()));
-
-    // Gallery pictures, on the map picture already loaded and with the fog as it is now
-    function drawThumbs(styles) {
-      if (panel.hidden) return;
-      const art = map.getContainer().querySelector('img.leaflet-image-layer');
-      const ready = art && art.complete && art.naturalWidth ? art : null;
-      for (const key of Object.keys(styles)) thumbs.get(key).firstChild.replaceChildren(thumbnail(styles[key], ready, region, 96, 72, 15));
-    }
-    function open(on) {
-      if (!on) ColourPicker.close();
-      panel.hidden = !on;
-      button.classList.toggle('is-active', on);
-      button.setAttribute('aria-expanded', String(on));
-      if (!on) return;
-      document.querySelector('.faction-panel:not(.border-panel):not([hidden]) .faction-close')?.click();   // they'd overlap
-      drawThumbs(STYLES);
-      fit();
-    }
     // A tidy height, or less if the map is shorter: the styles scroll
-    function fit() {
-      if (panel.hidden || panel.dataset.sized) return;   // resized by hand (resizable.js)
-      const area = map.getContainer().getBoundingClientRect();
-      panel.style.maxWidth = `${area.right - box.getBoundingClientRect().right - 18}px`;
-      panel.style.maxHeight = `${Math.min(540, Math.max(120, box.getBoundingClientRect().bottom - Math.max(area.top, 0) - 10))}px`;
+    function fit(panel, box) {
+      const area = map.getContainer().getBoundingClientRect(), b = box.getBoundingClientRect();
+      panel.style.maxWidth = `${area.right - b.right - 18}px`;
+      panel.style.maxHeight = `${Math.min(540, Math.max(120, b.bottom - Math.max(area.top, 0) - 10))}px`;
     }
-    window.addEventListener('resize', fit);
-    map.on('resize', fit);
-    button.addEventListener('click', () => open(panel.hidden));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) open(false); });
-    map.on('click', () => { if (!panel.hidden) open(false); });
-    document.addEventListener('click', (e) => { if (!panel.hidden && e.target.closest?.('.faction-btn')) open(false); }, true);
 
+    const { box, open, refit } = gallery({
+      world, region, chosen, id: 'borderPanel', draw, settled, fit,
+      art: () => { const img = map.getContainer().querySelector('img.leaflet-image-layer'); return img && img.complete && img.naturalWidth ? img : null; },
+      opening: () => document.querySelector('.faction-panel:not(.border-panel):not([hidden]) .faction-close')?.click(),   // they'd overlap
+    });
+    ['click', 'dblclick', 'mousedown', 'wheel', 'pointerdown', 'touchstart'].forEach((t) => box.addEventListener(t, (e) => e.stopPropagation()));
+    map.on('resize', refit);
+    map.on('click', () => open(false));
+    document.addEventListener('click', (e) => { if (e.target.closest?.('.faction-btn')) open(false); }, true);
     const Control = L.Control.extend({ options: { position: 'bottomleft' }, onAdd: () => box });
     map.addControl(new Control());
 
-    let saved = '';
-    try {
-      saved = localStorage.getItem(storeKey) || '';
-      const w = Number(localStorage.getItem(widthKey));
-      if (w >= WIDTHS.min && w <= WIDTHS.max) width = Math.round(w);
-      const colourSaved = localStorage.getItem(paperKey);
-      if (/^#[0-9a-f]{6}$/i.test(colourSaved || '')) paper = colourSaved;
-    } catch { /* nothing remembered */ }
-    showWidth();
-    colour.style.background = paper;
-    reset.hidden = paper === PAPER;
-    choose(saved);
+    draw();
     if (current) fitFrame('fitBounds', { animate: false });   // start with all of it in view
   }
 
   // For Save image: the sides, sharp enough for a picture at this zoom (none without a border)
   const pictures = (zoom, sharper) => (current ? current.sides(levelFor(zoom, sharper)) : []);
 
-  return { add, pictures, styles: () => Object.keys(STYLES) };
+  // ---------- On the Regions page ----------
+
+  // card is the link holding a world's picture (img). The border goes inside the card, round the
+  // picture, which gives up the room for it. -> the button and gallery, to put beside the card
+  function addToCard(card, img, region, world) {
+    const chosen = recall(world, REGIONS_DEFAULT);
+    const canvas = makeEl('canvas', 'region-border');
+    card.append(canvas);
+    let drawn = '';
+    function draw(force = true) {
+      const t = chosen.key ? (Math.min(region.width, region.height) / region.width) * THICKNESS * (chosen.width / 100) : 0;   // as a part of the picture's width
+      const w = card.clientWidth, px = Math.round((w * t) / (1 + 2 * t));
+      card.style.padding = px ? `${px}px` : '';
+      card.parentElement?.style.setProperty('--border', `${px}px`);
+      card.classList.toggle('has-border', !!px);
+      const h = card.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.hidden = !px || !img.clientHeight;
+      const now = [w, h, dpr].join();
+      if (canvas.hidden || (!force && now === drawn)) return;
+      drawn = now;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      paper = chosen.colour;
+      const T = Math.max(1, Math.round(px * dpr));
+      drawFrame(canvas.getContext('2d'), STYLES[chosen.key], canvas.width - 2 * T, canvas.height - 2 * T, T);
+    }
+    new ResizeObserver(() => draw(false)).observe(card);   // once the picture loads, and as the window changes
+
+    // Upwards from the button, or downwards if there's more room on screen that way
+    function fit(panel, box) {
+      const b = box.getBoundingClientRect(), above = b.bottom - 12, below = window.innerHeight - b.top - 12;
+      const down = above < 400 && below > above;
+      panel.style.top = down ? '0' : '';
+      panel.style.bottom = down ? 'auto' : '';
+      panel.style.maxWidth = `${document.documentElement.clientWidth - b.right - 18}px`;
+      panel.style.maxHeight = `${Math.min(540, Math.max(160, down ? below : above))}px`;
+    }
+    const { box, open } = gallery({ world, region, chosen, otherwise: REGIONS_DEFAULT, id: `borderPanel-${world.replace(/\W+/g, '-')}`, draw, fit, art: () => (img.complete && img.naturalWidth ? img : null) });
+    document.addEventListener('click', (e) => { if (!box.contains(e.target) && !e.target.closest?.('.colour-picker')) open(false); }, true);
+    return box;
+  }
+
+  return { add, addToCard, pictures, styles: () => Object.keys(STYLES) };
 })();

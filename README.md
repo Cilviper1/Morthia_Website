@@ -103,7 +103,9 @@ still work: the small pages in `Morthia/` and `Askeris/` forward to the pages ab
   the map picture, for anyone (remembered in that browser, per world). Simple
   ones in black ink, stylized ones in colour, a slider for the width
   and a colour picker for the simple ones' background. It wraps the outside
-  of the map, moves and zooms with it, and is included in Save image. Styles: `world/borders.js`.
+  of the map, moves and zooms with it, and is included in Save image. Each picture on the
+  Regions page wears the same border and has the button too; there it's Twine until one
+  is picked. Styles: `world/borders.js`.
 - **Explore:** filter places by name, type and region; the map highlights the one
   hovered or chosen. The type and region buttons in a place's details filter by it;
   click again for all.
