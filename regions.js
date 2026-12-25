@@ -19,10 +19,8 @@ const REGION_DATA = {
   "default": "Morthia",
   "regions": {
     "Morthia": {
-      "image": "Morthia-Web-Official.jpg",
-      "thumb": "Morthia-thumb.webp",
-      "small": "Morthia-small.webp",
-      "medium": "Morthia-medium.webp",
+      "image": "Morthia-map-my2l1eoq.webp",
+      "thumb": "Morthia-thumb-my2l1eoq.webp",
       "height": 6144,
       "width": 8192,
       "scale": {
