@@ -23,7 +23,8 @@
   <link rel="stylesheet" href="../style.css" />
 </head>
 
-<!-- What a visitor can do on the site, in brief. Linked from the landing page. -->
+<!-- What a visitor can do on the site, in brief, and what the DM can (while logged in). Linked
+     from the landing page. -->
 <body class="welcome-page">
   <header>
     <div class="header-content">
@@ -86,7 +87,19 @@
         </article>
         <article class="welcome-card">
           <h4><span class="welcome-icon" aria-hidden="true" data-icon="camera"></span>Save an Image</h4>
-          <p>Save what you see as a picture, with any factions and the party, ready to share.</p>
+          <p>Save what you see as a picture, with any factions, the party and your map border, ready to share.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true" data-icon="frame"></span>Map Border</h4>
+          <p>Frame the map in a border of your choice, and set its width. The simple ones come in any colour. Only you see your choice.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true" data-icon="cloud"></span>Uncharted Lands</h4>
+          <p>Clouds cover the parts of a world the party hasn't discovered yet. They lift as the campaign goes on.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true">⤡</span>Arrange the Windows</h4>
+          <p>Drag a pop-up window by its title to move it, or by an edge or corner to resize it. Double-click the title to put it back.</p>
         </article>
       </div>
     </section>
@@ -109,13 +122,73 @@
       </div>
     </section>
 
-    <section class="welcome-note" aria-labelledby="dmHeading">
-      <h3 class="welcome-heading" id="dmHeading">What you see is the players' view</h3>
+    <section class="welcome-note" id="playersNote" aria-labelledby="playersHeading">
+      <h3 class="welcome-heading" id="playersHeading">What you see is the players' view</h3>
       <p>
         The Dungeon Master has more control, and keeps the maps up to date as the campaign goes on.
         Some places stay hidden until the party discovers them, so check back now and then.
         The <em>DM login</em> at the top right is for the DM only.
       </p>
+    </section>
+
+    <!-- Only while the DM is logged in, in place of the note above (script below) -->
+    <section id="dmSection" aria-labelledby="dmHeading" hidden>
+      <h3 class="welcome-heading" id="dmHeading">As a DM</h3>
+      <p class="welcome-dm-intro">You're logged in, so only you see this part. Your changes start in the editor.</p>
+      <div class="setup-links welcome-dm-links">
+        <a class="btn btn-primary welcome-start" href="../editor/index.html">Open the editor</a>
+        <a class="btn btn-secondary welcome-start" href="../manage/index.html">Manage regions</a>
+      </div>
+      <div class="welcome-grid">
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true" data-icon="pencil"></span>Places</h4>
+          <p>Draw a place on the map, fill in its details and add its own location map. Keep it hidden until the party finds it, with private notes only you can read.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true" data-icon="pointer"></span>Adjust a Shape</h4>
+          <p>Select a place, faction or fog area, then drag its points. Drag a faint point to add one, press <kbd>Del</kbd> over a point to remove it, and <kbd>Ctrl</kbd>+<kbd>Z</kbd> to undo.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true" data-icon="flag"></span>The Party</h4>
+          <p>Move each group and its trail follows. Split a group or bring it back together. Click a group on the map to edit who's in it.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true" data-icon="swords"></span>Encounters</h4>
+          <p>Record what happened along the trail: battles, meetings, discoveries and more, with pictures, the players involved and private notes.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true">⛨</span>Factions &amp; Kingdoms</h4>
+          <p>Mark the areas each one controls, with its own colour and edge. Keep a faction secret until you're ready to reveal it.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true" data-icon="cloud"></span>Fog</h4>
+          <p>Cover what the party hasn't discovered. Places under the fog can't be opened or searched by players.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true" data-icon="ruler"></span>Map Scale</h4>
+          <p>In the ⋯ menu on the editor's map, mark a distance you know. Players can then measure routes and travel times.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true">↑</span>Publish</h4>
+          <p>Nothing you change in the editor's tabs reaches players until you publish that tab. It goes live a minute or two later. A location map publishes as soon as you add it.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true">!</span>Help in Each Tab</h4>
+          <p>The <strong>!</strong> at the end of the editor's tabs explains how the open one works.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true" data-icon="clouds"></span>Fog at the Table</h4>
+          <p>On the world map, the cloud button switches between your view and the players'. Click a fog area to lift it on your screen only. The button above brings them all back.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true" data-icon="book"></span>World History</h4>
+          <p>On a world's History page, upload a Word document. You see a preview before it goes live.</p>
+        </article>
+        <article class="welcome-card">
+          <h4><span class="welcome-icon" aria-hidden="true" data-icon="map"></span>Your Worlds</h4>
+          <p>In Manage regions, add a world, rename it, give it a new map or remove it.</p>
+        </article>
+      </div>
     </section>
   </main>
 
@@ -127,6 +200,15 @@
     const names = publicWorlds();
     const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0] || '';
     if (list) document.getElementById('worldNames').textContent = `: ${list}`;
+
+    // Logged in as the DM: "As a DM" instead of the note about the players' view
+    function showDmSection() {
+      const dm = DMAuth.loggedIn();
+      document.getElementById('dmSection').hidden = !dm;
+      document.getElementById('playersNote').hidden = dm;
+    }
+    DMAuth.onChange(showDmSection);   // logging in or out
+    showDmSection();
   </script>
   <!-- Who made this site: bottom-right of every page -->
   <a class="credits-link" href="../credits/index.html">Credits</a>

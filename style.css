@@ -1253,6 +1253,8 @@ html :is(.site-dialog, .colour-picker, .faction-panel, .measure-panel, .tab-help
 .welcome-note .welcome-heading { border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
 .welcome-note p { margin: 0; color: var(--text-soft); }
 
+.welcome-dm-intro { margin: 0 0 14px; color: var(--text-soft); }
+.setup-links.welcome-dm-links { justify-content: flex-start; margin-bottom: 18px; }
 .welcome-card a, .welcome-intro p a { color: var(--text); text-decoration-color: var(--gold); text-underline-offset: 3px; }
 .welcome-card a:hover { text-decoration-color: var(--gold-light); }
 

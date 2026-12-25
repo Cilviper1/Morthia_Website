@@ -33,7 +33,7 @@ The site began as a fork of Matteo Miceli's
 | Address | What it is | Files |
 |---|---|---|
 | `/` | Landing page: pick a world | `index.html` |
-| `/welcome/` | What visitors can do on the site | `welcome/` |
+| `/welcome/` | What visitors can do on the site, and the DM (while logged in) | `welcome/` |
 | `/credits/` | Credits and special thanks (the "Credits" link, bottom right of every page) | `credits/` |
 | `/make-your-own/` | How to make your own copy from the starter template (GitHub + Netlify), linked as "Make my own site!" in the header's top-left corner (logged out) | `make-your-own/` |
 | `/world/?region=Morthia` | The world map | `world/` |
