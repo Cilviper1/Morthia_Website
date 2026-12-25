@@ -19,15 +19,17 @@ const REGION_DATA = {
   "default": "Morthia",
   "regions": {
     "Morthia": {
-      "image": "Morthia-map-my2l1eoq.webp",
-      "thumb": "Morthia-thumb-my2l1eoq.webp",
+      "image": "Morthia-map-my3cvh2t.webp",
+      "thumb": "Morthia-thumb-my3cvh2t.webp",
       "height": 6144,
       "width": 8192,
       "scale": {
         "distance": 300,
         "unit": "miles",
         "mapUnits": 359.001
-      }
+      },
+      "small": "Morthia-small-my3cvh2t.webp",
+      "medium": "Morthia-medium-my3cvh2t.webp"
     },
     "Askeris": {
       "image": "Askeris-main.jpg",
