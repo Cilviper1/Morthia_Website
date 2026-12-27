@@ -27,7 +27,7 @@ window.SITE_STYLES = {
     "field": "#433523"
   },
   "fire": {
-    "name": "Rock and Fire",
+    "name": "Magmatic",
     "tile": "#2b1a15",
     "background": "#7a4c3d",
     "text": "#fff5ee",
