@@ -3,7 +3,7 @@
 // rewrites this file (netlify/functions/styles.mjs) and keeps the colours from before in
 // styles-history.json. What each colour is used for: the top of style.css.
 
-window.SITE_DEFAULT_STYLE = "sea";
+window.SITE_DEFAULT_STYLE = "night";
 
 // BEGIN STYLES
 window.SITE_STYLES = {
