@@ -1,8 +1,8 @@
 // The site's ready-made styles (the colour palettes everyone can choose from, palette.js).
 // Called by the Styles & Colours window when the DM publishes changes to one, or adds or removes one.
 //
-// POST JSON: { session, action?, ... }        colours: { header, tile, background, text, gold, edge, field }, "#rrggbb" each
-//   header can also be "match" (or left out): the same colour as the tiles. It's left out of the files then.
+// POST JSON: { session, action?, ... }        colours: { header, headerText, tile, background, text, gold, edge, field }, "#rrggbb" each
+//   header and headerText can also be "match" (or left out): the same as tile and text. They're left out of the files then.
 //   (no action)       { key, colours }        change a style's colours
 //   action "create":  { name, colours }       a new style, for everyone ("Save As"); replies with its key, "site-<n>"
 //   action "rename":  { key, name }
@@ -19,11 +19,12 @@ import { json, missingSetup, checkAuth, readBody, github, branch, commitFiles } 
 
 const MOST = 30, NAME = 24;   // styles in all, and letters in a name
 const FILE = 'styles.js', HISTORY = 'styles-history.json';
-const COLOURS = ['header', 'tile', 'background', 'text', 'gold', 'edge', 'field'];
+const COLOURS = ['header', 'headerText', 'tile', 'background', 'text', 'gold', 'edge', 'field'];
 const BEGIN = '// BEGIN STYLES\nwindow.SITE_STYLES = ', END = ';\n// END STYLES';
 
 const DEFAULT = /^window\.SITE_DEFAULT_STYLE = "([^"]*)";$/m;
-const forFile = ({ header, ...rest }) => (header === 'match' ? rest : { header, ...rest });
+const CAN_MATCH = ['header', 'headerText'];
+const forFile = (colours) => Object.fromEntries(Object.entries(colours).filter(([, v]) => v !== 'match'));
 
 // A file's text, null if there's no such file, or an error Response (so a hiccup at GitHub can't be
 // mistaken for an empty history, and wipe it)
@@ -77,7 +78,7 @@ export default async (req, context) => {
   const colours = {};
   for (const c of action === 'remove' || action === 'rename' ? [] : COLOURS) {
     const hex = input.colours?.[c];
-    if (c === 'header' && (hex == null || hex === 'match')) { colours.header = 'match'; continue; }
+    if (CAN_MATCH.includes(c) && (hex == null || hex === 'match')) { colours[c] = 'match'; continue; }
     if (typeof hex !== 'string' || !/^#[0-9a-f]{6}$/i.test(hex)) return json(400, { error: 'Every colour must be like #162d35' });
     colours[c] = hex.toLowerCase();
   }
@@ -121,7 +122,7 @@ export default async (req, context) => {
     return json(200, { ok: true, commit: result.url, key, name, colours, versions: [] });
   }
 
-  const was = Object.fromEntries(COLOURS.map((c) => [c, styles[key][c] ?? (c === 'header' ? 'match' : undefined)]));
+  const was = Object.fromEntries(COLOURS.map((c) => [c, styles[key][c] ?? (CAN_MATCH.includes(c) ? 'match' : undefined)]));
   const versions = Array.isArray(history[key]) ? history[key] : [];
   if (action === 'remove') {
     ({ name } = styles[key]);

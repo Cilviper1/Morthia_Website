@@ -1,9 +1,9 @@
 // The site's colours, as each visitor likes them. A palette button in the header's corner
 // (put there by dm-login.js) opens a window with ready-made palettes (styles.js) and, under
-// them, the chosen one's seven colours to change. The whole site follows as they're changed.
+// them, the chosen one's eight colours to change. The whole site follows as they're changed.
 //
 // Loaded in the <head> of every page, so a page is in the visitor's colours before anything is
-// drawn: it sets the seven colours of style.css's :root (--header, --tile...), and everything
+// drawn: it sets the eight colours of style.css's :root (--header, --tile...), and everything
 // else there is made from those. The choice is kept in this browser only ("site-palette":
 // { use?: "<palette>", mine: { "<palette>": { tile: "#rrggbb", ... } }, saved: { "my-1": { name,
 // tile, ... } } }), so changes to one palette are still there after trying another. The save
@@ -22,8 +22,9 @@
 window.SitePalette = (() => {
   const PALETTES = structuredClone(window.SITE_STYLES)   // the ready-made ones (styles.js)
     || { sea: { name: 'Original (Coastal Sea)', tile: '#162d35', background: '#4c7176', text: '#ffffff', gold: '#b67c00', edge: '#3a5d65', field: '#233d47' } };
-  const COLOURS = [   // the seven, as the window names them
-    ['header', 'Header'],   // or 'match': the same as the tiles (the tickbox beside Tiles)
+  const COLOURS = [   // the eight, as the window names them
+    ['header', 'Header'],
+    ['headerText', 'Header Text'],
     ['tile', 'Tiles'],
     ['background', 'Background'],
     ['text', 'Text'],
@@ -32,21 +33,28 @@ window.SitePalette = (() => {
     ['field', 'Text Background'],
   ];
   const KEY = 'site-palette';
+  // These can be 'match' instead of a colour: the same as another one (the tickboxes)
+  const MATCHES = { header: 'tile', headerText: 'text' };
+  const cssName = (c) => `--${c.replace(/[A-Z]/g, (l) => `-${l.toLowerCase()}`)}`;   // headerText: --header-text
   const root = document.documentElement;
   const isHex = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
-  // A palette's colours, tidied, or null if any is missing. (Palettes from before the header had a
-  // colour of its own have none: it matches.)
+  // A palette's colours, tidied, or null if any is missing. (Palettes from before the header and
+  // its text had colours of their own have none: they match.)
   function clean(p) {
     const out = {};
     for (const [c] of COLOURS) {
-      const v = c === 'header' && p?.header == null ? 'match' : p?.[c];
-      if (!isHex(v) && !(c === 'header' && v === 'match')) return null;
+      const v = MATCHES[c] && p?.[c] == null ? 'match' : p?.[c];
+      if (!isHex(v) && !(MATCHES[c] && v === 'match')) return null;
       out[c] = v.toLowerCase();
     }
     return out;
   }
-  const seen = (p) => ({ ...p, header: p.header === 'match' ? p.tile : p.header });   // as they show
-  for (const p of Object.values(PALETTES)) p.header = p.header || 'match';
+  function seen(p) {   // as they show
+    const out = { ...p };
+    for (const [c, other] of Object.entries(MATCHES)) if (p[c] === 'match') out[c] = p[other];
+    return out;
+  }
+  for (const p of Object.values(PALETTES)) for (const c of Object.keys(MATCHES)) p[c] = p[c] || 'match';
   const PUBLISHED = 'site-styles-published';   // what this DM published, until the live site has it
   const PUBLISH_URL = '/.netlify/functions/styles';
   const base = new URL('.', document.currentScript.src);
@@ -131,7 +139,7 @@ window.SitePalette = (() => {
       for (const key of Object.keys(PALETTES)) {
         for (const [c] of COLOURS) {
           const hex = kept.mine?.[key]?.[c];
-          if (isHex(hex) || (c === 'header' && hex === 'match')) (mine[key] = mine[key] || {})[c] = hex.toLowerCase();
+          if (isHex(hex) || (MATCHES[c] && hex === 'match')) (mine[key] = mine[key] || {})[c] = hex.toLowerCase();
         }
       }
     } catch { /* nothing remembered */ }
@@ -153,8 +161,8 @@ window.SitePalette = (() => {
 
   function apply() {
     const now = seen(coloursOf(use));
-    for (const [c] of COLOURS) root.style.setProperty(`--${c}`, now[c]);
-    root.toggleAttribute('data-palette', use !== 'sea');   // (style.css: the few colours outside the seven)
+    for (const [c] of COLOURS) root.style.setProperty(cssName(c), now[c]);
+    root.toggleAttribute('data-palette', use !== 'sea');   // (style.css: the few colours outside the eight)
     root.toggleAttribute('data-light-tiles', light(now.tile) > 0.3);
   }
   catchUp();
@@ -166,7 +174,8 @@ window.SitePalette = (() => {
   let control = null, button = null, panel = null;
   const cards = new Map(), swatches = new Map();
   let publish, past, saveAs, rename, pastList, said, orderBar, orderIt;   // the DM's
-  let grid, reset, keep, naming, nameBox, match, warning;
+  let grid, reset, keep, naming, nameBox, warning;
+  const ticks = new Map();   // the tickboxes: { tile (match the header), headerText (match the text) }
 
   function needPicker() {
     if (typeof ColourPicker !== 'undefined') return Promise.resolve();
@@ -180,7 +189,7 @@ window.SitePalette = (() => {
   }
 
   // A tiny page in a palette's colours: [colour, left, top, width, height] in %, bottom ones first
-  const MINI = [['header', 0, 0, 100, 26], ['edge', 0, 26, 100, 3], ['text', 38, 8, 24, 7], ['gold', 38, 18, 24, 4],
+  const MINI = [['header', 0, 0, 100, 26], ['edge', 0, 26, 100, 3], ['headerText', 38, 8, 24, 7], ['gold', 38, 18, 24, 4],
     ['tile', 8, 40, 38, 48], ['text', 13, 48, 20, 6], ['gold', 13, 58, 28, 3], ['field', 13, 67, 28, 13],
     ['tile', 54, 40, 38, 48], ['text', 59, 48, 20, 6], ['gold', 59, 58, 28, 3], ['field', 59, 67, 28, 13]];
   function drawMini(el, colours) {
@@ -212,12 +221,14 @@ window.SitePalette = (() => {
       card.setAttribute('aria-pressed', String(key === use));
     });
     swatches.forEach((b, c) => { b.style.background = now[c]; });
-    match.checked = coloursOf(use).header === 'match';
-    swatches.get('tile').disabled = match.checked;
+    const own = coloursOf(use);
+    ticks.get('tile').checked = own.header === 'match';
+    ticks.get('headerText').checked = own.headerText === 'match';
+    ticks.forEach((t, c) => { swatches.get(c).disabled = t.checked; });
     reset.hidden = !mine[use];
     showDm();
     keep.disabled = Object.keys(saved).length >= MOST;
-    warning.hidden = Math.min(...['header', 'tile', 'background', 'field'].map((c) => contrast(now.text, now[c]))) >= 3;
+    warning.hidden = Math.min(contrast(now.headerText, now.header), ...['tile', 'background', 'field'].map((c) => contrast(now.text, now[c]))) >= 3;
   }
   // Change some of the chosen palette's colours: { tile: '#rrggbb', ... }
   function change(to) {
@@ -235,13 +246,15 @@ window.SitePalette = (() => {
   function set(c, hex) {
     change({ [c === 'header' && coloursOf(use).header === 'match' ? 'tile' : c]: hex.toLowerCase() });
   }
-  // The tickbox. Ticked: the tiles take the header's colour. Unticked: each has its own, and the
-  // tiles get back the one they had before it was ticked, if they had one.
-  const ownTiles = new Map();
-  function setMatch(on) {
-    const now = seen(coloursOf(use));
-    if (on) ownTiles.set(use, now.tile);
-    change(on ? { header: 'match', tile: now.header } : { header: now.header, tile: ownTiles.get(use) || now.tile });
+  // The tickboxes. Ticked: the tiles take the header's colour, or the header's text the other
+  // text's. Unticked: each has its own, and gets back the one it had before it was ticked, if any.
+  const apart = new Map();   // palette -> { tile, headerText }: those colours
+  function setMatch(c, on) {
+    const now = seen(coloursOf(use)), had = apart.get(use) || {};
+    if (on) apart.set(use, { ...had, [c]: now[c] });
+    const own = had[c] || now[c];
+    if (c === 'tile') change(on ? { header: 'match', tile: now.header } : { header: now.header, tile: own });
+    else change({ headerText: on ? 'match' : own });
     remember();
   }
 
@@ -416,7 +429,7 @@ window.SitePalette = (() => {
     saved[key] = { name: nameBox.value.trim().slice(0, NAME) || `My palette ${n}` };
     for (const [c] of COLOURS) saved[key][c] = colours[c];
     delete mine[use];
-    ownTiles.delete(use);
+    apart.delete(use);
     nameIt(false);
     pick(key);
     cards.get(key).box.scrollIntoView({ block: 'nearest' });
@@ -483,7 +496,7 @@ window.SitePalette = (() => {
     return send({ action: 'create', name, colours: Object.fromEntries(COLOURS.map(([c]) => [c, now[c]])) }, (done) => {
       PALETTES[done.key] = { name: done.name, ...done.colours };
       waiting[done.key] = { at: Date.now(), name: done.name, colours: done.colours, versions: [] };
-      ownTiles.delete(from);
+      apart.delete(from);
       delete mine[from];   // the style it was made from goes back to its own colours
       nameIt(false);
       pick(done.key);
@@ -565,7 +578,7 @@ window.SitePalette = (() => {
       b.append(dots, makeEl('span', null, title));
       b.addEventListener('click', () => {
         delete mine[key];
-        ownTiles.delete(key);
+        apart.delete(key);
         const own = Object.fromEntries(COLOURS.filter(([c]) => colours[c] !== PALETTES[key][c]).map(([c]) => [c, colours[c]]));
         if (Object.keys(own).length) mine[key] = own;
         say(mine[key] ? 'Only you see this. Publish to bring it back for everyone.' : '');
@@ -631,7 +644,7 @@ window.SitePalette = (() => {
     reset.type = 'button';
     reset.title = "This palette's own colours";
     reset.setAttribute('aria-label', reset.title);
-    reset.addEventListener('click', () => { ColourPicker.close(); delete mine[use]; ownTiles.delete(use); apply(); show(); remember(); });
+    reset.addEventListener('click', () => { ColourPicker.close(); delete mine[use]; apart.delete(use); apply(); show(); remember(); });
     const keeper = tool('save', 'Save as my own', () => nameIt(namingFor === 'own' ? false : 'own'));
     keep = keeper.button;
     keep.setAttribute('aria-expanded', 'false');
@@ -669,12 +682,14 @@ window.SitePalette = (() => {
       const b = ColourPicker.swatch('', name, { get: () => coloursOf(use)[c], onInput: (hex) => set(c, hex), onChange: (hex) => { set(c, hex); remember(); } });
       swatches.set(c, b);
       row.append(b, makeEl('span', null, name));
-      if (c === 'tile') {
+      const words = { tile: 'Match Header', headerText: 'Match Text' }[c];
+      if (words) {
         const label = makeEl('label', 'palette-match');
-        match = makeEl('input');
-        match.type = 'checkbox';
-        match.addEventListener('change', () => { ColourPicker.close(); setMatch(match.checked); });
-        label.append(match, makeEl('span', null, 'Match Header'));
+        const tick = makeEl('input');
+        tick.type = 'checkbox';
+        tick.addEventListener('change', () => { ColourPicker.close(); setMatch(c, tick.checked); });
+        ticks.set(c, tick);
+        label.append(tick, makeEl('span', null, words));
         row.append(label);
       }
       return row;

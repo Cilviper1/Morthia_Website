@@ -101,8 +101,8 @@ still work: the small pages in `Morthia/` and `Askeris/` forward to the pages ab
   is off, a button above the cloud button (*Restore all fog*) turns them all back on.
 - **Styles & Colours** (palette icon, top right of every page): six palettes, Original (Coastal Sea),
   Earthy-Green, Rock and Fire, Air and Skies, Night Mode and City Street Grey, each of whose
-  colours can be changed, with the site following live (the tiles match the header unless
-  that's unticked). Visitors can save their own beside
+  colours can be changed, with the site following live (the tiles match the header, and
+  the header's text the other text, unless those are unticked). Visitors can save their own beside
   them. Kept in the visitor's own browser.
   The logged-in DM can publish changed colours of a ready-made style for everyone (upload icon),
   bring back any version from before (clock icon), add new styles for everyone (Save As), and
@@ -384,11 +384,11 @@ it in; fades it out when a link to another page is followed. `PageFade.wait(prom
 wait for this; `PageFade.go(url, { replace })`: fade out, then go. Slow pages show a small
 ring, and any page is shown after 5 seconds at the latest.
 
-**`palette.js`** (in every page's `<head>`): the visitor's colours. The site is built from seven
-(`--header`, `--tile`, `--background`, `--text`, `--gold`, `--edge`, `--field`, at the top of `style.css`);
+**`palette.js`** (in every page's `<head>`): the visitor's colours. The site is built from eight
+(`--header`, `--header-text`, `--tile`, `--background`, `--text`, `--gold`, `--edge`, `--field`, at the top of `style.css`);
 this sets them from the palette chosen with the palette button in the header's corner.
 The ready-made ones are in `styles.js`, which the DM's publishing rewrites; the colours each had
-before are kept in `styles-history.json`. The few colours kept outside the seven on purpose (party
+before are kept in `styles-history.json`. The few colours kept outside the eight on purpose (party
 names, map marks, "Delete this encounter") are listed in `style.css` too.
 
 **`pop-ups.js`**: slides pop-up windows open and shut. Works by itself on those in its `WINDOWS`;

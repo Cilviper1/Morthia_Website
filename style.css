@@ -5,9 +5,10 @@
 
 /* ---------- Design tokens ---------- */
 :root {
-  /* The palette: every page is built from these seven. A visitor can choose others (palette.js,
+  /* The palette: every page is built from these eight. A visitor can choose others (palette.js,
      which also has the ready-made palettes); these are the first of them, Coastal Sea. */
   --header:     var(--tile);   /* the bar at the top of every page: the tiles' colour, unless a palette gives it its own */
+  --header-text: var(--text);  /* the title and links on it: the text colour, unless a palette gives them their own */
   --tile:       #162d35;   /* panels, tiles, buttons on the map */
   --background: #4c7176;   /* the page behind everything; main buttons */
   --text:       #ffffff;
@@ -19,13 +20,15 @@
   --text-soft: color-mix(in srgb, var(--text) 88%, transparent);
   --text-dim:  color-mix(in srgb, var(--text) 68%, transparent);
 
+  --page-text: var(--text);   /* the same everywhere, for the few things in the header that sit on tiles */
+
   /* The same in every palette, so they stand out from it */
   --ink:       #162d35;    /* dark lines and icons on light marks on the map */
   --highlight: #ffd166;    /* marks on the map: the selected place, the party, measuring */
   --attention: #ffd166;    /* "needs attention" text on tiles */
   --success:   #5fae7f;
   --danger:    #d0605c;
-  /* Kept as they are on purpose, not part of the seven (other palettes swap them, below) */
+  /* Kept as they are on purpose, not part of the eight (other palettes swap them, below) */
   --pick:       #004054;   /* the party's fan of names: brighter than the map's own buttons */
   --pick-hover: #005a75;
   --pick-edge:  #d3d3d3;
@@ -150,6 +153,16 @@ header {
   border-bottom: 2px solid var(--edge);
   flex: 0 0 auto;
 }
+
+/* What's written straight on the header: the title, the links and the corner */
+.header-content, header .dm-corner {
+  --text: var(--header-text);
+  --text-soft: color-mix(in srgb, var(--text) 88%, transparent);
+  --text-dim:  color-mix(in srgb, var(--text) 68%, transparent);
+  color: var(--text);
+}
+/* ...but not what's on a tile or field of its own there */
+header .dm-corner .map-btn-label, header .dm-corner-link:hover, header .palette-btn:hover, header .palette-btn[aria-expanded="true"] { color: var(--page-text); }
 
 /* Three columns: the links on each side share the leftover space equally,
    so the title always sits in the exact middle of the page */
