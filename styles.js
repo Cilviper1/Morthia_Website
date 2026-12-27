@@ -17,7 +17,7 @@ window.SITE_STYLES = {
     "field": "#233d47"
   },
   "earth": {
-    "name": "Earthy-Green",
+    "name": "Earthy Hills",
     "header": "#2f2418",
     "tile": "#272522",
     "background": "#3c4737",
