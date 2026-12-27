@@ -58,6 +58,15 @@ window.SITE_STYLES = {
     "gold": "#e2b13a",
     "edge": "#53575c",
     "field": "#3a3d41"
+  },
+  "site-1": {
+    "name": "Court Wizard",
+    "tile": "#0f2a26",
+    "background": "#1e3a32",
+    "text": "#ffffff",
+    "gold": "#2f7fb8",
+    "edge": "#8a642f",
+    "field": "#1e3a32"
   }
 };
 // END STYLES
