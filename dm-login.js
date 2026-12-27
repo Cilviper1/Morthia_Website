@@ -310,7 +310,7 @@
   const corner = h('nav', 'dm-corner');
   corner.setAttribute('aria-label', 'DM');
 
-  // The Colours button (palette.js), beside the login
+  // The Styles & Colours button (palette.js), beside the login
   const palette = () => (window.SitePalette ? [SitePalette.button()] : []);
 
   function render() {

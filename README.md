@@ -99,10 +99,12 @@ still work: the small pages in `Morthia/` and `Askeris/` forward to the pages ab
   opens the place as usual, so the DM can read what's under the fog; a click on fog that
   hides the map, or Shift+click on any fog area, turns that area off or on. While any area
   is off, a button above the cloud button (*Restore all fog*) turns them all back on.
-- **Colours** (palette icon, top right of every page): six palettes, Original (Coastal Sea),
+- **Styles & Colours** (palette icon, top right of every page): six palettes, Original (Coastal Sea),
   Earthy-Green, Rock and Fire, Air and Skies, Night Mode and City Street Grey, each of whose
   six colours can be changed, with the site following live. Visitors can save their own beside
   them. Kept in the visitor's own browser.
+  The logged-in DM can publish changed colours of a ready-made style for everyone (upload icon)
+  and bring back any version from before (clock icon).
 - **Map border** (picture frame, bottom left): a gallery of decorative borders to put round
   the map picture, for anyone (remembered in that browser, per world). Simple
   ones in black ink, stylized ones in colour, a slider for the width
@@ -265,6 +267,7 @@ page-fade.js               Pages fade in once their pictures are ready, and out 
 freshness.js               After a publish, waits for the live file to match
 resizable.js               Makes every pop-up window movable (by its title) and resizable (edges and corners)
 palette.js                  The visitor's colours: palettes and the window to change them
+styles.js, styles-history.json  The ready-made palettes, and the colours they had before
 colour-picker.js           The site's own colour picker: hue ring, shades, HSV / HSL / RGB
 welcome/  credits/  make-your-own/    Static pages
 
@@ -380,7 +383,8 @@ ring, and any page is shown after 5 seconds at the latest.
 **`palette.js`** (in every page's `<head>`): the visitor's colours. The site is built from six
 (`--tile`, `--background`, `--text`, `--gold`, `--edge`, `--field`, at the top of `style.css`);
 this sets them from the palette chosen with the palette button in the header's corner.
-Ready-made palettes: `PALETTES`. The few colours kept outside the six on purpose (party
+The ready-made ones are in `styles.js`, which the DM's publishing rewrites; the colours each had
+before are kept in `styles-history.json`. The few colours kept outside the six on purpose (party
 names, map marks, "Delete this encounter") are listed in `style.css` too.
 
 **`resizable.js`**: works by itself on the windows listed in its `WINDOWS` (dialogs, map
@@ -525,6 +529,7 @@ except `dm-login` needs the DM's `session` (`checkAuth`). Shared code is in
 | `party` | `{ world, party, portraits }` | `party.json` and uploaded portraits; unused portraits are removed. |
 | `factions` | `{ world, factions, privateIncluded }` | Public → `factions.json`, secret → `hidden-factions.json`. |
 | `fog` | `{ world, fogs }` | `fog.json`. |
+| `styles` | `{ key, colours }` | `styles.js`, and the colours from before in `styles-history.json`. |
 | `encounters` | `{ world, encounters, pictures, notes, privateIncluded }` | `encounters.json`, uploaded pictures (unused ones removed) and `encounter-notes.json`. |
 | `upload-history` | `{ world, history, docxBase64? }` | `history.json` and the Word file. |
 | `manage-regions` | `{ action, … }` | `create`, `rename`, `map` (with `rescale`), `scale`, `delete`; `picture` sends a map in pieces before `create` or `map`. |

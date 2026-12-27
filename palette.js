@@ -1,5 +1,5 @@
 // The site's colours, as each visitor likes them. A palette button in the header's corner
-// (put there by dm-login.js) opens a window with ready-made palettes (PALETTES) and, under
+// (put there by dm-login.js) opens a window with ready-made palettes (styles.js) and, under
 // them, the chosen one's six colours to change. The whole site follows as they're changed.
 //
 // Loaded in the <head> of every page, so a page is in the visitor's colours before anything is
@@ -10,19 +10,16 @@
 // button keeps the colours as a palette of the visitor's own, beside the ready-made ones;
 // changing its colours later changes it.
 //
+// The logged-in DM can also publish the changes made to a ready-made palette, for everyone
+// (netlify/functions/styles.mjs), and bring back the colours it had before (styles-history.json).
+//
 //   SitePalette.button()   the header's button (made once)
 // The window needs makeEl, icon and hoverLabel (regions.js) and colour-picker.js, which is
 // fetched when it's first opened on a page that doesn't have it already.
 
 window.SitePalette = (() => {
-  const PALETTES = {
-    sea:   { name: 'Original (Coastal Sea)', tile: '#162d35', background: '#4c7176', text: '#ffffff', gold: '#b67c00', edge: '#3a5d65', field: '#233d47' },   // as in style.css
-    earth: { name: 'Earthy-Green', tile: '#2f2418', background: '#56704a', text: '#fbf6ea', gold: '#5fa3c7', edge: '#66533a', field: '#433523' },
-    fire:  { name: 'Rock and Fire', tile: '#2b1a15', background: '#7a4c3d', text: '#fff5ee', gold: '#e2502c', edge: '#5a3e31', field: '#40261e' },
-    sky:   { name: 'Air and Skies', tile: '#e8edf1', background: '#a9cbe2', text: '#1c2f3e', gold: '#2f7fb8', edge: '#94adbe', field: '#d6e0e8' },
-    night: { name: 'Night Mode', tile: '#10141a', background: '#1f2732', text: '#d9e0e8', gold: '#7c90d6', edge: '#394555', field: '#1b222c' },
-    street: { name: 'City Street Grey', tile: '#2a2c2f', background: '#686c70', text: '#ffffff', gold: '#e2b13a', edge: '#53575c', field: '#3a3d41' },
-  };
+  const PALETTES = structuredClone(window.SITE_STYLES)   // the ready-made ones (styles.js)
+    || { sea: { name: 'Original (Coastal Sea)', tile: '#162d35', background: '#4c7176', text: '#ffffff', gold: '#b67c00', edge: '#3a5d65', field: '#233d47' } };
   const COLOURS = [   // the six, as the window names them
     ['tile', 'Header & Tiles'],
     ['background', 'Background'],
@@ -33,13 +30,30 @@ window.SitePalette = (() => {
   ];
   const KEY = 'site-palette';
   const root = document.documentElement;
+  const isHex = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+  const PUBLISHED = 'site-styles-published';   // what this DM published, until the live site has it
+  const PUBLISH_URL = '/.netlify/functions/styles';
   const base = new URL('.', document.currentScript.src);
+
+  // A style just published takes a minute or two to reach the live site: until then (or for ten
+  // minutes at most) the DM's own browser shows it as published
+  const same = (a, b) => COLOURS.every(([c]) => a[c] === b[c]);
+  let waiting = {};
+  function catchUp() {
+    waiting = {};
+    try {
+      for (const [key, p] of Object.entries(JSON.parse(localStorage.getItem(PUBLISHED)) || {})) {
+        if (Object.hasOwn(PALETTES, key) && Date.now() - p.at < 600_000 && COLOURS.every(([c]) => isHex(p.colours?.[c])) && !same(p.colours, PALETTES[key])) waiting[key] = p;
+      }
+      for (const [key, p] of Object.entries(waiting)) for (const [c] of COLOURS) PALETTES[key][c] = p.colours[c];
+      if (Object.keys(waiting).length) localStorage.setItem(PUBLISHED, JSON.stringify(waiting)); else localStorage.removeItem(PUBLISHED);
+    } catch { /* it shows once it's live */ }
+  }
 
   // ---------- What the visitor chose ----------
 
   const MOST = 12, NAME = 24;   // palettes of their own, and letters in a name
   let use = 'sea', mine = {}, saved = {};
-  const isHex = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
   function recall() {
     use = 'sea';
     mine = {};
@@ -77,13 +91,11 @@ window.SitePalette = (() => {
 
   function apply() {
     const now = coloursOf(use);
-    for (const [c] of COLOURS) {
-      if (now[c] === PALETTES.sea[c]) root.style.removeProperty(`--${c}`);   // style.css has it
-      else root.style.setProperty(`--${c}`, now[c]);
-    }
+    for (const [c] of COLOURS) root.style.setProperty(`--${c}`, now[c]);
     root.toggleAttribute('data-palette', use !== 'sea');   // (style.css: the few colours outside the six)
     root.toggleAttribute('data-light-tiles', light(now.tile) > 0.3);
   }
+  catchUp();
   recall();
   apply();
 
@@ -91,6 +103,7 @@ window.SitePalette = (() => {
 
   let control = null, button = null, panel = null;
   const cards = new Map(), swatches = new Map();
+  let publish, past, pastList, said;   // the DM's
   let grid, reset, keep, naming, nameBox, warning;
 
   function needPicker() {
@@ -132,6 +145,7 @@ window.SitePalette = (() => {
     });
     swatches.forEach((b, c) => { b.style.background = now[c]; });
     reset.hidden = !mine[use];
+    showDm();
     keep.disabled = Object.keys(saved).length >= MOST;
     warning.hidden = Math.min(...['tile', 'background', 'field'].map((c) => contrast(now.text, now[c]))) >= 3;
   }
@@ -144,7 +158,7 @@ window.SitePalette = (() => {
     show();
   }
 
-  function pick(key) { use = key; apply(); show(); remember(); }
+  function pick(key) { if (key !== use) { say(''); showPast(false); } use = key; apply(); show(); remember(); }
 
   function addCard(key) {
     const box = makeEl('div', 'palette-card'), card = makeEl('button', 'palette-choice');
@@ -188,12 +202,112 @@ window.SitePalette = (() => {
     cards.get(key).box.scrollIntoView({ block: 'nearest' });
   }
 
+  // ---------- The DM: publishing a ready-made style, and its earlier colours ----------
+
+  const isDm = () => !!window.DMAuth && DMAuth.loggedIn();
+  let busy = false;
+
+  function say(text, bad) {
+    said.textContent = text;
+    said.hidden = !text;
+    said.classList.toggle('is-error', !!bad);
+  }
+  function showDm() {
+    const dm = isDm() && !saved[use];
+    publish.box.hidden = past.box.hidden = !dm;
+    publish.button.disabled = busy || !mine[use];
+    past.button.disabled = busy;
+    if (!dm) { showPast(false); return; }
+    for (const row of pastList.querySelectorAll('.palette-version')) row.classList.toggle('selected', same(row.colours, coloursOf(use)));
+  }
+
+  async function publishIt() {
+    const key = use, colours = coloursOf(key), name = PALETTES[key].name;
+    if (busy || !mine[key]) return;
+    if (!confirm(`Publish these colours as "${name}" for everyone?${warning.hidden ? '' : ' Some text may be hard to read in them.'}\n\nThe ones it has now are kept, so you can bring them back.`)) return;
+    busy = true;
+    showDm();
+    say('Publishing…');
+    try {
+      const done = await DMAuth.post(PUBLISH_URL, { key, colours: Object.fromEntries(COLOURS.map(([c]) => [c, colours[c]])) });
+      for (const [c] of COLOURS) PALETTES[key][c] = done.colours[c];
+      if (mine[key] && same(coloursOf(key), PALETTES[key])) delete mine[key];
+      waiting[key] = { at: Date.now(), colours: done.colours, versions: done.versions };
+      try { localStorage.setItem(PUBLISHED, JSON.stringify(waiting)); } catch { /* it shows once it's live */ }
+      remember();
+      if (use === key) {
+        say(`Published. Everyone gets the new ${name} in a minute or two.`);
+        if (!pastList.hidden) showPast(true);
+      }
+    } catch (err) {
+      if (use === key) say(err?.message || '', true);   // (nothing is said if the login was closed)
+    }
+    busy = false;
+    apply();
+    show();
+  }
+
+  // The colours it had before, newest first. Choosing one only tries it on; publishing brings it back.
+  async function showPast(on) {
+    past.button.setAttribute('aria-expanded', String(on));
+    pastList.hidden = !on;
+    if (!on) return;
+    const key = use;
+    pastList.replaceChildren(makeEl('div', 'palette-past-note', 'Loading…'));
+    let list = waiting[key]?.versions;
+    if (!list) {
+      try {
+        const res = await fetch(new URL('styles-history.json', base), { cache: 'no-cache' });
+        if (!res.ok && res.status !== 404) throw new Error();
+        list = res.ok ? (await res.json())[key] || [] : [];
+      } catch {
+        if (key === use) pastList.replaceChildren(makeEl('div', 'palette-past-note', "The earlier versions couldn't be loaded."));
+        return;
+      }
+    }
+    if (key !== use || pastList.hidden) return;
+    const row = (title, colours) => {
+      const b = makeEl('button', 'palette-version');
+      b.type = 'button';
+      b.colours = colours;
+      const dots = makeEl('span', 'palette-dots');
+      for (const [c] of COLOURS) { const i = makeEl('i'); i.style.background = colours[c]; dots.append(i); }
+      b.append(dots, makeEl('span', null, title));
+      b.addEventListener('click', () => {
+        delete mine[key];
+        const own = Object.fromEntries(COLOURS.filter(([c]) => colours[c] !== PALETTES[key][c]).map(([c]) => [c, colours[c]]));
+        if (Object.keys(own).length) mine[key] = own;
+        say(mine[key] ? 'Only you see this. Publish to bring it back for everyone.' : '');
+        pick(key);
+      });
+      return b;
+    };
+    const day = (t) => new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const good = list.filter((v) => v && v.colours && COLOURS.every(([c]) => isHex(v.colours[c])));
+    pastList.replaceChildren(row('Now', { ...PALETTES[key] }),
+      ...good.map((v, i) => row(`${i ? 'Until' : 'First version, until'} ${day(v.until)}`, v.colours)).reverse(),
+      ...(good.length ? [] : [makeEl('div', 'palette-past-note', 'No earlier versions yet.')]));
+    showDm();
+  }
+
+  // An icon button whose name slides out beside it
+  function tool(name, label, onClick) {
+    const b = makeEl('button', 'palette-keep'), box = makeEl('span', 'palette-control');
+    b.type = 'button';
+    b.append(icon(name));
+    b.setAttribute('aria-label', label);
+    b.addEventListener('click', onClick);
+    box.append(b);
+    hoverLabel(b, label, 'left', box);
+    return { box, button: b };
+  }
+
   function make() {
     panel = makeEl('div', 'palette-panel');
     panel.id = 'palettePanel';
     panel.hidden = true;
     panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-label', 'Colours');
+    panel.setAttribute('aria-label', 'Styles & Colours');
     const close = makeEl('button', 'faction-close', '✕');
     close.type = 'button';
     close.setAttribute('aria-label', 'Close');
@@ -207,17 +321,19 @@ window.SitePalette = (() => {
     reset.title = "This palette's own colours";
     reset.setAttribute('aria-label', reset.title);
     reset.addEventListener('click', () => { ColourPicker.close(); delete mine[use]; apply(); show(); remember(); });
-    keep = makeEl('button', 'palette-keep');
-    keep.type = 'button';
-    keep.append(icon('save'));
-    keep.setAttribute('aria-label', 'Save as my own');
+    const keeper = tool('save', 'Save as my own', () => nameIt(naming.hidden));
+    keep = keeper.button;
     keep.setAttribute('aria-expanded', 'false');
-    keep.addEventListener('click', () => nameIt(naming.hidden));
-    const keepBox = makeEl('span', 'palette-control');
-    keepBox.append(keep);
-    hoverLabel(keep, 'Save as my own', 'left', keepBox);
+    past = tool('clock', 'Earlier versions', () => showPast(pastList.hidden));
+    past.button.setAttribute('aria-expanded', 'false');
+    publish = tool('upload', 'Publish for everyone', publishIt);
+    pastList = makeEl('div', 'palette-past');
+    pastList.hidden = true;
+    said = makeEl('p', 'palette-said');
+    said.hidden = true;
+    said.setAttribute('role', 'status');
     const tools = makeEl('span', 'palette-tools');
-    tools.append(reset, keepBox);
+    tools.append(reset, keeper.box, past.box, publish.box);
     own.append(makeEl('span', null, 'Make it yours'), tools);
 
     naming = makeEl('form', 'palette-naming');
@@ -244,18 +360,18 @@ window.SitePalette = (() => {
     });
     warning = makeEl('p', 'palette-warning', 'Some text may be hard to read in these colours.');
     warning.hidden = true;
-    panel.append(close, makeEl('div', 'faction-panel-title', 'Colours'), grid, own, naming, ...rows, warning);
+    panel.append(close, makeEl('div', 'faction-panel-title', 'Styles & Colours'), grid, own, naming, said, pastList, ...rows, warning);
     document.body.append(panel);
   }
 
-  // It stays open while the visitor looks round the page; ✕, Escape or the button closes it
+  // ✕, Escape, the button or a click anywhere else closes it (the colour picker and any dialog are part of it)
   async function open(on) {
     if (on && !panel) {
       try { await needPicker(); } catch { return; }
       if (!panel) make();
     }
     if (!panel || on === !panel.hidden) return;
-    if (!on) { ColourPicker.close(); nameIt(false); }
+    if (!on) { ColourPicker.close(); nameIt(false); showPast(false); say(''); }
     panel.hidden = !on;
     button.setAttribute('aria-expanded', String(on));
     if (on) show();
@@ -267,19 +383,23 @@ window.SitePalette = (() => {
     button = makeEl('button', 'palette-btn');
     button.type = 'button';
     button.append(icon('palette'));
-    button.setAttribute('aria-label', 'Colours');
+    button.setAttribute('aria-label', 'Styles & Colours');
     button.setAttribute('aria-expanded', 'false');
     button.setAttribute('aria-controls', 'palettePanel');
     button.addEventListener('click', () => open(!panel || panel.hidden));
     control.append(button);
-    hoverLabel(button, 'Colours', 'left', control);
+    hoverLabel(button, 'Styles & Colours', 'left', control);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') open(false); });
+    document.addEventListener('pointerdown', (e) => {
+      if (panel && !panel.hidden && !e.target.closest?.('.palette-panel, .palette-btn, .colour-picker, dialog')) open(false);
+    }, true);
+    window.DMAuth?.onChange(() => show());
     return control;
   }
 
   // Changed in another tab, or on another page before coming Back to this one
   const again = () => { recall(); apply(); show(); };
-  window.addEventListener('storage', (e) => { if (e.key === null || e.key === KEY) again(); });
+  window.addEventListener('storage', (e) => { if (e.key === PUBLISHED) catchUp(); if (e.key === null || e.key === KEY || e.key === PUBLISHED) again(); });
   window.addEventListener('pageshow', (e) => { if (e.persisted) again(); });
 
   return { button: theButton };
