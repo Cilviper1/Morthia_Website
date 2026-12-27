@@ -11,7 +11,8 @@
 // changing its colours later changes it.
 //
 // The logged-in DM can also publish the changes made to a ready-made palette, for everyone
-// (netlify/functions/styles.mjs), add a new one for everyone (Save As), and bring back the colours it had before (styles-history.json).
+// (netlify/functions/styles.mjs), add a new one for everyone (Save As), put them in
+// another order (dragging a card by its handle), and bring back the colours it had before (styles-history.json).
 //
 //   SitePalette.button()   the header's button (made once)
 // The window needs makeEl, icon and hoverLabel (regions.js) and colour-picker.js, which is
@@ -55,13 +56,19 @@ window.SitePalette = (() => {
   const LIVE = structuredClone(PALETTES);
   const ADDED = /^site-\d+$/;   // the styles a DM has added ("Save As")
   const MOST = 12, NAME = 24;    // palettes of their own, and letters in a name
-  let waiting = {};              // { "<style>": { at, name, colours, versions } or { at, removed: true } }
+  let waiting = {};              // { "<style>": { at, name, colours, versions } or { at, removed: true }, _order: { at, order } }
+  function sortStyles(order) {   // put PALETTES in this order; any not in it stay at the end
+    const all = { ...PALETTES };
+    for (const key of Object.keys(all)) delete PALETTES[key];
+    for (const key of new Set([...order, ...Object.keys(all)])) if (Object.hasOwn(all, key)) PALETTES[key] = all[key];
+  }
   function catchUp() {
     waiting = {};
     for (const key of Object.keys(PALETTES)) delete PALETTES[key];
     Object.assign(PALETTES, structuredClone(LIVE));
     try {
-      for (const [key, p] of Object.entries(JSON.parse(localStorage.getItem(PUBLISHED)) || {})) {
+      const kept = JSON.parse(localStorage.getItem(PUBLISHED)) || {};
+      for (const [key, p] of Object.entries(kept)) {
         const live = Object.hasOwn(LIVE, key) ? LIVE[key] : null;
         if (!p || !(Date.now() - p.at < 600_000) || !(live || ADDED.test(key))) continue;
         if (p.removed) {
@@ -73,6 +80,11 @@ window.SitePalette = (() => {
           PALETTES[key] = { name: live ? live.name : p.name.slice(0, NAME), ...colours };
         }
         waiting[key] = p;
+      }
+      const o = kept._order;
+      if (o && Date.now() - o.at < 600_000 && Array.isArray(o.order) && o.order.join() !== Object.keys(LIVE).join()) {
+        sortStyles(o.order);
+        waiting._order = o;
       }
       holdOn();
     } catch { /* it shows once it's live */ }
@@ -86,12 +98,15 @@ window.SitePalette = (() => {
   // ---------- What the visitor chose ----------
 
   let use = 'sea', mine = {}, saved = {};
+  let draft = null;   // the DM's new order for the ready-made ones, until it's published: [key, ...]
   function recall() {
     use = 'sea';
     mine = {};
     saved = {};
+    draft = null;
     try {
       const kept = JSON.parse(localStorage.getItem(KEY)) || {};
+      if (Array.isArray(kept.order)) draft = kept.order.filter((k) => Object.hasOwn(PALETTES, k));
       for (const [key, p] of Object.entries(kept.saved || {}).slice(0, MOST)) {
         if (!/^my-\d+$/.test(key) || !p || typeof p.name !== 'string' || !clean(p)) continue;
         saved[key] = { name: p.name.slice(0, NAME), ...clean(p) };
@@ -107,8 +122,8 @@ window.SitePalette = (() => {
   }
   function remember() {
     try {
-      if (use === 'sea' && !Object.keys(mine).length && !Object.keys(saved).length) localStorage.removeItem(KEY);
-      else localStorage.setItem(KEY, JSON.stringify({ use, mine, saved }));
+      if (use === 'sea' && !Object.keys(mine).length && !Object.keys(saved).length && !draft) localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, JSON.stringify({ use, mine, saved, ...(draft ? { order: draft } : {}) }));
     } catch { /* this page only */ }
   }
   const coloursOf = (key) => saved[key] || { ...PALETTES[key], ...mine[key] };
@@ -134,7 +149,7 @@ window.SitePalette = (() => {
 
   let control = null, button = null, panel = null;
   const cards = new Map(), swatches = new Map();
-  let publish, past, saveAs, pastList, said;   // the DM's
+  let publish, past, saveAs, pastList, said, orderBar, orderIt;   // the DM's
   let grid, reset, keep, naming, nameBox, match, warning;
 
   function needPicker() {
@@ -169,6 +184,7 @@ window.SitePalette = (() => {
     for (const [key, c] of cards) if (!all[key]) { c.box.remove(); cards.delete(key); }
     for (const key of Object.keys(all)) if (!cards.has(key)) addCard(key);
     cards.forEach(({ label }, key) => { label.textContent = all[key].name; });
+    sortCards();
     cards.forEach(({ card, mini }, key) => {
       drawMini(mini, seen(coloursOf(key)));
       card.classList.toggle('selected', key === use);
@@ -230,8 +246,119 @@ window.SitePalette = (() => {
       });
       box.append(x);
     }
-    cards.set(key, { box, card, mini, label, x });
+    const grip = gripFor(key, box);
+    box.append(grip);
+    cards.set(key, { box, card, mini, label, x, grip });
     grid.append(box);
+  }
+
+  // ---------- The order of the cards: the DM drags one by its handle ----------
+  // The ready-made ones come first, then the DM's own. Moving a ready-made one is only seen here
+  // until it's published; the DM's own ones are only ever seen here, so they just stay put.
+
+  const siteOrder = () => [...new Set([...(isDm() && draft ? draft : []), ...Object.keys(PALETTES)])].filter((k) => Object.hasOwn(PALETTES, k));
+  let dragging = null;
+  function sortCards() {
+    if (dragging) return;
+    const want = [...siteOrder(), ...Object.keys(saved)].map((key) => cards.get(key).box);
+    if (want.some((box, i) => grid.children[i] !== box)) grid.append(...want);
+  }
+  // The cards one can change places with: the ready-made ones, or the DM's own
+  const groupOf = (key) => [...cards].filter(([k]) => !!saved[k] === !!saved[key]).map(([k, c]) => [k, c.box])
+    .sort(([, a], [, b]) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+  function keepOrder(key) {   // as the cards are now
+    const order = groupOf(key).map(([k]) => k);
+    if (saved[key]) saved = Object.fromEntries(order.map((k) => [k, saved[k]]));
+    else {
+      draft = order.join() === Object.keys(PALETTES).join() ? null : order;
+      say('');
+    }
+    remember();
+    show();
+  }
+  // Move a card to where another one is; those between slide along
+  function place(box, to, group) {
+    const from = group.map(([, b]) => [b, b.getBoundingClientRect()]);
+    const forward = box.compareDocumentPosition(to) & Node.DOCUMENT_POSITION_FOLLOWING;
+    to[forward ? 'after' : 'before'](box);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (const [b, was] of from) {
+      const now = b.getBoundingClientRect(), dx = was.left - now.left, dy = was.top - now.top;
+      if (b !== box && (dx || dy)) b.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 180, easing: 'ease' });
+    }
+  }
+  function gripFor(key, box) {
+    const g = makeEl('button', 'palette-grip', '⠿');
+    g.type = 'button';
+    g.hidden = !isDm();
+    g.title = 'Drag to move';
+    g.setAttribute('aria-label', `Move ${(saved[key] || PALETTES[key]).name}: drag, or use the arrow keys`);
+    g.addEventListener('keydown', (e) => {
+      const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+      if (!step || dragging) return;
+      e.preventDefault();
+      const group = groupOf(key), to = group[group.findIndex(([k]) => k === key) + step];
+      if (!to) return;
+      place(box, to[1], group);
+      keepOrder(key);
+      g.focus();
+      box.scrollIntoView({ block: 'nearest' });
+    });
+    g.addEventListener('pointerdown', (e) => { if (e.button === 0 && !dragging) drag(e, key, box, g); });
+    return g;
+  }
+  function drag(e, key, box, g) {
+    e.preventDefault();
+    const r = box.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    const before = [...grid.children];
+    let x = e.clientX, y = e.clientY, frame = 0;
+    dragging = key;
+    box.classList.add('dragging');
+    try { g.setPointerCapture(e.pointerId); } catch { /* the window's listeners below still follow it */ }
+
+    // each frame: scroll near the top and bottom of the window, change places with the card under the pointer, follow it
+    function follow() {
+      const p = panel.getBoundingClientRect(), group = groupOf(key);
+      if (y < p.top + 36) panel.scrollTop -= 7; else if (y > p.bottom - 36) panel.scrollTop += 7;
+      const over = group.find(([k, b]) => {
+        if (k === key || b.getAnimations().length) return false;
+        const q = b.getBoundingClientRect();
+        return x >= q.left && x <= q.right && y >= q.top && y <= q.bottom;
+      });
+      box.style.transform = '';
+      if (over) place(box, over[1], group);
+      const at = box.getBoundingClientRect();
+      box.style.transform = `translate(${x - dx - at.left}px, ${y - dy - at.top}px)`;
+      frame = requestAnimationFrame(follow);
+    }
+    const move = (ev) => { if (ev.pointerId === e.pointerId) { x = ev.clientX; y = ev.clientY; } };
+    function end(put) {
+      cancelAnimationFrame(frame);
+      for (const [t, fn] of on) window.removeEventListener(t, fn, true);
+      const was = box.getBoundingClientRect();
+      box.style.transform = '';
+      if (!put) grid.append(...before);
+      const now = box.getBoundingClientRect();
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) box.animate([{ transform: `translate(${was.left - now.left}px, ${was.top - now.top}px)` }, { transform: 'none' }], { duration: 160, easing: 'ease' });
+      box.classList.remove('dragging');
+      dragging = null;
+      if (put) keepOrder(key); else show();
+    }
+    const on = [['pointermove', move],
+      ['pointerup', (ev) => { if (ev.pointerId === e.pointerId) end(true); }],
+      ['pointercancel', (ev) => { if (ev.pointerId === e.pointerId) end(false); }],
+      ['keydown', (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); end(false); } }]];   // puts it back
+    for (const [t, fn] of on) window.addEventListener(t, fn, true);
+    frame = requestAnimationFrame(follow);
+  }
+  function publishOrder() {
+    if (busy || !draft) return;
+    send({ action: 'order', order: siteOrder() }, (done) => {
+      sortStyles(done.order);
+      draft = null;
+      waiting._order = { at: Date.now(), order: done.order };
+      say('Published. Everyone gets the new order in a minute or two.');
+    });
   }
 
   // Save the colours as they are now as a palette of their own. The ready-made one they were
@@ -276,6 +403,9 @@ window.SitePalette = (() => {
     saveAs.button.disabled = busy;
     cards.forEach(({ x }, key) => { if (x && ADDED.test(key)) x.hidden = !isDm(); });
     if (namingFor === 'site' && !isDm()) nameIt(false);
+    cards.forEach(({ grip }) => { grip.hidden = !isDm(); });
+    orderBar.hidden = !isDm() || !draft;
+    orderIt.button.disabled = busy;
     publish.box.hidden = past.box.hidden = !dm;
     publish.button.disabled = busy || !mine[use];
     past.button.disabled = busy;
@@ -408,6 +538,16 @@ window.SitePalette = (() => {
 
     grid = makeEl('div', 'palette-grid');
 
+    orderBar = makeEl('div', 'palette-order');
+    orderBar.hidden = true;
+    const undo = makeEl('button', 'palette-reset', '↺');
+    undo.type = 'button';
+    undo.title = 'Back to the published order';
+    undo.setAttribute('aria-label', undo.title);
+    undo.addEventListener('click', () => { draft = null; remember(); show(); });
+    orderIt = tool('upload', 'Publish this order', publishOrder);
+    orderBar.append(makeEl('span', null, 'New order: only you see it'), undo, orderIt.box);
+
     const own = makeEl('div', 'palette-own');
     reset = makeEl('button', 'palette-reset', '↺');
     reset.type = 'button';
@@ -461,7 +601,7 @@ window.SitePalette = (() => {
     });
     warning = makeEl('p', 'palette-warning', 'Some text may be hard to read in these colours.');
     warning.hidden = true;
-    panel.append(close, makeEl('div', 'faction-panel-title', 'Styles & Colours'), grid, own, naming, said, pastList, ...rows, warning);
+    panel.append(close, makeEl('div', 'faction-panel-title', 'Styles & Colours'), grid, orderBar, own, naming, said, pastList, ...rows, warning);
     document.body.append(panel);
   }
 

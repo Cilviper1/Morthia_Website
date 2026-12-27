@@ -5,6 +5,7 @@
 //   header can also be "match" (or left out): the same colour as the tiles. It's left out of the files then.
 //   (no action)       { key, colours }        change a style's colours
 //   action "create":  { name, colours }       a new style, for everyone ("Save As"); replies with its key, "site-<n>"
+//   action "order":   { order: [key, ...] }   the order they're listed in
 //   action "remove":  { key }                 take one of those away again (the six the site came with stay)
 //
 // The styles are in styles.js. The colours a style had before are never thrown away: they go in
@@ -47,7 +48,17 @@ export default async (req, context) => {
   if (b < 0 || !styles) return json(502, { error: 'Could not read the styles (styles.js) on GitHub' });
 
   const { action } = input;
-  if (action != null && !['create', 'remove'].includes(action)) return json(400, { error: 'Unknown action' });
+  if (action != null && !['create', 'remove', 'order'].includes(action)) return json(400, { error: 'Unknown action' });
+  if (action === 'order') {
+    if (!Array.isArray(input.order) || !input.order.length || input.order.length > 200 || !input.order.every((k) => typeof k === 'string')) return json(400, { error: 'No order was sent' });
+    // any not mentioned (added since that window was opened) stay at the end; any that are gone are passed over
+    const order = [...new Set([...input.order.filter((k) => Object.hasOwn(styles, k)), ...Object.keys(styles)])];
+    if (order.join() === Object.keys(styles).join()) return json(200, { ok: true, unchanged: true, order });
+    const sorted = Object.fromEntries(order.map((k) => [k, styles[k]]));
+    const result = await commitFiles([{ path: FILE, content: text.slice(0, a + BEGIN.length) + JSON.stringify(sorted, null, 2) + text.slice(b) }], 'Update the order of the styles');
+    if (result instanceof Response) return result;
+    return json(200, { ok: true, commit: result.url, order });
+  }
   let key = String(input.key ?? '');
   if (action !== 'create' && !Object.hasOwn(styles, key)) return json(400, { error: "There's no such style" });
   if (action === 'remove' && !/^site-\d+$/.test(key)) return json(400, { error: "The site's own styles can't be removed" });

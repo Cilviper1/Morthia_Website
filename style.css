@@ -627,6 +627,15 @@ a.dm-corner-link { color: var(--text-soft); opacity: 1; }
 .palette-delete { position: absolute; top: 9px; right: 9px; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; font-family: sans-serif; font-size: 0.75rem; line-height: 1; color: var(--text); background: var(--tile); border: 1px solid var(--edge); border-radius: 50%; cursor: pointer; }   /* on a palette of the visitor's own */
 .palette-delete[hidden] { display: none; }
 .palette-delete:hover, .palette-delete:focus-visible { border-color: var(--gold); }
+.palette-grip { position: absolute; top: 9px; left: 9px; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; font-family: sans-serif; font-size: 0.95rem; line-height: 1; color: var(--text); background: var(--tile); border: 1px solid var(--edge); border-radius: 4px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }   /* the DM's: drags a card to another place */
+.palette-grip[hidden] { display: none; }
+.palette-grip:hover, .palette-grip:focus-visible { border-color: var(--gold); outline: none; }
+.palette-card.dragging { z-index: 3; pointer-events: none; }
+.palette-card.dragging .palette-choice { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55); }
+body:has(.palette-card.dragging) { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+.palette-order { display: flex; align-items: center; gap: 4px; margin-top: 8px; padding: 3px 4px 3px 10px; font-size: 0.82rem; color: var(--text-soft); background: var(--field); border-radius: var(--radius); }
+.palette-order > :first-child { flex: 1; }
+.palette-order[hidden] { display: none; }
 .palette-tools { display: flex; align-items: center; gap: 4px; }
 .palette-keep { display: flex; padding: 3px 5px; color: var(--text-dim); background: none; border: none; border-radius: var(--radius); cursor: pointer; }
 .palette-keep .icon { width: 17px; height: 17px; vertical-align: 0; }
