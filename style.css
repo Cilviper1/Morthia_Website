@@ -647,9 +647,9 @@ body:has(.palette-card.dragging) { cursor: grabbing; user-select: none; -webkit-
 .palette-keep .icon { width: 17px; height: 17px; vertical-align: 0; }
 .palette-keep:hover, .palette-keep[aria-expanded="true"] { color: var(--text); background: var(--field); }
 .palette-keep:disabled { opacity: 0.4; cursor: default; }
-.palette-panel .map-btn-label { top: auto; margin: 0; bottom: calc(100% + 5px); right: 0; clip-path: inset(100% 0 0 0); }   /* over its button (palette.js, tool) */
-.palette-panel .map-btn-label.below { top: calc(100% + 5px); bottom: auto; clip-path: inset(0 0 100% 0); }
-.palette-panel .map-btn-label.show { clip-path: inset(0 0 0 0); }
+.palette-panel .map-btn-label.to-left { top: auto; margin: 0; bottom: calc(100% + 5px); right: 0; clip-path: inset(100% 0 0 0); }   /* over its button, their right edges in line (palette.js, tool) */
+.palette-panel .map-btn-label.to-left.below { top: calc(100% + 5px); bottom: auto; clip-path: inset(0 0 100% 0); }
+.palette-panel .map-btn-label.to-left.show { clip-path: inset(0 0 0 0); }
 .palette-control[hidden], .palette-past[hidden], .palette-said[hidden] { display: none; }
 /* the DM's: the style's earlier colours, and how publishing went */
 .palette-past { display: flex; flex-direction: column; gap: 2px; max-height: 170px; margin: 4px 0 8px; padding: 4px; overflow: hidden auto; background: var(--field); border-radius: var(--radius); }
