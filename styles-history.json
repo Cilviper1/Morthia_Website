@@ -1,1 +1,15 @@
-{}
+{
+  "earth": [
+    {
+      "until": "2026-12-27T08:09:18.869Z",
+      "colours": {
+        "tile": "#2f2418",
+        "background": "#56704a",
+        "text": "#fbf6ea",
+        "gold": "#5fa3c7",
+        "edge": "#66533a",
+        "field": "#433523"
+      }
+    }
+  ]
+}

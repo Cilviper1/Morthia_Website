@@ -18,7 +18,7 @@ window.SITE_STYLES = {
     "name": "Earthy-Green",
     "tile": "#2f2418",
     "background": "#56704a",
-    "text": "#fbf6ea",
+    "text": "#c19836",
     "gold": "#5fa3c7",
     "edge": "#66533a",
     "field": "#433523"
