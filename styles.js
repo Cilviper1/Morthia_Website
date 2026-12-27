@@ -72,7 +72,7 @@ window.SITE_STYLES = {
     "field": "#1e3a32"
   },
   "site-2": {
-    "name": "Mightnight Spell",
+    "name": "Midnight Spell",
     "tile": "#211d28",
     "background": "#50354f",
     "text": "#fbecff",
