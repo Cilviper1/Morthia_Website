@@ -54,7 +54,7 @@ window.SITE_STYLES = {
     "field": "#1b222c"
   },
   "street": {
-    "name": "City Street Grey",
+    "name": "City Streets",
     "tile": "#2a2c2f",
     "background": "#686c70",
     "text": "#ffffff",
