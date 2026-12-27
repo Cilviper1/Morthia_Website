@@ -99,9 +99,10 @@ still work: the small pages in `Morthia/` and `Askeris/` forward to the pages ab
   opens the place as usual, so the DM can read what's under the fog; a click on fog that
   hides the map, or Shift+click on any fog area, turns that area off or on. While any area
   is off, a button above the cloud button (*Restore all fog*) turns them all back on.
-- **Colours** (palette icon, top right of every page): four palettes, Original (Coastal Sea),
-  Earthy-Green, Rock and Fire, and Air and Skies, each of whose six colours can be changed,
-  with the site following live. Kept in the visitor's own browser.
+- **Colours** (palette icon, top right of every page): six palettes, Original (Coastal Sea),
+  Earthy-Green, Rock and Fire, Air and Skies, Night Mode and City Street Grey, each of whose
+  six colours can be changed, with the site following live. Visitors can save their own beside
+  them. Kept in the visitor's own browser.
 - **Map border** (picture frame, bottom left): a gallery of decorative borders to put round
   the map picture, for anyone (remembered in that browser, per world). Simple
   ones in black ink, stylized ones in colour, a slider for the width
