@@ -107,7 +107,7 @@ var FactionTool = (() => {
       const pts = drawing.points;
       if (pts.length > 1) preview.push(L.polyline(pts.length > 2 ? [...pts, pts[0]] : pts, { color: f.color, weight: 3, dashArray: '4 4', interactive: false }).addTo(map));
       pts.forEach((p, i) => preview.push(L.circleMarker(p, {
-        radius: i === 0 ? 6 : 4, color: '#1d2b30', weight: 2, fillColor: f.color, fillOpacity: 1, interactive: false,
+        radius: i === 0 ? 6 : 4, color: '#162d35', weight: 2, fillColor: f.color, fillOpacity: 1, interactive: false,
       }).addTo(map)));
     }
   }

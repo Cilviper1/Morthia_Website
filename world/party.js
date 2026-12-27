@@ -21,7 +21,7 @@ const PartyLayer = (() => {
   let hidden = false;
   let groups = [];        // the groups, as read (mergedInto: rejoined another, trail only)
   let characters = {};    // id -> character
-  const START_FILL = '#0f2027';   // inside of the ring where a trail begins
+  const START_FILL = '#162d35';   // inside of the ring where a trail begins
   let openPicture = null; // shows a portrait full size (renderMap.js)
 
   function read(saved) {

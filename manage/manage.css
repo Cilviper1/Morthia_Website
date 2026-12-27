@@ -34,19 +34,19 @@
   padding: 10px 14px;
   border-left: 3px solid var(--gold);
   border-radius: var(--radius);
-  background: rgba(182, 124, 0, 0.14);
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
   color: var(--text);
   line-height: 1.5;
 }
-.manage-status.is-error { border-left-color: var(--danger); background: rgba(208, 96, 92, 0.18); }
-.manage-status.is-done { border-left-color: var(--sea-light); background: rgba(80, 160, 170, 0.16); }
+.manage-status.is-error { border-left-color: var(--danger); background: color-mix(in srgb, var(--danger) 18%, transparent); }
+.manage-status.is-done { border-left-color: var(--success); background: var(--field); }
 .manage-status[hidden] { display: none; }
 .manage-status a { color: var(--text); text-decoration-color: var(--gold); text-underline-offset: 3px; }
 
 .region-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 
 .region-card {
-  background: var(--navy-700);
+  background: var(--tile);
   border-radius: var(--radius);
   padding: 14px 16px;
   display: grid;
@@ -60,7 +60,7 @@
   height: 80px;
   object-fit: cover;
   border-radius: var(--radius);
-  background: var(--navy-500);
+  background: var(--edge);
 }
 
 .region-info { flex: 1 1 160px; min-width: 0; }
@@ -82,7 +82,7 @@
   display: grid;
   gap: 12px;
   padding-top: 12px;
-  border-top: 1px solid var(--navy-500);
+  border-top: 1px solid var(--gold);
 }
 .region-form[hidden] { display: none; }
 

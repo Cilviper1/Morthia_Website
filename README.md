@@ -99,6 +99,9 @@ still work: the small pages in `Morthia/` and `Askeris/` forward to the pages ab
   opens the place as usual, so the DM can read what's under the fog; a click on fog that
   hides the map, or Shift+click on any fog area, turns that area off or on. While any area
   is off, a button above the cloud button (*Restore all fog*) turns them all back on.
+- **Colours** (palette icon, top right of every page): four palettes, Original (Coastal Sea),
+  Earthy-Green, Rock and Fire, and Air and Skies, each of whose six colours can be changed,
+  with the site following live. Kept in the visitor's own browser.
 - **Map border** (picture frame, bottom left): a gallery of decorative borders to put round
   the map picture, for anyone (remembered in that browser, per world). Simple
   ones in black ink, stylized ones in colour, a slider for the width
@@ -260,6 +263,7 @@ dm-login.js                DM login corner + DMAuth (every DM action goes throug
 page-fade.js               Pages fade in once their pictures are ready, and out when a link is followed
 freshness.js               After a publish, waits for the live file to match
 resizable.js               Makes every pop-up window movable (by its title) and resizable (edges and corners)
+palette.js                  The visitor's colours: palettes and the window to change them
 colour-picker.js           The site's own colour picker: hue ring, shades, HSV / HSL / RGB
 welcome/  credits/  make-your-own/    Static pages
 
@@ -371,6 +375,12 @@ of them. Globals are listed with the file that defines them.
 it in; fades it out when a link to another page is followed. `PageFade.wait(promise)`: also
 wait for this; `PageFade.go(url, { replace })`: fade out, then go. Slow pages show a small
 ring, and any page is shown after 5 seconds at the latest.
+
+**`palette.js`** (in every page's `<head>`): the visitor's colours. The site is built from six
+(`--tile`, `--background`, `--text`, `--gold`, `--edge`, `--field`, at the top of `style.css`);
+this sets them from the palette chosen with the palette button in the header's corner.
+Ready-made palettes: `PALETTES`. The few colours kept outside the six on purpose (party
+names, map marks, "Delete this encounter") are listed in `style.css` too.
 
 **`resizable.js`**: works by itself on the windows listed in its `WINDOWS` (dialogs, map
 panels, location maps, colour picker, editor help). Code that sizes one of them skips it

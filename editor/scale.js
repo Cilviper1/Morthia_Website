@@ -54,7 +54,7 @@ const ScaleTool = (() => {
   map.on('click', (e) => {
     if (!active) return;
     points.push(e.latlng);
-    marks.push(L.circleMarker(e.latlng, { radius: 5, color: '#1d2b30', weight: 2, fillColor: '#ffd166', fillOpacity: 1, interactive: false }).addTo(map));
+    marks.push(L.circleMarker(e.latlng, { radius: 5, color: '#162d35', weight: 2, fillColor: '#ffd166', fillOpacity: 1, interactive: false }).addTo(map));
     if (points.length === 2) {
       marks.push(L.polyline(points, { color: '#ffd166', weight: 3, dashArray: '8 6', interactive: false }).addTo(map));
       const units = Math.hypot(points[1].lat - points[0].lat, points[1].lng - points[0].lng);

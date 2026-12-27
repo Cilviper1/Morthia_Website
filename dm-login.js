@@ -310,6 +310,9 @@
   const corner = h('nav', 'dm-corner');
   corner.setAttribute('aria-label', 'DM');
 
+  // The Colours button (palette.js), beside the login
+  const palette = () => (window.SitePalette ? [SitePalette.button()] : []);
+
   function render() {
     corner.replaceChildren();
     corner.classList.toggle('dm-corner-guest', !DMAuth.loggedIn());
@@ -321,7 +324,9 @@
       const own = h('a', 'dm-corner-link dm-corner-own', 'Make my own site!');
       own.href = new URL('make-your-own/index.html', root).href;
       if (location.pathname.includes('/make-your-own/')) own.setAttribute('aria-current', 'page');
-      corner.append(own, b);
+      const right = h('span', 'dm-corner-right');
+      right.append(b, ...palette());
+      corner.append(own, right);
       return;
     }
     const here = location.pathname;
@@ -338,7 +343,7 @@
     const out = h('button', 'dm-corner-link dm-corner-out', 'Log out');
     out.type = 'button';
     out.addEventListener('click', logOut);
-    corner.append(out);
+    corner.append(out, ...palette());
   }
   listeners.add(render);
 

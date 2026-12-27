@@ -1,5 +1,5 @@
 /* History page layout, styled like Explore:
-   navy panels for the era bar and event list, lighter sea blue for the text.
+   dark tiles for the era bar and event list, the page's background for the text.
    Colours, fonts, fields and lists come from ../style.css. */
 
 .history {
@@ -9,15 +9,15 @@
 }
 
 /* ---------- Era bar (top) ----------
-   Navy tabs on a lighter strip, between the navy panels and the sea-blue text. */
+   Dark tabs on a lighter strip, between the dark tiles and the text. */
 .era-bar {
   grid-column: 1 / -1;
   display: flex;
   gap: 10px;
   padding: 12px 18px;
   overflow-x: auto;
-  background: #3a5d65;
-  border-bottom: 1px solid var(--line);
+  background: var(--edge);
+  border-bottom: 1px solid var(--edge);
 }
 
 .era-tab {
@@ -30,15 +30,15 @@
   line-height: 1.25;
   text-align: center;
   color: var(--text);
-  background: var(--navy-700);
-  border: 1px solid var(--line);
+  background: var(--tile);
+  border: 1px solid var(--edge);
   border-bottom: 3px solid transparent;
   border-radius: var(--radius);
   cursor: pointer;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
-.era-tab:hover { background: var(--navy-600); }
-.era-tab.active { background: var(--navy-500); border-bottom-color: var(--gold); }
+.era-tab:hover { background: var(--field); }
+.era-tab.active { background: var(--field); border-bottom-color: var(--gold); }
 .era-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 .era-tab .era-name { display: block; }
@@ -54,14 +54,14 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-right: 1px solid var(--line);
+  border-right: 1px solid var(--edge);
 }
 
 .event-head {
   display: grid;
   gap: 12px;
   padding: 18px 18px 12px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--gold);
 }
 
 .event-head-name {
@@ -97,9 +97,7 @@
 
 /* ---------- Text (right) — lighter, like the map area on Explore ---------- */
 .history-text {
-  --on-sea-dim: #d3e1e3;
-  --on-sea-line: rgba(255, 255, 255, 0.22);
-  background: var(--sea);
+  background: var(--background);
   padding: 36px clamp(24px, 5vw, 72px) 48px;
 }
 
@@ -111,7 +109,7 @@
   font-size: 0.8rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--on-sea-dim);
+  color: var(--text-soft);
 }
 
 .history-title {
@@ -122,7 +120,7 @@
   font-size: 2.6rem;
   line-height: 1.1;
   color: var(--text);
-  border-bottom: 1px solid var(--on-sea-line);
+  border-bottom: 1px solid var(--gold);
 }
 
 .history-body {
@@ -143,7 +141,7 @@
 .history-body ul, .history-body ol { margin: 0 0 1em; padding-left: 1.4em; }
 .history-body li { margin-bottom: 0.3em; }
 
-.history-text .history-empty { color: var(--on-sea-dim); font-style: italic; }
+.history-text .history-empty { color: var(--text-soft); font-style: italic; }
 
 .history-nav {
   display: flex;
@@ -151,27 +149,27 @@
   gap: 12px;
   margin-top: 36px;
   padding-top: 18px;
-  border-top: 1px solid var(--on-sea-line);
+  border-top: 1px solid var(--gold);
 }
 
 .history-nav .btn {
   max-width: 48%;
   text-align: left;
-  background: var(--navy-700);
-  border-color: var(--line);
+  background: var(--tile);
+  border-color: var(--edge);
 }
-.history-nav .btn:hover { background: var(--navy-600); border-color: var(--text-dim); }
+.history-nav .btn:hover { background: var(--field); border-color: var(--text-dim); }
 .history-nav .btn.next { margin-left: auto; text-align: right; }
 
 /* World chooser (when no world is in the link) */
 .history-text .place-list li { border-radius: var(--radius); }
-.history-text .place-list li:hover { background: rgba(255, 255, 255, 0.12); }
+.history-text .place-list li:hover { background: color-mix(in srgb, var(--text) 12%, transparent); }
 
 /* ---------- Narrow screens ---------- */
 @media only screen and (max-width: 860px) {
   .app-page.history-page { height: auto; overflow: visible; }
   .history { grid-template-columns: 1fr; grid-template-rows: auto auto auto; }
-  .event-panel { max-height: 45vh; border-right: none; border-bottom: 1px solid var(--line); }
+  .event-panel { max-height: 45vh; border-right: none; border-bottom: 1px solid var(--edge); }
   .era-tab { min-width: 140px; }
 }
 
@@ -179,7 +177,7 @@
 .upload-bar {
   flex: 0 0 auto;
   padding: 12px 18px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--edge);
 }
 .upload-bar .btn { width: 100%; }
 
@@ -196,8 +194,8 @@
   padding: 10px 18px;
   font-size: 0.95rem;
   color: var(--text);
-  background: var(--navy-800);
-  border-bottom: 1px solid var(--line);
+  background: var(--tile);
+  border-bottom: 1px solid var(--edge);
   border-left: 4px solid var(--gold);
 }
 .preview-banner.published { border-left-color: var(--success); }

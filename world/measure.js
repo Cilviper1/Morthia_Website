@@ -90,7 +90,7 @@ const MeasureTool = (() => {
         line = L.polyline(points, { color: '#ffd166', weight: 3, opacity: 0.95, dashArray: '8 6', interactive: false }).addTo(map);
       }
       dots = points.map((p) => L.circleMarker(p, {
-        radius: 5, color: '#1d2b30', weight: 2, fillColor: '#ffd166', fillOpacity: 1, interactive: false,
+        radius: 5, color: '#162d35', weight: 2, fillColor: '#ffd166', fillOpacity: 1, interactive: false,
       }).addTo(map));
 
       const dist = lengthInUnits() * perUnit;

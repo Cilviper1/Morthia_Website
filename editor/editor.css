@@ -6,8 +6,8 @@
 .editor-toolbar {
   flex: 0 0 auto;
   height: 14px;
-  background: #3a5d65;
-  border-bottom: 1px solid var(--line);
+  background: var(--edge);
+  border-bottom: 1px solid var(--edge);
 }
 
 /* "Editing [Morthia ▾]", on one line in the header's top-left corner */
@@ -23,7 +23,7 @@
   align-items: center;
   gap: 8px;
   padding: 3px 4px 3px 9px;
-  background: var(--sea);
+  background: var(--background);
   border-radius: 6px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
@@ -34,9 +34,10 @@
   line-height: 1;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--navy-700);   /* the same dark blue as the dropdown */
+  color: var(--tile);   /* the same as the dropdown */
   cursor: pointer;
 }
+:root[data-palette] .editor-page .region-switch-label { color: var(--text); }
 .region-switch { position: relative; display: inline-block; }
 .region-switch::after {
   content: "▾";
@@ -58,21 +59,21 @@
   font-size: 1.2rem;
   line-height: 1.2;
   color: var(--text);
-  background: var(--navy-700);
+  background: var(--tile);
   border: none;
   border-radius: var(--radius);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   cursor: pointer;
 }
-.editor-page .region-switch select:hover { background: var(--navy-600); }
+.editor-page .region-switch select:hover { background: var(--field); }
 .editor-page .region-switch select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.editor-page .region-switch select option { background: var(--navy-700); color: var(--text); }
+.editor-page .region-switch select option { background: var(--tile); color: var(--text); }
 
 
 /* The ⋯ menu on the map (editor.js): Map scale, Load and Export places.json, Load private data */
 .toolbar-more { position: relative; }
 .measure-btn.toolbar-more-btn { font-size: 1.2rem; line-height: 1; letter-spacing: 0.04em; }
-.measure-btn.toolbar-more-btn.open { background: var(--navy-600); }
+.measure-btn.toolbar-more-btn.open { background: var(--field); }
 /* the map has no scale yet (scale.js marks its button) */
 .toolbar-more:has(.toolbar-menu-item.needs-attention:not([hidden])) .toolbar-more-btn::after {
   content: '';
@@ -81,7 +82,7 @@
   right: 5px;
   width: 7px;
   height: 7px;
-  background: var(--gold-light);
+  background: var(--gold);
   border-radius: 50%;
 }
 .toolbar-menu {
@@ -93,8 +94,8 @@
   flex-direction: column;
   min-width: 210px;
   padding: 4px;
-  background: var(--navy-800);
-  border: 1px solid var(--line);
+  background: var(--tile);
+  border: 1px solid var(--edge);
   border-radius: 6px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
@@ -114,8 +115,8 @@
   border-radius: 4px;
   cursor: pointer;
 }
-.toolbar-menu-item:hover, .toolbar-menu-item:focus-visible { background: var(--navy-600); outline: none; }
-.toolbar-menu-item.needs-attention { color: var(--gold-light); }
+.toolbar-menu-item:hover, .toolbar-menu-item:focus-visible { background: var(--field); outline: none; }
+.toolbar-menu-item.needs-attention { color: var(--attention); }
 
 /* ---------- Layout ---------- */
 .workspace {
@@ -132,8 +133,8 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--navy-700);
-  border-right: 1px solid var(--line);
+  background: var(--tile);
+  border-right: 1px solid var(--edge);
 }
 
 /* Two lines of tabs, left-aligned: Edit / Add, All Places and Factions, then the
@@ -144,7 +145,7 @@
   flex-wrap: wrap;
   justify-content: flex-start;
   flex-shrink: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--edge);
 }
 
 .tab-break { flex-basis: 100%; height: 0; }
@@ -198,8 +199,8 @@
   font-size: 0.85rem;
   line-height: 1.5;
   color: var(--text-dim);
-  background: var(--navy-800);
-  border: 1px solid var(--line);
+  background: var(--tile);
+  border: 1px solid var(--edge);
   border-radius: 6px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
@@ -213,15 +214,15 @@
 .tab-panel.active { display: flex; }
 
 /* ---------- Buttons ----------
-   Borderless. Told apart from the text boxes (navy-600) by a lighter fill;
-   main actions use the sea blue. Keyboard focus still shows a gold outline. */
+   Borderless. Told apart from the text boxes (--field) by a lighter fill;
+   main actions use the page's background colour. Keyboard focus still shows a gold outline. */
 .editor-page .btn {
   border: none;
-  background: var(--navy-500);
+  background: var(--edge);
 }
-.editor-page .btn:hover { background: var(--line); }
-.editor-page .btn-primary { background: var(--sea); }
-.editor-page .btn-primary:hover { background: var(--sea-light); }
+.editor-page .btn:hover { background: var(--background); }
+.editor-page .btn-primary { background: var(--background); }
+.editor-page .btn-primary:hover { background: var(--edge); }
 
 /* ---------- Edit form ---------- */
 .form-panel {
@@ -236,7 +237,7 @@
   gap: 10px;
   margin: 6px 0 12px;
   padding-bottom: 6px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--gold);
   font-family: var(--font-label);
   font-size: 0.75rem;
   letter-spacing: 0.08em;
@@ -269,7 +270,7 @@
   font-family: var(--font-body);
   font-size: 0.95rem;
   color: var(--text);
-  background: var(--navy-600);
+  background: var(--field);
   border: none; /* borderless text boxes */
   border-radius: var(--radius);
   padding: 8px 10px;
@@ -282,7 +283,7 @@
 .editor-page select:focus,
 .editor-page textarea:focus { outline: none; box-shadow: inset 0 0 0 1px var(--gold); }
 
-.editor-page select option { background: var(--navy-700); }
+.editor-page select option { background: var(--tile); }
 
 .editor-page textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
 
@@ -290,8 +291,8 @@
   margin-bottom: 12px;
   padding: 10px 12px;
   font-size: 0.9rem;
-  background: var(--navy-600);
-  border: 1px solid var(--line);
+  background: var(--field);
+  border: 1px solid var(--edge);
   border-left-width: 3px;
   border-radius: var(--radius);
 }
@@ -303,7 +304,7 @@
   gap: 8px;
   flex-shrink: 0;
   padding: 12px 18px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--gold);
 }
 /* Edit / Add: Save and Clear, then Publish places on its own line */
 .form-actions-wrap { flex-wrap: wrap; }
@@ -315,8 +316,8 @@
   font-size: 0.85rem;
   line-height: 1.5;
   color: var(--text-dim);
-  background: var(--navy-800);
-  border-bottom: 1px solid var(--line);
+  background: var(--tile);
+  border-bottom: 1px solid var(--gold);
 }
 .draw-hint strong { color: var(--text); }
 
@@ -331,7 +332,7 @@
 .search-box {
   flex-shrink: 0;
   padding: 12px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--edge);
 }
 
 .list-count {
@@ -339,7 +340,7 @@
   padding: 8px 14px;
   font-size: 0.85rem;
   color: var(--text-dim);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--gold);
 }
 
 .places-list { flex: 1; overflow-y: auto; padding: 6px 0; }
@@ -349,8 +350,8 @@
   border-left: 3px solid transparent;
   cursor: pointer;
 }
-.place-item:hover { background: var(--navy-600); }
-.place-item.selected { background: var(--navy-500); border-left-color: var(--gold); }
+.place-item:hover { background: var(--field); }
+.place-item.selected { background: var(--edge); border-left-color: var(--gold); }
 
 .place-item-name { font-size: 1rem; color: var(--text); }
 .place-item-meta { font-size: 0.8rem; color: var(--text-dim); margin-top: 2px; }
@@ -362,18 +363,18 @@
   font-size: 0.78rem;
   padding: 4px 10px;
   color: var(--text);
-  background: var(--navy-500);
+  background: var(--edge);
   border: none;
   border-radius: var(--radius);
   cursor: pointer;
   transition: background 150ms;
 }
-.btn-tiny:hover { background: var(--line); }
-.btn-tiny.danger { background: rgba(208, 96, 92, 0.3); }
-.btn-tiny.danger:hover { background: rgba(208, 96, 92, 0.5); }
-/* On the selected row (navy-500) step the fill up so the buttons stay visible */
-.place-item.selected .btn-tiny:not(.danger) { background: var(--line); }
-.place-item.selected .btn-tiny:not(.danger):hover { background: #44656f; }
+.btn-tiny:hover { background: var(--background); }
+.btn-tiny.danger { background: color-mix(in srgb, var(--danger) 30%, transparent); }
+.btn-tiny.danger:hover { background: color-mix(in srgb, var(--danger) 50%, transparent); }
+/* On the selected row (--edge) step the fill down so the buttons stay visible */
+.place-item.selected .btn-tiny:not(.danger) { background: var(--field); }
+.place-item.selected .btn-tiny:not(.danger):hover { background: var(--tile); }
 
 /* ---------- Toast ---------- */
 .toast {
@@ -385,8 +386,8 @@
   padding: 10px 18px;
   font-size: 0.95rem;
   color: var(--text);
-  background: var(--navy-800);
-  border: 1px solid var(--line);
+  background: var(--tile);
+  border: 1px solid var(--edge);
   border-left-width: 4px;
   border-radius: var(--radius);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
@@ -401,10 +402,10 @@
 /* Toolbar buttons keep Leaflet's light background so the dark icons stay visible */
 .leaflet-draw-actions a {
   font-family: var(--font-body);
-  background-color: var(--navy-800);
+  background-color: var(--tile);
   color: var(--text);
 }
-.leaflet-draw-actions a:hover { background-color: var(--navy-600); }
+.leaflet-draw-actions a:hover { background-color: var(--field); }
 
 /* Publish dialog: confirm before removing places from the live map */
 .editor-page .confirm-remove {
@@ -417,7 +418,7 @@
   letter-spacing: 0;
   text-transform: none;
   color: var(--text);
-  background: rgba(208, 96, 92, 0.15);
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
   border-left: 3px solid var(--danger);
   border-radius: var(--radius);
   cursor: pointer;
@@ -434,10 +435,10 @@
   display: block;
   justify-self: start;
   max-width: 100%;
-  border: 1px solid var(--line);
+  border: 1px solid var(--edge);
   border-radius: var(--radius);
   overflow: hidden;
-  background: var(--navy-800);
+  background: var(--tile);
   line-height: 0;
 }
 .loc-img-preview img { display: block; max-width: 100%; max-height: 220px; object-fit: contain; }
@@ -450,7 +451,7 @@
 .loc-img-new img {
   max-width: 100%;
   max-height: 200px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--edge);
   border-radius: var(--radius);
 }
 
@@ -479,23 +480,23 @@
   color: var(--text);
   cursor: pointer;
 }
-.hidden-toggle input { margin-top: 3px; accent-color: #9b7fd1; }
+.hidden-toggle input { margin-top: 3px; accent-color: var(--hidden); }
 .hidden-toggle input:disabled + span { color: var(--text-dim); cursor: default; }
 .hidden-toggle-hint { font-size: 0.8rem; color: var(--text-dim); }
 .place-hidden-tag {
   margin-left: 6px;
   padding: 0 6px;
-  border: 1px dashed #9b7fd1;
+  border: 1px dashed var(--hidden);
   border-radius: 999px;
   font-size: 0.7rem;
-  color: #c4b2ec;
+  color: var(--hidden-text);
   vertical-align: 1px;
 }
 #unlockPrivateBtn.unlocked { opacity: 0.7; cursor: default; }
 
 /* ---------- Factions tab (factions.js) ---------- */
 .faction-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-.faction-card { padding: 8px; background: var(--navy-600); border-radius: var(--radius); border-left: 3px solid transparent; }
+.faction-card { padding: 8px; background: var(--field); border-radius: var(--radius); border-left: 3px solid transparent; }
 .faction-card.selected { border-left-color: var(--gold); }
 .faction-head { display: flex; align-items: center; gap: 6px; }
 /* drag handle (factions.js): drag a card up or down; the others slide out of the way */
@@ -516,32 +517,32 @@
 .faction-grip:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
 .faction-card.dragging { z-index: 60; margin: 0; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55); opacity: 0.96; }
 .faction-card.dragging .faction-grip { cursor: grabbing; }
-.faction-spot { flex: none; border: 1px dashed var(--line); border-radius: var(--radius); background: rgba(255, 255, 255, 0.03); }
+.faction-spot { flex: none; border: 1px dashed var(--edge); border-radius: var(--radius); background: color-mix(in srgb, var(--text) 3%, transparent); }
 body:has(.faction-card.dragging) { cursor: grabbing; user-select: none; }
 .faction-head .colour-swatch, .party-colour { flex: none; width: 28px; height: 28px; margin: 2px; }
-.editor-page .faction-head .faction-name { flex: 1; min-width: 0; background: var(--navy-700); }
+.editor-page .faction-head .faction-name { flex: 1; min-width: 0; background: var(--tile); }
 .editor-page .faction-delete { flex: none; width: 32px; height: 32px; padding: 0; }
 .faction-summary { margin: 6px 0 0 38px; font-size: 0.82rem; color: var(--text-dim); cursor: pointer; }
-.faction-card.is-hidden .faction-summary { color: #c4b2ec; }
+.faction-card.is-hidden .faction-summary { color: var(--hidden-text); }
 .faction-areas { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
-.faction-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 9px; font-size: 0.8rem; background: var(--navy-700); border-radius: 999px; cursor: default; }
+.faction-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 9px; font-size: 0.8rem; background: var(--tile); border-radius: 999px; cursor: default; }
 .faction-chip button { padding: 0 5px; font: inherit; line-height: 1.3; color: var(--text-dim); background: none; border: none; border-radius: 999px; cursor: pointer; }
-.faction-chip button:hover { color: var(--text); background: var(--navy-500); }
+.faction-chip button:hover { color: var(--text); background: var(--edge); }
 .faction-none { font-size: 0.82rem; color: var(--text-dim); }
 .faction-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.editor-page .faction-actions .faction-copy { flex: 1; min-width: 150px; width: auto; padding: 5px 8px; font-size: 0.85rem; background: var(--navy-700); }
+.editor-page .faction-actions .faction-copy { flex: 1; min-width: 150px; width: auto; padding: 5px 8px; font-size: 0.85rem; background: var(--tile); }
 .editor-page label.faction-edge { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; }
-.editor-page label.faction-edge select { flex: 1; width: auto; padding: 5px 8px; font-size: 0.85rem; background: var(--navy-700); }
+.editor-page label.faction-edge select { flex: 1; width: auto; padding: 5px 8px; font-size: 0.85rem; background: var(--tile); }
 .editor-page label.faction-blur { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; margin: 8px 0 0; }
 .editor-page label.faction-blur input[type="range"] { width: 100%; accent-color: var(--gold); }
 .faction-blur-value { grid-column: 2; font-family: var(--font-body); font-size: 0.78rem; letter-spacing: 0; text-transform: none; color: var(--text-dim); }
 .editor-page label.faction-hidden { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; font-family: var(--font-body); font-size: 0.85rem; letter-spacing: 0; text-transform: none; color: var(--text); cursor: pointer; }
 .faction-hint { margin: 6px 0 0; font-size: 0.78rem; color: var(--text-dim); }
-#factionStatus .link-btn { padding: 0; font: inherit; color: #ffd166; background: none; border: none; text-decoration: underline; cursor: pointer; }
+#factionStatus .link-btn { padding: 0; font: inherit; color: var(--attention); background: none; border: none; text-decoration: underline; cursor: pointer; }
 
 /* ---------- Map scale (scale.js) ---------- */
-#scaleBtn.needs-attention { box-shadow: inset 0 0 0 1px var(--gold); color: #ffd166; }
-#scaleBtn.is-active { background: var(--sea); }
+#scaleBtn.needs-attention { box-shadow: inset 0 0 0 1px var(--gold); color: var(--attention); }
+#scaleBtn.is-active { background: var(--background); }
 /* The Fog tab (fog.js): clicks pick fog areas, so places don't react (no click, no name) */
 .leaflet-container.fog-editing .leaflet-overlay-pane .leaflet-interactive { pointer-events: none; }
 .leaflet-container.fog-pickable { cursor: pointer; }
@@ -550,39 +551,39 @@ body:has(.faction-card.dragging) { cursor: grabbing; user-select: none; }
 
 /* ---------- Party tab (party.js) ---------- */
 .party-status { margin: 0 0 14px; font-size: 0.9rem; line-height: 1.5; color: var(--text); }
-.party-status .party-unpublished { color: #ffd166; }
+.party-status .party-unpublished { color: var(--attention); }
 .party-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.party-actions .is-active { background: var(--sea); box-shadow: inset 0 0 0 1px var(--gold); }
+.party-actions .is-active { background: var(--background); box-shadow: inset 0 0 0 1px var(--gold); }
 .party-section { margin-top: 18px; }
 .party-hint { margin: 4px 0 8px; font-size: 0.8rem; color: var(--text-dim); }
 .party-groups, .party-characters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-.party-card { padding: 8px; background: var(--navy-600); border-radius: var(--radius); border-left: 3px solid transparent; cursor: pointer; }
+.party-card { padding: 8px; background: var(--field); border-radius: var(--radius); border-left: 3px solid transparent; cursor: pointer; }
 .party-card.selected { border-left-color: var(--gold); cursor: default; }
 .party-card-head { display: flex; gap: 6px; align-items: center; }
-.editor-page .party-card .party-name, .editor-page .party-split .party-name { flex: 1; min-width: 0; background: var(--navy-700); }
+.editor-page .party-card .party-name, .editor-page .party-split .party-name { flex: 1; min-width: 0; background: var(--tile); }
 .editor-page .party-x { flex: none; width: 32px; height: 32px; padding: 0; }
 .party-past-row .party-colour { width: 22px; height: 22px; }
 .party-past-row span { flex: 1; }
 .party-card-info { margin: 6px 0 0; font-size: 0.82rem; color: var(--text-dim); }
 .party-card.selected .party-actions { margin-top: 8px; }
-.editor-page .party-actions .party-rejoin { flex: 1; min-width: 120px; width: auto; padding: 5px 8px; font-size: 0.85rem; background: var(--navy-700); }
-.party-split { margin-top: 10px; padding: 8px; background: var(--navy-700); border-radius: var(--radius); }
+.editor-page .party-actions .party-rejoin { flex: 1; min-width: 120px; width: auto; padding: 5px 8px; font-size: 0.85rem; background: var(--tile); }
+.party-split { margin-top: 10px; padding: 8px; background: var(--tile); border-radius: var(--radius); }
 .editor-page label.party-check { display: flex; align-items: center; gap: 6px; margin: 4px 0; font-family: var(--font-body); font-size: 0.88rem; letter-spacing: 0; text-transform: none; color: var(--text); cursor: pointer; }
 .party-split .party-name { width: 100%; margin: 6px 0 8px; }
-.party-char { background: var(--navy-600); border-radius: var(--radius); }
+.party-char { background: var(--field); border-radius: var(--radius); }
 .party-char.open { box-shadow: inset 3px 0 0 var(--gold); }
 .party-char-top { display: flex; align-items: center; gap: 8px; padding: 6px 8px; }
-.party-portrait { display: flex; flex: none; align-items: center; justify-content: center; width: 38px; height: 38px; overflow: hidden; color: var(--text-dim); background: var(--navy-700); border-radius: 50%; }
+.party-portrait { display: flex; flex: none; align-items: center; justify-content: center; width: 38px; height: 38px; overflow: hidden; color: var(--text-dim); background: var(--tile); border-radius: 50%; }
 .party-portrait img { width: 100%; height: 100%; object-fit: cover; }
 .party-portrait .icon { width: 20px; height: 20px; }
 .party-char-text { display: flex; flex: 1; flex-direction: column; min-width: 0; font-size: 0.85rem; }
 .party-char-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .party-char-text span { overflow: hidden; color: var(--text-dim); text-overflow: ellipsis; white-space: nowrap; }
-.editor-page .party-char-group { flex: none; width: 110px; padding: 4px 6px; font-size: 0.8rem; background: var(--navy-700); }
+.editor-page .party-char-group { flex: none; width: 110px; padding: 4px 6px; font-size: 0.8rem; background: var(--tile); }
 .party-char-form { display: flex; flex-direction: column; gap: 10px; padding: 4px 10px 12px; }
 .editor-page label.party-field { display: flex; flex-direction: column; gap: 4px; margin: 0; }
 .editor-page label.party-field > span, .party-field-label { display: block; margin-bottom: 4px; font-family: var(--font-label); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); }
-.editor-page .party-char-form input, .editor-page .party-char-form textarea { width: 100%; background: var(--navy-700); }
+.editor-page .party-char-form input, .editor-page .party-char-form textarea { width: 100%; background: var(--tile); }
 .party-class-row { display: flex; gap: 6px; margin-bottom: 6px; }
 .editor-page .party-class-row input[type="number"] { flex: none; width: 64px; }
 .party-portrait-field .party-actions { margin-bottom: 6px; }
@@ -590,7 +591,7 @@ body:has(.faction-card.dragging) { cursor: grabbing; user-select: none; }
 
 /* ---------- Encounters tab (encounters.js) ---------- */
 .editor-page .enc-form div.party-field { display: flex; flex-direction: column; gap: 4px; margin: 0; }
-.editor-page .enc-form select { width: 100%; background: var(--navy-700); }
+.editor-page .enc-form select { width: 100%; background: var(--tile); }
 .enc-top { cursor: pointer; }
 .enc-top .encounter-num { flex: 0 0 26px; }
 .editor-page .enc-move { flex: none; width: 28px; height: 28px; padding: 0; font-size: 0.9rem; }
@@ -599,18 +600,18 @@ body:has(.faction-card.dragging) { cursor: grabbing; user-select: none; }
 .enc-players { display: flex; flex-wrap: wrap; column-gap: 14px; }
 .enc-players .party-check { white-space: nowrap; }
 .enc-enemies { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-.enc-enemy { display: flex; flex-direction: column; gap: 8px; align-self: stretch; padding: 8px; background: var(--navy-700); border-radius: var(--radius); }
-.editor-page .enc-enemy input, .editor-page .enc-enemy textarea { background: var(--navy-600); }
-.enc-enemy-head { font-family: var(--font-label); font-size: 0.78rem; color: #ffd166; }
+.enc-enemy { display: flex; flex-direction: column; gap: 8px; align-self: stretch; padding: 8px; background: var(--tile); border-radius: var(--radius); }
+.editor-page .enc-enemy input, .editor-page .enc-enemy textarea { background: var(--field); }
+.enc-enemy-head { font-family: var(--font-label); font-size: 0.78rem; color: var(--attention); }
 .enc-picture { display: flex; flex-direction: column; gap: 6px; }
-.enc-off-trail { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 6px 8px; color: #ffd166; background: rgba(255, 209, 102, 0.08); border-radius: var(--radius); }
-.enc-off-trail-tag { color: #ffd166 !important; }
+.enc-off-trail { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 6px 8px; color: var(--attention); background: color-mix(in srgb, var(--highlight) 8%, transparent); border-radius: var(--radius); }
+.enc-off-trail-tag { color: var(--attention) !important; }
 /* "Delete this encounter": the brown-orange of the "private" tag, on a dark brown fill
    so it stands out from the form (text contrast about 6.8:1) */
-.editor-page .btn.enc-delete { color: var(--gold-light); background: #2a1f0d; border: 1px solid var(--gold); }
-.editor-page .btn.enc-delete:hover { color: #e0b04a; background: #3a2a10; border-color: var(--gold-light); }
-.editor-page .btn.enc-delete:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
-.enc-picture img { max-width: 100%; max-height: 150px; align-self: flex-start; border: 1px solid var(--line); border-radius: 4px; }
+.editor-page .btn.enc-delete { color: var(--tag-text); background: var(--tag); border: 1px solid var(--gold); }
+.editor-page .btn.enc-delete:hover { background: var(--tag-hover); }
+.editor-page .btn.enc-delete:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.enc-picture img { max-width: 100%; max-height: 150px; align-self: flex-start; border: 1px solid var(--edge); border-radius: 4px; }
 .party-past { display: flex; flex-direction: column; gap: 6px; }
 .party-past-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.85rem; color: var(--text-dim); }
 .party-marker {
@@ -621,9 +622,9 @@ body:has(.faction-card.dragging) { cursor: grabbing; user-select: none; }
   height: 28px;
   font-size: 17px;
   line-height: 1;
-  color: #1d2b30;
-  background: #ffd166;
-  border: 2px solid #1d2b30;
+  color: var(--ink);
+  background: var(--highlight);
+  border: 2px solid var(--ink);
   border-radius: 50%;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
@@ -654,7 +655,7 @@ body:has(.faction-card.dragging) { cursor: grabbing; user-select: none; }
 .details-link .icon { flex: none; width: 18px; height: 18px; }
 .details-portrait { position: relative; }
 .details-portrait .party-member-portrait { position: relative; }
-.details-camera { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; background: rgba(15, 32, 39, 0.6); opacity: 0; transition: opacity 150ms ease; }
+.details-camera { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--text); background: color-mix(in srgb, var(--tile) 60%, transparent); opacity: 0; transition: opacity 150ms ease; }
 .party-member-portrait:hover .details-camera, .party-member-portrait:focus-visible .details-camera { opacity: 1; }
 .editor-page .details-portrait-x { position: absolute; top: -4px; right: -4px; width: 20px; height: 20px; padding: 0; font-size: 0.7rem; line-height: 1; border-radius: 50%; }
 @media (max-width: 1050px) {   /* no room beside the map: over it */
@@ -670,14 +671,14 @@ body:has(.faction-card.dragging) { cursor: grabbing; user-select: none; }
   content: '';
   position: absolute;
   inset: 4px;
-  background: #fff;
-  border: 2px solid #1d2b30;
+  background: #ffffff;
+  border: 2px solid var(--ink);
   border-radius: 50%;
   box-sizing: border-box;
 }
-.point-handle.is-middle::after { inset: 5px; background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(29, 43, 48, 0.7); }
-.point-handle:hover::after, .point-handle.leaflet-drag-target::after { inset: 2px; background: #ffd166; }
-.point-handle.is-picked::after { inset: 1px; background: #ffd166; border-color: #e03131; }
+.point-handle.is-middle::after { inset: 5px; background: rgba(255, 255, 255, 0.55); border: 1px solid color-mix(in srgb, var(--tile) 70%, transparent); }
+.point-handle:hover::after, .point-handle.leaflet-drag-target::after { inset: 2px; background: var(--highlight); }
+.point-handle.is-picked::after { inset: 1px; background: var(--highlight); border-color: #e03131; }
 .point-handle.is-snapped::after { inset: 1px; background: #7ddc8a; }
 @media (pointer: coarse) {
   .point-handle { width: 28px; height: 28px; margin: -14px 0 0 -14px; }
@@ -688,3 +689,4 @@ body:has(.faction-card.dragging) { cursor: grabbing; user-select: none; }
 .point-actions[hidden], .point-actions .btn[hidden] { display: none; }
 /* clicks are placing something else (a new area, the party, the map's scale) */
 .leaflet-container.measuring .leaflet-point-edit-pane { display: none; }
+:root[data-light-tiles] .editor-page * { color-scheme: light; }   /* palette.js */

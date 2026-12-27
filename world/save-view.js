@@ -44,11 +44,12 @@ const SaveView = (() => {
 
     const fontLabel = css('--font-label', 'serif');
     const fontDisplay = css('--font-display', 'serif');
-    const navy = css('--navy-800', '#162d35');
+    const tile = css('--tile', '#162d35');
+    const text = css('--text', '#ffffff');
     const gold = css('--gold', '#b67c00');
 
     // Background, then the map art where it sits on screen
-    ctx.fillStyle = getComputedStyle(map.getContainer()).backgroundColor || '#4f7377';
+    ctx.fillStyle = getComputedStyle(map.getContainer()).backgroundColor || '#4c7176';
     ctx.fillRect(0, 0, size.x, size.y);
     // the full map picture (the page may only have loaded a lighter size so far: regions.js)
     const onPage = map.mapPicture ? map.mapPicture.full() : map.getContainer().querySelector('img.leaflet-image-layer');
@@ -156,7 +157,7 @@ const SaveView = (() => {
         ctx.beginPath();
         ctx.arc(trail[0].x, trail[0].y, 6, 0, Math.PI * 2);
         ctx.globalAlpha = g.merged ? 0.6 : 1;
-        ctx.fillStyle = '#0f2027';
+        ctx.fillStyle = '#162d35';
         ctx.fill();
         ctx.stroke();
         ctx.globalAlpha = 1;
@@ -171,13 +172,13 @@ const SaveView = (() => {
       ctx.fillStyle = '#ffd166';
       ctx.fill();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = '#1d2b30';
+      ctx.strokeStyle = '#162d35';
       ctx.stroke();
       // the flag icon, as on the map (regions.js ICON_PATHS.flag, 24-unit box scaled to 15px)
       ctx.save();
       ctx.translate(m.x - 7.5, m.y - 7.5);
       ctx.scale(15 / 24, 15 / 24);
-      ctx.strokeStyle = '#1d2b30';
+      ctx.strokeStyle = '#162d35';
       ctx.lineWidth = 2.6;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
@@ -190,12 +191,12 @@ const SaveView = (() => {
       ctx.font = `13px ${fontLabel}`;
       const w = ctx.measureText(label).width + 16;
       roundRect(ctx, m.x - w / 2, m.y - 44, w, 22, 4);
-      ctx.fillStyle = navy;
+      ctx.fillStyle = tile;
       ctx.fill();
       ctx.strokeStyle = gold;
       ctx.lineWidth = 1;
       ctx.stroke();
-      ctx.fillStyle = '#fff';
+      ctx.fillStyle = text;
       ctx.fillText(label, m.x, m.y - 32);
     }
 
@@ -216,8 +217,10 @@ const SaveView = (() => {
       const w = Math.min(size.x - 24, Math.max(...factions.map((f) => ctx.measureText(f.name).width)) + 26 + pad * 2);
       const h = factions.length * rowH + pad * 2 - 4;
       roundRect(ctx, 12, size.y - 12 - h, w, h, 6);
-      ctx.fillStyle = 'rgba(22, 45, 53, 0.88)';
+      ctx.fillStyle = tile;
+      ctx.globalAlpha = 0.88;
       ctx.fill();
+      ctx.globalAlpha = 1;
       factions.forEach((f, i) => {
         const y = size.y - 12 - h + pad + i * rowH + 8;
         ctx.save();
@@ -227,7 +230,7 @@ const SaveView = (() => {
         ctx.fillRect(12 + pad, y - 7, 14, 14);
         ctx.restore();
         ctx.globalAlpha = 1;
-        ctx.fillStyle = '#fff';
+        ctx.fillStyle = text;
         ctx.fillText(f.name, 12 + pad + 22, y + 1, w - pad * 2 - 22);
       });
     }

@@ -14,6 +14,7 @@
   const WINDOWS = [
     { sel: '.site-dialog', min: [280, 160] },
     { sel: '.colour-picker', min: [254, 200] },
+    { sel: '.palette-panel', min: [250, 200], grip: 'sw' },
     { sel: '.faction-panel, .measure-panel', min: [200, 130], within: '.leaflet-container, .container' },
     { sel: '.location-map-card', min: [230, 200], within: '.container', grip: 'sw' },
     { sel: '.tab-help-pop', min: [160, 80], within: '.sidebar' },
