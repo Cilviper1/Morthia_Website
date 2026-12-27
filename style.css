@@ -622,6 +622,7 @@ a.dm-corner-link { color: var(--text-soft); opacity: 1; }
 .palette-card .palette-choice { flex: 1; min-width: 0; }
 .palette-name { max-width: 100%; overflow-wrap: anywhere; }
 .palette-delete { position: absolute; top: 9px; right: 9px; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; font-family: sans-serif; font-size: 0.75rem; line-height: 1; color: var(--text); background: var(--tile); border: 1px solid var(--edge); border-radius: 50%; cursor: pointer; }   /* on a palette of the visitor's own */
+.palette-delete[hidden] { display: none; }
 .palette-delete:hover, .palette-delete:focus-visible { border-color: var(--gold); }
 .palette-tools { display: flex; align-items: center; gap: 4px; }
 .palette-keep { display: flex; padding: 3px 5px; color: var(--text-dim); background: none; border: none; border-radius: var(--radius); cursor: pointer; }

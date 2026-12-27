@@ -11,7 +11,7 @@
 // changing its colours later changes it.
 //
 // The logged-in DM can also publish the changes made to a ready-made palette, for everyone
-// (netlify/functions/styles.mjs), and bring back the colours it had before (styles-history.json).
+// (netlify/functions/styles.mjs), add a new one for everyone (Save As), and bring back the colours it had before (styles-history.json).
 //
 //   SitePalette.button()   the header's button (made once)
 // The window needs makeEl, icon and hoverLabel (regions.js) and colour-picker.js, which is
@@ -38,21 +38,39 @@ window.SitePalette = (() => {
   // A style just published takes a minute or two to reach the live site: until then (or for ten
   // minutes at most) the DM's own browser shows it as published
   const same = (a, b) => COLOURS.every(([c]) => a[c] === b[c]);
-  let waiting = {};
+  const LIVE = structuredClone(PALETTES);
+  const ADDED = /^site-\d+$/;   // the styles a DM has added ("Save As")
+  const MOST = 12, NAME = 24;    // palettes of their own, and letters in a name
+  let waiting = {};              // { "<style>": { at, name, colours, versions } or { at, removed: true } }
   function catchUp() {
     waiting = {};
+    for (const key of Object.keys(PALETTES)) delete PALETTES[key];
+    Object.assign(PALETTES, structuredClone(LIVE));
     try {
       for (const [key, p] of Object.entries(JSON.parse(localStorage.getItem(PUBLISHED)) || {})) {
-        if (Object.hasOwn(PALETTES, key) && Date.now() - p.at < 600_000 && COLOURS.every(([c]) => isHex(p.colours?.[c])) && !same(p.colours, PALETTES[key])) waiting[key] = p;
+        const live = Object.hasOwn(LIVE, key) ? LIVE[key] : null;
+        if (!p || !(Date.now() - p.at < 600_000) || !(live || ADDED.test(key))) continue;
+        if (p.removed) {
+          if (!live) continue;
+          delete PALETTES[key];
+        } else {
+          if (!COLOURS.every(([c]) => isHex(p.colours?.[c])) || (live ? same(p.colours, live) : typeof p.name !== 'string')) continue;
+          PALETTES[key] = { name: live ? live.name : p.name.slice(0, NAME) };
+          for (const [c] of COLOURS) PALETTES[key][c] = p.colours[c];
+        }
+        waiting[key] = p;
       }
-      for (const [key, p] of Object.entries(waiting)) for (const [c] of COLOURS) PALETTES[key][c] = p.colours[c];
+      holdOn();
+    } catch { /* it shows once it's live */ }
+  }
+  function holdOn() {
+    try {
       if (Object.keys(waiting).length) localStorage.setItem(PUBLISHED, JSON.stringify(waiting)); else localStorage.removeItem(PUBLISHED);
     } catch { /* it shows once it's live */ }
   }
 
   // ---------- What the visitor chose ----------
 
-  const MOST = 12, NAME = 24;   // palettes of their own, and letters in a name
   let use = 'sea', mine = {}, saved = {};
   function recall() {
     use = 'sea';
@@ -103,7 +121,7 @@ window.SitePalette = (() => {
 
   let control = null, button = null, panel = null;
   const cards = new Map(), swatches = new Map();
-  let publish, past, pastList, said;   // the DM's
+  let publish, past, saveAs, pastList, said;   // the DM's
   let grid, reset, keep, naming, nameBox, warning;
 
   function needPicker() {
@@ -167,28 +185,36 @@ window.SitePalette = (() => {
     card.append(mini, label);
     card.addEventListener('click', () => pick(key));
     box.append(card);
-    if (saved[key]) {
-      const x = makeEl('button', 'palette-delete', '✕');
+    let x = null;
+    if (saved[key] || ADDED.test(key)) {   // (a DM's added style: only the DM sees its ✕, showDm)
+      x = makeEl('button', 'palette-delete', '✕');
       x.type = 'button';
       x.title = 'Delete';
-      x.setAttribute('aria-label', `Delete ${saved[key].name}`);
+      x.setAttribute('aria-label', `Delete ${(saved[key] || PALETTES[key]).name}`);
       x.addEventListener('click', () => {
+        if (!saved[key]) { removeStyle(key); return; }
         if (!confirm(`Delete your palette "${saved[key].name}"?`)) return;
         delete saved[key];
         pick(use === key ? 'sea' : use);
       });
       box.append(x);
     }
-    cards.set(key, { box, card, mini, label });
+    cards.set(key, { box, card, mini, label, x });
     grid.append(box);
   }
 
   // Save the colours as they are now as a palette of their own. The ready-made one they were
   // made from goes back to its own colours.
-  function nameIt(on) {
-    naming.hidden = !on;
-    keep.setAttribute('aria-expanded', String(on));
-    if (on) { nameBox.value = ''; nameBox.focus(); }
+  let namingFor = false;   // 'own', or 'site' for the DM's Save As
+  function nameIt(what) {
+    namingFor = what;
+    naming.hidden = !what;
+    keep.setAttribute('aria-expanded', String(what === 'own'));
+    saveAs.button.setAttribute('aria-expanded', String(what === 'site'));
+    nameBox.placeholder = what === 'site' ? 'Name the new style' : 'Name your palette';
+    nameBox.setAttribute('aria-label', nameBox.placeholder);
+    nameBox.required = what === 'site';
+    if (what) { nameBox.value = ''; nameBox.focus(); }
   }
   function save() {
     if (Object.keys(saved).length >= MOST) return;
@@ -214,6 +240,10 @@ window.SitePalette = (() => {
   }
   function showDm() {
     const dm = isDm() && !saved[use];
+    saveAs.box.hidden = !isDm();
+    saveAs.button.disabled = busy;
+    cards.forEach(({ x }, key) => { if (x && ADDED.test(key)) x.hidden = !isDm(); });
+    if (namingFor === 'site' && !isDm()) nameIt(false);
     publish.box.hidden = past.box.hidden = !dm;
     publish.button.disabled = busy || !mine[use];
     past.button.disabled = busy;
@@ -221,30 +251,59 @@ window.SitePalette = (() => {
     for (const row of pastList.querySelectorAll('.palette-version')) row.classList.toggle('selected', same(row.colours, coloursOf(use)));
   }
 
-  async function publishIt() {
-    const key = use, colours = coloursOf(key), name = PALETTES[key].name;
-    if (busy || !mine[key]) return;
-    if (!confirm(`Publish these colours as "${name}" for everyone?${warning.hidden ? '' : ' Some text may be hard to read in them.'}\n\nThe ones it has now are kept, so you can bring them back.`)) return;
+  // Something sent to the site: said as it goes, with the buttons off meanwhile
+  async function send(body, done) {
     busy = true;
     showDm();
     say('Publishing…');
     try {
-      const done = await DMAuth.post(PUBLISH_URL, { key, colours: Object.fromEntries(COLOURS.map(([c]) => [c, colours[c]])) });
-      for (const [c] of COLOURS) PALETTES[key][c] = done.colours[c];
-      if (mine[key] && same(coloursOf(key), PALETTES[key])) delete mine[key];
-      waiting[key] = { at: Date.now(), colours: done.colours, versions: done.versions };
-      try { localStorage.setItem(PUBLISHED, JSON.stringify(waiting)); } catch { /* it shows once it's live */ }
+      done(await DMAuth.post(PUBLISH_URL, body));
+      holdOn();
       remember();
-      if (use === key) {
-        say(`Published. Everyone gets the new ${name} in a minute or two.`);
-        if (!pastList.hidden) showPast(true);
-      }
     } catch (err) {
-      if (use === key) say(err?.message || '', true);   // (nothing is said if the login was closed)
+      say(err?.message || '', true);   // (nothing is said if the login was closed)
     }
     busy = false;
     apply();
     show();
+  }
+
+  // Save As: the colours as they are now become a new style, for everyone
+  function addStyle(name) {
+    const from = use, now = coloursOf(from);
+    return send({ action: 'create', name, colours: Object.fromEntries(COLOURS.map(([c]) => [c, now[c]])) }, (done) => {
+      PALETTES[done.key] = { name: done.name, ...done.colours };
+      waiting[done.key] = { at: Date.now(), name: done.name, colours: done.colours, versions: [] };
+      delete mine[from];   // the style it was made from goes back to its own colours
+      nameIt(false);
+      pick(done.key);
+      say(`Published. Everyone gets ${done.name} in a minute or two.`);
+      cards.get(done.key).box.scrollIntoView({ block: 'nearest' });
+    });
+  }
+  function removeStyle(key) {
+    const { name } = PALETTES[key];
+    if (busy || !confirm(`Remove the style "${name}" for everyone?`)) return;
+    send({ action: 'remove', key }, () => {
+      delete PALETTES[key];
+      delete mine[key];
+      waiting[key] = { at: Date.now(), removed: true };
+      pick(use === key ? 'sea' : use);
+      say(`${name} is removed. It's gone for everyone in a minute or two.`);
+    });
+  }
+
+  async function publishIt() {
+    const key = use, colours = coloursOf(key), name = PALETTES[key].name;
+    if (busy || !mine[key]) return;
+    if (!confirm(`Publish these colours as "${name}" for everyone?${warning.hidden ? '' : ' Some text may be hard to read in them.'}\n\nThe ones it has now are kept, so you can bring them back.`)) return;
+    await send({ key, colours: Object.fromEntries(COLOURS.map(([c]) => [c, colours[c]])) }, (done) => {
+      for (const [c] of COLOURS) PALETTES[key][c] = done.colours[c];
+      if (mine[key] && same(coloursOf(key), PALETTES[key])) delete mine[key];
+      waiting[key] = { at: Date.now(), name, colours: done.colours, versions: done.versions };
+      say(`Published. Everyone gets the new ${name} in a minute or two.`);
+      if (use === key && !pastList.hidden) showPast(true);
+    });
   }
 
   // The colours it had before, newest first. Choosing one only tries it on; publishing brings it back.
@@ -321,19 +380,21 @@ window.SitePalette = (() => {
     reset.title = "This palette's own colours";
     reset.setAttribute('aria-label', reset.title);
     reset.addEventListener('click', () => { ColourPicker.close(); delete mine[use]; apply(); show(); remember(); });
-    const keeper = tool('save', 'Save as my own', () => nameIt(naming.hidden));
+    const keeper = tool('save', 'Save as my own', () => nameIt(namingFor === 'own' ? false : 'own'));
     keep = keeper.button;
     keep.setAttribute('aria-expanded', 'false');
     past = tool('clock', 'Earlier versions', () => showPast(pastList.hidden));
     past.button.setAttribute('aria-expanded', 'false');
     publish = tool('upload', 'Publish for everyone', publishIt);
+    saveAs = tool('saveAs', 'Save As, for everyone', () => nameIt(namingFor === 'site' ? false : 'site'));
+    saveAs.button.setAttribute('aria-expanded', 'false');
     pastList = makeEl('div', 'palette-past');
     pastList.hidden = true;
     said = makeEl('p', 'palette-said');
     said.hidden = true;
     said.setAttribute('role', 'status');
     const tools = makeEl('span', 'palette-tools');
-    tools.append(reset, keeper.box, past.box, publish.box);
+    tools.append(reset, keeper.box, past.box, publish.box, saveAs.box);
     own.append(makeEl('span', null, 'Make it yours'), tools);
 
     naming = makeEl('form', 'palette-naming');
@@ -341,15 +402,13 @@ window.SitePalette = (() => {
     nameBox = makeEl('input');
     nameBox.type = 'text';
     nameBox.maxLength = NAME;
-    nameBox.placeholder = 'Name your palette';
     nameBox.autocomplete = 'off';
-    nameBox.setAttribute('aria-label', 'Name your palette');
     const ok = makeEl('button', 'btn btn-primary btn-small', '✓');
     ok.type = 'submit';
     ok.setAttribute('aria-label', 'Save');
     naming.append(nameBox, ok);
-    naming.addEventListener('submit', (e) => { e.preventDefault(); save(); });
-    nameBox.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); nameIt(false); keep.focus(); } });
+    naming.addEventListener('submit', (e) => { e.preventDefault(); if (namingFor !== 'site') save(); else if (!busy && nameBox.value.trim()) addStyle(nameBox.value); });
+    nameBox.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); const b = namingFor === 'site' ? saveAs.button : keep; nameIt(false); b.focus(); } });
 
     const rows = COLOURS.map(([c, name]) => {
       const row = makeEl('div', 'palette-row');

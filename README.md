@@ -103,8 +103,8 @@ still work: the small pages in `Morthia/` and `Askeris/` forward to the pages ab
   Earthy-Green, Rock and Fire, Air and Skies, Night Mode and City Street Grey, each of whose
   six colours can be changed, with the site following live. Visitors can save their own beside
   them. Kept in the visitor's own browser.
-  The logged-in DM can publish changed colours of a ready-made style for everyone (upload icon)
-  and bring back any version from before (clock icon).
+  The logged-in DM can publish changed colours of a ready-made style for everyone (upload icon),
+  bring back any version from before (clock icon), and add new styles for everyone (Save As).
 - **Map border** (picture frame, bottom left): a gallery of decorative borders to put round
   the map picture, for anyone (remembered in that browser, per world). Simple
   ones in black ink, stylized ones in colour, a slider for the width
@@ -529,7 +529,7 @@ except `dm-login` needs the DM's `session` (`checkAuth`). Shared code is in
 | `party` | `{ world, party, portraits }` | `party.json` and uploaded portraits; unused portraits are removed. |
 | `factions` | `{ world, factions, privateIncluded }` | Public → `factions.json`, secret → `hidden-factions.json`. |
 | `fog` | `{ world, fogs }` | `fog.json`. |
-| `styles` | `{ key, colours }` | `styles.js`, and the colours from before in `styles-history.json`. |
+| `styles` | `{ key, colours }`, or `{ action, … }`: `create`, `remove` | `styles.js`, and the colours from before in `styles-history.json`. |
 | `encounters` | `{ world, encounters, pictures, notes, privateIncluded }` | `encounters.json`, uploaded pictures (unused ones removed) and `encounter-notes.json`. |
 | `upload-history` | `{ world, history, docxBase64? }` | `history.json` and the Word file. |
 | `manage-regions` | `{ action, … }` | `create`, `rename`, `map` (with `rescale`), `scale`, `delete`; `picture` sends a map in pieces before `create` or `map`. |

@@ -458,6 +458,7 @@ const ICON_PATHS = {
   scroll: '<path d="M7 4h11.5v13"/><path d="M7 4a2.5 2.5 0 0 0-2.5 2.5V8H9.5V6.5A2.5 2.5 0 0 0 7 4z"/><path d="M9.5 8v9.5a2.5 2.5 0 0 0 2.5 2.5h7a2.5 2.5 0 0 0 2.5-3h-9.5"/><path d="M12.5 8.5h3M12.5 12h3"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.5 2"/>',
   upload: '<path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5M4.5 14.5V20h15v-5.5"/>',
+  saveAs: '<path d="M12.5 20H4V4h12.5L20 7.5V11"/><path d="M8 4v5h7V4M18 14.5v7M14.5 18h7"/>',
   save: '<path d="M4 4h12.5L20 7.5V20H4z"/><path d="M8 4v5h7V4M7.5 20v-7h9v7"/>',
   palette: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-.9 2-1.8 0-1.3-1-1.6-1-2.7 0-.9.7-1.5 1.7-1.5h2.3a3.5 3.5 0 0 0 3.5-3.6C20.5 6.7 16.7 3.5 12 3.5z"/><circle cx="7.8" cy="11.5" r="1"/><circle cx="10.5" cy="7.8" r="1"/><circle cx="15" cy="8.3" r="1"/>',
   frame: '<rect x="3" y="3" width="18" height="18" rx="1"/><rect x="7.5" y="7.5" width="9" height="9"/><path d="M3.5 3.5l4 4M20.5 3.5l-4 4M3.5 20.5l4-4M20.5 20.5l-4-4"/>',
