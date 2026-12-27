@@ -65,11 +65,11 @@ window.SITE_STYLES = {
   },
   "site-1": {
     "name": "Court Wizard",
-    "tile": "#0f2a26",
-    "background": "#1e3a32",
+    "tile": "#192943",
+    "background": "#1d2f50",
     "text": "#ffffff",
-    "gold": "#2f7fb8",
-    "edge": "#8a642f",
+    "gold": "#532fb8",
+    "edge": "#ac8a35",
     "field": "#1e3a32"
   },
   "site-2": {

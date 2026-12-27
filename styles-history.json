@@ -58,5 +58,18 @@
         "field": "#d6e0e8"
       }
     }
+  ],
+  "site-1": [
+    {
+      "until": "2026-12-27T18:38:49.465Z",
+      "colours": {
+        "tile": "#0f2a26",
+        "background": "#1e3a32",
+        "text": "#ffffff",
+        "gold": "#2f7fb8",
+        "edge": "#8a642f",
+        "field": "#1e3a32"
+      }
+    }
   ]
 }
