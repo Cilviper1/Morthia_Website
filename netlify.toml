@@ -4,7 +4,7 @@
 [functions]
   directory = "netlify/functions"
 
-# Documents/ is private: campaign notes ("1. Notes.docx", "1. Data.xlsx") and the
+# Documents/ is private: campaign data ("1. Data.xlsx"), DM notes and the
 # Word histories of deleted regions. The files stay in the repo, but the live site
 # never serves anything under Documents/: those addresses get "Page not found".
 # (Each world's public Word history is in worlds/<World>/, not here.)
