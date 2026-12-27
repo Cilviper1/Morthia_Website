@@ -10,7 +10,7 @@
 // "Publish party" saves worlds/<World>/party.json (and portrait pictures in
 // worlds/<World>/party/) through netlify/functions/party.mjs.
 // While moving, PartyTool.active is true and clicking a place doesn't open it.
-// Uses the editor's map, REGION, REGION_KEY, placesData, pointInRing() and toast().
+// Uses the editor's map, REGION, REGION_KEY, placesData and toast().
 
 const PartyTool = (() => {
   const SAVE_URL = '/.netlify/functions/party';
@@ -32,19 +32,11 @@ const PartyTool = (() => {
   let editingChar = null;  // id of the character whose details are open
   let detailsOpen = false; // the panel right of the map, with the selected group's members to edit
   const uploads = {};      // character id -> { data (base64), ext, preview (object URL) }, not yet published
-  const previews = {};     // character id -> object URL of a portrait just published (the site takes a minute to show it)
+  const previews = {};     // character id -> object URL of a portrait just published (so it isn't downloaded again)
   let layers = [];
 
   const h = makeEl;
-  const button = (label, cls, fn, icon) => {
-    const b = h('button', `btn ${cls || 'btn-secondary'} btn-small`);
-    b.type = 'button';
-    if (icon) iconLabel(b, icon, label); else b.textContent = label;
-    b.addEventListener('click', fn);
-    return b;
-  };
-  const newId = (prefix) => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-  const round = (pt) => [Math.round(pt[0] * 100) / 100, Math.round(pt[1] * 100) / 100];
+  const { newId, field, smallButton: button } = EditorKit;
   const active = () => party.groups.filter((g) => !g.mergedInto);
   const groupById = (id) => party.groups.find((g) => g.id === id);
   const charById = (id) => party.characters.find((c) => c.id === id);
@@ -106,8 +98,8 @@ const PartyTool = (() => {
   function whereIs(pt) {
     let best = null, bestArea = Infinity;
     for (const [key, p] of Object.entries(placesData)) {
-      if (!p.coords || !pointInRing(pt, p.coords)) continue;
-      if ((p.holes || []).some((hole) => pointInRing(pt, hole))) continue;
+      if (!p.coords || !inRing(pt, p.coords)) continue;
+      if ((p.holes || []).some((hole) => inRing(pt, hole))) continue;
       let area = 0;
       for (let i = 0, j = p.coords.length - 1; i < p.coords.length; j = i++) {
         area += (p.coords[j][1] + p.coords[i][1]) * (p.coords[j][0] - p.coords[i][0]);
@@ -121,7 +113,7 @@ const PartyTool = (() => {
   const portraitSrc = (c) => (uploads[c.id] ? uploads[c.id].preview
     : previews[c.id] && c.portrait.startsWith('party/') ? previews[c.id]
     : /^https:\/\//.test(c.portrait) ? c.portrait
-      : c.portrait ? `${REGION.folder}${c.portrait}` : '');
+      : c.portrait ? Live.picture(`${REGION.folder}${c.portrait}`) : '');
 
   // ---------- Map ----------
 
@@ -163,7 +155,7 @@ const PartyTool = (() => {
     const g = groupById(selected);
     if (!g) return;
     if (g.location) g.route = [...g.route, g.location];
-    g.location = round([e.latlng.lat, e.latlng.lng]);
+    g.location = EditorKit.roundPoint(e.latlng);
     render();
   });
   document.addEventListener('keydown', (e) => {
@@ -171,17 +163,15 @@ const PartyTool = (() => {
   });
   // While this tab is open, clicking a group's marker selects it, and places only show their
   // name: clicking one doesn't open it (editor.js onPlaceLayerClick)
-  const panel = el('tab-party');
-  const isOpen = () => panel.classList.contains('active');
-  new MutationObserver(() => {
-    map.getContainer().classList.toggle('party-editing', isOpen());
-    if (!isOpen()) {   // nothing stays selected
+  const isOpen = EditorKit.onTab('party', (open) => {
+    map.getContainer().classList.toggle('party-editing', open);
+    if (!open) {   // nothing stays selected
       showDetails(false);
       setMoving(false);
       selected = splitting = editingChar = null;
     }
     render();
-  }).observe(panel, { attributes: true, attributeFilter: ['class'] });
+  });
 
   // ---------- Groups ----------
 
@@ -388,20 +378,7 @@ const PartyTool = (() => {
 
   const toLevel = (v) => (v === '' ? '' : Math.max(1, Math.min(20, Math.round(Number(v)) || 1)));
 
-  function field(label, input) {
-    const f = h('label', 'party-field');
-    f.append(h('span', null, label), input);
-    return f;
-  }
-  function textInput(value, max, placeholder, onInput) {
-    const i = h('input');
-    i.type = 'text';
-    i.maxLength = max;
-    i.value = value;
-    i.placeholder = placeholder;
-    i.addEventListener('input', () => { onInput(i.value); refreshRow(); });
-    return i;
-  }
+  const textInput = (value, max, placeholder, onInput) => EditorKit.textInput(value, max, placeholder, (v) => { onInput(v); refreshRow(); });
   // after typing, update the summary line without rebuilding the form (so typing isn't interrupted)
   function refreshRow() {
     const c = charById(editingChar);
@@ -501,7 +478,7 @@ const PartyTool = (() => {
   async function usePortrait(c, f) {
     if (!f) return;
     try {
-      const pic = await shrink(f);
+      const pic = await Pictures.small(f, PORTRAIT_SIZE, 0.85);
       if (uploads[c.id]) URL.revokeObjectURL(uploads[c.id].preview);
       uploads[c.id] = pic;
       c.portrait = `party/${c.id}.${pic.ext}`;
@@ -646,31 +623,6 @@ const PartyTool = (() => {
     return card;
   }
 
-  // Portraits: shrunk in the browser to PORTRAIT_SIZE on the longest side
-  async function shrink(f) {
-    const bmp = await createImageBitmap(f);
-    try {
-      const scale = Math.min(1, PORTRAIT_SIZE / Math.max(bmp.width, bmp.height));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(bmp.width * scale));
-      canvas.height = Math.max(1, Math.round(bmp.height * scale));
-      const ctx = canvas.getContext('2d');
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-      let blob = await new Promise((r) => canvas.toBlob(r, 'image/webp', 0.85));
-      if (!blob || blob.type !== 'image/webp') blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.85));
-      const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
-      const data = await new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result).split(',')[1]);
-        reader.readAsDataURL(blob);
-      });
-      return { data, ext, preview: URL.createObjectURL(blob) };
-    } finally {
-      bmp.close();
-    }
-  }
-
   // ---------- Status and drawing everything ----------
 
   function showStatus() {
@@ -713,10 +665,6 @@ const PartyTool = (() => {
 
   // ---------- Publish ----------
 
-  const dialog = document.createElement('dialog');
-  dialog.className = 'site-dialog';
-  document.body.append(dialog);
-
   // Can the party be published as it is? If not, shows what to fix and says no.
   function readyToPublish() {
     setMoving(false);
@@ -745,46 +693,27 @@ const PartyTool = (() => {
     if (!readyToPublish()) return;
     // Encounters sit on the trails: offer to publish their changes too, so the two match
     const enc = typeof EncounterTool !== 'undefined' && EncounterTool.unpublished();
-    let both = null;
-    const fields = [];
-    if (enc) {
-      const lab = h('label', 'confirm-remove');
-      both = h('input');
-      both.type = 'checkbox';
-      both.checked = true;
-      lab.append(both, " Publish the encounters' changes too, so they match the trails");
-      fields.push(lab);
-    }
-    dialog.replaceChildren();
-    const close = h('button', 'dialog-close', '×');
-    close.type = 'button';
-    close.setAttribute('aria-label', 'Close');
-    close.addEventListener('click', () => dialog.close());
-    const { form, submit } = DMAuth.actionForm({
-      label: 'Publish',
-      fields,
-      check: () => (both && both.checked && !EncounterTool.readyToPublish() ? 'Fix the encounter shown in the Encounters tab first, or untick publishing them.' : null),
+    const both = enc && EditorKit.tickBox("Publish the encounters' changes too, so they match the trails", true);
+    const withEncounters = () => !!both && both.tick.checked;
+    const groups = active().filter((g) => g.location).length;
+    EditorKit.confirmPublish({
+      title: `Publish the party on ${REGION.name}'s map`,
+      text: groups
+        ? `Players will see ${groups === 1 ? 'the party' : `${groups} groups`} and their trails the next time they open the world map, and who's in each group when they click it.`
+        : 'This takes the party off the world map.',
+      fields: both ? [both.row] : [],
+      check: () => (withEncounters() && !EncounterTool.readyToPublish() ? 'Fix the encounter shown in the Encounters tab first, or untick publishing them.' : null),
       action: async () => {
         const out = same() ? { unchanged: true } : await publishNow();
-        if (both && both.checked) {
+        if (withEncounters()) {
           try { await EncounterTool.publishNow(); } catch (err) {
             throw new Error(`The party was published, but the encounters weren't: ${err.message}`);
           }
         }
         return out;
       },
-      onDone: (out) => {
-        dialog.close();
-        toast(both && both.checked ? 'Party and encounters published' : out.unchanged ? 'The map already shows this' : 'Party published', 'success');
-      },
+      said: (out) => (withEncounters() ? 'Party and encounters published' : out.unchanged ? 'The map already shows this' : 'Party published'),
     });
-    const groups = active().filter((g) => g.location).length;
-    dialog.append(close, h('h2', 'dialog-title', `Publish the party on ${REGION.name}'s map`),
-      h('p', 'dialog-text', groups
-        ? `Players will see ${groups === 1 ? 'the party' : `${groups} groups`} and their trails on the world map in a minute or two, and who's in each group when they click it.`
-        : 'This takes the party off the world map.'), form);
-    dialog.showModal();
-    setTimeout(() => submit.focus(), 0);
   });
 
   // ---------- Load what the map shows now ----------
@@ -814,9 +743,7 @@ const PartyTool = (() => {
     return { groups: [], characters: [] };
   }
 
-  fetch(REGION.party, { cache: 'no-cache' })
-    .then((r) => (r.ok ? r.json() : null))
-    .catch(() => null)
+  Live.optional(REGION.party, { latest: true })
     .then((saved) => {
       party = fromFile(saved);
       // what's on the site, in the same shape (an old file publishes as the new format)

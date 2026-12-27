@@ -67,21 +67,13 @@ const ScaleTool = (() => {
 
   // ---------- Dialog ----------
 
-  const dialog = document.createElement('dialog');
-  dialog.className = 'site-dialog';
+  const dialog = DMAuth.newDialog();
   dialog.id = 'scaleDialog';
-  document.body.append(dialog);
   dialog.addEventListener('close', stop);
 
   const h = makeEl;
 
   function ask(units) {
-    dialog.replaceChildren();
-    const close = h('button', 'dialog-close', '×');
-    close.type = 'button';
-    close.setAttribute('aria-label', 'Close');
-    close.addEventListener('click', () => dialog.close());
-
     const row = h('div', 'scale-row');
     const distLab = h('label', 'field');
     distLab.append(h('span', null, 'Distance between the points'));
@@ -124,10 +116,9 @@ const ScaleTool = (() => {
     const now = REGION.scale
       ? ` Now: ${REGION.scale.distance} ${REGION.scale.unit} = ${fmt(REGION.scale.mapUnits)} map units.`
       : '';
-    dialog.append(close, h('h2', 'dialog-title', `${REGION.name}'s map scale`),
+    DMAuth.openDialog(dialog, h('h2', 'dialog-title', `${REGION.name}'s map scale`),
       h('p', 'dialog-text', `Those points are ${fmt(units)} map units apart. How far apart are they in the world?${now} ` +
         'Players then see a Measure button on the map. The change goes live straight away.'), form);
-    dialog.showModal();
     setTimeout(() => dist.focus(), 0);
   }
 

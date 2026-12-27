@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script src="../page-fade.js"></script>
+  <script src="../live.js"></script>
   <script src="../styles.js"></script>
   <script src="../palette.js"></script>
   <title>Morthia — Map Editor</title>
@@ -18,26 +19,17 @@
 </head>
 <body class="app-page editor-page">
 
-<header>
+<header data-page="editor" data-world>
   <!-- The world being edited, in the header's top-left corner (the DM links sit top right) -->
   <div class="region-picker region-corner">
     <label class="region-switch-label" for="regionSwitch">Editing</label>
     <span class="region-switch"><select id="regionSwitch"></select></span>
   </div>
   <div class="header-content">
-    <!-- Home - Regions - Map | title, centred on the page | Explore - History -->
-    <nav class="nav-side nav-left" aria-label="Site">
-      <ul class="nav-menu"><li class="nav-item"><a href="../welcome/index.html">Home</a></li></ul>
-      <ul class="nav-menu"><li class="nav-item"><a href="../index.html">Regions</a></li></ul>
-      <ul class="nav-menu"><li class="nav-item"><a href="index.html" id="regionHomeLink">Map</a></li></ul>
-    </nav>
     <h1 class="title"><a href="#" id="titleLink"><span class="title1">E</span><u>ditor</u></a></h1>
-    <nav class="nav-side nav-right" aria-label="This world">
-      <ul class="nav-menu"><li class="nav-item"><a href="../explore/index.html" id="exploreLink">Explore</a></li></ul>
-      <ul class="nav-menu"><li class="nav-item"><a href="../history/index.html" id="historyLink">History</a></li></ul>
-    </nav>
   </div>
 </header>
+<script src="../site-header.js"></script>
 
 <!-- A plain bar between the header and the editor. The world picker is in the header's
      top-left corner; the ⋯ menu is a button on the map (editor.js). -->
@@ -340,9 +332,11 @@
 <script src="../resizable.js"></script>
 <script src="../colour-picker.js"></script>
 <script src="../dm-login.js"></script>
-<script src="../freshness.js"></script>
+<script src="../pictures.js"></script>
 <script src="./editor.js"></script>
+<script src="./shared.js"></script>
 <script src="./points.js"></script>
+<script src="./areas.js"></script>
 
 <dialog class="site-dialog" id="publishDialog"></dialog>
 <dialog class="site-dialog" id="locImgDialog"></dialog>

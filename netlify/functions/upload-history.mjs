@@ -8,9 +8,7 @@
 // Netlify redeploys from that commit, so everyone sees the new history.
 // Setup: see netlify/lib/publish.mjs for the environment variables.
 
-import {
-  json, missingSetup, checkAuth, readBody, validWorldName, checkWorldExists, commitFiles, branch, worldFolder,
-} from '../lib/publish.mjs';
+import { json, branch, dmFunction, worldFolder, checkWorldExists, commitFiles } from '../lib/publish.mjs';
 
 const ALLOWED_TAGS = new Set(['p', 'strong', 'em', 'b', 'i', 'br', 'ul', 'ol', 'li', 'h4']);
 const MAX_JSON_BYTES = 2 * 1024 * 1024;
@@ -66,19 +64,7 @@ function cleanHistory(h, world) {
   return { title, world, eras };
 }
 
-export default async (req, context) => {
-  if (req.method !== 'POST') return json(405, { error: 'Use POST' });
-  const setup = missingSetup();
-  if (setup) return setup;
-
-  const { input, error } = await readBody(req, MAX_JSON_BYTES + MAX_DOCX_BYTES * 1.4);
-  if (error) return error;
-
-  const wrong = await checkAuth(input, req, context);
-  if (wrong) return wrong;
-
-  const world = String(input.world || '');
-  if (!validWorldName(world)) return json(400, { error: 'Unknown world' });
+export default dmFunction(MAX_JSON_BYTES + MAX_DOCX_BYTES * 1.4, async (input, world) => {
 
   let history;
   try {
@@ -108,4 +94,4 @@ export default async (req, context) => {
   if (result instanceof Response) return result;
 
   return json(200, { ok: true, commit: result.sha, url: result.url, branch: branch(), eras: history.eras.length, events: nEvents });
-};
+});

@@ -21,11 +21,7 @@ const EncounterLog = (() => {
   const h = makeEl;
 
   async function add(map, region, opts) {
-    let data = null;
-    try {
-      const res = await fetch(region.encounters, { cache: 'no-cache' });
-      if (res.ok) data = await res.json();
-    } catch { /* no encounters file */ }
+    const data = await Live.optional(region.encounters);
     const chapters = (data && Array.isArray(data.chapters) ? data.chapters : []).filter((c) => c && c.id);
     const valid = (data && Array.isArray(data.encounters) ? data.encounters : [])
       .filter((e) => e && e.id && Array.isArray(e.location) && ENCOUNTER_TYPES[e.type]);
@@ -102,7 +98,7 @@ const EncounterLog = (() => {
     }
     function picSrc(p) {
       if (!p) return '';
-      return /^https:\/\//.test(p) ? p : `${region.folder}${p}`;
+      return /^https:\/\//.test(p) ? p : Live.picture(`${region.folder}${p}`);
     }
     // A clickable picture: enemies open in the portrait frame, photos in the location map pop-up
     function picture(src, title, kind) {
@@ -233,7 +229,7 @@ const EncounterLog = (() => {
         const row = h('div', 'encounter-players');
         for (const c of players) {
           const chip = h('span', 'encounter-player');
-          const src = /^https:\/\//.test(c.portrait || '') ? c.portrait : c.portrait ? `${region.folder}${c.portrait}` : '';
+          const src = /^https:\/\//.test(c.portrait || '') ? c.portrait : c.portrait ? Live.picture(`${region.folder}${c.portrait}`) : '';
           const pic = h('span', 'encounter-player-pic');
           if (src) {
             const img = h('img');

@@ -56,17 +56,9 @@ const MeasureTool = (() => {
     note.textContent = 'Paces are on foot or horse, 8 hours a day. Ships sail day and night.';
     const buttons = document.createElement('div');
     buttons.className = 'measure-buttons';
-    const mk = (label, fn) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'btn btn-secondary btn-small';
-      b.textContent = label;
-      b.addEventListener('click', (e) => { e.stopPropagation(); fn(); });
-      return b;
-    };
-    const undoBtn = mk('Undo point', () => { points.pop(); redraw(); });
-    const clearBtn = mk('Clear', () => { points.length = 0; redraw(); });
-    buttons.append(undoBtn, clearBtn, mk('Done', () => setActive(false)));
+    const undoBtn = smallButton('Undo point', () => { points.pop(); redraw(); });
+    const clearBtn = smallButton('Clear', () => { points.length = 0; redraw(); });
+    buttons.append(undoBtn, clearBtn, smallButton('Done', () => setActive(false)));
     panel.append(title, hint, table, note, buttons);
     // clicks inside the panel shouldn't reach the map
     ['click', 'dblclick', 'mousedown', 'wheel', 'pointerdown'].forEach((t) =>

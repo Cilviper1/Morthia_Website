@@ -62,7 +62,7 @@ function initMap() {
 
 async function loadPlaces() {
   try {
-    return await Freshness.load(REGION.places);   // waits for a just-published version
+    return await Live.load(REGION.places);   // the newest version (live.js)
   } catch (err) {
     console.warn(`Could not load places from ${REGION.places}:`, err.message);
     return null;

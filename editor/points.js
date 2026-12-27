@@ -40,7 +40,7 @@ var PointEditor = (() => {
     const [a, b] = [ring[0], ring[ring.length - 1]];
     return ring.length > 3 && a[0] === b[0] && a[1] === b[1] ? ring.slice(0, -1) : ring.slice();
   };
-  const round = (ll) => [Math.round(ll.lat * 100) / 100, Math.round(ll.lng * 100) / 100];
+  const round = EditorKit.roundPoint;
 
   function edit(shape) {
     if (dragging) return;

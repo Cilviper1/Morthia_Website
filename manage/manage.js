@@ -175,68 +175,14 @@
     return size;
   }
 
-  function toBlob(canvas, type, quality) {
-    return new Promise((resolve, reject) =>
-      canvas.toBlob(b => (b ? resolve(b) : reject(new Error('encode failed'))), type, quality));
-  }
-
-  function draw(bmp, width, height) {
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext('2d');
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(bmp, 0, 0, width, height);
-    return canvas;
-  }
-
-  // WebP where the browser can make it, JPEG otherwise.
-  // Returns { fit } (a blob within the limit) or { smallest } (the smallest blob tried).
-  async function encodeUnder(canvas, limit, qualities) {
-    let last;
-    for (const q of qualities) {
-      last = await toBlob(canvas, 'image/webp', q);
-      if (last.type !== 'image/webp') last = await toBlob(canvas, 'image/jpeg', q);
-      if (last.size <= limit) return { fit: last };
-    }
-    return { smallest: last };
-  }
-
-  // Draw the picture as large as allowed, making it smaller until it fits the byte limit
-  async function shrinkToFit(bmp, scale, limit, qualities, onStep) {
-    for (;;) {
-      const width = Math.max(1, Math.round(bmp.width * scale));
-      const height = Math.max(1, Math.round(bmp.height * scale));
-      if (onStep) await onStep(width, height);
-      const { fit, smallest } = await encodeUnder(draw(bmp, width, height), limit, qualities);
-      if (fit) return { blob: fit, width, height };
-      if (width * height < 10_000) throw new Error('cannot fit');
-      // file size goes roughly with the number of pixels: jump close to the size that fits
-      scale *= Math.min(0.9, Math.sqrt(limit / smallest.size) * 0.95);
-    }
-  }
-
-  function extOf(type) {
-    return { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' }[type];
-  }
-
-  function base64(blob) {
-    return new Promise((resolve, reject) => {
-      const r = new FileReader();
-      r.onload = () => resolve(String(r.result).split(',')[1]);
-      r.onerror = () => reject(r.error);
-      r.readAsDataURL(blob);
-    });
-  }
-
   // Send one picture, in pieces. The function puts it on GitHub (not on the site yet) -> what to publish it with
   async function sendPicture({ blob, width, height }, onSent) {
-    const ext = extOf(blob.type), upload = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    const ext = Pictures.extOf(blob.type), upload = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
     const count = Math.ceil(blob.size / PIECE);
     let sha;
     for (let index = 0; index < count; index++) {
       const piece = blob.slice(index * PIECE, (index + 1) * PIECE);
-      ({ sha } = await DMAuth.post(PUBLISH_URL, { action: 'picture', upload, index, count, ext, data: await base64(piece) }));
+      ({ sha } = await DMAuth.post(PUBLISH_URL, { action: 'picture', upload, index, count, ext, data: await Pictures.toBase64(piece) }));
       onSent(piece.size);
     }
     return { ext, width, height, sha };
@@ -255,11 +201,11 @@
     try {
       const width = bmp.width, height = bmp.height;
       const pictures = {};
-      if (file.size <= MAP_LIMIT && extOf(file.type) && width * height <= MAX_PIXELS) {
+      if (file.size <= MAP_LIMIT && ['webp', 'jpg', 'png'].includes(Pictures.extOf(file.type)) && width * height <= MAX_PIXELS) {
         pictures.image = { blob: file, width, height };   // send it as it is, with no loss of quality
       } else {
         // (every one of these keeps all the pixels; it's only made smaller if none of them fits)
-        pictures.image = await shrinkToFit(bmp, Math.min(1, Math.sqrt(MAX_PIXELS / (width * height))), MAP_LIMIT, [0.95, 0.92, 0.88, 0.8],
+        pictures.image = await Pictures.shrinkToFit(bmp, Math.min(1, Math.sqrt(MAX_PIXELS / (width * height))), MAP_LIMIT, [0.95, 0.92, 0.88, 0.8],
           async (w, h) => {
             showStatus(`Preparing the map (${w} × ${h})… this can take a minute for a large map.`);
             await new Promise(r => setTimeout(r, 30));   // let the message show
@@ -267,9 +213,9 @@
       }
 
       for (const [key, wide, limit] of COPIES) {
-        if (width > wide * 1.2) pictures[key] = await shrinkToFit(bmp, wide / width, limit, [0.85, 0.75, 0.65]);
+        if (width > wide * 1.2) pictures[key] = await Pictures.shrinkToFit(bmp, wide / width, limit, [0.85, 0.75, 0.65]);
       }
-      pictures.thumb = await shrinkToFit(bmp, Math.min(1, THUMB_WIDTH / bmp.width), THUMB_LIMIT, [0.8, 0.6]);
+      pictures.thumb = await Pictures.shrinkToFit(bmp, Math.min(1, THUMB_WIDTH / bmp.width), THUMB_LIMIT, [0.8, 0.6]);
 
       const total = Object.values(pictures).reduce((n, p) => n + p.blob.size, 0);
       let sent = 0;

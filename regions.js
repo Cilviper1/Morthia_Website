@@ -32,7 +32,7 @@ const REGION_DATA = {
       "medium": "Morthia-medium-my3e5p2f.webp"
     },
     "Askeris": {
-      "image": "Askeris-main.jpg",
+      "image": "Askeris-main.webp",
       "thumb": "Askeris-thumb.webp",
       "small": "Askeris-small.webp",
       "medium": "Askeris-medium.webp",
@@ -125,13 +125,21 @@ function makeEl(tag, cls, text) {
   return n;
 }
 
+// A small button for the panels on the map
+function smallButton(label, onClick) {
+  const b = makeEl('button', 'btn btn-secondary btn-small', label);
+  b.type = 'button';
+  b.addEventListener('click', onClick);
+  return b;
+}
+
 // The fields the server keeps for a place, in the order it writes them
 // (netlify/functions/upload-places.mjs drops anything else, and empty values).
 const PLACE_FIELDS = ['place', 'coords', 'holes', 'type', 'region', 'leader', 'alias', 'description'];
 
 // Places in the shape the server keeps them: known fields only, empty ones dropped, keys
 // sorted. Two sets of places that normalise the same publish the same. Used to tell
-// whether anything has really changed (the editor's Publish, Log out, Freshness).
+// whether anything has really changed (the editor's Publish and Log out).
 // skipHidden: leave out hidden places (the public map never has them).
 function normalisePlaces(places, { skipHidden = false } = {}) {
   const out = {};
@@ -174,6 +182,29 @@ function descriptionParagraphs(text) {
       frag.append(el);
     });
   return frag;
+}
+
+// ---------- Location maps ----------
+// A place can have its own map picture, named exactly like the place, in its world's folder:
+//   worlds/<World>/locations/<Place name>.png     (any of these types)
+// Each world only reads its own folder.
+const LOCATION_IMAGE_TYPES = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'PNG', 'JPG', 'JPEG', 'WEBP'];
+
+function loadsAsImage(url) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(true);
+    img.onerror = () => resolve(false);
+    img.src = url;
+  });
+}
+
+// The address of a place's map picture, or null if there isn't one: tries every type at
+// once and takes the first that loaded
+async function findLocationMap(region, placeName) {
+  const candidates = LOCATION_IMAGE_TYPES.map((ext) => `${region.locations}${encodeURIComponent(placeName)}.${ext}`);
+  const loaded = await Promise.all(candidates.map(loadsAsImage));
+  return candidates[loaded.indexOf(true)] || null;
 }
 
 // ---------- Links to one place ----------
@@ -447,15 +478,10 @@ function foggedPlaceKeys(places, fogs) {
   return out;
 }
 
-// A world's fog areas ([] if there are none or the file is missing)
-async function loadFog(region) {
-  if (!region || !region.fog) return [];
-  try {
-    const res = await fetch(region.fog, { cache: 'no-cache' });
-    if (!res.ok) return [];
-    const doc = await res.json();
-    return (Array.isArray(doc.fogs) ? doc.fogs : []).filter((f) => f && f.id && Array.isArray(f.areas) && f.areas.length);
-  } catch { return []; }
+// A world's fog areas ([] if there are none). options: as for Live.load (live.js)
+async function loadFog(region, options) {
+  const doc = region && region.fog ? await Live.optional(region.fog, options) : null;
+  return (doc && Array.isArray(doc.fogs) ? doc.fogs : []).filter((f) => f && f.id && Array.isArray(f.areas) && f.areas.length);
 }
 
 // Does this browser see through the fog? Only the logged-in DM, unless they chose the players' view.

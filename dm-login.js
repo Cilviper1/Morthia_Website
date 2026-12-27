@@ -20,6 +20,9 @@
 //                               for the DM (logging in again first if needed)
 //   actionForm(options)         the standard form inside a DM dialog: fields, an error
 //                               line and a submit button that runs an action (see below)
+//   openDialog(dialog, ...content)   fill a DM dialog (a ✕ comes first) and open it
+//   newDialog()                 an empty one, added to the page
+//   button(label, cls, onClick) a button for one
 //   onChange(fn)                fn() runs whenever the DM logs in or out (in any tab)
 //   login(text)                 open the login box; resolves when logged in, rejects if closed
 //
@@ -90,6 +93,29 @@
     return out;
   }
 
+  // ---------- DM dialogs ----------
+
+  function newDialog(cls = '') {
+    const dialog = h('dialog', `site-dialog ${cls}`.trim());
+    document.body.append(dialog);
+    return dialog;
+  }
+  function fillDialog(dialog, onClose, ...content) {
+    const close = h('button', 'dialog-close', '×');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close');
+    close.addEventListener('click', onClose);
+    dialog.replaceChildren(close, ...content);
+    if (!dialog.open) dialog.showModal();
+  }
+  const openDialog = (dialog, ...content) => fillDialog(dialog, () => dialog.close(), ...content);
+  function button(label, cls, onClick) {
+    const b = h('button', `btn ${cls || ''}`.trim(), label);
+    b.type = 'button';
+    if (onClick) b.addEventListener('click', onClick);
+    return b;
+  }
+
   // The form inside a DM dialog: optional fields, an error line, a submit button and
   // (with onCancel) a Cancel button. On submit: check() may return a problem to show;
   // then action() runs (usually a post()) and onDone(result) after it succeeds.
@@ -106,10 +132,7 @@
     const actions = h('div', 'dialog-actions');
     actions.append(submit);
     if (onCancel) {
-      const cancel = h('button', 'btn btn-secondary', 'Cancel');
-      cancel.type = 'button';
-      cancel.addEventListener('click', onCancel);
-      actions.append(cancel);
+      actions.append(button('Cancel', 'btn-secondary', onCancel));
     }
     form.append(...fields, msg, actions);
     let busy = false;
@@ -170,7 +193,7 @@
 
   function openLogin(text) {
     if (!dialog) {
-      dialog = h('dialog', 'site-dialog login-dialog');
+      dialog = newDialog('login-dialog');
       dialog.addEventListener('click', (e) => { if (e.target === dialog) closeLogin(); });
       dialog.addEventListener('cancel', (e) => { e.preventDefault(); closeLogin(); });   // Esc
       // closed without logging in: anything waiting gives up
@@ -179,14 +202,8 @@
         waiting = [];
         if (!loggedIn() && !current()) left.forEach((w) => w.reject(new Error('Not logged in, so nothing was changed.')));
       });
-      document.body.append(dialog);
     }
     stopClosing();   // asked for again while it was fading out
-    dialog.replaceChildren();
-    const close = h('button', 'dialog-close', '×');
-    close.type = 'button';
-    close.setAttribute('aria-label', 'Close');
-    close.addEventListener('click', closeLogin);
     const lab = h('label', 'field');
     lab.append(h('span', null, 'Password'));
     const pw = h('input');
@@ -224,8 +241,7 @@
         done.forEach((w) => w.resolve());
       },
     });
-    dialog.append(close, h('h2', 'dialog-title', 'DM login'), h('p', 'dialog-text', text), form);
-    if (!dialog.open) dialog.showModal();
+    fillDialog(dialog, closeLogin, h('h2', 'dialog-title', 'DM login'), h('p', 'dialog-text', text), form);
     setTimeout(() => pw.focus(), 0);
   }
 
@@ -233,6 +249,9 @@
     loggedIn: () => !!current(),
     post,
     actionForm,
+    newDialog,
+    openDialog,
+    button,
     login,
     onChange: (fn) => listeners.add(fn),
   };
@@ -283,7 +302,7 @@
       if (!same(normalisePlaces(now), normalisePlaces(DMNotes.hiddenPublished()))) return true;
     }
     try {
-      const live = await (await fetch(REGION.places, { cache: 'no-cache' })).json();
+      const live = await Live.load(REGION.places, { latest: true });
       return !same(normalisePlaces(live, { skipHidden: true }), normalisePlaces(placesData, { skipHidden: true }));
     } catch { return true; }   // can't tell: ask, to be safe
   }

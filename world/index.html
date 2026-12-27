@@ -6,6 +6,7 @@
   <link rel="icon" type="image/png" href="../images/favicon.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script src="../page-fade.js"></script>
+  <script src="../live.js"></script>
   <script src="../styles.js"></script>
   <script src="../palette.js"></script>
   <meta charset="utf-8" />
@@ -34,21 +35,12 @@
 </head>
 
 <body class="app-page map-page">
-  <header>
+  <header data-page="map" data-world>
     <div class="header-content">
-      <!-- Home - Regions - Map | title, centred on the page | Explore - History -->
-      <nav class="nav-side nav-left" aria-label="Site">
-        <ul class="nav-menu"><li class="nav-item"><a href="../welcome/index.html">Home</a></li></ul>
-        <ul class="nav-menu"><li class="nav-item"><a href="../index.html">Regions</a></li></ul>
-        <ul class="nav-menu"><li class="nav-item active"><a href="index.html" id="mapLink" aria-current="page">Map</a></li><!-- refreshes the page --></ul>
-      </nav>
       <h1 class="title"><a id="titleLink" href="index.html"></a></h1>
-      <nav class="nav-side nav-right" aria-label="This world">
-        <ul class="nav-menu"><li class="nav-item"><a href="../explore/index.html" id="exploreLink">Explore</a></li></ul>
-        <ul class="nav-menu"><li class="nav-item"><a href="../history/index.html" id="historyLink">History</a></li></ul>
-      </nav>
     </div>
-  </header>
+    </header>
+  <script src="../site-header.js"></script>
 
   <main class="wrapper-home">
     <!-- Map element -->
@@ -57,7 +49,7 @@
     </div>
     <!-- Side Panel -->
     <div class="sidebar-container collapsed">
-      <h4 class="close-btn">✕</h4>
+      <button type="button" class="close-btn" aria-label="Close">✕</button>
       <div class="sidebar-content">
         <p class="placeholder">
           <em>Click a place on the map to begin exploring!</em>
@@ -69,7 +61,6 @@
   <script src="../pop-ups.js"></script>
   <script src="../resizable.js"></script>
   <script src="../dm-login.js"></script>
-  <script src="../freshness.js"></script>
   <script src="./measure.js"></script>
   <script src="./search.js"></script>
   <script src="./party.js"></script>

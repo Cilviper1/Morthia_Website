@@ -11,21 +11,10 @@
 // never serves (netlify.toml), so this DM check is the only way to read them.
 
 import {
-  json, missingSetup, checkAuth, readBody, validWorldName, checkWorldExists, readFile, notesPath, hiddenPath, hiddenFactionsPath, encounterNotesPath,
+  json, dmFunction, notesPath, hiddenPath, hiddenFactionsPath, encounterNotesPath, checkWorldExists, readFile,
 } from '../lib/publish.mjs';
 
-export default async (req, context) => {
-  if (req.method !== 'POST') return json(405, { error: 'Use POST' });
-  const setup = missingSetup();
-  if (setup) return setup;
-
-  const { input, error } = await readBody(req, 10_000);
-  if (error) return error;
-  const denied = await checkAuth(input, req, context);
-  if (denied) return denied;
-
-  const world = String(input.world || '');
-  if (!validWorldName(world)) return json(400, { error: 'Unknown world' });
+export default dmFunction(10_000, async (input, world) => {
   const missing = await checkWorldExists(world);
   if (missing) return missing;
 
@@ -44,4 +33,4 @@ export default async (req, context) => {
   } catch (err) {
     return json(502, { error: err.message });
   }
-};
+});

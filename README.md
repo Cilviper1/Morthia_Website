@@ -7,7 +7,8 @@ the Dungeon Master (DM). The worlds are completely separate and never share data
 The site is plain HTML, CSS and JavaScript with no build step. Netlify serves it from
 the `main` branch (https://cilviper-worldviewer.netlify.app/), and a few small Netlify
 Functions let the DM's pages publish changes back to this repository: each change is
-one commit, and Netlify redeploys the site from it within a minute or two.
+one commit. Map data and history show on the next page load; anything else (a new map, a
+location map) once Netlify has rebuilt the site, a minute or two later.
 
 The site began as a fork of Matteo Miceli's
 [Pyre_Website](https://github.com/matteomiceli/Pyre_Website) (see `credits/`).
@@ -205,17 +206,21 @@ places.json (and Load private data, if it didn't load) are in the ⋯ menu on th
  ─────────────────────────────────────────              ─────────────────            ───────────
  regions.js      world list + shared helpers
  dm-login.js     DM login, DMAuth.post() ───────────►   dm-login.mjs (password ─► session)
- world/ explore/ history/   read worlds/<World>/*.json from the site
- editor/ manage/ history upload ──── DMAuth.post() ──►  upload-places, party,   ──► one commit ──► Netlify
-                                                        factions, location-image,                 redeploys
-                                                        manage-regions,                           (1–2 min)
-                                                        upload-history, dm-notes ◄── reads private
-                                                                                     Documents/<World>/
- freshness.js    after a publish, waits until the live file matches
+ live.js         which versions are current? ─────────►   live.mjs (a list, kept in Netlify Blobs)
+ world/ explore/ history/   load exactly those  ◄────   live.mjs  ◄──────────────────  worlds/<World>/*.json
+ editor/ manage/ history upload ──── DMAuth.post() ──►  upload-places, party,   ──► one commit, and the list is
+                                                        factions, location-image,   updated. Netlify redeploys
+                                                        manage-regions,             (1–2 min) only if more than
+                                                        upload-history, dm-notes    map data changed
  colour-picker.js  the site's own colour picker
 ```
 
-- **Public data** lives in `worlds/<World>/` and is read straight from the site.
+- **Public data** lives in `worlds/<World>/`. Pages ask `live.mjs` which version of each file
+  is current and load that one from GitHub (through Netlify's cache, so each version is only
+  fetched once). So a publish shows on the next page load, and commits that only change map
+  data or private files carry `[skip netlify]` and use no build minutes. If the list can't be
+  reached, pages use the copy Netlify last deployed, which can be older; the editor then won't
+  publish (`Live.behind()`). Changes pushed to GitHub by hand are noticed within a minute.
 - **Speed:** the map picture comes in sizes (a 2048 and a 4096 pixel copy, and the full
   picture only once zoomed in: `addMapPicture`), and fog and soft-edged factions are drawn
   once into pictures that Leaflet moves and stretches with the map (`pictureLayer`), so
@@ -262,6 +267,9 @@ password still works in place of a session for scripts, with the same lock.
 repository on GitHub can read every file, including `Documents/` and its history, so
 **keep the repository private**.
 
+`live.mjs` is the one function anyone can use. It only ever lists and hands out the kinds of
+file in `isLive` (`netlify/lib/live.mjs`), all of them public: check there before adding any.
+
 **Input safety.** Every text from the data files is shown as text, never as HTML
 (`makeEl`, `textContent`). The server refuses `< > " \`` in names and `< >` in
 descriptions, and history HTML is limited to a few tags (`upload-history.mjs`).
@@ -274,7 +282,9 @@ index.html, style.css      Landing page, and the look shared by every page
 regions.js                 The world list (BEGIN/END REGION DATA block) and shared helpers
 dm-login.js                DM login corner + DMAuth (every DM action goes through it)
 page-fade.js               Pages fade in once their pictures are ready, and out when a link is followed
-freshness.js               After a publish, waits for the live file to match
+live.js                    Loads the newest version of the map data
+site-header.js             The links in every page's header
+pictures.js                Makes pictures smaller before they're sent
 pop-ups.js                 Slides pop-up windows open and shut
 resizable.js               Makes every pop-up window movable (by its title) and resizable (edges and corners)
 palette.js                  The visitor's colours: palettes and the window to change them
@@ -295,13 +305,14 @@ editor/                    DM: map editor (see Code reference)
 manage/                    DM: Manage regions
 
 worlds/<World>/            Everything one world has (public; see worlds/README.md)
-Documents/                 Private: campaign notes, Documents/<World>/ private data,
+Documents/                 Private: campaign data, Documents/<World>/ private data,
                            Word histories and archived data of deleted worlds
 images/                    favicon.png, share-preview.jpg (link preview card)
 Morthia/, Askeris/         Old addresses: forward to the pages above
 
 netlify/functions/         One file per DM action (see Netlify Functions)
-netlify/lib/publish.mjs    Shared by the functions: login, checks, GitHub commits
+netlify/lib/               Shared by the functions: publish.mjs (login, checks, commits), github.mjs,
+                           live.mjs (what's current), clean.mjs (checking input), regions.mjs
 netlify.toml               Netlify settings: functions folder; Documents/ kept off the site
 package.json               The one package the functions need (@netlify/blobs)
 scripts/docx_to_history.py Offline: Word history → history.json (the upload does this in the browser)
@@ -346,7 +357,9 @@ of them. Globals are listed with the file that defines them.
   `publicWorlds()`: the names everyone sees.
 - `pickRegionKey(fallback)`: the page's world from `?region=`, then the page the
   visitor came from, then `fallback`.
-- `makeEl(tag, cls, text)`: a new element with a class and text (never HTML).
+- `makeEl(tag, cls, text)`: a new element with a class and text (never HTML);
+  `smallButton(label, onClick)`: a small button for the panels on the map.
+- `findLocationMap(region, place)`: the address of a place's map picture, or null.
 - `PLACE_FIELDS`, `normalisePlaces(places, { skipHidden })`: places as the server
   keeps them, used to tell whether anything really changed.
 - `trimToMap(map, bounds, except)`: nothing drawn on the world map shows past the picture's edge.
@@ -368,7 +381,7 @@ of them. Globals are listed with the file that defines them.
 - DM fog: `FOG_DEFAULTS`, `fogSize(f)`, `fogFade(f)`, `fogOpacity(f)`, `fogPuffs(f)` (the cloud edge: puffs
   set a little inside the border, so about a third of each shows past it),
   `inRing`, `fogCovers`, `placeAnchor(info)` (a place's middle), `foggedPlaceKeys(places, fogs)`,
-  `loadFog(region)`, `fogDMView()` / `setFogDMView(on)`, `placesOutsideFog(places, region)`.
+  `loadFog(region, options)`, `fogDMView()` / `setFogDMView(on)`, `placesOutsideFog(places, region)`.
 - `ICON_PATHS`, `iconMarkup(name)`, `icon(name)`, `iconLabel(el, name, text)`,
   `fillIcons(root)`: the white line icons; `<span data-icon="ruler">` in HTML is
   filled in automatically.
@@ -384,6 +397,8 @@ of them. Globals are listed with the file that defines them.
   it opens the login box and retries once.
 - `DMAuth.actionForm({ label, busyLabel, fields, onCancel, check, canSubmit, action, onDone })`:
   the standard form in every DM dialog (fields, error line, submit, optional Cancel).
+- `DMAuth.newDialog()`, `DMAuth.openDialog(dialog, ...content)`, `DMAuth.button(label, cls, fn)`:
+  the DM's pop-up boxes.
 - `window.editorHasUnpublished()`: on the editor, whether anything isn't published
   yet (asked before Log out and before switching worlds).
 
@@ -410,10 +425,19 @@ once it has `data-sized`; a `userresize` event says it changed.
 picker from any button (the map borders, and the editor's groups, factions and fog).
 `ColourPicker.swatch(cls, label, opts)` makes the button too; `ColourPicker.close()`.
 
-**`freshness.js`**: `Freshness.markPublished(url, data)` right after a publish, and
-`Freshness.load(url)` instead of `fetch`. A page in the same browser then waits until
-the live file matches what was published (a SHA-256 fingerprint), up to 10 minutes,
-with a notice.
+**`live.js`** (in every page's `<head>`): `Live.load(url)` instead of `fetch` for anything in
+`worlds/<World>/`, and `Live.optional(url)` for files that may not exist (null then).
+`Live.picture(url)`: a portrait's or encounter picture's address. With `{ latest: true }`
+(anything that saves what it loaded, like the editor) it checks with GitHub first;
+`Live.behind()` is true if that failed. A world whose new map hasn't been deployed yet keeps
+its old data until it has, since the two have to match.
+
+**`site-header.js`** (straight after every page's `<header>`): the links in it, from the
+header's `data-page` and `data-world`.
+
+**`pictures.js`** (editor, Manage regions, history upload): `Pictures.small(file, longest,
+quality)`, `Pictures.shrinkToFit(bmp, scale, limit, qualities, onStep)`, `Pictures.toBase64(blob)`,
+`Pictures.extOf(type)`.
 
 ### World map (`world/`)
 
@@ -480,8 +504,13 @@ with a notice.
     `drawnPolygon`.
   - Rendering: `renderAllLayers`, `renderPlacesList`.
   - Editing: `loadPlaceForEditing`, Save, `clearForm`, `deletePlace`.
-  - Holes: `addHole`, `setPickMode`, `pointInRing`.
+  - Holes: `addHole`, `setPickMode`.
   - `toast(message, type)`, and `loadDefaultPlaces()` on load.
+- **`shared.js`**: `EditorKit`, the small parts the tabs share: `newId`, `roundPoint`,
+  `groundDistance`, `smallButton`, `field`, `textInput`, `tickBox`, `onTab(name, fn)`, and
+  `confirmPublish({ title, text, fields, check, action, done, said })`, the "Publish …?" box.
+- **`areas.js`**: `areaEditor({ … })`, what the Factions and Fog tabs share: picking one, drawing
+  and copying areas, its card's name, colour, delete button, chips and sliders.
 - **`points.js`**: `PointEditor` (`edit({ owner, id, rings, color, outline, others,
   onChange, onDrag })`, `stop(owner)`, `buttons(done)`, `dragging`, `canUndo`): the handles on a shape's
   points, with snapping and undo. Each tool has a `syncPoints()` that shows or hides them.
@@ -495,7 +524,6 @@ with a notice.
 - **`party.js`**: `PartyTool` (`active`, `isOpen`, `unpublished()`, `redraw()`).
   - `groupCard`, `splitPanel`, `charRow`, `charForm`, `drawMap`;
   - `showDetails(on)`, `drawDetails`, `memberCard`: the editable panel right of the map.
-  - `shrink()`: portraits down to 512 px.
   - `fromFile()`: reads old and new party.json.
 - **`encounters.js`**: `EncounterTool` (`active` while picking a spot, `unpublished()`,
   `unlockNotes(notes)`).
@@ -504,18 +532,16 @@ with a notice.
   - `offTrail(e)`, `partyChanged()`: flag encounters off their trail, and move them
     when a trail changes;
   - `readyToPublish()`, `publishNow()`: also used by the Party tab;
-  - `shrink()`: pictures down to 1024 px.
   - Reads the groups and characters from `PartyTool.state()`.
 - **`factions.js`**: `FactionTool` (`active`, `unpublished()`, `unlockHidden(list)`).
-  - `card`, `drawMap`, `setDrawing`, `finishArea`.
-- **`fog.js`**: `FogTool` (`active`, `unpublished()`). Its preview uses `../world/fog.js`.
+  - `card`, `drawMap`, `grip` / `startDrag` (reordering). The rest is `areas.js`.
+- **`fog.js`**: `FogTool` (`active`, `unpublished()`), also on `areas.js`. Its preview uses `../world/fog.js`.
 
 ### Manage regions (`manage/manage.js`)
 
 - `render` / `wireCard`: one card per world, with forms for rename, new map and
   delete.
-- `preparePictures(file)`: the map (kept under 3.9 MB) and a 1200 px landing
-  picture.
+- `preparePictures(file)`: the map at full size, its lighter copies and a 1200 px landing picture.
 - `publish(body, doneText)`, then `waitUntilLive` watches the live `regions.js`.
 
 ### Scripts
@@ -526,18 +552,20 @@ with a notice.
 
 ## Netlify Functions
 
-All take `POST` with a JSON body and answer JSON (`{ error }` on failure). Every one
-except `dm-login` needs the DM's `session` (`checkAuth`). Shared code is in
-`netlify/lib/publish.mjs`:
-- `json`, `readBody`, `missingSetup`;
-- `checkPassword`, `createSession`, `validSession`, `checkAuth`;
-- `github`, `readFile`, `listFiles`, `commitFiles`;
-- `validWorldName`, `checkWorldExists`;
-- `worldFolder`, `notesPath`, `hiddenPath`, `hiddenFactionsPath`.
+All but `live` take `POST` with a JSON body from the logged-in DM and answer JSON (`{ error }`
+on failure). Each is `export default dmFunction(maxBytes, async (input, world) => …)`, which turns
+anyone else away first. Shared code is in `netlify/lib/`:
+- **`publish.mjs`**: `dmFunction`, `json`; `checkPassword`, `createSession`, `checkAuth`; `listFiles`,
+  `commitFiles`; `validWorldName`, `checkWorldExists`; `worldFolder`, `notesPath`, `hiddenPath`, …;
+- **`github.mjs`**: `github`, `readFile`, `branch`;
+- **`clean.mjs`**: checking input: `point`, `text`, `httpsUrl`, `plainName`, `cleanAreas`, `sameJson`;
+- **`live.mjs`**: the list of what's current: `isLive`, `rebuildFor`, `rememberCommit`, `currentList`;
+- **`regions.mjs`**: `readRegions`, `writeRegions` (the list in `regions.js`).
 
 | Function | Body | What it does |
 |---|---|---|
 | `dm-login` | `{ password }` | → `{ session, expires }`. Wrong password: 5-minute lock. |
+| `live` | `GET`; `?file=…&v=…` | Anyone: which versions are current, or one of those files. |
 | `dm-notes` | `{ world }` | → `{ notes, hidden, factions, encounterNotes }`: the world's private data. |
 | `upload-places` | `{ world, places, dmNotes, privateIncluded }` | Checks every place; public ones → `places.json`, hidden ones → `hidden-places.json`, notes → `dm-notes.json`. Only changed files are committed. |
 | `location-image` | `{ world, place, action: "upload" \| "remove", image? }` | One place's location map picture. |
@@ -585,7 +613,7 @@ the Netlify Functions, so they only work on Netlify (or with `netlify dev`).
   provides; public functions have a comment above them.
 - Text from data files is set with `textContent` / `makeEl`, never `innerHTML`.
 - Every DM action goes through `DMAuth.post` and `DMAuth.actionForm`; every function
-  starts with `checkAuth` and checks its input again.
+  is made with `dmFunction` and checks its input again.
 - Map buttons are icon-only (white line icons from `regions.js`) with a `hoverLabel`.
 - Future work is marked `PLANNED:` in the code, listed below.
 
@@ -597,9 +625,8 @@ the Netlify Functions, so they only work on Netlify (or with `netlify dev`).
   address can open it). Add it when the place is revealed if the picture is a spoiler.
 - **Fog** only hides things on screen. The map picture and `places.json` are public
   files, so anything truly secret belongs in a hidden place.
-- Right after publishing the **party**, **factions**, **encounters** or **fog**, reopening the editor can show
-  the previous version for a minute or two, until Netlify has redeployed (places and
-  history wait for the new version; these don't yet).
+- New **maps**, **location maps**, the map **scale** and a history's **Word file** still wait for
+  Netlify to rebuild the site, a minute or two.
 - A world added in Manage regions has no Word history file until one is uploaded.
 
 ## Planned features
@@ -609,9 +636,8 @@ Marked `PLANNED:` in the code where they would go:
 | Idea | Where |
 |---|---|
 | Keep hidden places' location maps private until revealed | `netlify/functions/location-image.mjs` |
-| One index of location map pictures instead of trying each file type | `world/renderMap.js` |
+| One index of location map pictures instead of trying each file type | `regions.js` (`findLocationMap`) |
 | A starter Word history for a new world | `netlify/functions/manage-regions.mjs` |
-| Party and factions wait for a fresh publish like places do | `freshness.js` |
 | Undo for Delete in the editor | `editor/editor.js` |
 | Separate logins (co-DMs) | `dm-login.js` |
 | A link to one encounter (`?encounter=3`) | `world/encounters.js` |

@@ -15,7 +15,7 @@
 //   fog.js              Fog tab: areas covered so players can't see them (drawn with ../world/fog.js)
 //
 // Globals the other tools use: REGION_KEY, REGION, map, placesData, editingKey,
-// drawnPolygon, renderAllLayers(), renderPlacesList(), pointInRing(), toast().
+// drawnPolygon, renderAllLayers(), renderPlacesList(), inRing(), toast().
 // A place's key (its name in places.json) never changes once saved, even if the place
 // is renamed, so links to it (?place=) and its DM note keep working.
 //
@@ -55,7 +55,7 @@ document.title = `${REGION.name} — Map Editor`;
     if (window.PageFade) PageFade.go(url); else location.href = url;
   });
 })();
-document.getElementById('regionHomeLink').href = REGION.home;
+document.getElementById('mapLink').href = REGION.home;
 document.getElementById('titleLink').href = location.pathname + `?region=${encodeURIComponent(REGION_KEY)}`;
 document.getElementById('historyLink').href = `../history/index.html?region=${encodeURIComponent(REGION_KEY)}`;
 document.getElementById('exploreLink').href = `../explore/index.html?region=${encodeURIComponent(REGION_KEY)}`;
@@ -609,16 +609,6 @@ function updatePolygonStatus() {
 
 const EDIT_STYLE = { color: '#d4a030', fillColor: '#d4a030', fillOpacity: 0.25, weight: 2 };
 
-// Ray-casting point-in-polygon on [lat, lng] pairs
-function pointInRing(pt, ring) {
-  const [y, x] = pt;
-  let inside = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [yi, xi] = ring[i], [yj, xj] = ring[j];
-    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
-  }
-  return inside;
-}
 
 function outerRing() {
   return drawnPolygon.getLatLngs()[0].map(ll => [ll.lat, ll.lng]);
@@ -640,7 +630,7 @@ function addHole(hole, label = 'Hole') {
   if (!drawnPolygon) { toast('Draw the main shape first', 'error'); return false; }
   if (hole.length < 3) { toast('A hole needs at least 3 points', 'error'); return false; }
   const outer = outerRing();
-  const outside = hole.filter(pt => !pointInRing(pt, outer)).length;
+  const outside = hole.filter(pt => !inRing(pt, outer)).length;
   if (outside) {
     toast(`${label} isn't fully inside the shape (${outside} of ${hole.length} points outside)`, 'error');
     return false;
@@ -725,8 +715,7 @@ formOpened = formState();   // the empty form
 window.addEventListener('DOMContentLoaded', loadDefaultPlaces);
 
 function loadDefaultPlaces() {
-  // Always a fresh copy; if you just published from this browser, wait until it's live
-  Freshness.load(REGION.places)
+  Live.load(REGION.places, { latest: true })   // checked with GitHub (live.js)
     .then(data => {
       placesData = data;
       renderAllLayers();

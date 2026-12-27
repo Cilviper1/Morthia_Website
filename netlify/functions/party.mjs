@@ -16,26 +16,14 @@
 // Writes worlds/<World>/party.json and worlds/<World>/party/<id>.<ext> in one commit,
 // and removes portrait files no character uses any more.
 
-import {
-  json, missingSetup, checkAuth, readBody, validWorldName, checkWorldExists, readFile, commitFiles, worldFolder, listFiles,
-} from '../lib/publish.mjs';
+import { json, dmFunction, worldFolder, checkWorldExists, readFile, listFiles, commitFiles } from '../lib/publish.mjs';
+import { ID, point, text, httpsUrl, plainName } from '../lib/clean.mjs';
 
 const MAX_POINTS = 5000;        // across every group's trail
 const MAX_GROUPS = 20;
 const MAX_CHARACTERS = 40;
 const MAX_PORTRAIT = 700_000;   // bytes, after decoding
-const ID = /^[a-z0-9-]{1,40}$/;
 const PORTRAIT_FILE = /^party\/([a-z0-9-]{1,40})\.(jpg|png|webp)$/;
-
-function point(p) {
-  return Array.isArray(p) && p.length === 2 && p.every((n) => typeof n === 'number' && Number.isFinite(n) && Math.abs(n) < 1e7)
-    ? [Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100] : null;
-}
-const text = (v, max) => String(v ?? '').trim().slice(0, max);
-const httpsUrl = (v) => {
-  try { const u = new URL(v); return u.protocol === 'https:' ? u.href : null; } catch { return null; }
-};
-const plainName = (s) => !/[<>"`]/.test(s);
 
 // The old one-group format ({ label, location, route }) reads as a single group
 function normaliseParty(p) {
@@ -113,18 +101,7 @@ function cleanGroup(g, n) {
   return out;
 }
 
-export default async (req, context) => {
-  if (req.method !== 'POST') return json(405, { error: 'Use POST' });
-  const setup = missingSetup();
-  if (setup) return setup;
-
-  const { input, error } = await readBody(req, 5_000_000);
-  if (error) return error;
-  const denied = await checkAuth(input, req, context);
-  if (denied) return denied;
-
-  const world = String(input.world || '');
-  if (!validWorldName(world)) return json(400, { error: 'Unknown world' });
+export default dmFunction(5_000_000, async (input, world) => {
   if (!input.party || typeof input.party !== 'object') return json(400, { error: 'No party was sent' });
   const sent = normaliseParty(input.party);
   if (sent.groups.length > MAX_GROUPS) return json(400, { error: `Up to ${MAX_GROUPS} groups` });
@@ -209,4 +186,4 @@ export default async (req, context) => {
   const result = await commitFiles(files, where ? `Move the party (${world})` : `Take the party off the map (${world})`);
   if (result instanceof Response) return result;
   return json(200, { ok: true, commit: result.url, party });
-};
+});

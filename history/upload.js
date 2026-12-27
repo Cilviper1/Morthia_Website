@@ -22,22 +22,8 @@
 
   const h = makeEl;
 
-  function button(label, cls, onClick) {
-    const b = h('button', `btn ${cls || ''}`.trim(), label);
-    b.type = 'button';
-    b.addEventListener('click', onClick);
-    return b;
-  }
-
-  function openDialog(...children) {
-    dialog.innerHTML = '';
-    const close = h('button', 'dialog-close', '×');
-    close.type = 'button';
-    close.setAttribute('aria-label', 'Close');
-    close.addEventListener('click', () => dialog.close());
-    dialog.append(close, ...children);
-    if (!dialog.open) dialog.showModal();
-  }
+  const { button } = DMAuth;
+  const openDialog = (...content) => DMAuth.openDialog(dialog, ...content);
 
   // ---------- Step 1: choose a file ----------
 
@@ -154,15 +140,6 @@
 
   // ---------- Step 4: publish ----------
 
-  function fileToBase64(file) {
-    return new Promise((resolve, reject) => {
-      const r = new FileReader();
-      r.onload = () => resolve(String(r.result).split(',')[1] || '');
-      r.onerror = () => reject(new Error('Could not read the file'));
-      r.readAsDataURL(file);
-    });
-  }
-
   function publishStep() {
     const title = h('h2', 'dialog-title', `Publish ${REGION.name}'s history`);
     title.id = 'uploadTitle';
@@ -174,16 +151,15 @@
       action: async () => DMAuth.post(PUBLISH_URL, {
         world: REGION_KEY,
         history: pending.result.data,
-        docxBase64: await fileToBase64(pending.file),
+        docxBase64: await Pictures.toBase64(pending.file),
       }),
-      onDone: async (out) => {
+      onDone: (out) => {
         publishedData = pending.result.data;
-        await Freshness.markPublished(HISTORY_PATH, pending.result.data);
         pending = null;
         dialog.close();
         const done = h('span', 'banner-text');
         done.append(h('strong', null, 'Published. '),
-          `Netlify is updating the site — everyone will see this history in a minute or two. `);
+          `Everyone sees this history from now on. `);
         if (out.url) {
           const a = h('a', null, 'View the change on GitHub');
           a.href = out.url;

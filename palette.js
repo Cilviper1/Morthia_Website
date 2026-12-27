@@ -20,8 +20,9 @@
 // fetched when it's first opened on a page that doesn't have it already.
 
 window.SitePalette = (() => {
-  const PALETTES = structuredClone(window.SITE_STYLES)   // the ready-made ones (styles.js)
+  const SITE = window.SITE_STYLES   // the ready-made ones (styles.js)
     || { sea: { name: 'Original (Coastal Sea)', tile: '#162d35', background: '#4c7176', text: '#ffffff', gold: '#b67c00', edge: '#3a5d65', field: '#233d47' } };
+  const PALETTES = {};   // the same, tidied, or newer ones (catchUp)
   const COLOURS = [   // the eight, as the window names them
     ['header', 'Header'],
     ['headerText', 'Header Text'],
@@ -54,72 +55,62 @@ window.SitePalette = (() => {
     for (const [c, other] of Object.entries(MATCHES)) if (p[c] === 'match') out[c] = p[other];
     return out;
   }
-  for (const p of Object.values(PALETTES)) for (const c of Object.keys(MATCHES)) p[c] = p[c] || 'match';
-  const PUBLISHED = 'site-styles-published';   // what this DM published, until the live site has it
   const PUBLISH_URL = '/.netlify/functions/styles';
   const base = new URL('.', document.currentScript.src);
 
-  // A style just published takes a minute or two to reach the live site: until then (or for ten
-  // minutes at most) the DM's own browser shows it as published
+  // Styles published since this copy of styles.js was made are kept here until the site has them
+  // too: { from: MADE_FROM, styles, standard }. The page can then draw with them straight away.
+  const NEWER = 'site-styles-newer';
+  const MADE_FROM = JSON.stringify([SITE, window.SITE_DEFAULT_STYLE]);
   const same = (a, b) => COLOURS.every(([c]) => a[c] === b[c]);
-  const LIVE = structuredClone(PALETTES);
   const ADDED = /^site-\d+$/;   // the styles a DM has added ("Save As")
   const MOST = 12, NAME = 24;    // palettes of their own, and letters in a name
-  let waiting = {};              // { "<style>": { at, name, colours, versions } or { at, removed: true }, _order: { at, order }, _default: { at, key }, _names: { "<style>": { at, name } } }
-  const LIVE_DEFAULT = Object.hasOwn(LIVE, window.SITE_DEFAULT_STYLE ?? '') ? window.SITE_DEFAULT_STYLE : Object.keys(LIVE)[0];
-  let siteDefault = LIVE_DEFAULT;   // the style visitors see until they choose one
+  let siteDefault = '';   // the style visitors see until they choose one
+  const versions = {};    // the earlier colours of styles published from this page: { "<style>": [...] }
   function sortStyles(order) {   // put PALETTES in this order; any not in it stay at the end
     const all = { ...PALETTES };
     for (const key of Object.keys(all)) delete PALETTES[key];
     for (const key of new Set([...order, ...Object.keys(all)])) if (Object.hasOwn(all, key)) PALETTES[key] = all[key];
   }
-  function catchUp() {
-    waiting = {};
-    siteDefault = LIVE_DEFAULT;
+  // Use these styles; false (and nothing changes) if they can't be read
+  function take(styles, standard) {
+    const all = {};
+    for (const [key, p] of Object.entries(styles || {})) {
+      const colours = clean(p);
+      if (colours && typeof p.name === 'string') all[key] = { name: p.name.slice(0, NAME), ...colours };
+    }
+    if (!Object.keys(all).length) return false;
     for (const key of Object.keys(PALETTES)) delete PALETTES[key];
-    Object.assign(PALETTES, structuredClone(LIVE));
-    try {
-      const kept = JSON.parse(localStorage.getItem(PUBLISHED)) || {};
-      for (const [key, p] of Object.entries(kept)) {
-        const live = Object.hasOwn(LIVE, key) ? LIVE[key] : null;
-        if (!p || !(Date.now() - p.at < 600_000) || !(live || ADDED.test(key))) continue;
-        if (p.removed) {
-          if (!live) continue;
-          delete PALETTES[key];
-        } else {
-          const colours = clean(p.colours);
-          if (!colours || (live ? same(colours, live) : typeof p.name !== 'string')) continue;
-          PALETTES[key] = { name: live ? live.name : p.name.slice(0, NAME), ...colours };
-        }
-        waiting[key] = p;
-      }
-      for (const [key, n] of Object.entries(kept._names || {})) {
-        if (!n || !(Date.now() - n.at < 600_000) || typeof n.name !== 'string' || !Object.hasOwn(PALETTES, key) || (Object.hasOwn(LIVE, key) && LIVE[key].name === n.name)) continue;
-        PALETTES[key].name = n.name.slice(0, NAME);
-        (waiting._names = waiting._names || {})[key] = n;
-      }
-      const o = kept._order;
-      if (o && Date.now() - o.at < 600_000 && Array.isArray(o.order) && o.order.join() !== Object.keys(LIVE).join()) {
-        sortStyles(o.order);
-        waiting._order = o;
-      }
-      const d = kept._default;
-      if (d && Date.now() - d.at < 600_000 && typeof d.key === 'string' && d.key !== LIVE_DEFAULT && Object.hasOwn(PALETTES, d.key)) {
-        siteDefault = d.key;
-        waiting._default = d;
-      }
-      holdOn();
-    } catch { /* it shows once it's live */ }
+    Object.assign(PALETTES, all);
+    siteDefault = Object.hasOwn(all, standard ?? '') ? standard : Object.keys(all)[0];
+    return true;
   }
-  function holdOn() {
-    try {
-      if (Object.keys(waiting).length) localStorage.setItem(PUBLISHED, JSON.stringify(waiting)); else localStorage.removeItem(PUBLISHED);
-    } catch { /* it shows once it's live */ }
+  function keepNewer(styles, standard) {
+    try { localStorage.setItem(NEWER, JSON.stringify({ from: MADE_FROM, styles, standard })); } catch { /* it shows once the site has it */ }
   }
+  function catchUp() {
+    try {
+      const kept = JSON.parse(localStorage.getItem(NEWER));
+      if (kept && kept.from === MADE_FROM && take(kept.styles, kept.standard)) return;
+      localStorage.removeItem(NEWER);
+    } catch { /* styles.js, then */ }
+    take(SITE, window.SITE_DEFAULT_STYLE);
+  }
+  // Has anything been published since? (live.js) Then the page changes to it
+  let published = false;   // from this page: what it has is newer still
+  window.Live?.file('styles.js').then((text) => {
+    if (!text || published || busy) return;
+    const styles = JSON.parse(text.match(/\/\/ BEGIN STYLES\nwindow\.SITE_STYLES = ([\s\S]*?);\n\/\/ END STYLES/)[1]);
+    const standard = text.match(/^window\.SITE_DEFAULT_STYLE = "([^"]*)";$/m)?.[1];
+    const before = JSON.stringify([PALETTES, siteDefault]);
+    if (JSON.stringify([styles, standard]) === MADE_FROM) localStorage.removeItem(NEWER); else keepNewer(styles, standard);
+    catchUp();
+    if (JSON.stringify([PALETTES, siteDefault]) !== before) again();
+  }).catch(() => { /* styles.js as it is */ });
 
   // ---------- What the visitor chose ----------
 
-  let use = siteDefault, mine = {}, saved = {};
+  let use = '', mine = {}, saved = {};
   let chosen = false;   // did they pick it (or change its colours)? If not, they follow the site's default
   let draft = null;   // the DM's new order for the ready-made ones, until it's published: [key, ...]
   function recall() {
@@ -430,8 +421,7 @@ window.SitePalette = (() => {
     send({ action: 'order', order: siteOrder() }, (done) => {
       sortStyles(done.order);
       draft = null;
-      waiting._order = { at: Date.now(), order: done.order };
-      say('Published. Everyone gets the new order in a minute or two.');
+      say('Published. Everyone gets the new order on the next page they open.');
     });
   }
 
@@ -507,7 +497,8 @@ window.SitePalette = (() => {
     say('Publishing…');
     try {
       done(await DMAuth.post(PUBLISH_URL, body));
-      holdOn();
+      published = true;
+      keepNewer(PALETTES, siteDefault);
       remember();
     } catch (err) {
       say(err?.message || '', true);   // (nothing is said if the login was closed)
@@ -522,12 +513,12 @@ window.SitePalette = (() => {
     const from = use, now = coloursOf(from);
     return send({ action: 'create', name, colours: Object.fromEntries(COLOURS.map(([c]) => [c, now[c]])) }, (done) => {
       PALETTES[done.key] = { name: done.name, ...done.colours };
-      waiting[done.key] = { at: Date.now(), name: done.name, colours: done.colours, versions: [] };
+      versions[done.key] = [];
       apart.delete(from);
       delete mine[from];   // the style it was made from goes back to its own colours
       nameIt(false);
       pick(done.key);
-      say(`Published. Everyone gets ${done.name} in a minute or two.`);
+      say(`Published. Everyone gets ${done.name} on the next page they open.`);
       cards.get(done.key).box.scrollIntoView({ block: 'nearest' });
     });
   }
@@ -536,9 +527,8 @@ window.SitePalette = (() => {
     if (to.trim() === old) { nameIt(false); return; }
     send({ action: 'rename', key, name: to }, ({ name }) => {
       PALETTES[key].name = name;
-      (waiting._names = waiting._names || {})[key] = { at: Date.now(), name };
       nameIt(false);
-      say(`Published. ${old} is called ${name} for everyone in a minute or two.`);
+      say(`Published. ${old} is called ${name} for everyone from now on.`);
     });
   }
   function makeDefault(key) {
@@ -547,9 +537,8 @@ window.SitePalette = (() => {
     if (!confirm(`Make "${name}" the site's default?\n\nEveryone who hasn't picked a style sees it, new visitors included.`)) return;
     send({ action: 'default', key }, () => {
       siteDefault = key;
-      waiting._default = { at: Date.now(), key };
       if (!chosen) use = key;
-      say(`Published. ${name} is the default for everyone in a minute or two.`);
+      say(`Published. ${name} is the default for everyone from now on.`);
     });
   }
   function removeStyle(key) {
@@ -558,9 +547,8 @@ window.SitePalette = (() => {
     send({ action: 'remove', key }, () => {
       delete PALETTES[key];
       delete mine[key];
-      waiting[key] = { at: Date.now(), removed: true };
       gone(key);
-      say(`${name} is removed. It's gone for everyone in a minute or two.`);
+      say(`${name} is removed. It's gone for everyone, from the next page they open.`);
     });
   }
 
@@ -571,8 +559,8 @@ window.SitePalette = (() => {
     await send({ key, colours: Object.fromEntries(COLOURS.map(([c]) => [c, colours[c]])) }, (done) => {
       for (const [c] of COLOURS) PALETTES[key][c] = done.colours[c];
       if (mine[key] && same(coloursOf(key), PALETTES[key])) delete mine[key];
-      waiting[key] = { at: Date.now(), name, colours: done.colours, versions: done.versions };
-      say(`Published. Everyone gets the new ${name} in a minute or two.`);
+      versions[key] = done.versions;
+      say(`Published. Everyone gets the new ${name} on the next page they open.`);
       if (use === key && !pastList.hidden) showPast(true);
     });
   }
@@ -584,15 +572,16 @@ window.SitePalette = (() => {
     if (!on) return;
     const key = use;
     pastList.replaceChildren(makeEl('div', 'palette-past-note', 'Loading…'));
-    let list = waiting[key]?.versions;
+    let list = versions[key];
     if (!list) {
       try {
-        const res = await fetch(new URL('styles-history.json', base), { cache: 'no-cache' });
-        if (!res.ok && res.status !== 404) throw new Error();
-        list = res.ok ? (await res.json())[key] || [] : [];
-      } catch {
-        if (key === use) pastList.replaceChildren(makeEl('div', 'palette-past-note', "The earlier versions couldn't be loaded."));
-        return;
+        list = (await Live.load(new URL('styles-history.json', base), { latest: true }))[key] || [];
+      } catch (err) {
+        if (!err.missing) {
+          if (key === use) pastList.replaceChildren(makeEl('div', 'palette-past-note', "The earlier versions couldn't be loaded."));
+          return;
+        }
+        list = [];
       }
     }
     if (key !== use || pastList.hidden) return;
@@ -771,7 +760,7 @@ window.SitePalette = (() => {
 
   // Changed in another tab, or on another page before coming Back to this one
   const again = () => { recall(); apply(); show(); };
-  window.addEventListener('storage', (e) => { if (e.key === PUBLISHED) catchUp(); if (e.key === null || e.key === KEY || e.key === PUBLISHED) again(); });
+  window.addEventListener('storage', (e) => { if (e.key === NEWER) catchUp(); if (e.key === null || e.key === KEY || e.key === NEWER) again(); });
   window.addEventListener('pageshow', (e) => { if (e.persisted) again(); });
 
   return { button: theButton };

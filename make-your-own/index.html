@@ -5,6 +5,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script src="../page-fade.js"></script>
+  <script src="../live.js"></script>
   <script src="../styles.js"></script>
   <script src="../palette.js"></script>
   <link rel="icon" type="image/png" href="../images/favicon.png" />
@@ -29,18 +30,12 @@
      Linked from "Make my own site!" in the header's top-left corner (dm-login.js). The same steps are in the
      template's README. -->
 <body class="welcome-page">
-  <header>
+  <header data-page="make-your-own">
     <div class="header-content">
-      <!-- Home - Regions - Map | title, centred on the page | Explore - History -->
-      <nav class="nav-side nav-left" aria-label="Site">
-        <ul class="nav-menu"><li class="nav-item"><a href="../welcome/index.html">Home</a></li></ul>
-        <ul class="nav-menu"><li class="nav-item"><a href="../index.html">Regions</a></li></ul>
-      </nav>
       <h1 class="title"><a href="./index.html"><span class="title1">M</span><u>ake my own</u></a></h1>
-      <nav class="nav-side nav-right" aria-label="This world">
-      </nav>
     </div>
-  </header>
+    </header>
+  <script src="../site-header.js"></script>
 
   <main class="welcome">
     <section class="welcome-intro">

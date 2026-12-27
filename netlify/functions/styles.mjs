@@ -15,7 +15,7 @@
 // window lists so the DM can bring any of them back (that's another publish, so it's kept too).
 // A removed style's last colours are kept there as well, with its name and removed: true.
 
-import { json, missingSetup, checkAuth, readBody, github, branch, commitFiles } from '../lib/publish.mjs';
+import { json, branch, dmFunction, github, commitFiles } from '../lib/publish.mjs';
 
 const MOST = 30, NAME = 24;   // styles in all, and letters in a name
 const FILE = 'styles.js', HISTORY = 'styles-history.json';
@@ -34,15 +34,7 @@ async function read(path) {
   return res.status === 404 ? null : json(502, { error: 'Could not read the styles from GitHub. Please try again.' });
 }
 
-export default async (req, context) => {
-  if (req.method !== 'POST') return json(405, { error: 'Use POST' });
-  const setup = missingSetup();
-  if (setup) return setup;
-
-  const { input, error } = await readBody(req, 20_000);
-  if (error) return error;
-  const denied = await checkAuth(input, req, context);
-  if (denied) return denied;
+export default dmFunction(20_000, async (input) => {
 
   const text = await read(FILE);
   if (text instanceof Response) return text;
@@ -142,4 +134,4 @@ export default async (req, context) => {
   const result = await save(`Update style (${styles[key].name})`);
   if (result instanceof Response) return result;
   return json(200, { ok: true, commit: result.url, colours, versions });
-};
+}, { world: false });

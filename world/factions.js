@@ -33,11 +33,7 @@ const FactionLayer = (() => {
   const dashedStyle = (f) => ({ pane: 'factions', color: f.color, weight: 2, opacity: 0.9, dashArray: '6 5', fillColor: f.color, fillOpacity: 0.25 });
 
   async function add(map, region, world) {
-    let data = null;
-    try {
-      const res = await fetch(region.factions, { cache: 'no-cache' });
-      if (res.ok) data = await res.json();
-    } catch { /* no factions file */ }
+    const data = await Live.optional(region.factions);
     const list = (data && Array.isArray(data.factions) ? data.factions : [])
       .filter((f) => f && f.id && Array.isArray(f.areas) && f.areas.length);
     if (!list.length) return;
@@ -107,17 +103,9 @@ const FactionLayer = (() => {
     }
     const buttons = document.createElement('div');
     buttons.className = 'measure-buttons';
-    const mk = (label, fn) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'btn btn-secondary btn-small';
-      b.textContent = label;
-      b.addEventListener('click', fn);
-      return b;
-    };
     buttons.append(
-      mk('Show all', () => { list.forEach((f) => shown.add(f.id)); apply(); }),
-      mk('Hide all', () => { shown.clear(); apply(); }),
+      smallButton('Show all', () => { list.forEach((f) => shown.add(f.id)); apply(); }),
+      smallButton('Hide all', () => { shown.clear(); apply(); }),
     );
     // ✕ in the top-right corner, like the place details panel's
     const close = document.createElement('button');

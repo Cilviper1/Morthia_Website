@@ -16,6 +16,10 @@
 
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { getStore } from '@netlify/blobs';
+import { branch, github } from './github.mjs';
+import { isLive, rebuildFor, rememberCommit } from './live.mjs';
+
+export { branch, github, readFile } from './github.mjs';
 
 export const json = (status, body) => new Response(JSON.stringify(body), {
   status,
@@ -23,8 +27,6 @@ export const json = (status, body) => new Response(JSON.stringify(body), {
 });
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-
-export const branch = () => process.env.GITHUB_BRANCH || 'main';
 
 export function missingSetup() {
   const { UPLOAD_PASSWORD, GITHUB_TOKEN, GITHUB_REPO } = process.env;
@@ -120,7 +122,7 @@ export function validSession(session, now = Date.now()) {
   return a.length === b.length && timingSafeEqual(a, b) && Number(m[2]) > now;
 }
 
-// Every DM-only function starts with this. input is the request's JSON: a valid
+// Who a DM-only function lets in (dmFunction, below). input is the request's JSON: a valid
 // input.session lets the DM in. (A password still works too, with the same 5-minute lock
 // as DM login, for scripts.) Returns an error Response, or null if it's the DM.
 // An out-of-date or unrecognised session gets code "login-expired", so the page can
@@ -144,21 +146,27 @@ export async function readBody(req, maxBytes) {
   return { input };
 }
 
-export async function github(path, { method = 'GET', body, raw = false } = {}) {
-  const res = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPO}${path}`, {
-    method,
-    headers: {
-      authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
-      accept: raw ? 'application/vnd.github.raw' : 'application/vnd.github+json',
-      'x-github-api-version': '2022-11-28',
-      'user-agent': 'morthia-site-upload',
-      ...(body ? { 'content-type': 'application/json' } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  if (raw) return { ok: res.ok, status: res.status, text: res.ok ? await res.text() : null };
-  const data = res.status === 204 ? null : await res.json().catch(() => null);
-  return { ok: res.ok, status: res.status, data };
+// Every function here is made with this. It takes a POST from the logged-in DM and runs
+// run(input, world), which replies with a Response. Anyone else, or a bad request, is
+// turned away first.
+//   world: false       it isn't about one world, so none is looked for in the request
+//   auth               who may use it (the default: the logged-in DM)
+export function dmFunction(maxBytes, run, { world: aboutWorld = true, auth = checkAuth } = {}) {
+  return async (req, context) => {
+    if (req.method !== 'POST') return json(405, { error: 'Use POST' });
+    const setup = missingSetup();
+    if (setup) return setup;
+
+    const { input, error } = await readBody(req, maxBytes);
+    if (error) return error;
+    const denied = await auth(input, req, context);
+    if (denied) return denied;
+
+    if (!aboutWorld) return run(input);
+    const world = String(input.world || '');
+    if (!validWorldName(world)) return json(400, { error: 'Unknown world' });
+    return run(input, world);
+  };
 }
 
 export function validWorldName(world) {
@@ -187,12 +195,6 @@ export async function checkWorldExists(world) {
   });
 }
 
-// Read a text file from the branch (null if missing)
-export async function readFile(path) {
-  const res = await github(`/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(branch())}`, { raw: true });
-  return res.ok ? res.text : null;
-}
-
 // Every file on the branch: { files: [{ path, sha, mode }], top: Set of top-level names },
 // or { error: Response }.
 export async function listFiles() {
@@ -209,7 +211,8 @@ export async function listFiles() {
   };
 }
 
-// Commit several changes in one commit. Each entry is one of:
+// Commit several changes in one commit. Pages show changed map data straight away (live.mjs);
+// Netlify only rebuilds the site when something else changed too. Each entry is one of:
 //   { path, content, encoding: 'utf-8' | 'base64' }   write a file
 //   { path, sha, mode }                                put an existing file here (a move)
 //   { path, delete: true, mode }                       remove a file
@@ -234,9 +237,10 @@ export async function commitFiles(files, message) {
   const newTree = await github('/git/trees', { method: 'POST', body: { base_tree: parent.data.tree.sha, tree } });
   if (!newTree.ok) return json(502, { error: 'Could not prepare the GitHub commit' });
 
+  const rebuild = files.some((f) => rebuildFor(f.path));
   const commit = await github('/git/commits', {
     method: 'POST',
-    body: { message, tree: newTree.data.sha, parents: [parentSha] },
+    body: { message: rebuild ? message : `${message}\n\n[skip netlify]`, tree: newTree.data.sha, parents: [parentSha] },
   });
   if (!commit.ok) return json(502, { error: 'Could not create the GitHub commit' });
 
@@ -251,5 +255,6 @@ export async function commitFiles(files, message) {
         : 'Could not update the branch on GitHub',
     });
   }
+  if (files.some((f) => isLive(f.path))) await rememberCommit(commit.data.sha, newTree.data.sha);
   return { sha: commit.data.sha, url: `https://github.com/${process.env.GITHUB_REPO}/commit/${commit.data.sha}` };
 }

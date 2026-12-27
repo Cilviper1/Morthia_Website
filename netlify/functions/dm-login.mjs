@@ -4,16 +4,8 @@
 //
 // POST JSON: { password }  ->  { ok: true, session, expires }   (expires: ms since 1970)
 
-import { json, missingSetup, checkPassword, readBody, createSession } from '../lib/publish.mjs';
+import { json, checkPassword, createSession, dmFunction } from '../lib/publish.mjs';
 
-export default async (req, context) => {
-  if (req.method !== 'POST') return json(405, { error: 'Use POST' });
-  const setup = missingSetup();
-  if (setup) return setup;
-
-  const { input, error } = await readBody(req, 10_000);
-  if (error) return error;
-  const denied = await checkPassword(input.password, req, context);
-  if (denied) return denied;
+export default dmFunction(10_000, async (input) => {
   return json(200, { ok: true, ...createSession() });
-};
+}, { world: false, auth: (input, req, context) => checkPassword(input.password, req, context) });

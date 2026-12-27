@@ -8,7 +8,7 @@
 // Setup: see netlify/lib/publish.mjs for the environment variables.
 
 import {
-  json, missingSetup, checkAuth, readBody, validWorldName, checkWorldExists, commitFiles, readFile, branch, worldFolder, notesPath, hiddenPath,
+  json, branch, dmFunction, worldFolder, notesPath, hiddenPath, checkWorldExists, readFile, commitFiles,
 } from '../lib/publish.mjs';
 
 const MAX_BYTES = 8 * 1024 * 1024;
@@ -115,19 +115,7 @@ function summarise(oldPlaces, newPlaces) {
   return { added, changed, removed };
 }
 
-export default async (req, context) => {
-  if (req.method !== 'POST') return json(405, { error: 'Use POST' });
-  const setup = missingSetup();
-  if (setup) return setup;
-
-  const { input, error } = await readBody(req, MAX_BYTES);
-  if (error) return error;
-
-  const wrong = await checkAuth(input, req, context);
-  if (wrong) return wrong;
-
-  const world = String(input.world || '');
-  if (!validWorldName(world)) return json(400, { error: 'Unknown world' });
+export default dmFunction(MAX_BYTES, async (input, world) => {
 
   let all, notes = null;
   try {
@@ -191,4 +179,4 @@ export default async (req, context) => {
   if (result instanceof Response) return result;
 
   return json(200, { ok: true, commit: result.sha, url: result.url, branch: branch(), places: n, hidden: h, notesChanged, hiddenChanged, ...diff });
-};
+});

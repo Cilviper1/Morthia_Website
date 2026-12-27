@@ -237,18 +237,16 @@ function showHistoryData(newData) {
 // Place names in the history link to the world map (loaded alongside the history)
 let loreIndex = null;
 async function loadLoreIndex() {
-  try {
-    const res = await fetch(REGION.places, { cache: 'no-cache' });
-    // places under the DM's fog aren't linked for players (regions.js)
-    if (res.ok) loreIndex = placeNameIndex(await placesOutsideFog(await res.json(), REGION));
-  } catch { /* no links, then */ }
+  const places = await Live.optional(REGION.places);
+  // places under the DM's fog aren't linked for players (regions.js)
+  if (places) loreIndex = placeNameIndex(await placesOutsideFog(places, REGION));
 }
 
 const started = (async function start() {
   if (!REGION) { showWorldChooser(); return; }
   const lore = loadLoreIndex();
   try {
-    data = await Freshness.load(HISTORY_PATH);   // waits for a just-published version
+    data = await Live.load(HISTORY_PATH);   // the newest version (live.js)
     // A history file labelled for another world is never shown here
     if (data.world && data.world !== REGION_KEY) {
       console.warn(`${HISTORY_PATH} is the history of ${data.world}, not ${REGION_KEY}; not showing it.`);

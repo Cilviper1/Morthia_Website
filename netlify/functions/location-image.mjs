@@ -13,9 +13,7 @@
 // who guesses its address. PLANNED: keep hidden places' pictures in Documents/<World>/
 // and move them into worlds/ when the place is revealed.
 
-import {
-  json, missingSetup, checkAuth, readBody, validWorldName, checkWorldExists, listFiles, commitFiles, worldFolder,
-} from '../lib/publish.mjs';
+import { json, dmFunction, worldFolder, checkWorldExists, listFiles, commitFiles } from '../lib/publish.mjs';
 
 const MAX_BODY = 6_000_000;   // Netlify refuses requests over 6 MB anyway
 // The same types the map pages look for (renderMap.js)
@@ -38,18 +36,8 @@ function nameProblem(place) {
   return null;
 }
 
-export default async (req, context) => {
-  if (req.method !== 'POST') return json(405, { error: 'Use POST' });
-  const setup = missingSetup();
-  if (setup) return setup;
-
-  const { input, error } = await readBody(req, MAX_BODY);
-  if (error) return error;
-  const denied = await checkAuth(input, req, context);
-  if (denied) return denied;
-
-  const { world, place, action } = input;
-  if (typeof world !== 'string' || !validWorldName(world)) return json(400, { error: 'Unknown world' });
+export default dmFunction(MAX_BODY, async (input, world) => {
+  const { place, action } = input;
   const badName = nameProblem(place);
   if (badName) return json(400, { error: badName });
   if (action !== 'upload' && action !== 'remove') return json(400, { error: 'Unknown action' });
@@ -89,4 +77,4 @@ export default async (req, context) => {
   const result = await commitFiles(changes, message);
   if (result instanceof Response) return result;
   return json(200, { ok: true, commit: result.url, path: target, removed: changes.filter((c) => c.delete).map((c) => c.path) });
-};
+});

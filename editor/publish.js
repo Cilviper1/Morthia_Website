@@ -18,22 +18,8 @@
 
   const h = makeEl;
 
-  function button(label, cls, onClick) {
-    const b = h('button', `btn ${cls || ''}`.trim(), label);
-    b.type = 'button';
-    if (onClick) b.addEventListener('click', onClick);
-    return b;
-  }
-
-  function openDialog(...children) {
-    dialog.innerHTML = '';
-    const close = h('button', 'dialog-close', '×');
-    close.type = 'button';
-    close.setAttribute('aria-label', 'Close');
-    close.addEventListener('click', () => dialog.close());
-    dialog.append(close, ...children);
-    if (!dialog.open) dialog.showModal();
-  }
+  const { button } = DMAuth;
+  const openDialog = (...content) => DMAuth.openDialog(dialog, ...content);
 
   // Which places were added, removed or changed, compared the way the server keeps them
   // (normalisePlaces, regions.js), so unchanged places compare as unchanged
@@ -54,11 +40,8 @@
     const title = h('h2', 'dialog-title', `Publish ${REGION.name}'s map`);
     openDialog(title, h('p', 'dialog-text', 'Comparing with the live site…'));
 
-    let live = null;
-    try {
-      const res = await fetch(REGION.places, { cache: 'no-cache' });
-      if (res.ok) live = await res.json();
-    } catch { /* compare against nothing */ }
+    const live = await Live.optional(REGION.places, { latest: true });   // null: compare against nothing
+    if (EditorKit.behind()) { dialog.close(); return; }
 
     // Hidden (undiscovered) places are published privately, not on the public map
     const unlocked = !!(window.DMNotes && DMNotes.unlocked());
@@ -132,14 +115,13 @@
         world: REGION_KEY, places: placesData,
         dmNotes: window.DMNotes ? DMNotes.forPublish() : null, privateIncluded: unlocked,
       }),
-      onDone: async (out) => {
+      onDone: (out) => {
         loadedFileName = null;
         if (window.DMNotes) DMNotes.markPublished();
-        await Freshness.markPublished(REGION.places, mine);
         const done = h('h2', 'dialog-title', out.unchanged ? 'Already up to date' : 'Published');
         const text = h('p', 'dialog-text', out.unchanged
           ? `The live site already has these ${out.places} places.`
-          : `${REGION.name}'s map is saved: ${out.added} added, ${out.changed} changed, ${out.removed} removed on the public map${out.hiddenChanged ? `, ${out.hiddenChanged} hidden place change${out.hiddenChanged === 1 ? '' : 's'}` : ''}${out.notesChanged ? `, DM notes for ${out.notesChanged} place${out.notesChanged === 1 ? '' : 's'}` : ''}. Netlify is updating the site — everyone will see it in a minute or two. `);
+          : `${REGION.name}'s map is saved: ${out.added} added, ${out.changed} changed, ${out.removed} removed on the public map${out.hiddenChanged ? `, ${out.hiddenChanged} hidden place change${out.hiddenChanged === 1 ? '' : 's'}` : ''}${out.notesChanged ? `, DM notes for ${out.notesChanged} place${out.notesChanged === 1 ? '' : 's'}` : ''}. Everyone sees it the next time they open the map. `);
         if (out.url) {
           const a = h('a', null, 'View the change on GitHub');
           a.href = out.url;

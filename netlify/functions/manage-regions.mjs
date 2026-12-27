@@ -20,34 +20,13 @@
 
 import { getStore } from '@netlify/blobs';
 import {
-  github, json, missingSetup, checkAuth, readBody, validWorldName, readFile, listFiles, commitFiles, worldFolder, notesPath, hiddenPath, hiddenFactionsPath, encounterNotesPath,
+  json, dmFunction, github, validWorldName, worldFolder, notesPath, hiddenPath, hiddenFactionsPath,
+  encounterNotesPath, readFile, listFiles, commitFiles,
 } from '../lib/publish.mjs';
+import { readRegions, writeRegions } from '../lib/regions.mjs';
 
 const MAX_BODY = 6_000_000;   // Netlify refuses requests over 6 MB anyway
 const REGIONS_FILE = 'regions.js';
-const BEGIN = '// BEGIN REGION DATA\n';
-const END = '// END REGION DATA';
-
-// ---------- regions.js ----------
-
-function readRegions(text) {
-  const a = text ? text.indexOf(BEGIN) : -1;
-  const b = a < 0 ? -1 : text.indexOf(END, a);
-  if (b < 0) return null;
-  const m = text.slice(a + BEGIN.length, b).trim().match(/^const REGION_DATA = ([\s\S]*);$/);
-  if (!m) return null;
-  try {
-    const data = JSON.parse(m[1]);
-    if (!data || typeof data.regions !== 'object' || Array.isArray(data.regions)) return null;
-    return data;
-  } catch { return null; }
-}
-
-function writeRegions(text, data) {
-  const a = text.indexOf(BEGIN) + BEGIN.length;
-  const b = text.indexOf(END, a);
-  return text.slice(0, a) + 'const REGION_DATA = ' + JSON.stringify(data, null, 2) + ';\n' + text.slice(b);
-}
 
 // Rebuild the region list in the same order, with one entry renamed / replaced / removed
 function remap(regions, key, newKey, value) {
@@ -168,15 +147,7 @@ function nameProblem(name, regions, folders, except) {
 
 // ---------- Handler ----------
 
-export default async (req, context) => {
-  if (req.method !== 'POST') return json(405, { error: 'Use POST' });
-  const setup = missingSetup();
-  if (setup) return setup;
-
-  const { input, error } = await readBody(req, MAX_BODY);
-  if (error) return error;
-  const denied = await checkAuth(input, req, context);
-  if (denied) return denied;
+export default dmFunction(MAX_BODY, async (input) => {
 
   if (input.action === 'picture') return addPiece(input);
 
@@ -390,4 +361,4 @@ export default async (req, context) => {
   const result = await commitFiles(changes, message);
   if (result instanceof Response) return result;
   return json(200, { ok: true, commit: result.url, regions: next });
-};
+}, { world: false });

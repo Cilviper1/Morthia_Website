@@ -60,7 +60,7 @@ const PartyLayer = (() => {
     if (!members.length) list.append(h('p', 'party-empty', 'No one is listed in this group yet.'));
     for (const c of members) {
       const card = h('article', 'party-member');
-      const src = /^https:\/\//.test(c.portrait || '') ? c.portrait : c.portrait ? `${region.folder}${c.portrait}` : '';
+      const src = /^https:\/\//.test(c.portrait || '') ? c.portrait : c.portrait ? Live.picture(`${region.folder}${c.portrait}`) : '';
       // A portrait opens full size in the same pop-up as the location maps
       const pic = h(src && openPicture ? 'button' : 'div', 'party-member-portrait');
       if (src) {
@@ -212,11 +212,7 @@ const PartyLayer = (() => {
 
   async function add(map, region, { showInSidebar, openPicture: showPicture, visit } = {}) {
     openPicture = showPicture || null;
-    let saved = null;
-    try {
-      const res = await fetch(region.party, { cache: 'no-cache' });
-      if (res.ok) saved = await res.json();
-    } catch { /* no party file */ }
+    const saved = await Live.optional(region.party);
     const data = read(saved);
     groups = data.groups;
     characters = Object.fromEntries(data.characters.filter((c) => c && c.id).map((c) => [String(c.id), c]));

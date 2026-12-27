@@ -21,8 +21,7 @@ const wrapper = document.querySelector(".wrapper-home");
 // so the map image still shows even when the places data is broken.
 async function loadPlaceInfo(placesPath) {
   try {
-    // Freshness waits for a publish made from this browser to go live
-    return await Freshness.load(placesPath)
+    return await Live.load(placesPath)   // the newest version (live.js)
   } catch (err) {
     console.warn(`Could not load places from ${placesPath}:`, err.message)
     return {}
@@ -30,37 +29,17 @@ async function loadPlaceInfo(placesPath) {
 }
 
 // ---------- Location maps ----------
-// A place can have its own map image, named exactly like the place, in its world's folder:
-//   worlds/<World>/locations/<Place name>.png
-// Each world only reads its own folder. .png, .jpg, .jpeg, .webp and .gif all work.
-
-const LOCATION_IMAGE_TYPES = ["png", "jpg", "jpeg", "webp", "gif", "PNG", "JPG", "JPEG", "WEBP"];
 const locationImageCache = new Map(); // "World/Place" -> url or null
 let currentWorld = null;              // set by renderMap()
 let locationPopup = null;
-
-function loadsAsImage(url) {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve(true);
-    img.onerror = () => resolve(false);
-    img.src = url;
-  });
-}
 
 // Finds the place's map image, or null if there isn't one
 async function findLocationImage(placeName) {
   const cacheKey = `${currentWorld}/${placeName}`;
   if (locationImageCache.has(cacheKey)) return locationImageCache.get(cacheKey);
 
-  const file = encodeURIComponent(placeName);
   if (!currentWorld) return null;
-  const dir = REGIONS[currentWorld].locations;
-  const candidates = LOCATION_IMAGE_TYPES.map((ext) => `${dir}${file}.${ext}`);
-
-  // Try them all at once, then take the first that loaded
-  const results = await Promise.all(candidates.map(loadsAsImage));
-  const url = candidates[results.indexOf(true)] || null;
+  const url = await findLocationMap(REGIONS[currentWorld], placeName);   // regions.js
   locationImageCache.set(cacheKey, url);
   return url;
 }

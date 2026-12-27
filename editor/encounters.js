@@ -28,7 +28,6 @@ const EncounterTool = (() => {
   const h = makeEl;
   const listBox = el('encList');
   const status = el('encStatus');
-  const panel = el('tab-encounters');
 
   let encounters = [];      // in campaign order: chapter by chapter
   let chapters = [];        // sessions or chapters, in order: { id, name }
@@ -40,17 +39,10 @@ const EncounterTool = (() => {
   const uploads = {};       // "<encounter id>/<slot>" -> { data, ext, preview }, not yet published
   let markers = [];
 
-  const newId = (prefix) => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-  const round = (pt) => [Math.round(pt[0] * 100) / 100, Math.round(pt[1] * 100) / 100];
+  const { newId, field, roundPoint: round, smallButton: button } = EditorKit;
   const party = () => (typeof PartyTool !== 'undefined' ? PartyTool.state() : { groups: [], characters: [] });
   const groupById = (id) => party().groups.find((g) => g.id === id);
   const byId = (id) => encounters.find((e) => e.id === id);
-  const button = (label, cls, fn) => {
-    const b = h('button', `btn ${cls || 'btn-secondary'} btn-small`, label);
-    b.type = 'button';
-    b.addEventListener('click', fn);
-    return b;
-  };
 
   // ---------- What gets published ----------
 
@@ -80,12 +72,11 @@ const EncounterTool = (() => {
 
   // ---------- Map: markers while this tab is open ----------
 
-  const onTab = () => panel.classList.contains('active');
 
   function drawMap() {
     markers.forEach((m) => map.removeLayer(m));
     markers = [];
-    if (!onTab()) return;
+    if (!isOpen()) return;
     encounters.forEach((e, i) => {
       if (!e.location || (chapters.length && folds.has(e.chapter) && e.id !== openId)) return;   // (not the folded chapters')
       const on = e.id === openId;
@@ -170,42 +161,17 @@ const EncounterTool = (() => {
   });
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && picking) { setPicking(false); render(); } });
   // the markers show only on this tab; leaving it stops picking and closes the open encounter
-  new MutationObserver(() => {
-    if (onTab()) { drawMap(); return; }
+  const isOpen = EditorKit.onTab('encounters', (open) => {
+    if (open) { drawMap(); return; }
     if (picking) setPicking(false);
     openId = null;
     render();
-  }).observe(panel, { attributes: true, attributeFilter: ['class'] });
+  });
 
   // ---------- Pictures ----------
 
-  // Shrunk in the browser to PICTURE_SIZE on the longest side (WebP, or JPEG)
-  async function shrink(file) {
-    const bmp = await createImageBitmap(file);
-    try {
-      const scale = Math.min(1, PICTURE_SIZE / Math.max(bmp.width, bmp.height));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(bmp.width * scale));
-      canvas.height = Math.max(1, Math.round(bmp.height * scale));
-      const ctx = canvas.getContext('2d');
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-      let blob = await new Promise((r) => canvas.toBlob(r, 'image/webp', 0.82));
-      if (!blob || blob.type !== 'image/webp') blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.82));
-      const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
-      const data = await new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result).split(',')[1]);
-        reader.readAsDataURL(blob);
-      });
-      return { data, ext, preview: URL.createObjectURL(blob) };
-    } finally {
-      bmp.close();
-    }
-  }
-
   const srcOf = (key, value) => (uploads[key] ? uploads[key].preview
-    : /^https:\/\//.test(value) ? value : value ? `${REGION.folder}${value}` : '');
+    : /^https:\/\//.test(value) ? value : value ? Live.picture(`${REGION.folder}${value}`) : '');
 
   // Upload / link / remove for one picture. get() and set(v) read and write its value.
   function pictureField(label, key, get, set) {
@@ -226,7 +192,7 @@ const EncounterTool = (() => {
       const f = file.files[0];
       if (!f) return;
       try {
-        const pic = await shrink(f);
+        const pic = await Pictures.small(f, PICTURE_SIZE, 0.82);
         if (uploads[key]) URL.revokeObjectURL(uploads[key].preview);
         uploads[key] = pic;
         const [encId, slot] = key.split('/');
@@ -262,24 +228,7 @@ const EncounterTool = (() => {
 
   // ---------- The form ----------
 
-  // A labelled field. One input, select or text box: a <label>, so clicking the name focuses
-  // it. Several controls (pictures, ticks, enemies): a plain box, so a click on its empty
-  // space doesn't press the first of them.
-  function field(label, input) {
-    const single = /^(INPUT|SELECT|TEXTAREA)$/.test(input.tagName);
-    const box = h(single ? 'label' : 'div', 'party-field');
-    box.append(h('span', 'party-field-label', label), input);
-    return box;
-  }
-  function textInput(value, max, placeholder, onInput) {
-    const i = h('input');
-    i.type = 'text';
-    i.maxLength = max;
-    i.value = value;
-    i.placeholder = placeholder;
-    i.addEventListener('input', () => { onInput(i.value); showStatus(); });
-    return i;
-  }
+  const textInput = (value, max, placeholder, onInput) => EditorKit.textInput(value, max, placeholder, (v) => { onInput(v); showStatus(); });
   function textArea(value, max, rows, placeholder, onInput) {
     const t = h('textarea');
     t.rows = rows;
@@ -581,10 +530,6 @@ const EncounterTool = (() => {
     drawMap();
   }
 
-  const dialog = h('dialog', 'site-dialog');
-  document.body.append(dialog);
-  dialog.addEventListener('click', (ev) => { if (ev.target === dialog) dialog.close(); });
-
   const body = () => ({
     world: REGION_KEY, chapters: cleanChapters(), encounters: encounters.map(clean), privateIncluded: !!notes, notes: notes || undefined,
     pictures: Object.fromEntries(Object.entries(uploads).map(([k, u]) => [k, { data: u.data, ext: u.ext }])),
@@ -612,7 +557,7 @@ const EncounterTool = (() => {
   // Publish the encounters now (also used by the Party tab, to publish both together)
   async function publishNow() {
     const out = await DMAuth.post(SAVE_URL, body());
-    // uploaded pictures are on the site now; keep showing the previews until it's redeployed
+    // uploaded pictures are on the site now; the previews go with them
     for (const k of Object.keys(uploads)) delete uploads[k];
     encounters.forEach((e) => { e.title = e.title.trim(); });
     chapters.forEach((c) => { c.name = c.name.trim(); });
@@ -625,45 +570,26 @@ const EncounterTool = (() => {
     if (!readyToPublish()) return;
     // The encounters sit on the party's trails: offer to publish the party's changes too
     const partyPending = typeof PartyTool !== 'undefined' && PartyTool.unpublished();
-    let both = null;
-    const fields = [];
-    if (partyPending) {
-      const lab = h('label', 'confirm-remove');
-      both = h('input');
-      both.type = 'checkbox';
-      both.checked = true;
-      lab.append(both, " Publish the party's changes too (its trails and groups), so the encounters sit on the trails players see");
-      fields.push(lab);
-    }
-    dialog.replaceChildren();
-    const close = h('button', 'dialog-close', '×');
-    close.type = 'button';
-    close.setAttribute('aria-label', 'Close');
-    close.addEventListener('click', () => dialog.close());
-    const { form: f, submit } = DMAuth.actionForm({
-      label: 'Publish',
-      fields,
-      check: () => (both && both.checked && !PartyTool.readyToPublish() ? 'Fix what the Party tab shows first, or untick publishing the party.' : null),
+    const both = partyPending && EditorKit.tickBox("Publish the party's changes too (its trails and groups), so the encounters sit on the trails players see", true);
+    const withParty = () => !!both && both.tick.checked;
+    const n = encounters.length;
+    EditorKit.confirmPublish({
+      title: `Publish encounters on ${REGION.name}'s map`,
+      text: `${n} encounter${n === 1 ? '' : 's'} players can read from the Encounters button on the world map, the next time they open it.${notes ? ' Your DM notes on them stay private.' : ''}`,
+      fields: both ? [both.row] : [],
+      check: () => (withParty() && !PartyTool.readyToPublish() ? 'Fix what the Party tab shows first, or untick publishing the party.' : null),
       action: async () => {
         // the party first, so its trails are live when the encounters on them are
-        if (both && both.checked) await PartyTool.publishNow();
+        if (withParty()) await PartyTool.publishNow();
         try {
           return same() ? { unchanged: true } : await publishNow();
         } catch (err) {
-          if (both && both.checked) throw new Error(`The party was published, but the encounters weren't: ${err.message}`);
+          if (withParty()) throw new Error(`The party was published, but the encounters weren't: ${err.message}`);
           throw err;
         }
       },
-      onDone: (out) => {
-        dialog.close();
-        toast(both && both.checked ? 'Party and encounters published' : out.unchanged ? 'The map already shows this' : 'Encounters published', 'success');
-      },
+      said: (out) => (withParty() ? 'Party and encounters published' : out.unchanged ? 'The map already shows this' : 'Encounters published'),
     });
-    const n = encounters.length;
-    dialog.append(close, h('h2', 'dialog-title', `Publish encounters on ${REGION.name}'s map`),
-      h('p', 'dialog-text', `${n} encounter${n === 1 ? '' : 's'} players can read from the Encounters button on the world map, in a minute or two.${notes ? ' Your DM notes on them stay private.' : ''}`), f);
-    dialog.showModal();
-    setTimeout(() => submit.focus(), 0);
   });
 
   // ---------- Load ----------
@@ -675,9 +601,7 @@ const EncounterTool = (() => {
     enemies: Array.isArray(e.enemies) ? e.enemies.map((x) => ({ id: String(x.id), name: String(x.name || ''), description: String(x.description || ''), picture: String(x.picture || '') })) : [],
   });
 
-  fetch(REGION.encounters, { cache: 'no-cache' })
-    .then((r) => (r.ok ? r.json() : null))
-    .catch(() => null)
+  Live.optional(REGION.encounters, { latest: true })
     .then((saved) => {
       encounters = (saved && Array.isArray(saved.encounters) ? saved.encounters : []).filter((e) => e && e.id).map(tidy);
       chapters = (saved && Array.isArray(saved.chapters) ? saved.chapters : []).filter((c) => c && c.id).map((c) => ({ id: String(c.id), name: String(c.name || '') }));

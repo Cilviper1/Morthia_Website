@@ -19,30 +19,19 @@
 // encounter-notes.json, in one commit; removes pictures no encounter uses any more.
 
 import {
-  json, missingSetup, checkAuth, readBody, validWorldName, checkWorldExists, readFile, commitFiles, worldFolder,
-  listFiles, encounterNotesPath,
+  json, dmFunction, worldFolder, encounterNotesPath, checkWorldExists, readFile, listFiles, commitFiles,
 } from '../lib/publish.mjs';
+import { ID, point, text, httpsUrl, plainName, sameJson } from '../lib/clean.mjs';
 
 // The kinds of encounter, in the order the editor offers them
 const TYPES = ['combat', 'social', 'exploration', 'hazard', 'rest', 'story'];
 const MAX_ENCOUNTERS = 1000;
 const MAX_ENEMIES = 20;
 const MAX_PICTURE = 900_000;    // bytes, after decoding
-const ID = /^[a-z0-9-]{1,40}$/;
 const CHAPTER_ID = /^ch-[a-z0-9-]{1,37}$/;
 const MAX_CHAPTERS = 300;
 const ENEMY_ID = /^e-[a-z0-9-]{1,37}$/;
 const PICTURE_FILE = /^encounters\/([a-z0-9-]{1,40})\/([a-z0-9-]{1,40})\.(jpg|png|webp)$/;
-
-function point(p) {
-  return Array.isArray(p) && p.length === 2 && p.every((n) => typeof n === 'number' && Number.isFinite(n) && Math.abs(n) < 1e7)
-    ? [Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100] : null;
-}
-const text = (v, max) => String(v ?? '').trim().slice(0, max);
-const httpsUrl = (v) => {
-  try { const u = new URL(v); return u.protocol === 'https:' ? u.href : null; } catch { return null; }
-};
-const plainName = (s) => !/[<>"`]/.test(s);
 
 // A picture field: an uploaded file of this encounter and slot, or an https:// link.
 // Returns the cleaned value, or an error message.
@@ -107,18 +96,7 @@ function cleanEncounter(e, n, uploads) {
   return out;
 }
 
-export default async (req, context) => {
-  if (req.method !== 'POST') return json(405, { error: 'Use POST' });
-  const setup = missingSetup();
-  if (setup) return setup;
-
-  const { input, error } = await readBody(req, 5_500_000);
-  if (error) return error;
-  const denied = await checkAuth(input, req, context);
-  if (denied) return denied;
-
-  const world = String(input.world || '');
-  if (!validWorldName(world)) return json(400, { error: 'Unknown world' });
+export default dmFunction(5_500_000, async (input, world) => {
   if (!Array.isArray(input.encounters)) return json(400, { error: 'No encounters were sent' });
   if (input.encounters.length > MAX_ENCOUNTERS) return json(400, { error: `Up to ${MAX_ENCOUNTERS} encounters` });
 
@@ -197,8 +175,7 @@ export default async (req, context) => {
   }
   encounters = [...chapters.flatMap((c) => encounters.filter((e) => e.chapter === c.id)), ...encounters.filter((e) => !e.chapter)];
   const doc = chapters.length ? { chapters, encounters } : { encounters };
-  let same = false;
-  try { same = !!before && JSON.stringify(JSON.parse(before)) === JSON.stringify(doc); } catch { /* replace it */ }
+  const same = sameJson(before, doc);
   if (!same) files.push({ path, content: JSON.stringify(doc, null, 2) + '\n' });
   for (const [key, pic] of Object.entries(uploads)) {
     files.push({ path: `${folder}encounters/${key}.${pic.ext}`, content: pic.data, encoding: 'base64' });
@@ -232,4 +209,4 @@ export default async (req, context) => {
   const result = await commitFiles(files, message + (notesChanged && message.startsWith('Update encounters') ? '\n\nPrivate DM notes updated too.' : ''));
   if (result instanceof Response) return result;
   return json(200, { ok: true, commit: result.url, count: encounters.length, notesChanged });
-};
+});

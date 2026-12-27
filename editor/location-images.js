@@ -6,8 +6,6 @@
 
 (() => {
   const PUBLISH_URL = '/.netlify/functions/location-image';
-  const TYPES = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'PNG', 'JPG', 'JPEG', 'WEBP'];  // as renderMap.js
-  const SEND_AS_IS = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
   const LIMIT = 3_900_000;        // bytes; with base64 this stays under Netlify's 6 MB request limit
   const MAX_PIXELS = 64_000_000;  // bigger pictures are scaled down first, so browsers can draw them
 
@@ -29,21 +27,7 @@
 
   // ---------- Finding the picture ----------
 
-  function loadsAsImage(url) {
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => resolve(true);
-      img.onerror = () => resolve(false);
-      img.src = url;
-    });
-  }
-
-  async function findPicture(name) {
-    const file = encodeURIComponent(name);
-    const candidates = TYPES.map((ext) => ({ url: `${REGION.locations}${file}.${ext}` }));
-    const ok = await Promise.all(candidates.map((c) => loadsAsImage(c.url)));
-    return candidates[ok.indexOf(true)] || null;
-  }
+  const findPicture = async (name) => { const url = await findLocationMap(REGION, name); return url && { url }; };
 
   // Mirrors the server: the name has to work as a file name
   function nameProblem(name) {
@@ -121,65 +105,26 @@
 
   // ---------- Preparing a picture ----------
 
-  function toBlob(canvas, type, quality) {
-    return new Promise((resolve, reject) =>
-      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('encode failed'))), type, quality));
-  }
-
   // Small enough pictures go as they are; bigger ones become WebP (JPEG if the browser can't)
   async function prepare(file) {
     const bmp = await createImageBitmap(file);
     try {
-      if (file.size <= LIMIT && SEND_AS_IS[file.type] && bmp.width * bmp.height <= MAX_PIXELS) {
-        return { blob: file, ext: SEND_AS_IS[file.type], width: bmp.width, height: bmp.height };
+      const ext = Pictures.extOf(file.type);
+      if (file.size <= LIMIT && ext && bmp.width * bmp.height <= MAX_PIXELS) {
+        return { blob: file, ext, width: bmp.width, height: bmp.height };
       }
-      let scale = Math.min(1, Math.sqrt(MAX_PIXELS / (bmp.width * bmp.height)));
-      for (;;) {
-        const width = Math.max(1, Math.round(bmp.width * scale));
-        const height = Math.max(1, Math.round(bmp.height * scale));
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(bmp, 0, 0, width, height);
-        let blob;
-        for (const q of [0.85, 0.7]) {
-          blob = await toBlob(canvas, 'image/webp', q);
-          if (blob.type !== 'image/webp') blob = await toBlob(canvas, 'image/jpeg', q);
-          if (blob.size <= LIMIT) return { blob, ext: SEND_AS_IS[blob.type], width, height };
-        }
-        if (width * height < 10_000) throw new Error('cannot fit');
-        // file size goes roughly with the number of pixels: jump close to the size that fits
-        scale *= Math.min(0.9, Math.sqrt(LIMIT / blob.size) * 0.95);
-      }
+      const pic = await Pictures.shrinkToFit(bmp, Math.min(1, Math.sqrt(MAX_PIXELS / (bmp.width * bmp.height))), LIMIT, [0.85, 0.7]);
+      return { ...pic, ext: Pictures.extOf(pic.blob.type) };
     } finally {
       bmp.close();
     }
-  }
-
-  function base64(blob) {
-    return new Promise((resolve, reject) => {
-      const r = new FileReader();
-      r.onload = () => resolve(String(r.result).split(',')[1]);
-      r.onerror = () => reject(r.error);
-      r.readAsDataURL(blob);
-    });
   }
 
   // ---------- Dialog ----------
 
   const h = makeEl;
 
-  function openDialog(...children) {
-    dialog.innerHTML = '';
-    const close = h('button', 'dialog-close', '×');
-    close.type = 'button';
-    close.setAttribute('aria-label', 'Close');
-    close.addEventListener('click', () => dialog.close());
-    dialog.append(close, ...children);
-    if (!dialog.open) dialog.showModal();
-  }
+  const openDialog = (...content) => DMAuth.openDialog(dialog, ...content);
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
 
   // The form that publishes one change as the logged-in DM; onDone runs after it's live
@@ -230,7 +175,7 @@
 
     openDialog(title, preview, h('p', 'dialog-text', text),
       publishForm(replacing ? 'Replace' : 'Add', async () => ({
-        place: name, action: 'upload', image: { ext: pic.ext, data: await base64(pic.blob) },
+        place: name, action: 'upload', image: { ext: pic.ext, data: await Pictures.toBase64(pic.blob) },
       }), () => {
         published.set(name, { url });
         toast(`Map for "${name}" published`, 'success');
