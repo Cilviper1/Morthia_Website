@@ -5,9 +5,10 @@
 
 /* ---------- Design tokens ---------- */
 :root {
-  /* The palette: every page is built from these six. A visitor can choose others (palette.js,
+  /* The palette: every page is built from these seven. A visitor can choose others (palette.js,
      which also has the ready-made palettes); these are the first of them, Coastal Sea. */
-  --tile:       #162d35;   /* header, panels, tiles, buttons on the map */
+  --header:     var(--tile);   /* the bar at the top of every page: the tiles' colour, unless a palette gives it its own */
+  --tile:       #162d35;   /* panels, tiles, buttons on the map */
   --background: #4c7176;   /* the page behind everything; main buttons */
   --text:       #ffffff;
   --gold:       #b67c00;   /* the accent: underlines, dividers, focus and selection */
@@ -24,7 +25,7 @@
   --attention: #ffd166;    /* "needs attention" text on tiles */
   --success:   #5fae7f;
   --danger:    #d0605c;
-  /* Kept as they are on purpose, not part of the six (other palettes swap them, below) */
+  /* Kept as they are on purpose, not part of the seven (other palettes swap them, below) */
   --pick:       #004054;   /* the party's fan of names: brighter than the map's own buttons */
   --pick-hover: #005a75;
   --pick-edge:  #d3d3d3;
@@ -45,7 +46,7 @@
   --radius: 4px;
 }
 
-/* Any palette but the original (palette.js): these follow its six colours instead */
+/* Any palette but the original (palette.js): these follow its colours instead */
 :root[data-palette] {
   --pick:       var(--edge);
   --pick-hover: var(--background);
@@ -140,7 +141,7 @@ header {
   display: flex;
   align-items: center;
   height: 125px;
-  background-color: var(--tile);
+  background-color: var(--header);
   /* PLANNED: a faint world-map picture behind the header. It was in the original design,
      but its file (images/WorldMapDark_Empty_opacity10.png) isn't in the repo, so every
      page asked for it and got "not found". Add the file and these lines to bring it back:
@@ -653,6 +654,9 @@ a.dm-corner-link { color: var(--text-soft); opacity: 1; }
 .palette-reset:hover { color: var(--text); }
 .palette-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; font-size: 0.9rem; }
 .palette-row .colour-swatch { flex: none; width: 34px; height: 22px; }
+.palette-row .colour-swatch:disabled { opacity: 0.45; cursor: default; }
+.palette-row .palette-match { display: flex; align-items: center; gap: 6px; margin: 0 0 0 auto; font-family: inherit; font-size: 0.8rem; letter-spacing: 0; text-transform: none; color: var(--text-soft); cursor: pointer; }
+.palette-match input { margin: 0; accent-color: var(--gold); cursor: pointer; }
 .palette-warning { margin: 8px 0 0; font-size: 0.82rem; color: var(--attention); }
 .palette-warning[hidden] { display: none; }
 

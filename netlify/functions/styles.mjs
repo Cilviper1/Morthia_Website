@@ -1,7 +1,8 @@
 // The site's ready-made styles (the colour palettes everyone can choose from, palette.js).
 // Called by the Styles & Colours window when the DM publishes changes to one, or adds or removes one.
 //
-// POST JSON: { session, action?, ... }        colours: { tile, background, text, gold, edge, field }, "#rrggbb" each
+// POST JSON: { session, action?, ... }        colours: { header, tile, background, text, gold, edge, field }, "#rrggbb" each
+//   header can also be "match" (or left out): the same colour as the tiles. It's left out of the files then.
 //   (no action)       { key, colours }        change a style's colours
 //   action "create":  { name, colours }       a new style, for everyone ("Save As"); replies with its key, "site-<n>"
 //   action "remove":  { key }                 take one of those away again (the six the site came with stay)
@@ -15,8 +16,10 @@ import { json, missingSetup, checkAuth, readBody, github, branch, commitFiles } 
 
 const MOST = 30, NAME = 24;   // styles in all, and letters in a name
 const FILE = 'styles.js', HISTORY = 'styles-history.json';
-const COLOURS = ['tile', 'background', 'text', 'gold', 'edge', 'field'];
+const COLOURS = ['header', 'tile', 'background', 'text', 'gold', 'edge', 'field'];
 const BEGIN = '// BEGIN STYLES\nwindow.SITE_STYLES = ', END = ';\n// END STYLES';
+
+const forFile = ({ header, ...rest }) => (header === 'match' ? rest : { header, ...rest });
 
 // A file's text, null if there's no such file, or an error Response (so a hiccup at GitHub can't be
 // mistaken for an empty history, and wipe it)
@@ -51,6 +54,7 @@ export default async (req, context) => {
   const colours = {};
   for (const c of action === 'remove' ? [] : COLOURS) {
     const hex = input.colours?.[c];
+    if (c === 'header' && (hex == null || hex === 'match')) { colours.header = 'match'; continue; }
     if (typeof hex !== 'string' || !/^#[0-9a-f]{6}$/i.test(hex)) return json(400, { error: 'Every colour must be like #162d35' });
     colours[c] = hex.toLowerCase();
   }
@@ -80,17 +84,17 @@ export default async (req, context) => {
   if (action === 'create') {
     // a number never used before, so nobody's own changes to a removed style turn up on this one
     key = `site-${1 + Math.max(0, ...[...Object.keys(styles), ...Object.keys(history)].map((k) => Number(k.match(/^site-(\d+)$/)?.[1] || 0)))}`;
-    styles[key] = { name, ...colours };
+    styles[key] = { name, ...forFile(colours) };
     const result = await save(`Add style (${name})`);
     if (result instanceof Response) return result;
     return json(200, { ok: true, commit: result.url, key, name, colours, versions: [] });
   }
 
-  const was = Object.fromEntries(COLOURS.map((c) => [c, styles[key][c]]));
+  const was = Object.fromEntries(COLOURS.map((c) => [c, styles[key][c] ?? (c === 'header' ? 'match' : undefined)]));
   const versions = Array.isArray(history[key]) ? history[key] : [];
   if (action === 'remove') {
     ({ name } = styles[key]);
-    versions.push({ until: new Date().toISOString(), colours: was, name, removed: true });
+    versions.push({ until: new Date().toISOString(), colours: forFile(was), name, removed: true });
     history[key] = versions;
     delete styles[key];
     const result = await save(`Remove style (${name})`);
@@ -100,9 +104,9 @@ export default async (req, context) => {
 
   if (COLOURS.every((c) => was[c] === colours[c])) return json(200, { ok: true, unchanged: true, colours, versions });
 
-  versions.push({ until: new Date().toISOString(), colours: was });
+  versions.push({ until: new Date().toISOString(), colours: forFile(was) });
   history[key] = versions;
-  styles[key] = { name: styles[key].name, ...colours };
+  styles[key] = { name: styles[key].name, ...forFile(colours) };
   const result = await save(`Update style (${styles[key].name})`);
   if (result instanceof Response) return result;
   return json(200, { ok: true, commit: result.url, colours, versions });
