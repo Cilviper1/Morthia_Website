@@ -3,6 +3,8 @@
 // title, the group it happened to, a spot on that group's trail, the players involved and
 // a description including the outcome. Combat adds its enemies (name, description,
 // picture); the other types add a photo. Pictures are uploaded (shrunk here) or linked.
+// They can be sorted into sessions or chapters (chapters, in order; an encounter's chapter is its
+// id, or ''): each is a heading that folds, and ↑ ↓ carry an encounter from one to the next.
 // Every encounter can carry private DM notes, which load with the rest of the private data
 // (dm-notes.js calls EncounterTool.unlockNotes) and never reach the site.
 // "Publish encounters" saves them through netlify/functions/encounters.mjs; players see
@@ -28,7 +30,9 @@ const EncounterTool = (() => {
   const status = el('encStatus');
   const panel = el('tab-encounters');
 
-  let encounters = [];      // in campaign order
+  let encounters = [];      // in campaign order: chapter by chapter
+  let chapters = [];        // sessions or chapters, in order: { id, name }
+  const folds = chapterFolds(REGION_KEY);
   let published = '';       // snapshot of what the site has
   let openId = null;        // the encounter whose form is open
   let picking = false;      // the next map click places the open encounter
@@ -55,6 +59,7 @@ const EncounterTool = (() => {
       id: e.id, type: e.type, title: e.title.trim(), group: e.group, location: e.location,
       players: e.players.slice(), description: e.description.trim(),
     };
+    if (e.chapter) out.chapter = e.chapter;
     if (e.type === 'combat') {
       out.enemies = e.enemies
         .filter((x) => x.name.trim() || x.description.trim() || x.picture || uploads[`${e.id}/${x.id}`])
@@ -64,7 +69,9 @@ const EncounterTool = (() => {
     }
     return out;
   }
+  const cleanChapters = () => chapters.map((c) => ({ id: c.id, name: c.name.trim() }));
   const snapshot = () => JSON.stringify({
+    chapters: cleanChapters(),
     encounters: encounters.map(clean),
     uploads: Object.keys(uploads).sort(),
     notes: notes ? Object.fromEntries(Object.entries(notes).filter(([, v]) => v.trim()).map(([k, v]) => [k, v.replace(/\s+$/, '')]).sort()) : null,
@@ -80,7 +87,7 @@ const EncounterTool = (() => {
     markers = [];
     if (!onTab()) return;
     encounters.forEach((e, i) => {
-      if (!e.location) return;
+      if (!e.location || (chapters.length && folds.has(e.chapter) && e.id !== openId)) return;   // (not the folded chapters')
       const on = e.id === openId;
       const m = L.marker(e.location, {
         icon: L.divIcon({ className: '', html: `<div class="encounter-marker${on ? ' current' : ''}">${iconMarkup(ENCOUNTER_ICONS[e.type])}</div>`, iconSize: [28, 28], iconAnchor: [14, 14] }),
@@ -303,6 +310,20 @@ const EncounterTool = (() => {
     f.append(field('Type', type));
     f.append(field('Title (optional)', textInput(e.title, 120, e.type === 'combat' ? 'e.g. Ambush at the ford' : 'e.g. Bargaining with the ferryman', (v) => { e.title = v; })));
 
+    if (chapters.length) {
+      const chapter = h('select');
+      for (const c of chapters) chapter.append(new Option(c.name.trim() || 'Unnamed', c.id));
+      chapter.append(new Option('None', ''));
+      chapter.value = e.chapter;
+      chapter.addEventListener('change', () => {   // to the end of that one
+        e.chapter = chapter.value;
+        encounters = [...encounters.filter((x) => x !== e), e];
+        folds.set(e.chapter, false);
+        render();
+      });
+      f.append(field('Session / chapter', chapter));
+    }
+
     const group = h('select');
     const groups = party().groups;
     for (const g of groups) group.append(new Option(g.mergedInto ? `${g.label} (rejoined ${groupById(g.mergedInto)?.label || 'another group'})` : g.label, g.id));
@@ -409,18 +430,24 @@ const EncounterTool = (() => {
     text.append(h('strong', null, e.title.trim() || fallback), h('span', null, `${ENCOUNTER_TYPES[e.type]} · ${g ? g.label : 'no group'}`));
     if (offTrail(e)) text.append(h('span', 'enc-off-trail-tag', '⚠ off the trail'));
     top.append(text);
+    // past the first or last of its chapter, it goes on to the next chapter that way
+    const near = (d) => (encounters[i + d]?.chapter === e.chapter ? encounters[i + d] : null);
+    const nextChapter = (d) => {
+      const ids = [...chapters.map((c) => c.id), ...(encounters.some((x) => !x.chapter) ? [''] : [])];
+      return ids[ids.indexOf(e.chapter) + d];
+    };
+    const canMove = (d) => !!near(d) || nextChapter(d) !== undefined;
     const move = (d) => {
-      const j = i + d;
-      if (j < 0 || j >= encounters.length) return;
-      [encounters[i], encounters[j]] = [encounters[j], encounters[i]];
+      if (near(d)) [encounters[i], encounters[i + d]] = [encounters[i + d], encounters[i]];
+      else if (canMove(d)) { e.chapter = nextChapter(d); folds.set(e.chapter, false); }
       render();
     };
     const up = button('↑', 'enc-move', (ev) => { ev.stopPropagation(); move(-1); });
-    up.disabled = i === 0;
+    up.disabled = !canMove(-1);
     up.title = 'Earlier';
     up.setAttribute('aria-label', `Move encounter ${i + 1} earlier`);
     const down = button('↓', 'enc-move', (ev) => { ev.stopPropagation(); move(1); });
-    down.disabled = i === encounters.length - 1;
+    down.disabled = !canMove(1);
     down.title = 'Later';
     down.setAttribute('aria-label', `Move encounter ${i + 1} later`);
     top.append(up, down);
@@ -435,16 +462,97 @@ const EncounterTool = (() => {
     return item;
   }
 
+  // A session or chapter: its heading (fold, rename, reorder, delete) and its encounters
+  function section({ id, list }) {
+    const c = chapters.find((x) => x.id === id);
+    const at = chapters.indexOf(c);
+    const box = h('section', 'chapter');
+    const head = h('div', 'chapter-head');
+    const toggle = h('button', 'chapter-toggle');
+    toggle.type = 'button';
+    toggle.append(icon('chevron'));
+    toggle.setAttribute('aria-label', `Show or hide ${c ? c.name.trim() || 'this chapter' : 'the encounters without a chapter'}`);
+    toggle.addEventListener('click', () => {
+      const on = !folds.has(id);
+      folds.set(id, on);
+      foldChapter(box, toggle, on);
+      if (on && list.some((e) => e.id === openId)) {   // its open encounter closes with it
+        openId = null;
+        setPicking(false);
+        setTimeout(render, 260);
+      }
+      drawMap();
+    });
+    head.append(toggle);
+    if (c) {
+      const name = h('input', 'chapter-name');
+      name.type = 'text';
+      name.maxLength = 80;
+      name.value = c.name;
+      name.placeholder = 'Name this session or chapter';
+      name.setAttribute('aria-label', 'Name of this session or chapter');
+      name.addEventListener('input', () => { c.name = name.value; showStatus(); });
+      name.addEventListener('change', () => { if (openId) render(); });   // its form lists the names
+      name.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') name.blur(); });
+      head.append(name, h('span', 'chapter-count', String(list.length)));
+      const step = (d, sign, title) => {
+        const b = button(sign, 'enc-move', () => {
+          [chapters[at], chapters[at + d]] = [chapters[at + d], chapters[at]];
+          render();
+        });
+        b.disabled = !chapters[at + d];
+        b.title = title;
+        b.setAttribute('aria-label', `Move ${c.name.trim() || 'this chapter'} ${title.toLowerCase()}`);
+        return b;
+      };
+      const del = button('✕', 'enc-move', () => {
+        const n = list.length;
+        if (n && !confirm(`Delete "${c.name.trim() || 'this chapter'}"? Its ${n === 1 ? 'encounter stays' : `${n} encounters stay`}, without a chapter.`)) return;
+        chapters = chapters.filter((x) => x !== c);
+        list.forEach((e) => { e.chapter = ''; });
+        folds.set(id, false);
+        render();
+      });
+      del.title = 'Delete';
+      del.setAttribute('aria-label', `Delete ${c.name.trim() || 'this chapter'}`);
+      head.append(step(-1, '↑', 'Earlier'), step(1, '↓', 'Later'), del);
+    } else head.append(h('span', 'chapter-name', 'Not in a chapter'), h('span', 'chapter-count', String(list.length)));
+    const body = h('div', 'chapter-body');
+    const inner = h('div', 'chapter-inner');
+    inner.append(...list.map((e) => row(e, encounters.indexOf(e))));
+    if (!list.length) inner.append(h('p', 'party-hint', 'Nothing here yet. Players see it once it has an encounter.'));
+    body.append(inner);
+    box.append(head, body);
+    foldChapter(box, toggle, folds.has(id));
+    return box;
+  }
+
+  el('encChapterBtn').addEventListener('click', () => {
+    const first = !chapters.length && encounters.length;
+    const n = 1 + Math.max(0, ...chapters.map((c) => Number(c.name.match(/^Session (\d+)/i)?.[1] || 0)));
+    const c = { id: newId('ch'), name: `Session ${n}` };
+    chapters.push(c);
+    if (first) encounters.forEach((e) => { e.chapter = c.id; });   // everything so far goes in the first
+    render();
+    const names = listBox.querySelectorAll('input.chapter-name');
+    names[names.length - 1].focus();
+    names[names.length - 1].select();
+    if (first) toast('Your encounters so far are in it. Add the next session, then move the later ones on.', 'success');
+  });
+
   el('encAddBtn').addEventListener('click', () => {
     const groups = party().groups.filter((g) => !g.mergedInto && g.location);
     if (!groups.length) { toast('Put a group on the map first (Party tab)', 'error'); return; }
     const last = byId(openId) || encounters[encounters.length - 1];
+    // in the chapter being worked on, or the latest
+    const chapter = byId(openId)?.chapter || chapters[chapters.length - 1]?.id || '';
     const g = (last && groups.find((x) => x.id === last.group)) || groups[0];
     const e = {
-      id: newId('enc'), type: 'combat', title: '', group: g.id, location: round(g.location),
+      id: newId('enc'), type: 'combat', title: '', chapter, group: g.id, location: round(g.location),
       players: g.members.slice(), description: '', picture: '', enemies: [newEnemy()],
     };
     encounters.push(e);
+    folds.set(chapter, false);
     openId = e.id;
     setPicking(false);
     render();
@@ -463,7 +571,11 @@ const EncounterTool = (() => {
 
   function render() {
     const scroll = listBox.parentElement.scrollTop;
-    listBox.replaceChildren(...encounters.map(row));
+    const sections = encounterSections(encounters, chapters);
+    encounters = sections.flatMap((s) => s.list);
+    const open = byId(openId);
+    if (open) folds.set(open.chapter, false);   // never open out of sight
+    listBox.replaceChildren(...(chapters.length ? sections.map(section) : encounters.map(row)));
     listBox.parentElement.scrollTop = scroll;
     showStatus();
     drawMap();
@@ -474,13 +586,18 @@ const EncounterTool = (() => {
   dialog.addEventListener('click', (ev) => { if (ev.target === dialog) dialog.close(); });
 
   const body = () => ({
-    world: REGION_KEY, encounters: encounters.map(clean), privateIncluded: !!notes, notes: notes || undefined,
+    world: REGION_KEY, chapters: cleanChapters(), encounters: encounters.map(clean), privateIncluded: !!notes, notes: notes || undefined,
     pictures: Object.fromEntries(Object.entries(uploads).map(([k, u]) => [k, { data: u.data, ext: u.ext }])),
   });
 
   // Can the encounters be published as they are? If not, shows what to fix and says no.
   function readyToPublish() {
     setPicking(false);
+    if (chapters.some((c) => !c.name.trim())) {
+      toast('Give every session or chapter a name', 'error');
+      [...listBox.querySelectorAll('input.chapter-name')].find((i) => !i.value.trim())?.focus();
+      return false;
+    }
     const noSpot = encounters.find((e) => !e.location);
     if (noSpot) { openId = noSpot.id; render(); toast('Give every encounter a spot on the map', 'error'); return false; }
     const unnamed = encounters.find((e) => e.type === 'combat' && clean(e).enemies.some((x) => !x.name));
@@ -498,6 +615,7 @@ const EncounterTool = (() => {
     // uploaded pictures are on the site now; keep showing the previews until it's redeployed
     for (const k of Object.keys(uploads)) delete uploads[k];
     encounters.forEach((e) => { e.title = e.title.trim(); });
+    chapters.forEach((c) => { c.name = c.name.trim(); });
     published = snapshot();
     render();
     return out;
@@ -551,7 +669,7 @@ const EncounterTool = (() => {
   // ---------- Load ----------
 
   const tidy = (e) => ({
-    id: String(e.id), type: ENCOUNTER_TYPES[e.type] ? e.type : 'social', title: String(e.title || ''), group: String(e.group || ''),
+    id: String(e.id), type: ENCOUNTER_TYPES[e.type] ? e.type : 'social', title: String(e.title || ''), chapter: String(e.chapter || ''), group: String(e.group || ''),
     location: Array.isArray(e.location) ? e.location : null, players: Array.isArray(e.players) ? e.players.map(String) : [],
     description: String(e.description || ''), picture: String(e.picture || ''),
     enemies: Array.isArray(e.enemies) ? e.enemies.map((x) => ({ id: String(x.id), name: String(x.name || ''), description: String(x.description || ''), picture: String(x.picture || '') })) : [],
@@ -562,6 +680,9 @@ const EncounterTool = (() => {
     .catch(() => null)
     .then((saved) => {
       encounters = (saved && Array.isArray(saved.encounters) ? saved.encounters : []).filter((e) => e && e.id).map(tidy);
+      chapters = (saved && Array.isArray(saved.chapters) ? saved.chapters : []).filter((c) => c && c.id).map((c) => ({ id: String(c.id), name: String(c.name || '') }));
+      encounters.forEach((e) => { if (!chapters.some((c) => c.id === e.chapter)) e.chapter = ''; });
+      encounters = encounterSections(encounters, chapters).flatMap((s) => s.list);
       published = snapshot();
       loaded = true;
       rememberTrails();   // the trails as they are now; only later changes move encounters

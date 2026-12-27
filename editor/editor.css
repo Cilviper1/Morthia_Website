@@ -593,6 +593,14 @@ body:has(.faction-card.dragging) { cursor: grabbing; user-select: none; }
 .editor-page .enc-form div.party-field { display: flex; flex-direction: column; gap: 4px; margin: 0; }
 .editor-page .enc-form select { width: 100%; background: var(--tile); }
 .enc-top { cursor: pointer; }
+/* sessions and chapters: the headings of style.css .chapter, with a name to type */
+.enc-list .chapter-inner { display: flex; flex-direction: column; gap: 6px; }
+.enc-list .chapter-head { gap: 4px; }
+.enc-list .chapter-toggle { display: flex; align-items: center; justify-content: center; flex: none; width: 26px; height: 28px; padding: 0; border: none; border-radius: var(--radius); }
+.editor-page .enc-list input.chapter-name { width: auto; padding: 4px 6px; font-family: var(--font-label); font-size: 0.9rem; text-overflow: ellipsis; background: transparent; border: 1px solid transparent; border-radius: var(--radius); }
+.editor-page .enc-list input.chapter-name:hover { border-color: var(--edge); }
+.editor-page .enc-list input.chapter-name:focus { background: var(--field); border-color: var(--gold); }
+.editor-page .chapter-head .enc-move { width: 24px; height: 26px; }
 .enc-top .encounter-num { flex: 0 0 26px; }
 .editor-page .enc-move { flex: none; width: 28px; height: 28px; padding: 0; font-size: 0.9rem; }
 .editor-page .enc-move:disabled { opacity: 0.35; cursor: default; }

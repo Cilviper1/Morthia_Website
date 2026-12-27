@@ -244,13 +244,17 @@
       <div class="draw-hint">
         Each <strong>encounter</strong> happens to a group at a spot on its trail. Add one and it starts
         where the group stands now; <strong>Pick on the trail</strong> moves it back to where it happened.
-        Use ↑ ↓ to keep them in the order they happened. Players read them from the Encounters button on
+        Use ↑ ↓ to keep them in the order they happened. <strong>Sessions or chapters</strong> sort them
+        under headings that you and the players can fold away. Players read them from the Encounters button on
         the world map once published; your DM notes on them stay private.
       </div>
       <div class="form-panel">
         <p class="party-status" id="encStatus">Loading…</p>
         <div class="party-characters enc-list" id="encList"></div>
-        <button type="button" class="btn btn-secondary btn-small" id="encAddBtn">+ Add an encounter</button>
+        <div class="party-actions">
+          <button type="button" class="btn btn-secondary btn-small" id="encAddBtn">+ Add an encounter</button>
+          <button type="button" class="btn btn-secondary btn-small" id="encChapterBtn">+ Add a session or chapter</button>
+        </div>
       </div>
       <div class="form-actions">
         <button class="btn btn-primary" id="encPublishBtn" style="flex:1;">Publish encounters</button>

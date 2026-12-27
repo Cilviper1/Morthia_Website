@@ -915,6 +915,22 @@ button.party-member-portrait:disabled { cursor: default; }
 .encounter-row-text span { font-size: 0.8rem; color: var(--text-dim); }
 .encounter-none { color: var(--text-dim); }
 
+/* A session or chapter in a list of encounters (map and editor): a heading that folds it away */
+.chapter + .chapter { margin-top: 10px; }
+.chapter-head { display: flex; align-items: center; gap: 8px; box-sizing: border-box; width: 100%; padding: 5px 2px; border: none; border-bottom: 1px solid var(--gold); }
+.chapter-toggle { font: inherit; text-align: left; color: var(--text); background: none; cursor: pointer; }
+.chapter-toggle .icon { flex: none; width: 15px; height: 15px; vertical-align: 0; color: var(--text-dim); transform: rotate(90deg); transition: transform 220ms ease; }
+.chapter.folded .chapter-toggle .icon { transform: none; }
+.chapter-toggle:hover .icon { color: var(--text); }
+.chapter-toggle:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.chapter-name { flex: 1; min-width: 0; font-family: var(--font-label); font-size: 0.95rem; overflow-wrap: anywhere; }
+.chapter-count { flex: none; min-width: 20px; padding: 1px 6px; box-sizing: border-box; font-size: 0.75rem; text-align: center; color: var(--text-soft); background: var(--field); border-radius: 999px; }
+.chapter-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 240ms ease; }
+.chapter-inner { min-height: 0; overflow: hidden; padding-top: 8px; box-sizing: border-box; }
+.chapter.folded .chapter-body { grid-template-rows: 0fr; }
+.chapter.folded .chapter-inner { padding-top: 0; }
+@media (prefers-reduced-motion: reduce) { .chapter-body, .chapter-toggle .icon { transition: none; } }
+
 .encounter-nav { display: flex; gap: 6px; margin: 0 0 14px; }
 .encounter-nav .btn { flex: 1 1 0; white-space: nowrap; }
 .encounter-nav .btn:disabled { opacity: 0.4; cursor: default; }

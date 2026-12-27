@@ -3,10 +3,12 @@
 // Public: players see them on the world map (world/encounters.js). DM notes on them are
 // private.
 //
-// POST JSON: { session, world, encounters, pictures, notes, privateIncluded }
-//   encounters: [{ id, type, title, group, location: [lat, lng], players: [character id, ...],
+// POST JSON: { session, world, chapters, encounters, pictures, notes, privateIncluded }
+//   chapters: [{ id, name }], the sessions or chapters in order. Without it (an editor opened before
+//     there were any), the saved ones stay, and each encounter stays in its own.
+//   encounters: [{ id, type, title, chapter: a chapter's id (or none), group, location: [lat, lng], players: [character id, ...],
 //                  description, picture, enemies: [{ id, name, description, picture }] }]
-//     in campaign order: the first is encounter 1. type: one of TYPES. enemies only for
+//     in campaign order: the first is encounter 1 (saved chapter by chapter, the rest last). type: one of TYPES. enemies only for
 //     "combat"; picture (a photo of the encounter) only for the other types.
 //     picture: "" | an https:// picture address | "encounters/<encounter id>/<slot>.<ext>"
 //     (a file stored with the world; slot "photo", or an enemy's id).
@@ -27,6 +29,8 @@ const MAX_ENCOUNTERS = 1000;
 const MAX_ENEMIES = 20;
 const MAX_PICTURE = 900_000;    // bytes, after decoding
 const ID = /^[a-z0-9-]{1,40}$/;
+const CHAPTER_ID = /^ch-[a-z0-9-]{1,37}$/;
+const MAX_CHAPTERS = 300;
 const ENEMY_ID = /^e-[a-z0-9-]{1,37}$/;
 const PICTURE_FILE = /^encounters\/([a-z0-9-]{1,40})\/([a-z0-9-]{1,40})\.(jpg|png|webp)$/;
 
@@ -132,12 +136,27 @@ export default async (req, context) => {
     uploads[key] = { ext: pic.ext, data: pic.data };
   }
 
-  const encounters = [], ids = new Set();
+  let chapters = null;
+  if (input.chapters != null) {
+    if (!Array.isArray(input.chapters) || input.chapters.length > MAX_CHAPTERS) return json(400, { error: `Up to ${MAX_CHAPTERS} sessions or chapters` });
+    chapters = [];
+    for (const c of input.chapters) {
+      const id = String(c?.id ?? ''), name = text(c?.name, 80);
+      if (!CHAPTER_ID.test(id) || chapters.some((x) => x.id === id)) return json(400, { error: "A session or chapter isn't valid" });
+      if (!name) return json(400, { error: 'Give every session or chapter a name' });
+      if (!plainName(name)) return json(400, { error: 'Session and chapter names can\'t contain < > " or `' });
+      chapters.push({ id, name });
+    }
+  }
+
+  let encounters = [];
+  const ids = new Set();
   for (const [i, e] of input.encounters.entries()) {
     const out = cleanEncounter(e, i + 1, uploads);
     if (typeof out === 'string') return json(400, { error: out });
     if (ids.has(out.id)) return json(400, { error: 'Two encounters have the same id' });
     ids.add(out.id);
+    if (chapters?.some((c) => c.id === e.chapter)) out.chapter = e.chapter;
     encounters.push(out);
   }
   // every uploaded picture must be used by what was sent
@@ -165,9 +184,19 @@ export default async (req, context) => {
 
   const folder = worldFolder(world);
   const path = `${folder}encounters.json`;
-  const doc = { encounters };
   const files = [];
   const before = await readFile(path);
+  if (!chapters) {
+    let saved = null;
+    try { saved = JSON.parse(before); } catch { /* none */ }
+    chapters = Array.isArray(saved?.chapters) ? saved.chapters : [];
+    for (const e of encounters) {
+      const was = saved?.encounters?.find?.((x) => x && x.id === e.id)?.chapter;
+      if (chapters.some((c) => c.id === was)) e.chapter = was;
+    }
+  }
+  encounters = [...chapters.flatMap((c) => encounters.filter((e) => e.chapter === c.id)), ...encounters.filter((e) => !e.chapter)];
+  const doc = chapters.length ? { chapters, encounters } : { encounters };
   let same = false;
   try { same = !!before && JSON.stringify(JSON.parse(before)) === JSON.stringify(doc); } catch { /* replace it */ }
   if (!same) files.push({ path, content: JSON.stringify(doc, null, 2) + '\n' });

@@ -7,6 +7,8 @@
 // happened, with an icon for its kind (ENCOUNTER_ICONS, regions.js). Choosing one zooms the map to its spot and shows what happened: the
 // players involved, the enemies (combat) or a photo (the other kinds), and the
 // description, with Previous / Next through the chain of events.
+// If the DM has sorted them into sessions or chapters, the list has a heading for each, which
+// folds it away along with its markers.
 // DM notes on encounters are private: they're only in the editor.
 // Clicking the button again while they're open closes the side panel.
 // Used by renderMap.js once the party has loaded: EncounterLog.add(map, region, { showInSidebar,
@@ -24,9 +26,15 @@ const EncounterLog = (() => {
       const res = await fetch(region.encounters, { cache: 'no-cache' });
       if (res.ok) data = await res.json();
     } catch { /* no encounters file */ }
-    const all = (data && Array.isArray(data.encounters) ? data.encounters : [])
-      .filter((e) => e && e.id && Array.isArray(e.location) && ENCOUNTER_TYPES[e.type])
+    const chapters = (data && Array.isArray(data.chapters) ? data.chapters : []).filter((c) => c && c.id);
+    const valid = (data && Array.isArray(data.encounters) ? data.encounters : [])
+      .filter((e) => e && e.id && Array.isArray(e.location) && ENCOUNTER_TYPES[e.type]);
+    const all = encounterSections(valid, chapters)
+      .flatMap((s) => s.list.map((e) => ({ ...e, chapter: s.id })))
       .map((e, i) => ({ ...e, n: i + 1 }));   // numbered in campaign order
+    const chaptered = all.some((e) => e.chapter);
+    const chapterName = (id) => chapters.find((c) => c.id === id)?.name || 'Other encounters';
+    const folds = chapterFolds(region.name);
     if (!all.length) return;
 
     const PL = typeof PartyLayer !== 'undefined' ? PartyLayer : null;
@@ -58,7 +66,8 @@ const EncounterLog = (() => {
 
     function showMarkers() {
       hideMarkers();
-      markers = all.map((e) => {
+      const inView = all.filter((e) => !chaptered || !folds.has(e.chapter) || (current && current.id === e.id));   // not the folded chapters'
+      markers = inView.map((e) => {
         const on = current && current.id === e.id;
         const dim = !shownList.includes(e);
         const m = L.marker(e.location, {
@@ -133,8 +142,12 @@ const EncounterLog = (() => {
         nodes.push(lab);
       }
 
-      const list = h('ol', 'encounter-list');
-      for (const e of shownList) {
+      const listOf = (encounters) => {
+        const list = h('ol', 'encounter-list');
+        list.append(...encounters.map(rowOf));
+        return list;
+      };
+      const rowOf = (e) => {
         const li = h('li');
         const b = h('button', 'encounter-row');
         b.type = 'button';
@@ -146,14 +159,40 @@ const EncounterLog = (() => {
         b.append(text, kind);
         b.addEventListener('click', () => openOne(e));
         li.append(b);
-        list.append(li);
+        return li;
+      };
+      if (!shownList.length) {
+        const none = h('ol', 'encounter-list');
+        none.append(h('li', 'encounter-none', 'No encounters for this group yet.'));
+        nodes.push(none);
+      } else if (!chaptered) nodes.push(listOf(shownList));
+      else {
+        for (const s of encounterSections(shownList, chapters)) if (s.list.length) nodes.push(chapterOf(s, listOf(s.list)));
       }
-      if (!shownList.length) list.append(h('li', 'encounter-none', 'No encounters for this group yet.'));
-      nodes.push(list);
       opts.showInSidebar(...nodes);
       opts.onSidebarLeave(leave);
       showing = true;
       showMarkers();
+    }
+
+    // A session or chapter: its heading folds its encounters away, and their markers
+    function chapterOf({ id, list }, rows) {
+      const box = h('section', 'chapter');
+      const head = h('button', 'chapter-head chapter-toggle');
+      head.type = 'button';
+      head.append(icon('chevron'), h('span', 'chapter-name', chapterName(id)), h('span', 'chapter-count', String(list.length)));
+      const body = h('div', 'chapter-body');
+      const inner = h('div', 'chapter-inner');
+      inner.append(rows);
+      body.append(inner);
+      box.append(head, body);
+      foldChapter(box, head, folds.has(id));
+      head.addEventListener('click', () => {
+        folds.set(id, !folds.has(id));
+        foldChapter(box, head, folds.has(id));
+        showMarkers();
+      });
+      return box;
     }
 
     // ---------- One encounter ----------
@@ -183,7 +222,7 @@ const EncounterLog = (() => {
       nodes.push(title);
       const g = groupById(e.group);
       const who = g && g.merged ? `${g.label}, who later rejoined ${groupName(g.mergedInto)}` : groupName(e.group);
-      nodes.push(h('h4', null, `Encounter ${e.n} of ${all.length} · ${ENCOUNTER_TYPES[e.type]} · ${who}`));
+      nodes.push(h('h4', null, `${e.chapter ? `${chapterName(e.chapter)} · ` : ''}Encounter ${e.n} of ${all.length} · ${ENCOUNTER_TYPES[e.type]} · ${who}`));
 
       const players = (e.players || []).map((id) => characters[id]).filter(Boolean);
       if (players.length) {

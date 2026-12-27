@@ -431,6 +431,37 @@ const ENCOUNTER_TYPES = {
 // The icon for each kind, on its map markers (names in ICON_PATHS, below)
 const ENCOUNTER_ICONS = { combat: 'swords', social: 'talk', exploration: 'compass', hazard: 'hazard', rest: 'campfire', story: 'scroll' };
 
+// The DM can sort encounters into sessions or chapters: encounters.json has their names in order,
+// chapters: [{ id, name }], and each encounter its chapter's id. They're listed chapter by chapter;
+// any without one come last (id ''). -> [{ id, name, list }], every chapter, empty ones too
+function encounterSections(encounters, chapters) {
+  const known = new Set(chapters.map((c) => c.id));
+  const sections = [...chapters, { id: '', name: '' }].map(({ id, name }) => ({
+    id, name, list: encounters.filter((e) => (known.has(e.chapter) ? e.chapter : '') === id),
+  }));
+  return sections.filter((s) => s.id || s.list.length);
+}
+// Which of a world's chapters this visitor has folded away: remembered in this browser, on the map
+// and in the editor alike
+function chapterFolds(world) {
+  const KEY = `encounter-chapters:${world}`;
+  let folded = new Set();
+  try { folded = new Set(JSON.parse(localStorage.getItem(KEY)) || []); } catch { /* all open */ }
+  return {
+    has: (id) => folded.has(id),
+    set(id, on) {
+      if (on) folded.add(id); else folded.delete(id);
+      try { folded.size ? localStorage.setItem(KEY, JSON.stringify([...folded])) : localStorage.removeItem(KEY); } catch { /* this visit only */ }
+    },
+  };
+}
+// Fold or unfold a chapter's part of the list (style.css .chapter): head is its button
+function foldChapter(box, head, on) {
+  box.classList.toggle('folded', on);
+  box.querySelector('.chapter-body').inert = on;
+  head.setAttribute('aria-expanded', String(!on));
+}
+
 // ---------- Icons ----------
 // Small line icons drawn in the text's colour (white on the site's dark buttons), in the
 // same spirit as the ⛨ and ☰ symbols. icon('search') returns an <svg>; iconMarkup() the
@@ -458,6 +489,7 @@ const ICON_PATHS = {
   scroll: '<path d="M7 4h11.5v13"/><path d="M7 4a2.5 2.5 0 0 0-2.5 2.5V8H9.5V6.5A2.5 2.5 0 0 0 7 4z"/><path d="M9.5 8v9.5a2.5 2.5 0 0 0 2.5 2.5h7a2.5 2.5 0 0 0 2.5-3h-9.5"/><path d="M12.5 8.5h3M12.5 12h3"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.5 2"/>',
   upload: '<path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5M4.5 14.5V20h15v-5.5"/>',
+  chevron: '<path d="M9 5l7 7-7 7"/>',
   star: '<path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>',
   saveAs: '<path d="M12.5 20H4V4h12.5L20 7.5V11"/><path d="M8 4v5h7V4M18 14.5v7M14.5 18h7"/>',
   save: '<path d="M4 4h12.5L20 7.5V20H4z"/><path d="M8 4v5h7V4M7.5 20v-7h9v7"/>',

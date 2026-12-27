@@ -74,7 +74,8 @@ still work: the small pages in `Morthia/` and `Askeris/` forward to the pages ab
 - **Encounters** (crossed swords, under the party's flag): every encounter in the order it
   happened, numbered from 1, with a filter by group. A group's history includes the
   encounters of groups that rejoined it. Markers with an icon for the kind of encounter show where each happened while
-  the list is open. Choose one to zoom there and read it:
+  the list is open. If they're sorted into sessions or chapters, each has a heading that folds
+  its encounters away, markers too (remembered in the visitor's browser). Choose one to zoom there and read it:
   - who was involved;
   - the enemies, with pictures (combat), or a photo (other types);
   - what happened and how it ended.
@@ -154,6 +155,10 @@ places.json (and Load private data, if it didn't load) are in the ⋯ menu on th
     a name for it. Renaming the party itself renames it everywhere it's remembered.
 - **Encounters tab:** events along the party's trails, in campaign order (↑ ↓ to
   reorder).
+  - **Sessions or chapters:** *Add a session or chapter* makes a heading to sort them under,
+    with a name to type, ↑ ↓ and ✕ (its encounters stay). The first takes every encounter so far.
+    ↑ ↓ carry an encounter on into the next one, and its form has a *Session / chapter* list.
+    Players don't see an empty one.
   - **Types:** Combat, Social, Exploration / discovery, Trap, puzzle or hazard, Rest,
     downtime or trade, and Story / quest milestone.
   - **Fields:** an optional title, the group, the spot, the players involved and what
@@ -313,7 +318,7 @@ the bottom.
 | `worlds/<World>/history.json` | `{ title, world, eras: [ { id, name, span, summary, events: [ { id, year, title, body } ] } ] }`. `body` and `summary` hold a few safe HTML tags. |
 | `worlds/<World>/party.json` | `{ groups: [ { id, label, partyName?, nameFrom?, color, location, route, members, mergedInto? } ], characters: [ { id, name, race, classes: [ { name, level } ], description, link, portrait } ] }`. Older one-group files (`{ label, location, route }`) still read. |
 | `worlds/<World>/party/<id>.<ext>` | Uploaded portraits (at most 512 px on the long side). |
-| `worlds/<World>/encounters.json` | `{ encounters: [ { id, type, title, group, location, players: [character id], description, picture?, enemies?: [ { id, name, description, picture } ] } ] }` in campaign order (the first is encounter 1). `type` is a key of `ENCOUNTER_TYPES` (`regions.js`); combat has `enemies`, the rest a `picture`. |
+| `worlds/<World>/encounters.json` | `{ chapters?: [ { id, name } ], encounters: [ { id, type, title, chapter?, group, location, players: [character id], description, picture?, enemies?: [ { id, name, description, picture } ] } ] }` in campaign order (the first is encounter 1). `type` is a key of `ENCOUNTER_TYPES` (`regions.js`); combat has `enemies`, the rest a `picture`. |
 | `worlds/<World>/encounters/<encounter id>/<slot>.<ext>` | Uploaded encounter pictures (at most 1024 px): `photo`, or an enemy's id. |
 | `worlds/<World>/factions.json` | `{ factions: [ { id, name, color, edge?: "soft", blur?, areas: [ring,…] } ] }` |
 | `worlds/<World>/fog.json` | `{ fogs: [ { id, name, color, opacity, edge: "cloud" \| "soft" \| "dashed", size, fade?, areas: [ring,…] } ] }` (public: players' browsers draw it) |
@@ -537,7 +542,7 @@ except `dm-login` needs the DM's `session` (`checkAuth`). Shared code is in
 | `factions` | `{ world, factions, privateIncluded }` | Public → `factions.json`, secret → `hidden-factions.json`. |
 | `fog` | `{ world, fogs }` | `fog.json`. |
 | `styles` | `{ key, colours }`, or `{ action, … }`: `create`, `rename`, `remove`, `order`, `default` | `styles.js`, and the colours from before in `styles-history.json`. |
-| `encounters` | `{ world, encounters, pictures, notes, privateIncluded }` | `encounters.json`, uploaded pictures (unused ones removed) and `encounter-notes.json`. |
+| `encounters` | `{ world, chapters, encounters, pictures, notes, privateIncluded }` | `encounters.json`, uploaded pictures (unused ones removed) and `encounter-notes.json`. |
 | `upload-history` | `{ world, history, docxBase64? }` | `history.json` and the Word file. |
 | `manage-regions` | `{ action, … }` | `create`, `rename`, `map` (with `rescale`), `scale`, `delete`; `picture` sends a map in pieces before `create` or `map`. |
 
