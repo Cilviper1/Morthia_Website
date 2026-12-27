@@ -45,6 +45,18 @@
         "edge": "#94adbe",
         "field": "#d6e0e8"
       }
+    },
+    {
+      "until": "2026-12-27T18:35:18.685Z",
+      "colours": {
+        "header": "#687787",
+        "tile": "#696f71",
+        "background": "#92aeab",
+        "text": "#26272e",
+        "gold": "#373d41",
+        "edge": "#91999f",
+        "field": "#d6e0e8"
+      }
     }
   ]
 }

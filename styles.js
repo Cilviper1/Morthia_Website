@@ -38,12 +38,12 @@ window.SITE_STYLES = {
   "sky": {
     "name": "Sky Temple",
     "header": "#687787",
-    "tile": "#696f71",
-    "background": "#92aeab",
-    "text": "#26272e",
+    "tile": "#6e7679",
+    "background": "#7b9794",
+    "text": "#ffffff",
     "gold": "#373d41",
-    "edge": "#91999f",
-    "field": "#d6e0e8"
+    "edge": "#64717f",
+    "field": "#6e6e6e"
   },
   "night": {
     "name": "Night Mode",
