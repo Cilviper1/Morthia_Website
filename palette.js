@@ -581,7 +581,7 @@ window.SitePalette = (() => {
     showDm();
   }
 
-  // An icon button whose name slides out beside it
+  // An icon button whose name slides out over it (there's no room beside it: the window's edge would cut it off)
   function tool(name, label, onClick) {
     const b = makeEl('button', 'palette-keep'), box = makeEl('span', 'palette-control');
     b.type = 'button';
@@ -590,6 +590,16 @@ window.SitePalette = (() => {
     b.addEventListener('click', onClick);
     box.append(b);
     hoverLabel(b, label, 'left', box);
+    const tip = box.lastChild;
+    const aim = () => {   // clear of the window's left edge, and under the button if there's no room above
+      const p = panel.getBoundingClientRect();
+      tip.style.right = '';
+      const cut = p.left + 8 - tip.getBoundingClientRect().left;
+      if (cut > 0) tip.style.right = `${-cut}px`;
+      tip.classList.toggle('below', b.getBoundingClientRect().top - p.top < tip.offsetHeight + 8);
+    };
+    b.addEventListener('mouseenter', aim);
+    b.addEventListener('focus', aim);
     return { box, button: b };
   }
 
