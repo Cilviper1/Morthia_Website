@@ -13,7 +13,7 @@
     {
       "id": "enc-my67uthfoy2f",
       "type": "story",
-      "title": "1. Beginning the Campaign",
+      "title": "Beginning the Campaign",
       "group": "g-my67r3txkek1",
       "location": [
         3225.32,
@@ -31,7 +31,7 @@
     {
       "id": "enc-my67z665t111",
       "type": "exploration",
-      "title": "1. Who is JS?",
+      "title": "Who is JS?",
       "group": "g-my67r3txkek1",
       "location": [
         3408.15,
@@ -49,7 +49,7 @@
     {
       "id": "enc-my67ztxlesqh",
       "type": "combat",
-      "title": "1. Drake in the Cave",
+      "title": "Drake in the Cave",
       "group": "g-my67r3txkek1",
       "location": [
         3395.49,
@@ -67,7 +67,7 @@
     {
       "id": "enc-my68148hgqhb",
       "type": "exploration",
-      "title": "1. The Giant Stone Door",
+      "title": "The Giant Stone Door",
       "group": "g-my67r3txkek1",
       "location": [
         3395.57,
@@ -85,7 +85,7 @@
     {
       "id": "enc-my681wqxrjh9",
       "type": "story",
-      "title": "1. Chaos in Town",
+      "title": "Chaos in Town",
       "group": "g-my67r3txkek1",
       "location": [
         3238.04,
@@ -109,9 +109,31 @@
         3331.11,
         6109.59
       ],
-      "players": [],
+      "players": [
+        "c-mxwcl0lmf7un",
+        "c-mxwcmdj3di3d",
+        "c-mxz9h1og4xh0"
+      ],
       "description": "",
       "enemies": [],
+      "chapter": "ch-my69h500ro1g"
+    },
+    {
+      "id": "enc-my69itkwbl0z",
+      "type": "exploration",
+      "title": "Travel to Ruslet",
+      "group": "g-my67r3txkek1",
+      "location": [
+        3462.54,
+        6352.17
+      ],
+      "players": [
+        "c-mxwcl0lmf7un",
+        "c-mxz9h1og4xh0",
+        "c-mxwcmdj3di3d"
+      ],
+      "description": "",
+      "picture": "",
       "chapter": "ch-my69h500ro1g"
     }
   ]
