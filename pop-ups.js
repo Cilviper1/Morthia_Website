@@ -15,7 +15,7 @@
 window.PopUps = (() => {
   const WINDOWS = [   // and the side each comes out of: the one its button is on
     ['.measure-panel, .faction-panel', 'left'],          // Measure, Factions & kingdoms, Map Border
-    ['.palette-panel, .toolbar-menu, .tab-help-pop, .map-search-results', 'top'],   // Styles & Colours, the editor's ⋯ and !
+    ['.palette-panel, .palette-clashes, .toolbar-menu, .tab-help-pop, .map-search-results', 'top'],   // Styles & Colours, the editor's ⋯ and !
     ['.site-dialog:not(.login-dialog)', 'dialog'],       // every box in the middle of the page
   ];
   const OPEN_MS = 260, CLOSE_MS = 200, EASE = 'ease';

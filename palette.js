@@ -159,11 +159,12 @@ window.SitePalette = (() => {
   }
   const contrast = (a, b) => { const x = light(a), y = light(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 
+  const LIGHT = 0.3;   // tiles lighter than this get the darker signal colours (style.css data-light-tiles)
   function apply() {
     const now = seen(coloursOf(use));
     for (const [c] of COLOURS) root.style.setProperty(cssName(c), now[c]);
     root.toggleAttribute('data-palette', use !== 'sea');   // (style.css: the few colours outside the eight)
-    root.toggleAttribute('data-light-tiles', light(now.tile) > 0.3);
+    root.toggleAttribute('data-light-tiles', light(now.tile) > LIGHT);
   }
   catchUp();
   recall();
@@ -174,7 +175,7 @@ window.SitePalette = (() => {
   let control = null, button = null, panel = null;
   const cards = new Map(), swatches = new Map();
   let publish, past, saveAs, rename, pastList, said, orderBar, orderIt;   // the DM's
-  let grid, reset, keep, naming, nameBox, warning;
+  let grid, reset, keep, naming, nameBox, warning, why, clashes;
   const ticks = new Map();   // the tickboxes: { tile (match the header), headerText (match the text) }
 
   function needPicker() {
@@ -228,7 +229,33 @@ window.SitePalette = (() => {
     reset.hidden = !mine[use];
     showDm();
     keep.disabled = Object.keys(saved).length >= MOST;
-    warning.hidden = Math.min(contrast(now.headerText, now.header), ...['tile', 'background', 'field'].map((c) => contrast(now.text, now[c]))) >= 3;
+    showClashes(now);
+  }
+  // Text too close to what's behind it: a note, whose ? lists which
+  const READABLE = 4;   // the least contrast, of 21 (WCAG asks 3 for large text, 4.5 for small)
+  const ON = [['headerText', 'header'], ['text', 'tile'], ['text', 'background'], ['text', 'field']];   // [text, what it's on]
+  function showClashes(now) {
+    const bad = ON.map(([a, b]) => [a, b, contrast(now[a], now[b])]).filter(([, , n]) => n < READABLE);
+    warning.hidden = !bad.length;
+    if (!bad.length) { showWhy(false); return; }   // (the list keeps its last words while it slides shut)
+    // The note must be readable whatever they chose: black or white where its own colour isn't
+    const clear = (on) => (contrast('#000000', on) > contrast('#ffffff', on) ? '#000000' : '#ffffff');
+    const usual = light(now.tile) > LIGHT ? '#8a5200' : '#ffd166';   // style.css --attention
+    warning.style.color = contrast(usual, now.tile) < READABLE ? clear(now.tile) : '';
+    clashes.style.color = clear(now.field);
+    const names = Object.fromEntries(COLOURS);
+    clashes.replaceChildren(...bad.map(([a, b, n]) => {
+      const row = makeEl('div', 'palette-clash'), sample = makeEl('span', 'palette-sample', 'Aa');
+      sample.style.color = now[a];
+      sample.style.background = now[b];
+      row.append(sample, makeEl('span', null, `${names[a]} on ${names[b]}`), makeEl('span', 'palette-score', (Math.floor(n * 10) / 10).toFixed(1)));
+      return row;
+    }), makeEl('div', 'palette-past-note', `Contrast, from 1 to 21. Aim for ${READABLE} or more.`));
+  }
+  function showWhy(on) {
+    clashes.hidden = !on;
+    why.setAttribute('aria-expanded', String(on));
+    if (on) clashes.scrollIntoView({ block: 'nearest' });
   }
   // Change some of the chosen palette's colours: { tile: '#rrggbb', ... }
   function change(to) {
@@ -694,9 +721,18 @@ window.SitePalette = (() => {
       }
       return row;
     });
-    warning = makeEl('p', 'palette-warning', 'Some text may be hard to read in these colours.');
+    warning = makeEl('div', 'palette-warning');
+    why = makeEl('button', 'palette-why', '?');
+    why.type = 'button';
+    why.title = 'Which colours?';
+    why.setAttribute('aria-label', why.title);
+    why.setAttribute('aria-expanded', 'false');
+    why.addEventListener('click', () => showWhy(clashes.hidden));
+    clashes = makeEl('div', 'palette-clashes');
+    clashes.hidden = true;
+    warning.append(makeEl('span', null, 'Some text may be hard to read in these colours.'), why);
     warning.hidden = true;
-    panel.append(close, makeEl('div', 'faction-panel-title', 'Styles & Colours'), grid, orderBar, own, naming, said, pastList, ...rows, warning);
+    panel.append(close, makeEl('div', 'faction-panel-title', 'Styles & Colours'), grid, orderBar, own, naming, said, pastList, ...rows, warning, clashes);
     document.body.append(panel);
   }
 
@@ -707,7 +743,7 @@ window.SitePalette = (() => {
       if (!panel) make();
     }
     if (!panel || on === !panel.hidden) return;
-    if (on) { nameIt(false); showPast(false); say(''); } else ColourPicker.close();   // (as it was left, until it's open again: it slides shut)
+    if (on) { showWhy(false); nameIt(false); showPast(false); say(''); } else ColourPicker.close();   // (as it was left, until it's open again: it slides shut)
     panel.hidden = !on;
     button.setAttribute('aria-expanded', String(on));
     if (on) show();
