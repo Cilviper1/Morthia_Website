@@ -5,6 +5,7 @@
 //   header can also be "match" (or left out): the same colour as the tiles. It's left out of the files then.
 //   (no action)       { key, colours }        change a style's colours
 //   action "create":  { name, colours }       a new style, for everyone ("Save As"); replies with its key, "site-<n>"
+//   action "rename":  { key, name }
 //   action "order":   { order: [key, ...] }   the order they're listed in
 //   action "default": { key }                 the one visitors see until they choose
 //   action "remove":  { key }                 take one of those away again (the six the site came with stay)
@@ -50,7 +51,7 @@ export default async (req, context) => {
   if (b < 0 || !styles) return json(502, { error: 'Could not read the styles (styles.js) on GitHub' });
 
   const { action } = input;
-  if (action != null && !['create', 'remove', 'order', 'default'].includes(action)) return json(400, { error: 'Unknown action' });
+  if (action != null && !['create', 'remove', 'order', 'default', 'rename'].includes(action)) return json(400, { error: 'Unknown action' });
   if (action === 'order') {
     if (!Array.isArray(input.order) || !input.order.length || input.order.length > 200 || !input.order.every((k) => typeof k === 'string')) return json(400, { error: 'No order was sent' });
     // any not mentioned (added since that window was opened) stay at the end; any that are gone are passed over
@@ -74,20 +75,28 @@ export default async (req, context) => {
   if (action === 'remove' && !/^site-\d+$/.test(key)) return json(400, { error: "The site's own styles can't be removed" });
   if (action === 'remove' && isDefault) return json(400, { error: "That's the site's default style. Make another one the default first." });
   const colours = {};
-  for (const c of action === 'remove' ? [] : COLOURS) {
+  for (const c of action === 'remove' || action === 'rename' ? [] : COLOURS) {
     const hex = input.colours?.[c];
     if (c === 'header' && (hex == null || hex === 'match')) { colours.header = 'match'; continue; }
     if (typeof hex !== 'string' || !/^#[0-9a-f]{6}$/i.test(hex)) return json(400, { error: 'Every colour must be like #162d35' });
     colours[c] = hex.toLowerCase();
   }
   let name = '';
-  if (action === 'create') {
+  if (action === 'create' || action === 'rename') {
     name = String(input.name ?? '').trim().replace(/\s+/g, ' ');
     if (!name) return json(400, { error: 'Give the style a name' });
     if (name.length > NAME) return json(400, { error: `Names can be up to ${NAME} letters` });
     if (/[<>"`]/.test(name)) return json(400, { error: 'Names can\'t contain < > " or `' });
-    if (Object.values(styles).some((s) => s.name.toLowerCase() === name.toLowerCase())) return json(400, { error: `There's already a style called ${name}` });
-    if (Object.keys(styles).length >= MOST) return json(400, { error: `Up to ${MOST} styles` });
+    if (Object.entries(styles).some(([k, s]) => !(action === 'rename' && k === key) && s.name.toLowerCase() === name.toLowerCase())) return json(400, { error: `There's already a style called ${name}` });
+    if (action === 'create' && Object.keys(styles).length >= MOST) return json(400, { error: `Up to ${MOST} styles` });
+  }
+  if (action === 'rename') {
+    const old = styles[key].name;
+    if (old === name) return json(200, { ok: true, unchanged: true, key, name });
+    styles[key].name = name;
+    const result = await commitFiles([{ path: FILE, content: text.slice(0, a + BEGIN.length) + JSON.stringify(styles, null, 2) + text.slice(b) }], `Rename style (${old} to ${name})`);
+    if (result instanceof Response) return result;
+    return json(200, { ok: true, commit: result.url, key, name });
   }
 
   const kept = await read(HISTORY);

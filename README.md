@@ -106,7 +106,7 @@ still work: the small pages in `Morthia/` and `Askeris/` forward to the pages ab
   them. Kept in the visitor's own browser.
   The logged-in DM can publish changed colours of a ready-made style for everyone (upload icon),
   bring back any version from before (clock icon), add new styles for everyone (Save As), and
-  drag the styles into another order and publish that. The star marks the site's default: what
+  rename a style (pencil), drag the styles into another order and publish that. The star marks the site's default: what
   everyone sees until they pick a style of their own.
 - **Map border** (picture frame, bottom left): a gallery of decorative borders to put round
   the map picture, for anyone (remembered in that browser, per world). Simple
@@ -536,7 +536,7 @@ except `dm-login` needs the DM's `session` (`checkAuth`). Shared code is in
 | `party` | `{ world, party, portraits }` | `party.json` and uploaded portraits; unused portraits are removed. |
 | `factions` | `{ world, factions, privateIncluded }` | Public → `factions.json`, secret → `hidden-factions.json`. |
 | `fog` | `{ world, fogs }` | `fog.json`. |
-| `styles` | `{ key, colours }`, or `{ action, … }`: `create`, `remove`, `order`, `default` | `styles.js`, and the colours from before in `styles-history.json`. |
+| `styles` | `{ key, colours }`, or `{ action, … }`: `create`, `rename`, `remove`, `order`, `default` | `styles.js`, and the colours from before in `styles-history.json`. |
 | `encounters` | `{ world, encounters, pictures, notes, privateIncluded }` | `encounters.json`, uploaded pictures (unused ones removed) and `encounter-notes.json`. |
 | `upload-history` | `{ world, history, docxBase64? }` | `history.json` and the Word file. |
 | `manage-regions` | `{ action, … }` | `create`, `rename`, `map` (with `rescale`), `scale`, `delete`; `picture` sends a map in pieces before `create` or `map`. |

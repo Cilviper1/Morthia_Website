@@ -11,7 +11,7 @@
 // changing its colours later changes it.
 //
 // The logged-in DM can also publish the changes made to a ready-made palette, for everyone
-// (netlify/functions/styles.mjs), add a new one for everyone (Save As), put them in
+// (netlify/functions/styles.mjs), add a new one for everyone (Save As), rename them, put them in
 // another order (dragging a card by its handle), choose the one visitors see until they pick
 // (its star), and bring back the colours it had before (styles-history.json).
 //
@@ -57,7 +57,7 @@ window.SitePalette = (() => {
   const LIVE = structuredClone(PALETTES);
   const ADDED = /^site-\d+$/;   // the styles a DM has added ("Save As")
   const MOST = 12, NAME = 24;    // palettes of their own, and letters in a name
-  let waiting = {};              // { "<style>": { at, name, colours, versions } or { at, removed: true }, _order: { at, order }, _default: { at, key } }
+  let waiting = {};              // { "<style>": { at, name, colours, versions } or { at, removed: true }, _order: { at, order }, _default: { at, key }, _names: { "<style>": { at, name } } }
   const LIVE_DEFAULT = Object.hasOwn(LIVE, window.SITE_DEFAULT_STYLE ?? '') ? window.SITE_DEFAULT_STYLE : Object.keys(LIVE)[0];
   let siteDefault = LIVE_DEFAULT;   // the style visitors see until they choose one
   function sortStyles(order) {   // put PALETTES in this order; any not in it stay at the end
@@ -84,6 +84,11 @@ window.SitePalette = (() => {
           PALETTES[key] = { name: live ? live.name : p.name.slice(0, NAME), ...colours };
         }
         waiting[key] = p;
+      }
+      for (const [key, n] of Object.entries(kept._names || {})) {
+        if (!n || !(Date.now() - n.at < 600_000) || typeof n.name !== 'string' || !Object.hasOwn(PALETTES, key) || (Object.hasOwn(LIVE, key) && LIVE[key].name === n.name)) continue;
+        PALETTES[key].name = n.name.slice(0, NAME);
+        (waiting._names = waiting._names || {})[key] = n;
       }
       const o = kept._order;
       if (o && Date.now() - o.at < 600_000 && Array.isArray(o.order) && o.order.join() !== Object.keys(LIVE).join()) {
@@ -160,7 +165,7 @@ window.SitePalette = (() => {
 
   let control = null, button = null, panel = null;
   const cards = new Map(), swatches = new Map();
-  let publish, past, saveAs, pastList, said, orderBar, orderIt;   // the DM's
+  let publish, past, saveAs, rename, pastList, said, orderBar, orderIt;   // the DM's
   let grid, reset, keep, naming, nameBox, match, warning;
 
   function needPicker() {
@@ -194,7 +199,12 @@ window.SitePalette = (() => {
     const all = { ...PALETTES, ...saved };
     for (const [key, c] of cards) if (!all[key]) { c.box.remove(); cards.delete(key); }
     for (const key of Object.keys(all)) if (!cards.has(key)) addCard(key);
-    cards.forEach(({ label }, key) => { label.textContent = all[key].name; });
+    cards.forEach(({ label, x, grip }, key) => {
+      const { name } = all[key];
+      label.textContent = name;
+      x?.setAttribute('aria-label', `Delete ${name}`);
+      grip.setAttribute('aria-label', `Move ${name}: drag, or use the arrow keys`);
+    });
     sortCards();
     cards.forEach(({ card, mini }, key) => {
       drawMini(mini, seen(coloursOf(key)));
@@ -235,7 +245,7 @@ window.SitePalette = (() => {
     remember();
   }
 
-  function pick(key) { if (key !== use) { say(''); showPast(false); } use = key; chosen = true; apply(); show(); remember(); }
+  function pick(key) { if (key !== use) { say(''); showPast(false); if (namingFor === 'rename') nameIt(false); } use = key; chosen = true; apply(); show(); remember(); }
   function gone(key) {   // a style was deleted: whoever was using it is back to the site's default
     if (use === key) { say(''); showPast(false); use = siteDefault; chosen = false; }
     apply();
@@ -255,7 +265,6 @@ window.SitePalette = (() => {
       x = makeEl('button', 'palette-delete', '✕');
       x.type = 'button';
       x.title = 'Delete';
-      x.setAttribute('aria-label', `Delete ${(saved[key] || PALETTES[key]).name}`);
       x.addEventListener('click', () => {
         if (!saved[key]) { removeStyle(key); return; }
         if (!confirm(`Delete your palette "${saved[key].name}"?`)) return;
@@ -318,7 +327,6 @@ window.SitePalette = (() => {
     g.type = 'button';
     g.hidden = !isDm();
     g.title = 'Drag to move';
-    g.setAttribute('aria-label', `Move ${(saved[key] || PALETTES[key]).name}: drag, or use the arrow keys`);
     g.addEventListener('keydown', (e) => {
       const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
       if (!step || dragging) return;
@@ -389,16 +397,17 @@ window.SitePalette = (() => {
 
   // Save the colours as they are now as a palette of their own. The ready-made one they were
   // made from goes back to its own colours.
-  let namingFor = false;   // 'own', or 'site' for the DM's Save As
+  let namingFor = false;   // 'own', or for the DM 'site' (Save As) or 'rename'
   function nameIt(what) {
     namingFor = what;
     naming.hidden = !what;
     keep.setAttribute('aria-expanded', String(what === 'own'));
     saveAs.button.setAttribute('aria-expanded', String(what === 'site'));
-    nameBox.placeholder = what === 'site' ? 'Name the new style' : 'Name your palette';
+    rename.button.setAttribute('aria-expanded', String(what === 'rename'));
+    nameBox.placeholder = { site: 'Name the new style', rename: 'New name' }[what] || 'Name your palette';
     nameBox.setAttribute('aria-label', nameBox.placeholder);
-    nameBox.required = what === 'site';
-    if (what) { nameBox.value = ''; nameBox.focus(); }
+    nameBox.required = what === 'site' || what === 'rename';
+    if (what) { nameBox.value = what === 'rename' ? PALETTES[use].name : ''; nameBox.focus(); nameBox.select(); }
   }
   function save() {
     if (Object.keys(saved).length >= MOST) return;
@@ -442,7 +451,9 @@ window.SitePalette = (() => {
     });
     orderBar.hidden = !isDm() || !draft;
     orderIt.button.disabled = busy;
-    publish.box.hidden = past.box.hidden = !dm;
+    publish.box.hidden = past.box.hidden = rename.box.hidden = !dm;
+    rename.button.disabled = busy;
+    if (namingFor === 'rename' && !dm) nameIt(false);
     publish.button.disabled = busy || !mine[use];
     past.button.disabled = busy;
     if (!dm) { showPast(false); return; }
@@ -478,6 +489,16 @@ window.SitePalette = (() => {
       pick(done.key);
       say(`Published. Everyone gets ${done.name} in a minute or two.`);
       cards.get(done.key).box.scrollIntoView({ block: 'nearest' });
+    });
+  }
+  function renameIt(to) {
+    const key = use, old = PALETTES[key].name;
+    if (to.trim() === old) { nameIt(false); return; }
+    send({ action: 'rename', key, name: to }, ({ name }) => {
+      PALETTES[key].name = name;
+      (waiting._names = waiting._names || {})[key] = { at: Date.now(), name };
+      nameIt(false);
+      say(`Published. ${old} is called ${name} for everyone in a minute or two.`);
     });
   }
   function makeDefault(key) {
@@ -609,13 +630,15 @@ window.SitePalette = (() => {
     publish = tool('upload', 'Publish for everyone', publishIt);
     saveAs = tool('saveAs', 'Save As, for everyone', () => nameIt(namingFor === 'site' ? false : 'site'));
     saveAs.button.setAttribute('aria-expanded', 'false');
+    rename = tool('pencil', 'Rename for everyone', () => nameIt(namingFor === 'rename' ? false : 'rename'));
+    rename.button.setAttribute('aria-expanded', 'false');
     pastList = makeEl('div', 'palette-past');
     pastList.hidden = true;
     said = makeEl('p', 'palette-said');
     said.hidden = true;
     said.setAttribute('role', 'status');
     const tools = makeEl('span', 'palette-tools');
-    tools.append(reset, keeper.box, past.box, publish.box, saveAs.box);
+    tools.append(reset, keeper.box, rename.box, past.box, publish.box, saveAs.box);
     own.append(makeEl('span', null, 'Make it yours'), tools);
 
     naming = makeEl('form', 'palette-naming');
@@ -628,8 +651,8 @@ window.SitePalette = (() => {
     ok.type = 'submit';
     ok.setAttribute('aria-label', 'Save');
     naming.append(nameBox, ok);
-    naming.addEventListener('submit', (e) => { e.preventDefault(); if (namingFor !== 'site') save(); else if (!busy && nameBox.value.trim()) addStyle(nameBox.value); });
-    nameBox.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); const b = namingFor === 'site' ? saveAs.button : keep; nameIt(false); b.focus(); } });
+    naming.addEventListener('submit', (e) => { e.preventDefault(); if (namingFor === 'own') save(); else if (!busy && nameBox.value.trim()) (namingFor === 'rename' ? renameIt : addStyle)(nameBox.value); });
+    nameBox.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); const b = { site: saveAs.button, rename: rename.button }[namingFor] || keep; nameIt(false); b.focus(); } });
 
     const rows = COLOURS.map(([c, name]) => {
       const row = makeEl('div', 'palette-row');
