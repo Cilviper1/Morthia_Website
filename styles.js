@@ -16,9 +16,10 @@ window.SITE_STYLES = {
   },
   "earth": {
     "name": "Earthy-Green",
-    "tile": "#2f2418",
-    "background": "#56704a",
-    "text": "#c19836",
+    "header": "#2f2418",
+    "tile": "#272522",
+    "background": "#3c4737",
+    "text": "#ccb57e",
     "gold": "#905d2a",
     "edge": "#66533a",
     "field": "#433523"
