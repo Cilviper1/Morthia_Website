@@ -185,6 +185,9 @@ const ColourPicker = (() => {
     ui.box.classList.add('open');
     draw();
     place();
+    // out of the side its button is on (pop-ups.js)
+    const b = button.getBoundingClientRect(), box = ui.box.getBoundingClientRect();
+    PopUps.show(ui.box, b.right <= box.left ? 'left' : b.left >= box.right ? 'right' : 'top');
   }
   function close() {
     if (!owner) return;
@@ -192,6 +195,7 @@ const ColourPicker = (() => {
     owner.button.setAttribute('aria-expanded', 'false');
     owner = null;
     ui.box.classList.remove('open');
+    PopUps.leave(ui.box);
   }
   document.addEventListener('pointerdown', (e) => { if (owner && !ui.box.contains(e.target) && !owner.button.contains(e.target)) close(); }, true);
   document.addEventListener('keydown', (e) => {

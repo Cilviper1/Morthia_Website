@@ -430,7 +430,7 @@ window.SitePalette = (() => {
       if (!panel) make();
     }
     if (!panel || on === !panel.hidden) return;
-    if (!on) { ColourPicker.close(); nameIt(false); showPast(false); say(''); }
+    if (on) { nameIt(false); showPast(false); say(''); } else ColourPicker.close();   // (as it was left, until it's open again: it slides shut)
     panel.hidden = !on;
     button.setAttribute('aria-expanded', String(on));
     if (on) show();

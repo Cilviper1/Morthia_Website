@@ -93,6 +93,7 @@ const MeasureTool = (() => {
         radius: 5, color: '#162d35', weight: 2, fillColor: '#ffd166', fillOpacity: 1, interactive: false,
       }).addTo(map));
 
+      if (!active) return;   // closing: the panel keeps its figures while it slides shut
       const dist = lengthInUnits() * perUnit;
       const miles = sc.unit === 'km' ? dist * MILES_PER_KM : dist;
       title.textContent = points.length > 1 ? `${format(dist)} ${unitShort}` : 'Measure a route';

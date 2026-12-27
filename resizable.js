@@ -197,6 +197,6 @@
 
   // A dialog is used for many things: it opens at its normal size and place each time
   document.addEventListener('close', (e) => {
-    if (sized.has(e.target)) restore(e.target);
+    if (sized.has(e.target)) PopUps.after(e.target, () => restore(e.target));   // once it's out of sight (pop-ups.js)
   }, true);
 })();

@@ -81,11 +81,15 @@ const Freshness = (() => {
       notice.className = 'freshness-notice';
       notice.setAttribute('role', 'status');
       (document.querySelector('header') || document.body).append(notice);
+      window.PopUps?.show(notice, 'top');
     }
     notice.textContent = text;
   }
   function hideNotice() {
-    if (notice) { notice.remove(); notice = null; }
+    if (!notice) return;
+    const done = notice;
+    notice = null;
+    if (window.PopUps) PopUps.leave(done, () => done.remove()); else done.remove();
   }
 
   // Loads url fresh. If this browser just published to it, waits until the live

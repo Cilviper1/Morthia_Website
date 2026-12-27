@@ -425,6 +425,8 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); opacity: 0.8
   font-family: var(--font-body);
 }
 .site-dialog::backdrop { background: color-mix(in srgb, var(--tile) 70%, transparent); }
+/* sliding shut (pop-ups.js): already closed, so no longer on top by itself; the shade fades with it */
+.site-dialog[data-leaving] { position: fixed; inset: 0; z-index: 5000; margin: auto; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45), 0 0 0 100vmax color-mix(in srgb, var(--tile) 70%, transparent); }
 /* the DM login box fades in and out, with the shade behind it (page-in, page-out: Page fades, above) */
 .login-dialog[open], .login-dialog[open]::backdrop { animation: page-in 300ms ease-out backwards; }
 .login-dialog[open].closing, .login-dialog[open].closing::backdrop { animation: page-out 200ms ease-in forwards; }   /* dm-login.js closeLogin */
@@ -524,7 +526,7 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); opacity: 0.8
 
 .region-slot { position: relative; width: 100%; max-width: 1200px; }   /* a card and its Map Border button; --border: the border's thickness (borders.js) */
 .region-slot > .border-control { position: absolute; left: calc(14px + var(--border, 0px)); bottom: calc(14px + var(--border, 0px)); z-index: 2; }
-.region-slot:has(.border-panel:not([hidden])) { z-index: 3; }
+.region-slot:has(.border-panel:not([hidden]), .border-panel[data-leaving]) { z-index: 3; }
 .region-border { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .map-select-container.has-border { border-color: transparent; }
 
@@ -958,6 +960,7 @@ button.party-member-portrait:disabled { cursor: default; }
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
 .map-search-results[hidden] { display: none; }
+.map-search-results[data-leaving] { left: auto; box-sizing: border-box; width: min(280px, 60vw); }   /* as wide as the open box, while that slides shut too */
 .map-search-results li { padding: 6px 11px; cursor: pointer; line-height: 1.3; }
 .map-search-results li.is-current { background: var(--field); }
 .map-search-name { display: block; color: var(--text); font-size: 0.9rem; }
@@ -1176,7 +1179,7 @@ a.lore-link:hover { color: var(--attention); text-decoration-style: solid; }
 
 /* The gallery of map borders (world/borders.js): the factions list's panel, opening upwards */
 .border-control { position: relative; }
-.leaflet-bottom.leaflet-left:has(.border-panel:not([hidden])) { z-index: 1001; }   /* over Save image on narrow screens */
+.leaflet-bottom.leaflet-left:has(.border-panel:not([hidden]), .border-panel[data-leaving]) { z-index: 1001; }   /* over Save image on narrow screens */
 .faction-panel.border-panel { top: auto; bottom: 0; box-sizing: border-box; flex-direction: column; width: 370px; overflow: hidden; }   /* borders.js keeps it on the map */
 .faction-panel.border-panel:not([hidden]) { display: flex; }
 .border-panel > * { flex: none; }
@@ -1435,7 +1438,6 @@ body:not(.app-page) { padding-bottom: 36px; }
   box-shadow: -10px 10px 40px rgba(0, 0, 0, 0.5);
   overflow: hidden;
   pointer-events: auto;
-  animation: location-map-in 160ms ease-out;
 }
 
 .location-map-bar {
@@ -1520,11 +1522,6 @@ body:not(.app-page) { padding-bottom: 36px; }
 .location-map-tool[data-zoom="fit"] { font-size: 0.85rem; }
 .location-map-tool:hover:not(:disabled) { color: var(--text); background: var(--field); }
 .location-map-tool:disabled { opacity: 0.35; cursor: default; }
-
-@keyframes location-map-in {
-  from { opacity: 0; transform: translateX(12px); }
-  to   { opacity: 1; transform: none; }
-}
 
 /* "Waiting for your latest publish to go live" notice (freshness.js) */
 .freshness-notice {

@@ -67,7 +67,8 @@ async function findLocationImage(placeName) {
 
 function closeLocationMap() {
   if (locationPopup) {
-    locationPopup.remove();
+    const closed = locationPopup;
+    PopUps.leave(closed.querySelector(".location-map-card"), () => closed.remove());   // slides back in first (pop-ups.js)
     locationPopup = null;
     locZoom = null;
   }
@@ -303,6 +304,7 @@ function openLocationMap(placeName, url, { picture = false, alt = `Map of ${plac
   mapColumn.append(overlay);
   locationPopup = overlay;
   fitLocationMap();
+  PopUps.show(card, "right");
   close.focus();
 }
 

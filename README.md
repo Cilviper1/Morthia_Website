@@ -265,6 +265,7 @@ regions.js                 The world list (BEGIN/END REGION DATA block) and shar
 dm-login.js                DM login corner + DMAuth (every DM action goes through it)
 page-fade.js               Pages fade in once their pictures are ready, and out when a link is followed
 freshness.js               After a publish, waits for the live file to match
+pop-ups.js                 Slides pop-up windows open and shut
 resizable.js               Makes every pop-up window movable (by its title) and resizable (edges and corners)
 palette.js                  The visitor's colours: palettes and the window to change them
 styles.js, styles-history.json  The ready-made palettes, and the colours they had before
@@ -386,6 +387,9 @@ this sets them from the palette chosen with the palette button in the header's c
 The ready-made ones are in `styles.js`, which the DM's publishing rewrites; the colours each had
 before are kept in `styles-history.json`. The few colours kept outside the six on purpose (party
 names, map marks, "Delete this encounter") are listed in `style.css` too.
+
+**`pop-ups.js`**: slides pop-up windows open and shut. Works by itself on those in its `WINDOWS`;
+`PopUps.show(el, from)` and `PopUps.leave(el, done)` for windows added to and removed from the page.
 
 **`resizable.js`**: works by itself on the windows listed in its `WINDOWS` (dialogs, map
 panels, location maps, colour picker, editor help). Code that sizes one of them skips it
