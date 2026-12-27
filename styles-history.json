@@ -33,5 +33,18 @@
         "field": "#433523"
       }
     }
+  ],
+  "sky": [
+    {
+      "until": "2026-12-27T18:06:13.168Z",
+      "colours": {
+        "tile": "#e8edf1",
+        "background": "#a9cbe2",
+        "text": "#1c2f3e",
+        "gold": "#2f7fb8",
+        "edge": "#94adbe",
+        "field": "#d6e0e8"
+      }
+    }
   ]
 }
