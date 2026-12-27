@@ -36,7 +36,7 @@ window.SITE_STYLES = {
     "field": "#40261e"
   },
   "sky": {
-    "name": "Air and Skies",
+    "name": "Sky Temple",
     "tile": "#e8edf1",
     "background": "#a9cbe2",
     "text": "#1c2f3e",
