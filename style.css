@@ -630,6 +630,12 @@ a.dm-corner-link { color: var(--text-soft); opacity: 1; }
 .palette-grip { position: absolute; top: 9px; left: 9px; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; font-family: sans-serif; font-size: 0.95rem; line-height: 1; color: var(--text); background: var(--tile); border: 1px solid var(--edge); border-radius: 4px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }   /* the DM's: drags a card to another place */
 .palette-grip[hidden] { display: none; }
 .palette-grip:hover, .palette-grip:focus-visible { border-color: var(--gold); outline: none; }
+.palette-star { position: absolute; top: 37px; right: 7px; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; color: var(--text); background: var(--tile); border: 1px solid var(--edge); border-radius: 50%; cursor: pointer; }   /* the DM's: filled on the site's default style */
+.palette-star[hidden] { display: none; }
+.palette-star .icon { width: 15px; height: 15px; vertical-align: 0; }
+.palette-star:hover, .palette-star:focus-visible { border-color: var(--gold); outline: none; }
+.palette-star.on { color: var(--attention); border-color: var(--attention); cursor: default; }
+.palette-star.on .icon { fill: currentColor; }
 .palette-card.dragging { z-index: 3; pointer-events: none; }
 .palette-card.dragging .palette-choice { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55); }
 body:has(.palette-card.dragging) { cursor: grabbing; user-select: none; -webkit-user-select: none; }

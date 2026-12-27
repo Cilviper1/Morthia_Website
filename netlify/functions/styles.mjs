@@ -6,6 +6,7 @@
 //   (no action)       { key, colours }        change a style's colours
 //   action "create":  { name, colours }       a new style, for everyone ("Save As"); replies with its key, "site-<n>"
 //   action "order":   { order: [key, ...] }   the order they're listed in
+//   action "default": { key }                 the one visitors see until they choose
 //   action "remove":  { key }                 take one of those away again (the six the site came with stay)
 //
 // The styles are in styles.js. The colours a style had before are never thrown away: they go in
@@ -20,6 +21,7 @@ const FILE = 'styles.js', HISTORY = 'styles-history.json';
 const COLOURS = ['header', 'tile', 'background', 'text', 'gold', 'edge', 'field'];
 const BEGIN = '// BEGIN STYLES\nwindow.SITE_STYLES = ', END = ';\n// END STYLES';
 
+const DEFAULT = /^window\.SITE_DEFAULT_STYLE = "([^"]*)";$/m;
 const forFile = ({ header, ...rest }) => (header === 'match' ? rest : { header, ...rest });
 
 // A file's text, null if there's no such file, or an error Response (so a hiccup at GitHub can't be
@@ -48,7 +50,7 @@ export default async (req, context) => {
   if (b < 0 || !styles) return json(502, { error: 'Could not read the styles (styles.js) on GitHub' });
 
   const { action } = input;
-  if (action != null && !['create', 'remove', 'order'].includes(action)) return json(400, { error: 'Unknown action' });
+  if (action != null && !['create', 'remove', 'order', 'default'].includes(action)) return json(400, { error: 'Unknown action' });
   if (action === 'order') {
     if (!Array.isArray(input.order) || !input.order.length || input.order.length > 200 || !input.order.every((k) => typeof k === 'string')) return json(400, { error: 'No order was sent' });
     // any not mentioned (added since that window was opened) stay at the end; any that are gone are passed over
@@ -61,7 +63,16 @@ export default async (req, context) => {
   }
   let key = String(input.key ?? '');
   if (action !== 'create' && !Object.hasOwn(styles, key)) return json(400, { error: "There's no such style" });
+  const isDefault = key === (text.match(DEFAULT)?.[1] ?? 'sea');
+  if (action === 'default') {
+    if (isDefault) return json(200, { ok: true, unchanged: true, key });
+    if (!DEFAULT.test(text)) return json(502, { error: 'Could not read the default style (styles.js) on GitHub' });
+    const result = await commitFiles([{ path: FILE, content: text.replace(DEFAULT, () => `window.SITE_DEFAULT_STYLE = "${key}";`) }], `Default style (${styles[key].name})`);
+    if (result instanceof Response) return result;
+    return json(200, { ok: true, commit: result.url, key });
+  }
   if (action === 'remove' && !/^site-\d+$/.test(key)) return json(400, { error: "The site's own styles can't be removed" });
+  if (action === 'remove' && isDefault) return json(400, { error: "That's the site's default style. Make another one the default first." });
   const colours = {};
   for (const c of action === 'remove' ? [] : COLOURS) {
     const hex = input.colours?.[c];

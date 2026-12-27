@@ -1,7 +1,9 @@
-// The ready-made styles: the palettes everyone can choose from (palette.js shows them). "sea" is what
-// visitors see until they choose. The logged-in DM changes them in the Styles & Colours window, which
+// The ready-made styles: the palettes everyone can choose from (palette.js shows them), and
+// the one visitors see until they choose. The logged-in DM changes them in the Styles & Colours window, which
 // rewrites this file (netlify/functions/styles.mjs) and keeps the colours from before in
 // styles-history.json. What each colour is used for: the top of style.css.
+
+window.SITE_DEFAULT_STYLE = "sea";
 
 // BEGIN STYLES
 window.SITE_STYLES = {

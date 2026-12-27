@@ -5,14 +5,15 @@
 // Loaded in the <head> of every page, so a page is in the visitor's colours before anything is
 // drawn: it sets the seven colours of style.css's :root (--header, --tile...), and everything
 // else there is made from those. The choice is kept in this browser only ("site-palette":
-// { use: "<palette>", mine: { "<palette>": { tile: "#rrggbb", ... } }, saved: { "my-1": { name,
+// { use?: "<palette>", mine: { "<palette>": { tile: "#rrggbb", ... } }, saved: { "my-1": { name,
 // tile, ... } } }), so changes to one palette are still there after trying another. The save
 // button keeps the colours as a palette of the visitor's own, beside the ready-made ones;
 // changing its colours later changes it.
 //
 // The logged-in DM can also publish the changes made to a ready-made palette, for everyone
 // (netlify/functions/styles.mjs), add a new one for everyone (Save As), put them in
-// another order (dragging a card by its handle), and bring back the colours it had before (styles-history.json).
+// another order (dragging a card by its handle), choose the one visitors see until they pick
+// (its star), and bring back the colours it had before (styles-history.json).
 //
 //   SitePalette.button()   the header's button (made once)
 // The window needs makeEl, icon and hoverLabel (regions.js) and colour-picker.js, which is
@@ -56,7 +57,9 @@ window.SitePalette = (() => {
   const LIVE = structuredClone(PALETTES);
   const ADDED = /^site-\d+$/;   // the styles a DM has added ("Save As")
   const MOST = 12, NAME = 24;    // palettes of their own, and letters in a name
-  let waiting = {};              // { "<style>": { at, name, colours, versions } or { at, removed: true }, _order: { at, order } }
+  let waiting = {};              // { "<style>": { at, name, colours, versions } or { at, removed: true }, _order: { at, order }, _default: { at, key } }
+  const LIVE_DEFAULT = Object.hasOwn(LIVE, window.SITE_DEFAULT_STYLE ?? '') ? window.SITE_DEFAULT_STYLE : Object.keys(LIVE)[0];
+  let siteDefault = LIVE_DEFAULT;   // the style visitors see until they choose one
   function sortStyles(order) {   // put PALETTES in this order; any not in it stay at the end
     const all = { ...PALETTES };
     for (const key of Object.keys(all)) delete PALETTES[key];
@@ -64,6 +67,7 @@ window.SitePalette = (() => {
   }
   function catchUp() {
     waiting = {};
+    siteDefault = LIVE_DEFAULT;
     for (const key of Object.keys(PALETTES)) delete PALETTES[key];
     Object.assign(PALETTES, structuredClone(LIVE));
     try {
@@ -86,6 +90,11 @@ window.SitePalette = (() => {
         sortStyles(o.order);
         waiting._order = o;
       }
+      const d = kept._default;
+      if (d && Date.now() - d.at < 600_000 && typeof d.key === 'string' && d.key !== LIVE_DEFAULT && Object.hasOwn(PALETTES, d.key)) {
+        siteDefault = d.key;
+        waiting._default = d;
+      }
       holdOn();
     } catch { /* it shows once it's live */ }
   }
@@ -97,10 +106,12 @@ window.SitePalette = (() => {
 
   // ---------- What the visitor chose ----------
 
-  let use = 'sea', mine = {}, saved = {};
+  let use = siteDefault, mine = {}, saved = {};
+  let chosen = false;   // did they pick it (or change its colours)? If not, they follow the site's default
   let draft = null;   // the DM's new order for the ready-made ones, until it's published: [key, ...]
   function recall() {
-    use = 'sea';
+    use = siteDefault;
+    chosen = false;
     mine = {};
     saved = {};
     draft = null;
@@ -111,7 +122,7 @@ window.SitePalette = (() => {
         if (!/^my-\d+$/.test(key) || !p || typeof p.name !== 'string' || !clean(p)) continue;
         saved[key] = { name: p.name.slice(0, NAME), ...clean(p) };
       }
-      if (Object.hasOwn({ ...PALETTES, ...saved }, kept.use)) use = kept.use;
+      if (Object.hasOwn({ ...PALETTES, ...saved }, kept.use)) { use = kept.use; chosen = true; }
       for (const key of Object.keys(PALETTES)) {
         for (const [c] of COLOURS) {
           const hex = kept.mine?.[key]?.[c];
@@ -122,8 +133,8 @@ window.SitePalette = (() => {
   }
   function remember() {
     try {
-      if (use === 'sea' && !Object.keys(mine).length && !Object.keys(saved).length && !draft) localStorage.removeItem(KEY);
-      else localStorage.setItem(KEY, JSON.stringify({ use, mine, saved, ...(draft ? { order: draft } : {}) }));
+      if (!chosen && !Object.keys(mine).length && !Object.keys(saved).length && !draft) localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, JSON.stringify({ ...(chosen ? { use } : {}), mine, saved, ...(draft ? { order: draft } : {}) }));
     } catch { /* this page only */ }
   }
   const coloursOf = (key) => saved[key] || { ...PALETTES[key], ...mine[key] };
@@ -200,6 +211,7 @@ window.SitePalette = (() => {
   }
   // Change some of the chosen palette's colours: { tile: '#rrggbb', ... }
   function change(to) {
+    chosen = true;
     if (saved[use]) Object.assign(saved[use], to);
     else {
       const own = { ...mine[use], ...to };
@@ -223,7 +235,13 @@ window.SitePalette = (() => {
     remember();
   }
 
-  function pick(key) { if (key !== use) { say(''); showPast(false); } use = key; apply(); show(); remember(); }
+  function pick(key) { if (key !== use) { say(''); showPast(false); } use = key; chosen = true; apply(); show(); remember(); }
+  function gone(key) {   // a style was deleted: whoever was using it is back to the site's default
+    if (use === key) { say(''); showPast(false); use = siteDefault; chosen = false; }
+    apply();
+    show();
+    remember();
+  }
 
   function addCard(key) {
     const box = makeEl('div', 'palette-card'), card = makeEl('button', 'palette-choice');
@@ -242,13 +260,21 @@ window.SitePalette = (() => {
         if (!saved[key]) { removeStyle(key); return; }
         if (!confirm(`Delete your palette "${saved[key].name}"?`)) return;
         delete saved[key];
-        pick(use === key ? 'sea' : use);
+        gone(key);
       });
       box.append(x);
     }
     const grip = gripFor(key, box);
     box.append(grip);
-    cards.set(key, { box, card, mini, label, x, grip });
+    let star = null;
+    if (!saved[key]) {   // the DM's: which one visitors see until they pick
+      star = makeEl('button', 'palette-star');
+      star.type = 'button';
+      star.append(icon('star'));
+      star.addEventListener('click', () => makeDefault(key));
+      box.append(star);
+    }
+    cards.set(key, { box, card, mini, label, x, grip, star });
     grid.append(box);
   }
 
@@ -401,9 +427,19 @@ window.SitePalette = (() => {
     const dm = isDm() && !saved[use];
     saveAs.box.hidden = !isDm();
     saveAs.button.disabled = busy;
-    cards.forEach(({ x }, key) => { if (x && ADDED.test(key)) x.hidden = !isDm(); });
+    cards.forEach(({ x }, key) => { if (x && ADDED.test(key)) x.hidden = !isDm() || key === siteDefault; });
     if (namingFor === 'site' && !isDm()) nameIt(false);
     cards.forEach(({ grip }) => { grip.hidden = !isDm(); });
+    cards.forEach(({ star }, key) => {
+      if (!star) return;
+      const on = key === siteDefault;
+      star.hidden = !isDm();
+      star.disabled = busy;
+      star.classList.toggle('on', on);
+      star.title = on ? 'The site default: what visitors see until they choose' : 'Make this the site default';
+      star.setAttribute('aria-label', `${PALETTES[key].name}: ${star.title}`);
+      star.setAttribute('aria-pressed', String(on));
+    });
     orderBar.hidden = !isDm() || !draft;
     orderIt.button.disabled = busy;
     publish.box.hidden = past.box.hidden = !dm;
@@ -444,6 +480,17 @@ window.SitePalette = (() => {
       cards.get(done.key).box.scrollIntoView({ block: 'nearest' });
     });
   }
+  function makeDefault(key) {
+    const { name } = PALETTES[key];
+    if (busy || key === siteDefault) return;
+    if (!confirm(`Make "${name}" the site's default?\n\nEveryone who hasn't picked a style sees it, new visitors included.`)) return;
+    send({ action: 'default', key }, () => {
+      siteDefault = key;
+      waiting._default = { at: Date.now(), key };
+      if (!chosen) use = key;
+      say(`Published. ${name} is the default for everyone in a minute or two.`);
+    });
+  }
   function removeStyle(key) {
     const { name } = PALETTES[key];
     if (busy || !confirm(`Remove the style "${name}" for everyone?`)) return;
@@ -451,7 +498,7 @@ window.SitePalette = (() => {
       delete PALETTES[key];
       delete mine[key];
       waiting[key] = { at: Date.now(), removed: true };
-      pick(use === key ? 'sea' : use);
+      gone(key);
       say(`${name} is removed. It's gone for everyone in a minute or two.`);
     });
   }
