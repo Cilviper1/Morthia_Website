@@ -738,6 +738,17 @@ body:has(.palette-card.dragging) { cursor: grabbing; user-select: none; -webkit-
 .close-btn:hover { color: var(--text); }
 
 /* Content written by renderMap.js: h3 name, h4 leader, p description */
+/* < > over a details panel: back to what was open before, and forward (panelTrail, regions.js) */
+.panel-nav { display: flex; gap: 6px; }
+.panel-nav-btn { display: flex; align-items: center; justify-content: center; width: 44px; height: 28px; padding: 0; color: var(--gold); background: none; border: 1px solid var(--gold); border-radius: 6px; cursor: pointer; }
+.panel-nav-btn .icon { width: 16px; height: 16px; vertical-align: 0; }
+.panel-nav-back .icon { transform: rotate(180deg); }
+.panel-nav-btn:hover { color: var(--text); background: var(--field); }
+.panel-nav-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.panel-nav-btn:disabled { color: var(--gold); background: none; opacity: 0.35; cursor: default; }
+.sidebar-container > .panel-nav { float: left; }
+.details > .panel-nav, #details > .panel-nav { margin: 0 0 12px; }
+
 .sidebar-content h3 {
   margin: 0 0 6px;
   font-family: var(--font-display);

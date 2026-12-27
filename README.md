@@ -71,6 +71,8 @@ still work: the small pages in `Morthia/` and `Askeris/` forward to the pages ab
   button flies to the groups, zoomed in as far as keeps them all on screen; then it hides
   them, then shows them again. With more than one group, hovering it (or tapping it, or
   reaching it with Tab) flies out a button for each, to go to just that one.
+- **Back and forward** (< > at the top of the side panel, and of Explore's details): to
+  whatever was open there before (a place, an encounter, a group), where you'd read to.
 - **Encounters** (crossed swords, under the party's flag): every encounter in the order it
   happened, numbered from 1, with a filter by group. A group's history includes the
   encounters of groups that rejoined it. Markers with an icon for the kind of encounter show where each happened while
@@ -372,6 +374,7 @@ of them. Globals are listed with the file that defines them.
   filled in automatically.
 - `hoverLabel(button, text, side, anchor)`: the label that slides out beside a map
   button; returns `{ set(text) }`.
+- `panelTrail(scroller)`: the < > buttons over a details panel and the history behind them.
 - `ENCOUNTER_TYPES`: the kinds of encounter and their names; `ENCOUNTER_ICONS`: their icons.
 
 **`dm-login.js`**: the DM login corner and `window.DMAuth`.

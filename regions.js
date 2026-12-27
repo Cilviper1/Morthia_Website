@@ -285,6 +285,67 @@ function linkPlaceNames(root, index, { regionKey, skipKey = null, onOpen = null 
   }
 }
 
+// ---------- Back and forward in a details panel ----------
+// The < > buttons over a panel that shows one thing after another (the map's side panel, Explore's
+// details): back to what was open before, as far down as it had been read, and forward again.
+//   const trail = panelTrail(scroller)   the element that scrolls -> { nav: the buttons, visit, refresh }
+//   trail.visit({ id, name, open, can }) just before showing something: open() shows it again,
+//                                        can() says whether it still may be (a place now under fog mayn't)
+// Showing the same thing again (its id) isn't a step. Opening something after going back drops what
+// was ahead, as in a browser.
+function panelTrail(scroller) {
+  const MOST = 100;
+  let items = [], at = -1, stepping = false;
+  const nav = makeEl('div', 'panel-nav');
+  const make = (dir, d) => {
+    const b = makeEl('button', `panel-nav-btn panel-nav-${dir}`);
+    b.type = 'button';
+    b.append(icon('chevron'));
+    b.addEventListener('click', (e) => { e.stopPropagation(); step(d); });
+    nav.append(b);
+    return b;
+  };
+  const back = make('back', -1), forward = make('forward', 1);
+
+  function next(d) {   // the nearest one that way that can still be shown
+    let i = at + d;
+    while (items[i] && items[i].can && !items[i].can()) i += d;
+    return items[i] ? i : -1;
+  }
+  function refresh() {
+    for (const [b, d, word] of [[back, -1, 'Back'], [forward, 1, 'Forward']]) {
+      const i = next(d);
+      b.disabled = i < 0;
+      b.title = i < 0 ? word : `${word} to ${items[i].name}`;
+      b.setAttribute('aria-label', b.title);
+    }
+  }
+  const scrollTo = (y) => queueMicrotask(() => { scroller.scrollTop = y; });   // once it's been filled
+  const keepPlace = () => { if (items[at] && scroller.clientWidth) items[at].scroll = scroller.scrollTop; };
+
+  function visit(item) {
+    if (stepping) return;
+    if (items[at] && items[at].id === item.id) { items[at] = { ...item, scroll: items[at].scroll }; return; }
+    keepPlace();
+    items = [...items.slice(0, at + 1), item].slice(-MOST);
+    at = items.length - 1;
+    scrollTo(0);
+    refresh();
+  }
+  function step(d) {
+    const i = next(d);
+    if (i < 0) return;
+    keepPlace();
+    at = i;
+    stepping = true;
+    try { items[i].open(); } finally { stepping = false; }
+    scrollTo(items[i].scroll || 0);
+    refresh();
+  }
+  refresh();
+  return { nav, visit, refresh };
+}
+
 // ---------- DM fog ----------
 // Areas of a world map the DM covers so players can't see them yet (worlds/<World>/fog.json,
 // set in the editor's Fog tab, drawn by world/fog.js). Each fog area has a colour, an

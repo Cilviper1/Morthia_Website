@@ -12,7 +12,7 @@
 // DM notes on encounters are private: they're only in the editor.
 // Clicking the button again while they're open closes the side panel.
 // Used by renderMap.js once the party has loaded: EncounterLog.add(map, region, { showInSidebar,
-// onSidebarLeave, closeSidebar, openPicture, openPhoto, linkLore }). Group and character names come
+// onSidebarLeave, closeSidebar, openPicture, openPhoto, linkLore, visit }). Group and character names come
 // from the party (PartyLayer.groups(), PartyLayer.characters()).
 //
 // PLANNED: a link to one encounter (?encounter=3), like the links to one place.
@@ -122,6 +122,7 @@ const EncounterLog = (() => {
     // ---------- The list ----------
 
     function openList() {
+      opts.visit?.({ id: 'encounters', name: 'all encounters', open: openList });   // for the panel's < > (regions.js)
       current = null;
       applyFilter();
       const title = h('div', 'sidebar-title-row');
@@ -198,6 +199,7 @@ const EncounterLog = (() => {
     // ---------- One encounter ----------
 
     function openOne(e) {
+      opts.visit?.({ id: `encounter:${e.id}`, name: label(e), open: () => openOne(e) });
       if (!shownList.includes(e)) { filter = ''; applyFilter(); }
       current = e;
       const at = shownList.indexOf(e);

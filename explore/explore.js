@@ -31,6 +31,7 @@ let loreIndex = null;       // place names that descriptions link to (built on f
 let selectedKey = null;
 let hoverKey = null;
 let map;
+const trail = panelTrail(els.details);   // < > over the details (regions.js)
 
 // ---------- Page setup ----------
 
@@ -254,8 +255,9 @@ function filterChip(cls, select, value, title) {
 
 function showDetails(p) {
   const d = els.details;
+  trail.visit({ id: p.key, name: p.name, open: () => selectPlace(p.key, { fly: true }) });
   d.innerHTML = '';
-  d.scrollTop = 0;
+  d.append(trail.nav);
 
   d.append(el('h2', 'detail-name', p.name));
   if (p.info.alias) d.append(el('p', 'detail-alias', `Also known as ${p.info.alias}`));

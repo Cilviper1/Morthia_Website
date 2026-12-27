@@ -367,10 +367,15 @@ function applyRegionText(region) {
   if (greeting) greeting.textContent = `Click a place on the map to begin exploring ${name}!`
 }
 
+// < > at the top of the side panel: back to what was open in it before (panelTrail, regions.js)
+const sidebarTrail = panelTrail(sidebarContainer);
+closeBtn.before(sidebarTrail.nav);
+
 // Opens the side panel with a place's details: name, copy-link and location map
 // buttons, leader, and the description (other places it names become links)
 
 function getInfo(info, key) {
+  if (key != null) sidebarTrail.visit({ id: `place:${key}`, name: info.place, open: () => openPlaceOnMap(key), can: () => canOpenPlace(key) });
   leaveSidebar();
   closeLocationMap();
   sidebarContent.innerHTML = "";
@@ -434,6 +439,7 @@ function showInSidebar(...nodes) {
 // Set by renderMap(): open a place on this map (details, zoom, outline), and the
 // index of place names that descriptions link to (linked lore, regions.js)
 let openPlaceOnMap = null;
+let canOpenPlace = () => true;   // not under the DM's fog
 let loreIndex = null;
 
 // The place a link asks for (?place=Carran), read before anything changes the address
@@ -489,6 +495,7 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
   let fogged = foggedPlaceKeys(placesInfo, typeof FogLayer !== 'undefined' ? FogLayer.activeFogs(fogs, currentWorld) : fogs)
   let seeThroughFog = fogDMView()
   const placeShown = (key) => seeThroughFog || !fogged.has(key)
+  canOpenPlace = placeShown
 
   var map = L.map("map", {
     crs: L.CRS.Simple,
@@ -546,12 +553,12 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
   // ...and the encounters along its trails, whose button goes under the party's (encounters.js)
   if (typeof PartyLayer !== 'undefined' && currentWorld) {
     const region = REGIONS[currentWorld];
-    const party = PartyLayer.add(map, region, { showInSidebar, openPicture })
+    const party = PartyLayer.add(map, region, { showInSidebar, openPicture, visit: sidebarTrail.visit })
       .catch((err) => console.warn('Party not shown:', err))
       .then(() => {
         if (typeof EncounterLog === 'undefined') return;
         EncounterLog.add(map, region, {
-          showInSidebar, onSidebarLeave, closeSidebar: collapseSidebar, openPicture,
+          showInSidebar, onSidebarLeave, closeSidebar: collapseSidebar, openPicture, visit: sidebarTrail.visit,
           openPhoto: (title, url) => openLocationMap(title, url, { alt: title }),
           linkLore: (el) => linkPlaceNames(el, loreIndex, { regionKey: currentWorld, onOpen: openPlaceOnMap }),
         });
@@ -600,6 +607,7 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
           else if (!now && before.has(key)) map.removeLayer(layer);
         }
         loreIndex = placeNameIndex(shownPlaces());
+        sidebarTrail.refresh();
         // a place now under fog that's open in the side panel closes
         const open = new URLSearchParams(location.search).get("place");
         if (!dm && open != null && fogged.has(open)) collapseSidebar();

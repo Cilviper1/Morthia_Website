@@ -11,7 +11,7 @@
 // With more than one group, hovering it (or reaching it with the keyboard, or a tap) flies out
 // a button per group, above and below it, joined up by short lines behind them: click one to
 // go to just that group (see "One group at a time").
-// Used by renderMap.js: PartyLayer.add(map, region, { showInSidebar, openPicture }). PartyLayer.hidden()
+// Used by renderMap.js: PartyLayer.add(map, region, { showInSidebar, openPicture, visit }). PartyLayer.hidden()
 // and PartyLayer.groups() tell save-view.js what to draw in a saved picture; groups() and
 // characters() also give encounters.js the groups and who's who.
 // Older party.json files ({ label, location, route }) read as a single group.
@@ -210,7 +210,7 @@ const PartyLayer = (() => {
     arrange();
   }
 
-  async function add(map, region, { showInSidebar, openPicture: showPicture } = {}) {
+  async function add(map, region, { showInSidebar, openPicture: showPicture, visit } = {}) {
     openPicture = showPicture || null;
     let saved = null;
     try {
@@ -223,6 +223,11 @@ const PartyLayer = (() => {
     const onMap = groups.filter((g) => !g.merged);
     if (!onMap.length) return;
 
+    const openGroup = (g) => {
+      if (!showInSidebar) return;
+      if (visit) visit({ id: `group:${g.id}`, name: g.label, open: () => openGroup(g) });
+      showInSidebar(...panel(g, region));
+    };
     const layers = [];
     for (const g of groups) {
       if (g.route.length) {
@@ -244,7 +249,7 @@ const PartyLayer = (() => {
       marker.on('click', (e) => {
         // while measuring, a click on the party adds a point to the route instead (measure.js)
         if (typeof MeasureTool !== 'undefined' && MeasureTool.active) { map.fire('click', { latlng: e.latlng }); return; }
-        if (showInSidebar) showInSidebar(...panel(g, region));
+        openGroup(g);
       });
       layers.push(marker);
     }
