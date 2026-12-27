@@ -8,7 +8,7 @@ window.SITE_DEFAULT_STYLE = "night";
 // BEGIN STYLES
 window.SITE_STYLES = {
   "sea": {
-    "name": "Original (Coastal Sea)",
+    "name": "Deep Reef",
     "tile": "#162d35",
     "background": "#4c7176",
     "text": "#ffffff",
