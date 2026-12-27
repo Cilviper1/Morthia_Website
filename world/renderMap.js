@@ -517,6 +517,14 @@ async function renderMap(imgPath, mapHeight, mapWidth, placesPath = REGIONS[DEFA
   map.fitBounds(bounds);
   keepMapInView(map, bounds);   // the picture can't be dragged right off the screen (regions.js)
 
+  // The side panel opening or closing changes the map's width: tell Leaflet once it has settled, or it
+  // goes on drawing (trails, places, factions...) for the old one, cut off where that ended
+  let settled;
+  new ResizeObserver(() => {
+    clearTimeout(settled);
+    settled = setTimeout(() => map.invalidateSize({ pan: false }), 80);
+  }).observe(map.getContainer());
+
   trimToMap(map, bounds, ['map-border']);   // nothing drawn shows past its edge (regions.js)
 
   const layers = {};
