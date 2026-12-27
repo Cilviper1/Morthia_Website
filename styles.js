@@ -67,6 +67,15 @@ window.SITE_STYLES = {
     "gold": "#2f7fb8",
     "edge": "#8a642f",
     "field": "#1e3a32"
+  },
+  "site-2": {
+    "name": "Mightnight Spell",
+    "tile": "#211d28",
+    "background": "#50354f",
+    "text": "#fbecff",
+    "gold": "#2f7fb8",
+    "edge": "#636192",
+    "field": "#8d7694"
   }
 };
 // END STYLES
