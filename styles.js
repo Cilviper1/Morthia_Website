@@ -19,7 +19,7 @@ window.SITE_STYLES = {
     "tile": "#2f2418",
     "background": "#56704a",
     "text": "#c19836",
-    "gold": "#5fa3c7",
+    "gold": "#905d2a",
     "edge": "#66533a",
     "field": "#433523"
   },
