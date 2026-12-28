@@ -79,7 +79,7 @@ window.SITE_STYLES = {
     "text": "#fbecff",
     "gold": "#2f7fb8",
     "edge": "#636192",
-    "field": "#8d7694"
+    "field": "#512d5c"
   }
 };
 // END STYLES

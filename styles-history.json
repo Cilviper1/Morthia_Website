@@ -71,5 +71,18 @@
         "field": "#1e3a32"
       }
     }
+  ],
+  "site-2": [
+    {
+      "until": "2026-12-28T23:30:32.127Z",
+      "colours": {
+        "tile": "#211d28",
+        "background": "#50354f",
+        "text": "#fbecff",
+        "gold": "#2f7fb8",
+        "edge": "#636192",
+        "field": "#8d7694"
+      }
+    }
   ]
 }
