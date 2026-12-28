@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "groups": [
     {
       "id": "g-my67r3txkek1",
@@ -387,6 +387,17 @@
           7004
         ]
       ],
+      "members": [
+        "c-mxwcl0lmf7un",
+        "c-mxwcmdj3di3d"
+      ]
+    },
+    {
+      "id": "g-my6j2r15u7lt",
+      "label": "New group",
+      "color": "#ff7b72",
+      "location": null,
+      "route": [],
       "members": []
     }
   ],
